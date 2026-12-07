@@ -137,4 +137,14 @@ export class HexGrid {
     clearTutorialHexes() {
         if (this.renderer) this.renderer.clearTutorialHexes();
     }
+
+    /** Debug coordinate overlay flag — delegates to the renderer (a plain
+     *  property here would be written-but-never-read). */
+    set debugMode(value: boolean) {
+        if (this.renderer) this.renderer.debugMode = value;
+    }
+
+    get debugMode(): boolean {
+        return this.renderer?.debugMode ?? false;
+    }
 }

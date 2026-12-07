@@ -186,11 +186,14 @@ function attemptAutoRecovery(error: Error): void {
         return;
     }
 
-    // Try to re-initialize game systems
-    if ((window as any).game?.renderer?.reset) {
+    // Try to re-initialize game systems. (The old `game.renderer?.reset`
+    // branch never ran: MageKnightGame has no `renderer` property — the
+    // canvas renderer lives on game.hexGrid.renderer. A full game.render()
+    // redraws the hexes and refreshes HUD stats instead.)
+    if ((window as any).game?.hexGrid?.render) {
         console.log('[ErrorBoundary] Attempting soft recovery...');
         try {
-            (window as any).game.renderer?.reset?.();
+            (window as any).game.render?.();
         } catch (e) {
             console.error('[ErrorBoundary] Soft recovery failed:', e);
         }

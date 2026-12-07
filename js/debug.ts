@@ -1,3 +1,5 @@
+import { createUnit } from './unit';
+
 export class DebugManager {
     private game: any;
     public active: boolean = false;
@@ -131,18 +133,21 @@ export class DebugManager {
 
     addUnit() {
         if (!this.game.hero) return;
-        const unit = {
-            id: 'debug-unit-' + Date.now(),
-            name: 'Debug Unit',
-            type: 'silver',
-            level: 1,
-            stats: { attack: 3, block: 3, armor: 3 },
-            abilities: [],
-            isReady: true,
-            isWounded: false
-        };
-        this.game.hero.units.push(unit);
-        this.log('Debug: Added unit ' + unit.name);
+        // Real Unit via the shared creation path (the old plain object used
+        // a bogus 'silver' type no consumer could treat as a Unit).
+        const unit = createUnit('guards');
+        if (!unit) {
+            this.log('Debug: Failed to create unit', 'warning');
+            return;
+        }
+        const added = typeof this.game.hero.addUnit === 'function'
+            ? this.game.hero.addUnit(unit)
+            : (this.game.hero.units.push(unit), true);
+        if (added) {
+            this.log('Debug: Added unit ' + unit.getName());
+        } else {
+            this.log('Debug: Unit limit reached', 'warning');
+        }
         this.game.updateStats();
         if (this.game.ui) this.game.ui.renderUnits(this.game.hero.units);
     }
@@ -185,6 +190,7 @@ export class DebugManager {
         });
         this.log('Debug: Maxed crystals');
         this.game.updateStats();
+        this.game.renderMana?.();
     }
 
     addFame() {
@@ -252,7 +258,20 @@ export class DebugManager {
     }
 
     revealMap() {
-        this.log('Debug: revealMap not implemented');
+        const hexes = this.game.hexGrid?.logic?.hexes;
+        if (!hexes) {
+            this.log('Debug: No hex grid to reveal', 'warning');
+            return;
+        }
+        let revealedCount = 0;
+        hexes.forEach((hex: any) => {
+            if (!hex.revealed) {
+                hex.revealed = true;
+                revealedCount++;
+            }
+        });
+        this.log(`Debug: Revealed map (${revealedCount} new hexes)`);
+        this.game.render?.();
     }
 
     teleportMode() {
@@ -262,14 +281,25 @@ export class DebugManager {
 
     spawnEnemy() {
         if (!this.game.enemies) return;
-        this.game.enemies.push({
-            name: 'Debug Orc',
-            type: 'orc',
-            position: { q: 0, r: 0 },
-            isDefeated: () => false
-        });
+        const heroPos = this.game.hero?.position ?? { q: 0, r: 0 };
+        let enemy: any;
+        if (typeof this.game.enemyAI?.generateEnemy === 'function') {
+            // Real Enemy (combat/block code relies on its methods) placed
+            // on the hero's hex, mirroring the world-event ambush path.
+            const terrain = this.game.hexGrid?.getHex?.(heroPos.q, heroPos.r)?.terrain || 'plains';
+            enemy = this.game.enemyAI.generateEnemy(terrain, this.game.hero?.level ?? 1);
+            enemy.position = { ...heroPos };
+        } else {
+            enemy = {
+                name: 'Debug Orc',
+                type: 'orc',
+                position: { ...heroPos },
+                isDefeated: () => false
+            };
+        }
+        this.game.enemies.push(enemy);
         this.log('Debug: Spawned Orc');
-        this.game.render();
+        this.game.render?.();
     }
 
     killEnemies() {
@@ -293,7 +323,23 @@ export class DebugManager {
     }
 
     toggleFog() {
-        // Toggle fog reveal
+        const hexes = this.game.hexGrid?.logic?.hexes;
+        if (!hexes) {
+            this.log('Debug: No hex grid for fog toggle', 'warning');
+            return;
+        }
+        const anyHidden = [...hexes.values()].some((hex: any) => !hex.revealed);
+        if (anyHidden) {
+            hexes.forEach((hex: any) => { hex.revealed = true; });
+            this.log('Debug: Fog cleared (all revealed)');
+        } else {
+            const heroPos = this.game.hero?.position;
+            hexes.forEach((hex: any) => {
+                hex.revealed = !!heroPos && hex.q === heroPos.q && hex.r === heroPos.r;
+            });
+            this.log('Debug: Fog restored');
+        }
+        this.game.render?.();
     }
 
     destroy() {

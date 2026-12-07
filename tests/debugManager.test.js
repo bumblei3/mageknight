@@ -180,7 +180,18 @@ describe('DebugManager', () => {
             expect(game.debugTeleport).toBe(true);
         });
 
-        it('revealMap logs not implemented', () => {
+        it('reveals all hexes', () => {
+            const hexes = new Map([
+                ['0,0', { q: 0, r: 0, revealed: false }],
+                ['1,0', { q: 1, r: 0, revealed: true }],
+            ]);
+            game.hexGrid = { logic: { hexes } };
+            dm.revealMap();
+            expect([...hexes.values()].every((h) => h.revealed)).toBe(true);
+        });
+
+        it('revealMap is safe without a hex grid', () => {
+            game.hexGrid = null;
             expect(() => dm.revealMap()).not.toThrow();
         });
 
@@ -282,7 +293,26 @@ describe('DebugManager', () => {
     });
 
     describe('toggleFog', () => {
-        it('is a no-op', () => {
+        it('reveals all when fogged, then re-hides all but the hero hex', () => {
+            const hexes = new Map([
+                ['0,0', { q: 0, r: 0, revealed: true }],
+                ['1,0', { q: 1, r: 0, revealed: false }],
+                ['2,0', { q: 2, r: 0, revealed: false }],
+            ]);
+            game.hexGrid = { logic: { hexes } };
+            game.hero.position = { q: 0, r: 0 };
+
+            dm.toggleFog();
+            expect([...hexes.values()].every((h) => h.revealed)).toBe(true);
+
+            dm.toggleFog();
+            expect(hexes.get('0,0').revealed).toBe(true);
+            expect(hexes.get('1,0').revealed).toBe(false);
+            expect(hexes.get('2,0').revealed).toBe(false);
+        });
+
+        it('is safe without a hex grid', () => {
+            game.hexGrid = null;
             expect(() => dm.toggleFog()).not.toThrow();
         });
     });

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DebugManager } from '../js/debug.js';
+import { Unit } from '../js/unit.js';
 import { setupGlobalMocks } from './test-mocks.js';
 
 describe('DebugManager - Coverage Boost', () => {
@@ -211,7 +212,7 @@ describe('DebugManager - Coverage Boost', () => {
             debugManager.addUnit();
             
             expect(mockGame.hero.units.length).toBe(1);
-            expect(mockGame.hero.units[0].name).toBe('Debug Unit');
+            expect(mockGame.hero.units[0].getName()).toBe('Wachen');
             expect(mockGame.addLog).toHaveBeenCalled();
             expect(mockGame.updateStats).toHaveBeenCalled();
             expect(mockGame.ui.renderUnits).toHaveBeenCalled();
@@ -226,15 +227,15 @@ describe('DebugManager - Coverage Boost', () => {
             mockGame.hero = originalHero;
         });
 
-        it('should create unit with correct stats', () => {
+        it('should create a real Unit via createUnit', () => {
             debugManager.addUnit();
             
             const unit = mockGame.hero.units[0];
-            expect(unit.stats.attack).toBe(3);
-            expect(unit.stats.block).toBe(3);
-            expect(unit.stats.armor).toBe(3);
-            expect(unit.isReady).toBe(true);
-            expect(unit.isWounded).toBe(false);
+            expect(unit).toBeInstanceOf(Unit);
+            expect(unit.getName()).toBe('Wachen');
+            expect(unit.ready).toBe(true);
+            expect(typeof unit.isWounded).toBe('function');
+            expect(unit.isWounded()).toBe(false);
         });
     });
 
@@ -443,9 +444,25 @@ describe('DebugManager - Coverage Boost', () => {
     });
 
     describe('revealMap', () => {
-        it('should log not implemented', () => {
+        it('reveals all hexes and logs the count', () => {
+            mockGame.hexGrid = {
+                logic: {
+                    hexes: new Map([
+                        ['0,0', { q: 0, r: 0, revealed: true }],
+                        ['1,0', { q: 1, r: 0, revealed: false }],
+                        ['2,0', { q: 2, r: 0, revealed: false }],
+                    ]),
+                },
+            };
             debugManager.revealMap();
-            expect(mockGame.addLog).toHaveBeenCalledWith('Debug: revealMap not implemented', 'info');
+            expect([...mockGame.hexGrid.logic.hexes.values()].every((h) => h.revealed)).toBe(true);
+            expect(mockGame.addLog).toHaveBeenCalledWith('Debug: Revealed map (2 new hexes)', 'info');
+        });
+
+        it('warns when there is no hex grid', () => {
+            mockGame.hexGrid = null;
+            debugManager.revealMap();
+            expect(mockGame.addLog).toHaveBeenCalledWith('Debug: No hex grid to reveal', 'warning');
         });
     });
 

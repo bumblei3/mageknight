@@ -265,6 +265,13 @@ export class UndoManager {
     // ========== Keyboard Shortcuts ==========
 
     private bindKeyboardShortcuts(): void {
+        // When the static #undo-btn exists, ActionManager/InputController own
+        // undo+redo (with real checkpoint history); binding here too would
+        // fire this manager's empty stacks on the same keys. Standalone
+        // contexts without the static button keep this manager's shortcuts.
+        if (document.getElementById('undo-btn') && typeof this.game.actionManager?.redoLastAction === 'function') {
+            return;
+        }
         this.boundKeyHandler = (e: KeyboardEvent) => this.handleKeyDown(e);
         document.addEventListener('keydown', this.boundKeyHandler);
     }
@@ -351,6 +358,33 @@ export class UndoManager {
         // id "undo-btn") over creating a duplicate. A duplicate would produce
         // two elements with the same id (invalid DOM) and split the click wiring.
         const existingUndo = document.getElementById('undo-btn') as HTMLButtonElement | null;
+        if (existingUndo && typeof this.game.actionManager?.redoLastAction === 'function') {
+            // Live game: ActionManager owns undo+redo with real checkpoint
+            // history. Only add a redo button next to the static undo button,
+            // wired to it - do not adopt/reparent the undo button or run
+            // updateUI (this manager's own stacks stay empty here and would
+            // wrongly disable undo).
+            this.redoButton = ButtonPatterns.icon(
+                '↪',
+                () => this.game.actionManager.redoLastAction(),
+                'Wiederholen (Ctrl+Y)',
+                'ghost',
+                'sm'
+            );
+            this.redoButton.id = 'redo-btn';
+            this.redoButton.setAttribute('aria-label', 'Wiederholen');
+            this.redoButton.setAttribute('title', 'Wiederholen (Ctrl+Y / Ctrl+Shift+Z)');
+            this.redoButton.disabled = true;
+
+            const group = document.createElement('div');
+            group.className = 'mk-btn-group undo-redo-group';
+            group.style.display = 'flex';
+            group.style.alignItems = 'center';
+            group.style.gap = '4px';
+            group.appendChild(this.redoButton);
+            toolbar.appendChild(group);
+            return;
+        }
         if (existingUndo) {
             this.undoButton = existingUndo;
         } else {

@@ -60,6 +60,8 @@ export class InputController {
 
         const undoBtn = document.getElementById('undo-btn');
         if (undoBtn) undoBtn.addEventListener('click', () => this.game.actionManager.undoLastAction(), { signal });
+        // #redo-btn is created and wired by UndoManager.injectButtons (live game:
+        // to ActionManager.redoLastAction) - do not wire it again here.
 
         if (this.game.ui.elements.newGameBtn) {
             this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.reset(), { signal });
@@ -327,6 +329,9 @@ export class InputController {
                 } else if (e.key === 'l') {
                     e.preventDefault();
                     this.game.openLoadDialog();
+                } else if (e.key === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
+                    e.preventDefault();
+                    this.game.actionManager.redoLastAction();
                 } else if (e.key === 'z') {
                     e.preventDefault();
                     this.game.actionManager.undoLastAction();

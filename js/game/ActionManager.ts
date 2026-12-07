@@ -25,12 +25,16 @@ export class ActionManager {
     private game: any;
     private history: Checkpoint[];
     private readonly MAX_HISTORY: number = 20;
+    /** Checkpoints undone most recently last, available for redo. */
+    private redoStack: Checkpoint[] = [];
     /** Position/MP snapshot taken when a movement sequence starts (for cancel). */
     private movementStartSnapshot: { position: { q: number; r: number }; movementPoints: number } | null = null;
 
     constructor(game: any) {
         this.game = game;
         this.history = []; // Stack of { heroState, manaState, timestamp }
+        // Sync undo/redo button disabled states with the (empty) stacks.
+        this.updateUndoUI();
     }
 
     /**
@@ -43,6 +47,21 @@ export class ActionManager {
 
         logger.debug('Saving checkpoint for undo/redo');
 
+        this.history.push(this.snapshotCurrent());
+
+        // Limit history size
+        if (this.history.length > this.MAX_HISTORY) {
+            this.history.shift();
+        }
+
+        // A new action invalidates anything undone before it.
+        this.redoStack = [];
+
+        this.updateUndoUI();
+    }
+
+    /** Captures the current hero/mana (+combat) state as a checkpoint. */
+    private snapshotCurrent(): Checkpoint {
         const checkpoint: Checkpoint = {
             hero: this.game.hero.getState(),
             mana: this.game.manaSource.getState(),
@@ -61,14 +80,45 @@ export class ActionManager {
                 };
             }
         }
+        return checkpoint;
+    }
 
-        this.history.push(checkpoint);
+    /** Restores a checkpoint captured by snapshotCurrent(). */
+    private restoreCheckpoint(checkpoint: Checkpoint): void {
+        this.game.hero.loadState(checkpoint.hero);
+        this.game.manaSource.loadState(checkpoint.mana);
 
-        // Limit history size
-        if (this.history.length > this.MAX_HISTORY) {
-            this.history.shift();
+        if (checkpoint.combat && this.game.combat) {
+            this.game.combat.loadState(checkpoint.combat);
+
+            if (this.game.combatOrchestrator && checkpoint.orchestrator) {
+                const orch = this.game.combatOrchestrator;
+                orch.combatAttackTotal = checkpoint.orchestrator.attackTotal;
+                orch.combatBlockTotal = checkpoint.orchestrator.blockTotal;
+                orch.activeBlocks = [...checkpoint.orchestrator.activeBlocks];
+                orch.combatRangedTotal = checkpoint.orchestrator.rangedTotal;
+                orch.combatSiegeTotal = checkpoint.orchestrator.siegeTotal;
+
+                // Force UI Update
+                orch.updateCombatInfo();
+                orch.renderUnitsInCombat();
+            }
         }
+    }
 
+    /** Shared post-restore tail for undo/redo. */
+    private afterRestore(): void {
+        this.game.render();
+        this.game.renderHand();
+        this.game.renderMana();
+        this.game.updateStats(); // Updates UI buttons etc.
+
+        // If we were in movement mode, we might need to recalculate/exit
+        if (this.game.hero.movementPoints > 0 && !this.game.combat) {
+            this.enterMovementMode();
+        } else if (!this.game.combat) {
+            this.exitMovementMode();
+        }
         this.updateUndoUI();
     }
 
@@ -92,46 +142,56 @@ export class ActionManager {
 
         this.history.pop(); // Remove it now
 
-        // Restore State
-        this.game.hero.loadState(checkpoint.hero);
-        this.game.manaSource.loadState(checkpoint.mana);
-
-        if (checkpoint.combat && this.game.combat) {
-            this.game.combat.loadState(checkpoint.combat);
-
-            if (this.game.combatOrchestrator && checkpoint.orchestrator) {
-                const orch = this.game.combatOrchestrator;
-                orch.combatAttackTotal = checkpoint.orchestrator.attackTotal;
-                orch.combatBlockTotal = checkpoint.orchestrator.blockTotal;
-                orch.activeBlocks = [...checkpoint.orchestrator.activeBlocks];
-                orch.combatRangedTotal = checkpoint.orchestrator.rangedTotal;
-                orch.combatSiegeTotal = checkpoint.orchestrator.siegeTotal;
-
-                // Force UI Update
-                orch.updateCombatInfo();
-                orch.renderUnitsInCombat();
-            }
+        // Preserve the pre-undo state so redo can replay the action.
+        this.redoStack.push(this.snapshotCurrent());
+        if (this.redoStack.length > this.MAX_HISTORY) {
+            this.redoStack.shift();
         }
+
+        // Restore State
+        this.restoreCheckpoint(checkpoint);
 
         // Visual Feedback
         this.game.addLog('Aktion rückgängig gemacht.', 'info');
         logger.info('Action undone. State restored.');
         this.game.showToast('Rückgängig gemacht', 'info');
 
-        // Re-render EVERYTHING
-        this.game.render();
-        this.game.renderHand();
-        this.game.renderMana();
-        this.game.updateStats(); // Updates UI buttons etc.
+        this.afterRestore();
+    }
 
-        // If we were in movement mode, we might need to recalculate/exit
-        if (this.game.hero.movementPoints > 0 && !this.game.combat) {
-            this.enterMovementMode();
-        } else if (!this.game.combat) {
-            this.exitMovementMode();
+    /**
+     * Replays the most recently undone action.
+     */
+    redoLastAction(): void {
+        if (this.redoStack.length === 0) {
+            this.game.showToast('Nichts zu wiederholen.', 'info');
+            return;
         }
 
-        this.updateUndoUI();
+        const checkpoint = this.redoStack[this.redoStack.length - 1];
+
+        // Never redo across a combat boundary (mirrors the undo guard).
+        if (!!this.game.combat !== !!checkpoint.combat) {
+            this.game.showToast('Kann nicht über Kampf-Grenzen hinweg wiederholen.', 'error');
+            this.redoStack = [];
+            this.updateUndoUI();
+            return;
+        }
+
+        this.redoStack.pop();
+
+        // Preserve the pre-redo state so undo can step back again.
+        this.history.push(this.snapshotCurrent());
+        if (this.history.length > this.MAX_HISTORY) {
+            this.history.shift();
+        }
+
+        this.restoreCheckpoint(checkpoint);
+
+        this.game.addLog('Aktion wiederholt.', 'info');
+        this.game.showToast('Wiederholt', 'info');
+
+        this.afterRestore();
     }
 
     /**
@@ -139,6 +199,7 @@ export class ActionManager {
      */
     clearHistory(): void {
         this.history = [];
+        this.redoStack = [];
         this.updateUndoUI();
     }
 
@@ -151,6 +212,15 @@ export class ActionManager {
                 undoBtn.classList.add('disabled');
             } else {
                 undoBtn.classList.remove('disabled');
+            }
+        }
+        const redoBtn = document.getElementById('redo-btn') as HTMLButtonElement | null;
+        if (redoBtn) {
+            redoBtn.disabled = this.redoStack.length === 0;
+            if (this.redoStack.length === 0) {
+                redoBtn.classList.add('disabled');
+            } else {
+                redoBtn.classList.remove('disabled');
             }
         }
     }

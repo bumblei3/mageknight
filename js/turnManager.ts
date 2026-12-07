@@ -61,7 +61,12 @@ export class TurnManager {
         // Simple logic: every 6 turns a day/night cycle
         if (!extraTurn && this.turnNumber % 6 === 0) {
             this.game.timeManager.advanceTime();
-            this.game.addLog(t('game.timeAdvanced', { time: this.game.timeManager.getTimeOfDay() }), 'warning');
+            this.game.addLog(
+                t('game.timeAdvanced', {
+                    time: t(this.game.timeManager.getTimeOfDay() === 'night' ? 'game.night' : 'game.day')
+                }),
+                'warning'
+            );
 
             if (this.game.phaseManager) {
                 this.game.phaseManager.updateTimeUI();

@@ -81,6 +81,36 @@ describe('TimeManager', () => {
     });
 
     describe('endRound', () => {
+        // TurnManager.endTurn() calls advanceTime() every 6 turns; it must
+        // exist and advance the round/day-night cycle (its absence threw
+        // TypeError mid-endTurn, freezing round/time and Volkare forever).
+        it('advanceTime increments round and toggles day/night', () => {
+            const tm = new TimeManager();
+
+            const result = tm.advanceTime();
+
+            expect(tm.round).toBe(2);
+            expect(tm.timeOfDay).toBe(TIME_OF_DAY.NIGHT);
+            expect(result.round).toBe(2);
+        });
+
+        it('advanceTime notifies listeners and emits TIME_CHANGED', () => {
+            const tm = new TimeManager();
+            const listener = vi.fn();
+            tm.addListener(listener);
+
+            tm.advanceTime();
+
+            expect(listener).toHaveBeenCalledWith(expect.objectContaining({ round: 2 }));
+        });
+
+        it('getTimeOfDay reflects the current time of day', () => {
+            const tm = new TimeManager();
+            expect(tm.getTimeOfDay()).toBe(TIME_OF_DAY.DAY);
+            tm.advanceTime();
+            expect(tm.getTimeOfDay()).toBe(TIME_OF_DAY.NIGHT);
+        });
+
         it('should increment round number', () => {
             const tm = new TimeManager();
 

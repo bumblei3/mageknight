@@ -38,6 +38,21 @@ export class TimeManager {
         };
     }
 
+    /**
+     * Advances to the next round (day <-> night). TurnManager calls this
+     * every 6 turns; it previously did not exist, so endTurn threw and
+     * round/time (and everything driven by TIME_CHANGED, e.g. Volkare)
+     * froze at round 1 day for the whole game.
+     */
+    public advanceTime(): { round: number, timeOfDay: TimeOfDay } {
+        return this.endRound();
+    }
+
+    /** Current time of day ('day' | 'night'); TurnManager logs this on round advance. */
+    public getTimeOfDay(): TimeOfDay {
+        return this.timeOfDay;
+    }
+
     public toggleTime(): void {
         this.timeOfDay = this.timeOfDay === TIME_OF_DAY.DAY ? TIME_OF_DAY.NIGHT : TIME_OF_DAY.DAY;
         this.notifyListeners();

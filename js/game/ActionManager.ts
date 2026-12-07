@@ -161,6 +161,7 @@ export class ActionManager {
         this.game.movementMode = true;
         this.calculateReachableHexes();
         this.game.updatePhaseIndicator();
+        eventBus.emit('movement:modeChanged', { active: true });
     }
 
     /**
@@ -172,6 +173,9 @@ export class ActionManager {
             this.game.hexGrid.clearSelection();
         }
         this.game.updatePhaseIndicator();
+        // ActionBarManager subscribes to this; without the emit its movement
+        // buttons stayed stale (e.g. Confirm Move shown during combat).
+        eventBus.emit('movement:modeChanged', { active: false });
     }
 
     /**

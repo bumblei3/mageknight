@@ -110,6 +110,7 @@ const en = {
             combat: 'Combat in progress',
             heal: 'Healing ready — use Heal',
             site: 'Site here — visit/explore',
+            explore: 'Unknown land adjacent — explore (2 MP)',
             hasMp: '{points} MP — click a reachable hex · number = cost',
             playCards: 'Play cards: 🟢 move · 🔴 attack · 🔵 block · right-click = sideways',
             rest: 'Wounds? Rest heals and refreshes your hand',

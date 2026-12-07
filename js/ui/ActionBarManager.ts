@@ -29,6 +29,7 @@ export type CoachAction =
     | 'highlight-cards-move'
     | 'highlight-end-turn'
     | 'highlight-heal'
+    | 'highlight-explore'
     | 'highlight-rest'
     | 'highlight-visit'
     | 'highlight-board'
@@ -205,7 +206,11 @@ export class ActionBarManager {
             shortcut: 'E',
             primary: true,
             onClick: () => this.game.actionManager?.explore?.(),
-            showCondition: () => !this.game.combat && !this.game.movementMode && this.canExplore(),
+            showCondition: () =>
+                !this.game.combat &&
+                !this.game.movementMode &&
+                this.canExplore() &&
+                (this.game.hero?.movementPoints ?? 0) >= 2,
             order: 10
         });
 
@@ -296,8 +301,17 @@ export class ActionBarManager {
     }
 
     canExplore(): boolean {
-        const hex = this.game.hexGrid?.getHex(this.game.hero.position.q, this.game.hero.position.r);
-        return !!hex?.site && !hex.site.conquered;
+        // Map exploration (laying a new tile at the edge of the known map),
+        // NOT site interaction - that is canVisit(). The legacy #explore-btn
+        // implements map exploration but is hidden by design, so this
+        // action-bar button is the mouse user's only path to explore.
+        const pos = this.game.hero?.position;
+        if (!pos) return false;
+        try {
+            return !!this.game.mapManager?.canExplore(pos.q, pos.r);
+        } catch {
+            return false;
+        }
     }
 
     canVisit(): boolean {
@@ -320,7 +334,7 @@ export class ActionBarManager {
      * Single prioritized coach message — the core "what now?" answer.
      */
     getCoachMessage(): CoachMessage {
-        if (this.game.movementMode) {
+        if (this.game.movementMode && !this.game.combat) {
             const mp = this.game.hero?.movementPoints ?? 0;
             const dangerHex = (this.game.reachableHexes || []).find((h: any) => h?.danger);
             if (dangerHex) {
@@ -465,12 +479,21 @@ export class ActionBarManager {
             };
         }
 
-        if (this.canVisit() || this.canExplore()) {
+        if (this.canVisit()) {
             return {
                 icon: '🏛️',
                 text: t('ui.coach.site') || 'Du stehst an einem Ort — besuchen/erkunden',
                 tone: 'info',
                 action: 'highlight-visit'
+            };
+        }
+
+        if (this.canExplore() && (this.game.hero?.movementPoints ?? 0) >= 2) {
+            return {
+                icon: '🔍',
+                text: t('ui.coach.explore') || 'Unbekanntes Gebiet angrenzend — Erkunden (2 MP)',
+                tone: 'info',
+                action: 'highlight-explore'
             };
         }
 
@@ -565,6 +588,9 @@ export class ActionBarManager {
                         document.querySelector('[data-action-id="heal"]') ||
                         this.game.ui?.elements?.healBtn
                 );
+                break;
+            case 'highlight-explore':
+                this.pulseElement(document.querySelector('[data-action-id="explore-site"]'));
                 break;
             case 'highlight-rest':
                 this.pulseElement(

@@ -575,6 +575,12 @@ export class CombatOrchestrator {
         this.updateCombatTotals();
         this.game.updatePhaseIndicator();
 
+        // Combat supersedes movement: clear movement mode before the
+        // COMBAT_STARTED re-render so no stale movement controls remain.
+        if (this.game.movementMode) {
+            this.game.exitMovementMode?.();
+        }
+
         eventBus.emit(GAME_EVENTS.COMBAT_STARTED, { enemies: enemies });
     }
 

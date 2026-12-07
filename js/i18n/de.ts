@@ -110,6 +110,7 @@ const de = {
             combat: 'Kampf läuft',
             heal: 'Heilung bereit — nutze „Heilen“',
             site: 'Ort hier — besuchen/erkunden',
+            explore: 'Unbekanntes Gebiet angrenzend — Erkunden (2 MP)',
             hasMp: '{points} MP — klicke ein erreichbares Hex · Zahl = Kosten',
             playCards: 'Spiele Karten: 🟢 Bewegung · 🔴 Angriff · 🔵 Block · Rechtsklick = seitlich',
             rest: 'Wunden? Rasten heilt und erneuert die Hand',

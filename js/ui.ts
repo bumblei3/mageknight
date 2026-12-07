@@ -524,6 +524,26 @@ export class UI {
         if (i18n && typeof (i18n as any).translateDocument === 'function') {
             (i18n as any).translateDocument();
         }
+        // translateDocument only rewrites static [data-i18n] nodes. Everything
+        // rendered from templates (action-bar buttons/coach/hints, hand cards,
+        // mana dice, hero stats) keeps the old language until an unrelated
+        // re-render — repaint the dynamic surfaces here so both language
+        // entry points (header menu toggle, settings select) take effect
+        // immediately. Log history intentionally stays as written.
+        if (this.game) {
+            this.game.renderHand?.();
+            this.game.renderMana?.();
+            // Action labels are frozen via t() at registration — refreshLabels
+            // re-registers defaults before rendering; fall back to render()
+            // for contexts with a bare action-bar stub.
+            const abm = this.game.actionBarManager;
+            if (abm) {
+                if (typeof abm.refreshLabels === 'function') abm.refreshLabels();
+                else abm.render?.();
+            }
+            this.game.updateStats?.();
+            this.game.updatePhaseIndicator?.();
+        }
     }
 
     public showFloatingText(element: HTMLElement, text: string, color: string = '#fff'): void {

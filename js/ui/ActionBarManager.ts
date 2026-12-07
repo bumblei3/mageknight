@@ -279,6 +279,17 @@ export class ActionBarManager {
         this.registeredActions.set(action.id, action);
     }
 
+    /**
+     * Re-evaluates the default actions after a language change. Labels are
+     * captured through t() at registration time, so a plain render() would
+     * keep repainting the old language; re-registering overwrites the
+     * default ids with fresh labels (custom actions are untouched).
+     */
+    public refreshLabels(): void {
+        this.registerDefaultActions();
+        this.render();
+    }
+
     unregisterAction(id: string): void {
         this.registeredActions.delete(id);
     }

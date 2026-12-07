@@ -98,4 +98,37 @@ describe('combat fame awarded once at combat end', () => {
         expect(hero.gainFame).toHaveBeenCalledTimes(1);
         expect(hero.gainFame).toHaveBeenCalledWith(5);
     });
+
+    it('victory overlay stats come from StatisticsManager.get (not the nonexistent getStat)', async () => {
+        const { game, hero } = makeOrchestratorGame();
+        // Real StatisticsManager API: get(key), no getStat. The old
+        // `getStat?.(...)` call silently yielded 0/0 on the victory screen.
+        const values = { enemiesDefeated: 4, sitesConquered: 3 };
+        game.statisticsManager = {
+            increment: vi.fn(),
+            get: vi.fn((k) => values[k]),
+        };
+        game.scenarioManager = {
+            checkVictory: vi.fn().mockReturnValue({ victory: true, message: 'Gewonnen' }),
+        };
+        game.siteManager.currentSite = {
+            type: 'mine',
+            conquered: false,
+            getName: () => 'Kristallmine',
+        };
+        const orchestrator = new CombatOrchestrator(game);
+        const enemy = createMockEnemy({ fame: 2, name: 'Orc' });
+        game.combat = { enemies: [enemy], enemy, phase: COMBAT_PHASES.ATTACK };
+
+        vi.useFakeTimers();
+        try {
+            orchestrator.onCombatEnd({ victory: true, enemy, fameGained: 2 });
+            await vi.advanceTimersByTimeAsync(1100);
+        } finally {
+            vi.useRealTimers();
+        }
+
+        expect(hero.gainFame).toHaveBeenCalledWith(2);
+        expect(game.ui.showGameOverVictory).toHaveBeenCalledWith('Gewonnen', { totalEnemies: 4, totalSites: 3 });
+    });
 });

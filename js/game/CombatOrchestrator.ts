@@ -113,6 +113,24 @@ export class CombatOrchestrator {
         return best;
     }
 
+    /**
+     * Crash-recovery reset (called by errorBoundary attemptSoftReset via
+     * `game.combatOrchestrator?.reset?.()`): drops the fight without
+     * rewards, returns to 'playing', and hides combat UI so the game is
+     * playable again. Safe to call when no combat is active.
+     */
+    reset(): void {
+        this.resetCombatAccumulators();
+        this.game.combat = null;
+        if (this.game.gameState === 'combat') {
+            this.game.gameState = 'playing';
+        }
+        this.game.ui?.hideCombatPanel?.();
+        this.game.actionBarManager?.render?.();
+        this.game.updateStats?.();
+        this.game.updatePhaseIndicator?.();
+    }
+
     /** Reset the per-fight attack bookkeeping. */
     private resetCombatAccumulators(): void {
         this.combatAttackTotal = 0;
@@ -873,8 +891,8 @@ export class CombatOrchestrator {
                             setTimeout(() => {
                                 this.game.showNotification('🎉 ' + win.message, 'success');
                                 this.game.addLog(win.message, 'success');
-                                const totalEnemies = this.game.statisticsManager?.getStat?.('enemiesDefeated') ?? 0;
-                                const totalSites = this.game.statisticsManager?.getStat?.('sitesConquered') ?? 0;
+                                const totalEnemies = this.game.statisticsManager?.get?.('enemiesDefeated') ?? 0;
+                                const totalSites = this.game.statisticsManager?.get?.('sitesConquered') ?? 0;
                                 this.game.ui?.showGameOverVictory(win.message, { totalEnemies, totalSites });
                             }, 1000);
                         }

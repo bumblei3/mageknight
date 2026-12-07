@@ -551,6 +551,14 @@ export class MageKnightGame {
         this.hero.drawCards();
         logger.info(`Hero created: ${heroConfig.name} (${heroId})`);
 
+        // Session-scoped state must not leak across games in the same page
+        // load: undo/redo checkpoints snapshot the PREVIOUS hero, per-session
+        // stats (victory overlay totals, gamesPlayed) reset in startGame(),
+        // and a combat started via the old session must not survive.
+        this.actionManager?.clearHistory();
+        this.combatOrchestrator?.reset();
+        this.statisticsManager?.startGame?.();
+
         // Create mana source
         this.manaSource = new ManaSource(1);
 

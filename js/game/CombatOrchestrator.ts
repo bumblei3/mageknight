@@ -128,6 +128,20 @@ export class CombatOrchestrator {
     playCardInCombat(index: number, card: Card, useStrong: boolean = false): void {
         if (!this.game.combat || card.isWound()) return;
 
+        // Wrong-phase upright plays used to silently consume the card with
+        // no effect (e.g. an attack card during Block). Reject pure
+        // combat-pool mismatches up front and keep the card in hand;
+        // utility effects (heal/draw/crystal/...) still resolve in combat.
+        if (this.isWastedInPhase(card, useStrong)) {
+            const message =
+                t('combat.wrongPhaseCard', { card: card.name }) ||
+                `${card.name} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand.`;
+            this.game.addLog(message, 'warning');
+            this.game.showToast?.(message, 'warning');
+            this.game.sound?.error?.();
+            return;
+        }
+
         if (this.game.actionManager) {
             this.game.actionManager.saveCheckpoint();
         }
@@ -205,6 +219,112 @@ export class CombatOrchestrator {
         this.game.renderHand();
         this.game.updateStats();
         this.updateCombatTotals();
+    }
+
+    /** Effect the card would apply for the chosen variant, without playing it. */
+    previewEffect(card: Card, useStrong: boolean): any {
+        try {
+            return (
+                (typeof (card as any)?.getEffect === 'function'
+                    ? (card as any).getEffect(useStrong)
+                    : useStrong
+                      ? (card as any)?.strongEffect
+                      : (card as any)?.basicEffect) || {}
+            );
+        } catch {
+            return (card as any)?.basicEffect || {};
+        }
+    }
+
+    /**
+     * True when an upright combat play would consume the card for nothing:
+     * the previewed effect only feeds combat pools the current phase does
+     * not count, and carries no utility effect (heal/draw/crystal/...) that
+     * still resolves in combat. Unknown/empty previews are never wasted.
+     */
+    isWastedInPhase(card: Card, useStrong: boolean): boolean {
+        const phase = this.game.combat?.phase;
+        if (!phase) return false;
+        const effect = this.previewEffect(card, useStrong);
+        const UTILITY_KEYS = [
+            'healing', 'heal', 'draw', 'mana', 'manaToken', 'mana_token', 'crystal',
+            'handLimitBonus', 'hand_limit', 'enhanceNext', 'enhance_next',
+            'summonUnit', 'summon_unit', 'extraTurn', 'extra_turn',
+            'spellEffect', 'spell_effect', 'wish', 'copyCard', 'copy_card'
+        ];
+        if (UTILITY_KEYS.some((k) => effect[k])) return false;
+
+        const applies =
+            (phase === COMBAT_PHASES.BLOCK && (!!effect.block || !!effect.fireAttack)) ||
+            (phase === COMBAT_PHASES.RANGED &&
+                (!!effect.siege || !!effect.ranged || ((card as any)?.type === 'spell' && !!effect.attack))) ||
+            ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) &&
+                (!!effect.attack || !!effect.destroyEnemy));
+        if (applies) return false;
+
+        const POOL_KEYS = ['attack', 'block', 'ranged', 'siege', 'movement', 'move', 'influence'];
+        return POOL_KEYS.some((k) => effect[k]);
+    }
+
+    /**
+     * Sideways play inside combat: +1 block in Block phase, +1 attack in
+     * Attack/Damage phase, +1 ranged in Ranged phase. Other sideways types
+     * (movement/influence) are rejected without consuming the card.
+     */
+    playCardSidewaysInCombat(index: number, effectType: string): any {
+        if (!this.game.combat) return null;
+        const card = this.game.hero?.hand?.[index];
+        if (!card || (typeof card.isWound === 'function' ? card.isWound() : card.isWound)) return null;
+
+        const phase = this.game.combat.phase;
+        const expected =
+            phase === COMBAT_PHASES.BLOCK
+                ? 'block'
+                : phase === COMBAT_PHASES.RANGED ||
+                    phase === COMBAT_PHASES.ATTACK ||
+                    phase === COMBAT_PHASES.DAMAGE
+                  ? 'attack'
+                  : null;
+        if (!expected || effectType !== expected) {
+            const message =
+                t('combat.sidewaysWrongPhase', { expected: expected || '—' }) ||
+                'Seitlich ist in dieser Phase nicht möglich.';
+            this.game.addLog(message, 'warning');
+            this.game.showToast?.(message, 'warning');
+            return null;
+        }
+
+        if (this.game.actionManager) {
+            this.game.actionManager.saveCheckpoint();
+        }
+        const result = this.game.hero.playCardSideways(index, effectType);
+        if (!result) return null;
+
+        if (phase === COMBAT_PHASES.BLOCK) {
+            this.combatBlockTotal += 1;
+            this.activeBlocks.push({ value: 1, element: 'physical' });
+        } else if (phase === COMBAT_PHASES.RANGED) {
+            this.combatRangedTotal += 1;
+            this.combatRangedElements['physical'] = (this.combatRangedElements['physical'] || 0) + 1;
+        } else {
+            this.combatAttackTotal += 1;
+            this.combatAttackElements['physical'] = (this.combatAttackElements['physical'] || 0) + 1;
+        }
+
+        this.game.addLog(
+            t('combat.sidewaysPlayed', { card: result.card.name, effect: effectType }) ||
+                `${result.card.name} seitlich gespielt: +1 ${effectType}`,
+            'combat'
+        );
+        if (this.game.ui) {
+            this.game.ui.addPlayedCard?.(result.card, result.effect);
+            this.game.ui.showPlayArea?.();
+        }
+        eventBus.emit(GAME_EVENTS.CARD_PLAYED, { combat: true, sideways: true });
+        this.game.renderHand();
+        this.game.updateStats();
+        this.updateCombatTotals();
+        return result;
     }
 
     renderUnitsInCombat(): void {

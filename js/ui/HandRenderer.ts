@@ -230,6 +230,14 @@ export class HandRenderer {
                             onCardClick(index, card);
                         },
                         onPlaySideways: (effectType: string) => {
+                            const combatGame: any = this.ui?.game;
+                            if (combatGame?.combat) {
+                                // Sideways in combat (+1 block/attack by phase) is
+                                // handled by the orchestrator; the exploration
+                                // ActionManager path rejects combat outright.
+                                combatGame.combatOrchestrator?.playCardSidewaysInCombat?.(index, effectType);
+                                return;
+                            }
                             if (this.ui && this.ui.game && this.ui.game.sound) {
                                 this.ui.game.sound.cardPlaySideways();
                             }

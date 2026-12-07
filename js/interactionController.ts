@@ -400,10 +400,12 @@ export class InteractionController {
 
     handleCardRightClick(index: number, card: Card): void {
         logger.debug(`handleCardRightClick called for index ${index}, card ${card.name}`);
-        if (card.isWound() || this.game.combat) {
-            logger.debug(`handleCardRightClick early return: isWound=${card.isWound()}, combat=${!!this.game.combat}`);
+        if (card.isWound()) {
+            logger.debug(`handleCardRightClick early return: isWound=${card.isWound()}`);
             return;
         }
+        // In combat, sideways is the +1 block/attack fallback (handled by
+        // CombatOrchestrator.playCardSidewaysInCombat below).
 
         // --- NEW SIDEWAYS MODAL ---
         const modal = document.getElementById('sideways-modal');
@@ -439,8 +441,11 @@ export class InteractionController {
         };
 
         const handleChoice = (type: string) => {
-            // Use ActionManager for Undo support
-            const result = this.game.actionManager.playCardSideways(index, type);
+            // Combat sideways (+1 block/attack by phase) goes through the
+            // CombatOrchestrator; exploration sideways through ActionManager.
+            const result = this.game.combat
+                ? this.game.combatOrchestrator.playCardSidewaysInCombat(index, type)
+                : this.game.actionManager.playCardSideways(index, type);
 
             if (result) {
                 this.game.sound.cardPlaySideways();
@@ -452,7 +457,9 @@ export class InteractionController {
                     this.game.particleSystem.playCardEffect(x, y, result.card.color);
                 }
 
-                this.game.addLog(`${result.card.name} seitlich gespielt: ${this.game.ui.formatEffect(result.effect)}`, 'info');
+                if (!this.game.combat) {
+                    this.game.addLog(`${result.card.name} seitlich gespielt: ${this.game.ui.formatEffect(result.effect)}`, 'info');
+                }
                 this.game.renderHand();
                 this.game.updateStats();
 
@@ -465,8 +472,17 @@ export class InteractionController {
 
         // Bind buttons
         document.querySelectorAll('.sideways-options button').forEach(btn => {
+            const type = (btn as HTMLElement).dataset.type || '';
+            // In combat only the phase-appropriate sideways type is offered.
+            if (this.game.combat) {
+                const phase = String(this.game.combat.phase || '').toLowerCase();
+                const allowed =
+                    phase === 'block' ? 'block' : phase === 'ranged' || phase === 'attack' || phase === 'damage' ? 'attack' : null;
+                (btn as HTMLElement).style.display = type === allowed ? '' : 'none';
+            } else {
+                (btn as HTMLElement).style.display = '';
+            }
             (btn as HTMLElement).onclick = () => {
-                const type = (btn as HTMLElement).dataset.type || ''; // movement, attack, block, influence
                 handleChoice(type);
             };
         });

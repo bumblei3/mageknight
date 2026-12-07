@@ -256,6 +256,9 @@ const en = {
         paralyzeDiscard: '{count} cards discarded to paralyze.',
         cumbersomeUsed: '{enemy} had to give up {amount} attack for being cumbersome.',
         cardPlayed: 'Card played: {card}',
+        wrongPhaseCard: '{card} has no effect in this combat phase — the card stays in hand. Right-click to play it sideways.',
+        sidewaysWrongPhase: 'Sideways in this phase can only be {expected} — the card stays in hand.',
+        sidewaysPlayed: '{card} played sideways: +1 {effect}',
         message: 'Combat against {count} enemies!',
         combatEnded: 'Combat ended',
         uiActions: {

@@ -253,6 +253,9 @@ const de = {
         paralyzeDiscard: '{count} Karten durch Versteinerung abgeworfen.',
         cumbersomeUsed: '{enemy} musste {amount} Angriff für Schwerfälligkeit abgeben.',
         cardPlayed: 'Karte gespielt: {card}',
+        wrongPhaseCard: '{card} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand. Rechtsklick: seitlich spielen.',
+        sidewaysWrongPhase: 'Seitlich ist in dieser Phase nur {expected} möglich — Karte bleibt auf der Hand.',
+        sidewaysPlayed: '{card} seitlich gespielt: +1 {effect}',
         message: 'Kampf gegen {count} Feinde!',
         combatEnded: 'Kampf beendet',
         uiActions: {

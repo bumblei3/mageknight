@@ -33,18 +33,18 @@ test.describe('Mana dice (real UI)', () => {
             g.updateStats();
         });
 
-        // Reroll the source (setup) until a green/gold die button is
-        // actually rendered: recharge/render cycles change the visible set.
+        // Deterministic source (setup): force the first die green and
+        // clear used-dice, instead of relying on random source rolls.
+        await page.evaluate(() => {
+            const g = window.game;
+            if (Array.isArray(g.manaSource.dice) && g.manaSource.dice.length > 0) {
+                g.manaSource.dice[0] = 'green';
+            }
+            g.manaSource.usedDice?.clear?.();
+            if (typeof g.renderMana === 'function') g.renderMana();
+        });
+
         const die = page.locator('button.mana-die.green, button.mana-die.gold').first();
-        for (let tries = 0; tries < 40; tries++) {
-            if ((await die.count()) > 0) break;
-            await page.evaluate(() => {
-                const g = window.game;
-                g.manaSource.recharge();
-                if (typeof g.renderMana === 'function') g.renderMana();
-            });
-            await page.waitForTimeout(120);
-        }
         await expect(die).toBeVisible({ timeout: 5000 });
         await die.focus();
         await expect.poll(async () =>

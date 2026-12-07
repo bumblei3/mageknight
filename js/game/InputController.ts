@@ -239,8 +239,12 @@ export class InputController {
             const target = e.target as HTMLElement;
             if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
 
-            const helpModal = document.getElementById('help-modal');
-            if (helpModal && helpModal.classList.contains('active')) return;
+            // Modal open: global game shortcuts stand down (1-5 card
+            // plays, Space phase/turn actions, E/R/... commands,
+            // Ctrl combos). Returning WITHOUT preventDefault keeps
+            // native activation working - Enter/Space on a focused
+            // button inside the modal must still fire.
+            if (this.hasOpenModal()) return;
 
             // Number keys 1-5 to play cards
             if (e.key >= '1' && e.key <= '5') {
@@ -378,13 +382,28 @@ export class InputController {
         }, { signal });
     }
 
-    isUIBlocked(): boolean {
-        // Check if any modal is active (site modal uses .show, others .active)
+    /** Any modal currently open, however it is shown. */
+    hasOpenModal(): boolean {
+        // Class-based visibility (.modal is display:none until .show/.active)
         const activeModals = document.querySelectorAll('.modal.active, .modal.show, .site-modal.active, .level-up-modal.active');
         if (activeModals.length > 0) return true;
 
         const helpModal = document.getElementById('help-modal');
         if (helpModal && helpModal.classList.contains('active')) return true;
+
+        // Inline-style modals never get .show/.active: the card-play and
+        // sideways modals (InteractionController sets style.display='flex')
+        // and the level-up modal (ModalManager sets 'block'). Without this,
+        // isUIBlocked() missed them and shortcuts/canvas clicks fired
+        // behind the open modal.
+        return Array.from(document.querySelectorAll('.modal')).some((el) => {
+            const display = (el as HTMLElement).style?.display;
+            return !!display && display !== 'none';
+        });
+    }
+
+    isUIBlocked(): boolean {
+        if (this.hasOpenModal()) return true;
 
         if (this.game.gameState !== 'playing' && this.game.gameState !== 'combat') return true;
 

@@ -55,7 +55,15 @@ export class ManaRenderer {
 
         const dice = manaSource.getAvailableDice(isNight);
         dice.forEach((die: DieState, index: number) => {
-            const dieEl = document.createElement('div');
+            // Available dice are real buttons (focusable, Enter/Space
+            // activation) so keyboard users can take mana; used dice stay
+            // inert divs.
+            const isButton = die.available && !!onDieClick;
+            const dieEl = document.createElement(isButton ? 'button' : 'div');
+            if (isButton) {
+                (dieEl as HTMLButtonElement).type = 'button';
+                dieEl.setAttribute('aria-label', this.getManaTooltipInfo(die.color).title);
+            }
             dieEl.className = `mana-die ${die.color}`;
             if (!die.available) {
                 dieEl.classList.add('used');

@@ -57,10 +57,12 @@
     border-color: var(--color-blue-500);
 }
 
-/* Compact sizing */
+/* Compact sizing — card content (art, name, reason, effects) needs ~180px;
+   at 140px the bottom lines were clipped by overflow:hidden. The hand
+   container is 220px tall, so 184px cards still fit the existing dock. */
 .mk-card--compact {
-    --card-width: 100px;
-    --card-height: 140px;
+    --card-width: 112px;
+    --card-height: 184px;
 }
 
 /* Full preview sizing (not used inline, for reference) */
@@ -152,7 +154,8 @@
 }
 
 .mk-card__disabled-reason {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
+    line-height: 1.25;
     color: #fca5a5;
     background: rgba(239, 68, 68, 0.15);
     border-radius: 4px;
@@ -213,9 +216,9 @@
     justify-content: center;
     width: 100%;
     flex: 1;
-    font-size: 2.5rem;
+    font-size: 1.75rem;
     line-height: 1;
-    margin: var(--space-2) 0 var(--space-1);
+    margin: 2px 0 0;
     opacity: 0.9;
 }
 
@@ -412,11 +415,11 @@
 
 @media (max-width: 640px) {
     .mk-card {
-        --card-width: 84px;
-        --card-height: 118px;
+        --card-width: 92px;
+        --card-height: 150px;
     }
 
-    .mk-card__art { font-size: 2rem; }
+    .mk-card__art { font-size: 1.5rem; }
     .mk-card__name { font-size: 0.7rem; }
     .mk-card__type { font-size: 0.55rem; }
     .mk-card__effect { font-size: 0.55rem; padding: 1px var(--space-1); }

@@ -151,13 +151,33 @@
 /* Combat panel: keep the enemy list scrollable while pinning the execute
    button to the bottom so it is never clipped by `.panel { overflow: hidden }`
    or hidden behind the fixed bottom hand/action dock. */
-.combat-panel {
+.hud-sidebar > .panel {
+    /* Panels keep their natural height; the sidebar scrolls instead of
+       squeezing them. (Flex shrink used to crush the Mana panel to a 26px
+       strip - dice invisible - whenever the tall combat panel appeared.) */
+    flex: 0 0 auto;
+}
+.hud-sidebar > .combat-panel {
     display: flex;
     flex-direction: column;
-    max-height: 100%;
-    /* Allow the execute button to stick to the sidebar's scroll viewport
-       instead of being clipped by the default panel overflow. */
-    overflow: visible;
+    /* The combat panel may shrink (its info area scrolls internally), but
+       never below title + execute button height. */
+    flex: 1 1 auto;
+    min-height: 112px;
+    overflow: hidden;
+}
+/* The log panel absorbs the remaining shrink: its entry list scrolls
+   internally instead of the whole sidebar squeezing the combat panel. */
+.hud-sidebar > .log-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+.hud-sidebar > .log-panel .game-log {
+    flex: 1 1 auto;
+    min-height: 0;
 }
 .combat-panel #combat-info,
 .combat-panel #combat-units {
@@ -166,8 +186,6 @@
     min-height: 0;
 }
 .combat-panel #execute-attack-btn {
-    position: sticky;
-    bottom: 0;
     margin-top: auto;
     flex: 0 0 auto;
     z-index: 2;
@@ -797,15 +815,22 @@
     transform: rotate(180deg);
 }
 
-/* Toast System */
+/* Toast System — anchored under the top bar, centered. Previously bottom-
+   right, directly over the hand cards for their full lifetime, where they
+   hid the recommended card and ate its clicks. Toasts are informational
+   only (auto-expire, no actions), so they never intercept pointer events. */
 .toast-container {
     position: fixed;
-    bottom: 2rem;
-    right: 2rem;
+    top: calc(64px + var(--space-2));
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    align-items: center;
+    gap: var(--space-2);
     z-index: 9999;
+    pointer-events: none;
+    max-width: min(540px, 92vw);
 }
 
 /* Removed redundant redundant .hud-sidebar definition */
@@ -821,14 +846,15 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    min-width: 250px;
-    transform: translateX(120%);
-    animation: slide-in-toast 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    max-width: 100%;
+    pointer-events: none;
+    transform: translateY(-8px);
+    animation: slide-in-toast 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 @keyframes slide-in-toast {
     to {
-        transform: translateX(0);
+        transform: translateY(0);
     }
 }
 

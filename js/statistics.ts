@@ -41,6 +41,7 @@ export interface GameStats {
     // Exploration Stats
     tilesExplored: number;
     sitesVisited: number;
+    sitesConquered: number;
     hexesMoved: number;
     totalMovement: number;
 
@@ -127,6 +128,7 @@ export class StatisticsManager {
             // Exploration Stats
             tilesExplored: 0,
             sitesVisited: 0,
+            sitesConquered: 0,
             hexesMoved: 0,
             totalMovement: 0,
 

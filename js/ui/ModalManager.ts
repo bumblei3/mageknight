@@ -352,6 +352,16 @@ export class ModalManager {
     }
 
     /**
+     * Hides a still-open level-up modal without confirming (session change:
+     * the pending reward belongs to the previous hero/session).
+     */
+    public hideLevelUpModal(): void {
+        if (this.elements.levelUpModal) {
+            this.elements.levelUpModal.style.display = 'none';
+        }
+    }
+
+    /**
      * Show world event modal
      * @param {any} eventData - Data for the event
      */
@@ -419,7 +429,7 @@ export class ModalManager {
             const h = this.ui.game.hero;
             const stats = [
                 `Stufe: ${h?.level ?? '?'}`,
-                `HP: ${h?.currentHealth ?? h?.maxHealth ?? '?'} / ${h?.maxHealth ?? '?'}`,
+                `Ruhm: ${h?.fame ?? '?'} · Wunden: ${h?.wounds?.length ?? '?'}`,
                 `Rüstung: ${h?.armor ?? '?'}`,
             ].filter(Boolean).join(' · ');
             statsEl.textContent = stats;
@@ -445,7 +455,7 @@ export class ModalManager {
             const h = this.ui.game.hero;
             const parts = [
                 `Stufe: ${h?.level ?? '?'}`,
-                `HP: ${h?.currentHealth ?? h?.maxHealth ?? '?'} / ${h?.maxHealth ?? '?'}`,
+                `Ruhm: ${h?.fame ?? '?'} · Wunden: ${h?.wounds?.length ?? '?'}`,
                 `Rüstung: ${h?.armor ?? '?'}`,
             ];
             if (stats.totalEnemies !== undefined) parts.push(`Feinde besiegt: ${stats.totalEnemies}`);

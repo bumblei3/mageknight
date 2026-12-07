@@ -90,6 +90,13 @@ describe('StatisticsManager', () => {
         expect(stats.get('dragonsDefeated')).toBe(1);
     });
 
+    it('tracks conquered sites (key must exist or increment silently no-ops)', () => {
+        expect(stats.get('sitesConquered')).toBe(0);
+        stats.increment('sitesConquered');
+        stats.increment('sitesConquered');
+        expect(stats.get('sitesConquered')).toBe(2);
+    });
+
     it('tracks combat win with and without perfect flag', () => {
         stats.trackCombat(true, 0); // perfect
         stats.trackCombat(true, 3); // win, not perfect

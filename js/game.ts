@@ -558,6 +558,10 @@ export class MageKnightGame {
         this.actionManager?.clearHistory();
         this.combatOrchestrator?.reset();
         this.statisticsManager?.startGame?.();
+        // A level-up modal left open by the previous session (e.g. shown
+        // beneath the victory overlay on the winning kill) must not hang
+        // over the new game — its pending reward is moot for the fresh hero.
+        this.ui?.modals?.hideLevelUpModal?.();
 
         // Create mana source
         this.manaSource = new ManaSource(1);

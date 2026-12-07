@@ -124,9 +124,12 @@ test.describe('Level-up from combat (real UI)', () => {
             gameState: window.game.gameState,
         }));
         expect(after.level).toBe(before.level + 1);
-        // 9 (setup) + 2 (enemy fame, awarded once) + 1 (First Blood achievement).
-        // Before the fix the phase + combat-end double award produced 14.
-        expect(after.fame).toBe(12);
+        // 9 (setup) + 2 (enemy fame, awarded once) + 1 (First Blood) + 3
+        // (Perfect Combat). COMBAT_ENDED now emits before the achievement
+        // check, so all stats reflect this combat (enemiesDefeated used to
+        // be direct-incremented for timeliness while combatsWon/
+        // perfectCombats lagged one combat behind).
+        expect(after.fame).toBe(15);
         expect(after.skills).toBe(before.skills + 1);
         expect(after.totalCards).toBe(before.totalCards + 1);
         expect(after.gameState).toBe('playing');

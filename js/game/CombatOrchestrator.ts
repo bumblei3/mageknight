@@ -834,9 +834,9 @@ export class CombatOrchestrator {
             this.game.addLog(t('combat.victoryOver', { enemy: enemy.name }), 'success');
             this.game.entityManager.removeEnemy(enemy);
 
-            if (this.game.statisticsManager) {
-                this.game.statisticsManager.increment('enemiesDefeated');
-            }
+            // enemiesDefeated is tracked solely from the COMBAT_ENDED event
+            // below (StatisticsManager.trackEnemyDefeated, incl. dragon
+            // subtype) — a direct increment here double-counted every kill.
 
             if (fameGained > 0) {
                 this.game.addLog(t('combat.fameReward', { amount: fameGained }), 'info');
@@ -916,11 +916,16 @@ export class CombatOrchestrator {
         this.game.updateStats();
         this.game.updatePhaseIndicator();
         this.game.render();
+        // Emit BEFORE the achievement check: StatisticsManager counts the
+        // kill/combat from this event, and checkAndShowAchievements reads
+        // those stats below (previously onCombatEnd incremented
+        // enemiesDefeated directly to make the stat current in time —
+        // which double-counted against the event listener).
+        eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: result.victory, enemy: enemy });
+
         if (this.game.checkAndShowAchievements) {
             this.game.checkAndShowAchievements();
         }
-
-        eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: result.victory, enemy: enemy });
 
         this.combatSite = null;
         this.combatSiteKnown = false;

@@ -13,6 +13,8 @@ import { CombatOrchestrator } from '../../js/game/CombatOrchestrator.js';
 import { COMBAT_PHASES } from '../../js/constants.js';
 import { createMockEnemy } from '../test-helpers.js';
 import { setLanguage } from '../../js/i18n/index.js';
+import { StatisticsManager } from '../../js/statistics.js';
+import { eventBus } from '../../js/eventBus.js';
 
 function makeAttackCtx(enemies) {
     return {
@@ -130,5 +132,29 @@ describe('combat fame awarded once at combat end', () => {
 
         expect(hero.gainFame).toHaveBeenCalledWith(2);
         expect(game.ui.showGameOverVictory).toHaveBeenCalledWith('Gewonnen', { totalEnemies: 4, totalSites: 3 });
+    });
+
+    it('counts a defeated enemy exactly once (event tracking is the single authority)', () => {
+        // StatisticsManager increments enemiesDefeated from COMBAT_ENDED;
+        // onCombatEnd used to increment directly as well -> +2 per kill.
+        eventBus.clear();
+        localStorage.removeItem('mageKnight_statistics');
+        const { game } = makeOrchestratorGame();
+        const statisticsManager = new StatisticsManager();
+        game.statisticsManager = statisticsManager;
+        game.siteManager.currentSite = {
+            type: 'mine',
+            conquered: false,
+            getName: () => 'Kristallmine',
+        };
+        game.scenarioManager = { checkVictory: vi.fn().mockReturnValue(false) };
+        const orchestrator = new CombatOrchestrator(game);
+        const enemy = createMockEnemy({ fame: 2, name: 'Orc' });
+        game.combat = { enemies: [enemy], enemy, phase: COMBAT_PHASES.ATTACK };
+
+        orchestrator.onCombatEnd({ victory: true, enemy, fameGained: 2 });
+
+        expect(statisticsManager.get('enemiesDefeated')).toBe(1);
+        expect(statisticsManager.get('sitesConquered')).toBe(1);
     });
 });

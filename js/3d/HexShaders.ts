@@ -121,17 +121,9 @@ export const TERRAIN_SHADER_DEFAULTS: Record<string, TerrainShaderParams> = {
 // ============================================
 
 export const HEX_VERTEX_SHADER = `
-    #define TERRAIN_SCALE 1.0
-    #define PARALLAX_SAMPLES 16
-
     uniform float uTime;
     uniform float uParallaxScale;
     uniform vec3 uCameraPos;
-    uniform mat3 uNormalMatrix;
-
-    attribute vec3 aPosition;
-    attribute vec3 aNormal;
-    attribute vec2 aUv;
 
     varying vec3 vWorldPos;
     varying vec3 vNormal;
@@ -140,56 +132,34 @@ export const HEX_VERTEX_SHADER = `
     varying vec3 vTangent;
     varying vec3 vBitangent;
 
-    // Procedural normal from height map (in vertex shader for parallax)
-    vec3 computeNormal(vec2 uv, float scale) {
-        float h0 = texture2D(uHeightMap, uv).r;
-        float h1 = texture2D(uHeightMap, uv + vec2(scale, 0.0)).r;
-        float h2 = texture2D(uHeightMap, uv + vec2(0.0, scale)).r;
-        vec3 normal = normalize(vec3(h0 - h1, h0 - h2, scale * 2.0));
-        return normal;
-    }
-
-    // Parallax Occlusion Mapping
-    vec2 parallaxOffset(vec2 uv, vec3 viewDir) {
-        float height = texture2D(uHeightMap, uv).r;
-        vec2 p = viewDir.xy * (height * uParallaxScale);
-        vec2 newUv = uv - p;
-
-        // Ray marching for occlusion
-        float maxHeight = height;
-        for (int i = 0; i < PARALLAX_SAMPLES; i++) {
-            float currentHeight = texture2D(uHeightMap, newUv).r;
-            if (currentHeight > maxHeight) {
-                maxHeight = currentHeight;
-                break;
-            }
-            newUv -= p / float(PARALLAX_SAMPLES);
-        }
-        return newUv;
-    }
-
     void main() {
-        vUv = aUv;
-        vNormal = normalize(uNormalMatrix * aNormal);
+        vUv = uv;
+        // World-space normal (modelMatrix has no non-uniform scale on
+        // hex groups). The previous normalMatrix version produced
+        // VIEW-space normals that were then lit as if they were world
+        // normals, so most faces shaded black.
+        vNormal = normalize(mat3(modelMatrix) * normal);
 
         // World position
-        vec4 worldPosition = modelMatrix * vec4(aPosition, 1.0);
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
         vWorldPos = worldPosition.xyz;
 
-        // View direction for parallax/specular
+        // View direction (uCameraPos is kept current by HexShaderManager)
         vViewDir = normalize(uCameraPos - vWorldPos);
 
-        // Tangent space for normal mapping
-        vec3 tangent = normalize(uNormalMatrix * vec3(1.0, 0.0, 0.0));
+        // Tangent space for normal mapping. NOTE: this shader is a
+        // THREE.ShaderMaterial (not raw), so the built-in attributes
+        // (position/normal/uv) and uniforms (modelMatrix, viewMatrix,
+        // projectionMatrix) are prepended by three.js.
+        // The previous version declared custom aPosition/aNormal/aUv
+        // attributes (never bound to geometry -> all zero) and sampled
+        // uHeightMap in the vertex shader without declaring it, so the
+        // program never compiled. Parallax/normal detail is recomputed
+        // in the fragment shader, which declares all its samplers.
+        vec3 tangent = normalize(mat3(modelMatrix) * vec3(1.0, 0.0, 0.0));
         vec3 bitangent = cross(vNormal, tangent);
         vTangent = tangent;
         vBitangent = bitangent;
-
-        // Apply parallax offset to UV
-        vec2 parallaxUv = parallaxOffset(vUv, vViewDir);
-
-        // Pass parallax UV to fragment shader via varying
-        // (We'll recompute in fragment for precision)
 
         gl_Position = projectionMatrix * viewMatrix * worldPosition;
     }
@@ -214,6 +184,8 @@ export const HEX_FRAGMENT_SHADER = `
     uniform bool uIsNight;
     uniform float uEmissiveIntensity;
     uniform vec3 uEmissiveColor;
+    uniform vec3 uBaseColor;
+    uniform float uRoughness;
 
     uniform sampler2D uHeightMap;
     uniform sampler2D uNormalMap;
@@ -359,11 +331,11 @@ export const HEX_FRAGMENT_SHADER = `
         }
 
         // Material properties from terrain
-        float roughness = 0.9; // Will be overridden by uniform
+        float roughness = uRoughness;
         float metalness = 0.0;
 
         // Base color (procedural variation)
-        vec3 baseColor = vec3(0.5); // Will be overridden by uniform
+        vec3 baseColor = uBaseColor;
 
         // Specular
         vec3 F0 = mix(vec3(0.04), baseColor, metalness);
@@ -455,6 +427,8 @@ export function createHexShaderMaterial(terrainType: string, customParams?: Part
             uNormalMap: { value: normalTexture },
             uRoughnessMap: { value: roughnessTexture },
             uTerrainNoise: { value: noiseTexture },
+            uBaseColor: { value: params.baseColor },
+            uRoughness: { value: params.roughness },
         },
         defines: {
             USE_FOG: true,
@@ -555,7 +529,11 @@ function createProceduralNormalTexture(width: number, height: number, terrainTyp
             const hD = heightData[((((y - 1 + height) % height) * width + x) * 4)] / 255.0;
             const hU = heightData[((((y + 1) % height) * width + x) * 4)] / 255.0;
 
-            const normal = new THREE.Vector3(hL - hR, hD - hU, scale * 2.0).normalize();
+            // Z strength 0.5 (not scale*2 ~ 0.008): with a near-zero Z the
+            // encoded normal lies almost in the XY plane, and the hex
+            // fragment shader then lights terrain from a sideways normal
+            // (black hexes). 0.5 keeps gentle detail around +Z.
+            const normal = new THREE.Vector3(hL - hR, hD - hU, 0.5).normalize();
             data[i] = Math.floor((normal.x * 0.5 + 0.5) * 255);
             data[i + 1] = Math.floor((normal.y * 0.5 + 0.5) * 255);
             data[i + 2] = Math.floor((normal.z * 0.5 + 0.5) * 255);
@@ -608,9 +586,12 @@ export class HexShaderManager {
     private camera: THREE.Camera | null = null;
     private isNight: boolean = false;
     private sunDirection: THREE.Vector3 = new THREE.Vector3(1, 2, 1).normalize();
-    private sunColor: THREE.Vector3 = new THREE.Vector3(1.0, 0.95, 0.8);
+    // Colors (not Vector3): material uniforms uSunColor/uAmbientColor are
+    // THREE.Color; copying a Vector3 into a Color reads .r/.g/.b ===
+    // undefined and poisons every hex with NaN (black terrain).
+    private sunColor: THREE.Color = new THREE.Color(1.0, 0.95, 0.8);
     private sunIntensity: number = 1.0;
-    private ambientColor: THREE.Vector3 = new THREE.Vector3(0.5, 0.5, 0.5);
+    private ambientColor: THREE.Color = new THREE.Color(0.5, 0.5, 0.5);
     private ambientIntensity: number = 0.3;
 
     setCamera(camera: THREE.Camera): void {
@@ -620,15 +601,15 @@ export class HexShaderManager {
     setTimeOfDay(isNight: boolean): void {
         this.isNight = isNight;
         if (isNight) {
-            this.sunColor.set(0.6, 0.7, 0.9);
+            this.sunColor.setRGB(0.6, 0.7, 0.9);
             this.sunIntensity = 0.4;
-            this.ambientColor.set(0.1, 0.15, 0.2);
+            this.ambientColor.setRGB(0.1, 0.15, 0.2);
             this.ambientIntensity = 0.2;
             this.sunDirection.set(-0.5, 0.8, -0.3).normalize();
         } else {
-            this.sunColor.set(1.0, 0.95, 0.8);
+            this.sunColor.setRGB(1.0, 0.95, 0.8);
             this.sunIntensity = 1.0;
-            this.ambientColor.set(0.5, 0.5, 0.5);
+            this.ambientColor.setRGB(0.5, 0.5, 0.5);
             this.ambientIntensity = 0.4;
             this.sunDirection.set(0.5, 1.0, 0.5).normalize();
         }

@@ -618,9 +618,18 @@ export class VolumetricLighting {
                 uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
             },
             vertexShader: `
+                uniform vec3 uLightPosition;
                 varying vec2 vUv;
+                varying vec2 vLightUV;
                 void main() {
                     vUv = uv;
+                    // Project the light into screen space here: the
+                    // fragment prefix does not declare projectionMatrix/
+                    // viewMatrix, so doing this in the fragment shader
+                    // (as before) failed to compile.
+                    vec4 lightScreen = projectionMatrix * viewMatrix * vec4(uLightPosition, 1.0);
+                    lightScreen.xyz /= lightScreen.w;
+                    vLightUV = lightScreen.xy * 0.5 + 0.5;
                     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                 }
             `,
@@ -638,6 +647,7 @@ export class VolumetricLighting {
                 uniform vec2 uResolution;
                 
                 varying vec2 vUv;
+                varying vec2 vLightUV;
                 
                 float linearizeDepth(float depth) {
                     return (2.0 * uCameraNear) / (uCameraFar + uCameraNear - depth * (uCameraFar - uCameraNear));
@@ -648,14 +658,9 @@ export class VolumetricLighting {
                 }
                 
                 void main() {
-                    vec4 screenPos = vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
-                    
-                    // Convert light position to screen space
-                    vec4 lightScreen = projectionMatrix * viewMatrix * vec4(uLightPosition, 1.0);
-                    lightScreen.xyz /= lightScreen.w;
-                    lightScreen.xy = lightScreen.xy * 0.5 + 0.5;
-                    
-                    vec2 lightUV = lightScreen.xy;
+                    // Light screen-space UV comes from the vertex shader
+                    // (projectionMatrix/viewMatrix are not available here).
+                    vec2 lightUV = vLightUV;
                     vec2 delta = (vUv - lightUV) / float(uSampleCount);
                     
                     float depth = getDepth(vUv);

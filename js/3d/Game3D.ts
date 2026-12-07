@@ -45,6 +45,9 @@ export class Game3D {
     // Animation state tracking
     private heroSpriteId: string = 'hero-sprite';
     private enemySpriteIds: Map<string, string> = new Map();
+    private heroToken: THREE.Group | null = null;
+    private enemyTokens: Map<string, THREE.Group> = new Map();
+    private cameraFramed: boolean = false;
     private heroState: 'idle' | 'move' | 'attack' | 'cast' | 'hurt' | 'death' | 'spawn' = 'idle';
     private heroAnimTimeout: NodeJS.Timeout | null = null;
 
@@ -363,6 +366,7 @@ export class Game3D {
         this.updateLighting();
         this.renderHero();
         this.renderVolkare();
+        this.renderEnemies();
         this.centerCameraOnHero();
     }
 
@@ -710,6 +714,17 @@ export class Game3D {
             // Play appropriate animation based on state
             this.updateHeroAnimation();
         }
+
+        // Procedural fallback model: the sprite atlases (assets/sprites/*.png)
+        // are not shipped, so createInstance() always fails and the 3D hero
+        // was invisible. Show a primitive knight token whenever no sprite
+        // instance exists; hide it automatically if an atlas ever loads.
+        if (!this.heroToken) {
+            this.heroToken = this.createHeroTokenMesh();
+            this.scene!.add(this.heroToken);
+        }
+        this.heroToken.position.set(worldX, 0.1, worldZ);
+        this.heroToken.visible = !this.spriteAnimation.getInstance(this.heroSpriteId);
     }
 
     private updateHeroAnimation(): void {
@@ -777,6 +792,9 @@ export class Game3D {
         if (existing) this.scene.remove(existing);
 
         const pos = this.game.volkare.position;
+        // Don't float the token in the void before its hex is explored:
+        // Volkare starts off-grid relative to the revealed map.
+        if (!this.game.hexGrid.getHex?.(pos.q, pos.r)) return;
         const grid = this.game.hexGrid;
         const pixel = grid.axialToPixelOffset(pos.q, pos.r);
         const scale = 0.02;
@@ -815,6 +833,142 @@ export class Game3D {
 
         // Add Floating Label if needed, or simply unique look
         this.scene.add(group);
+    }
+
+    private tokenPart(parent: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        parent.add(mesh);
+        return mesh;
+    }
+
+    /** Procedural hero miniature (fallback while sprite atlases are unavailable). */
+    createHeroTokenMesh(): THREE.Group {
+        const group = new THREE.Group();
+        group.name = 'hero-token';
+
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0x8a6d1f, roughness: 0.45, metalness: 0.55 });
+        const blueMat = new THREE.MeshStandardMaterial({ color: 0x2456a6, roughness: 0.65 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d4, roughness: 0.35, metalness: 0.75 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8c39e, roughness: 0.7 });
+        const plumeMat = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 });
+
+        // Plinth
+        this.tokenPart(group, new THREE.CylinderGeometry(0.30, 0.37, 0.10, 6), goldMat, 0, 0.05, 0);
+        // Body (tunic) + chest plate facing the default camera (+Z)
+        this.tokenPart(group, new THREE.CylinderGeometry(0.16, 0.25, 0.55, 8), blueMat, 0, 0.37, 0);
+        this.tokenPart(group, new THREE.BoxGeometry(0.36, 0.30, 0.10), steelMat, 0, 0.46, 0.17);
+        // Head + helm + plume
+        this.tokenPart(group, new THREE.SphereGeometry(0.16, 12, 10), skinMat, 0, 0.78, 0);
+        this.tokenPart(group, new THREE.ConeGeometry(0.20, 0.24, 8), steelMat, 0, 0.96, 0);
+        const plume = this.tokenPart(group, new THREE.ConeGeometry(0.07, 0.30, 6), plumeMat, 0, 1.12, -0.05);
+        plume.rotation.x = -0.45;
+        // Sword arm side (+X): blade + guard
+        const blade = this.tokenPart(group, new THREE.BoxGeometry(0.05, 0.52, 0.02), steelMat, 0.30, 0.48, 0.05);
+        blade.rotation.z = -0.25;
+        this.tokenPart(group, new THREE.BoxGeometry(0.18, 0.04, 0.05), goldMat, 0.25, 0.27, 0.05);
+        // Shield on the other arm (-X)
+        this.tokenPart(group, new THREE.BoxGeometry(0.06, 0.34, 0.26), goldMat, -0.27, 0.42, 0.08);
+
+        group.scale.setScalar(0.75);
+        return group;
+    }
+
+    /** Procedural enemy miniature; silhouette differs per enemy kind. */
+    createEnemyTokenMesh(enemy: any): THREE.Group {
+        const group = new THREE.Group();
+        const kindText = `${enemy?.type || ''} ${enemy?.name || ''} ${enemy?.kind || ''} ${enemy?.category || ''}`.toLowerCase();
+        const isDragon = kindText.includes('dragon');
+        const isPhantom = kindText.includes('phantom') || kindText.includes('ghost') || kindText.includes('specter');
+        const isGuardian = kindText.includes('guardian') || kindText.includes('golem');
+
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x4a1710, roughness: 0.8 });
+        this.tokenPart(group, new THREE.CylinderGeometry(0.30, 0.38, 0.10, 6), baseMat, 0, 0.05, 0);
+
+        if (isPhantom) {
+            const ghostMat = new THREE.MeshStandardMaterial({ color: 0x8e6cc8, roughness: 0.9, transparent: true, opacity: 0.78, emissive: 0x2a1454 });
+            this.tokenPart(group, new THREE.ConeGeometry(0.26, 0.62, 8), ghostMat, 0, 0.41, 0);
+            this.tokenPart(group, new THREE.SphereGeometry(0.20, 12, 10), ghostMat, 0, 0.78, 0);
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff3355, emissiveIntensity: 1.4 });
+            this.tokenPart(group, new THREE.SphereGeometry(0.035, 8, 8), eyeMat, -0.08, 0.80, 0.17);
+            this.tokenPart(group, new THREE.SphereGeometry(0.035, 8, 8), eyeMat, 0.08, 0.80, 0.17);
+        } else if (isDragon) {
+            const scaleMat = new THREE.MeshStandardMaterial({ color: 0x5b2a86, roughness: 0.55 });
+            const bellyMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.6 });
+            const wingMat = new THREE.MeshStandardMaterial({ color: 0x7b3fb0, roughness: 0.7, side: THREE.DoubleSide });
+            this.tokenPart(group, new THREE.CylinderGeometry(0.17, 0.28, 0.55, 8), scaleMat, 0, 0.37, 0);
+            this.tokenPart(group, new THREE.BoxGeometry(0.24, 0.34, 0.08), bellyMat, 0, 0.40, 0.18);
+            this.tokenPart(group, new THREE.SphereGeometry(0.17, 12, 10), scaleMat, 0, 0.76, 0.04);
+            const hornGeo = new THREE.ConeGeometry(0.05, 0.20, 6);
+            const hornL = this.tokenPart(group, hornGeo, bellyMat, -0.12, 0.94, 0); hornL.rotation.z = 0.5;
+            const hornR = this.tokenPart(group, hornGeo, bellyMat, 0.12, 0.94, 0); hornR.rotation.z = -0.5;
+            const wingGeo = new THREE.ConeGeometry(0.16, 0.62, 4);
+            const wingL = this.tokenPart(group, wingGeo, wingMat, -0.38, 0.62, -0.08); wingL.rotation.z = 1.15; wingL.scale.z = 0.25;
+            const wingR = this.tokenPart(group, wingGeo, wingMat, 0.38, 0.62, -0.08); wingR.rotation.z = -1.15; wingR.scale.z = 0.25;
+            const tail = this.tokenPart(group, new THREE.ConeGeometry(0.09, 0.45, 6), scaleMat, 0, 0.22, -0.30);
+            tail.rotation.x = Math.PI / 2.4;
+        } else if (isGuardian) {
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7d7d84, roughness: 0.95 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0x3f8f7a, roughness: 0.5, emissive: 0x0d3d33 });
+            this.tokenPart(group, new THREE.BoxGeometry(0.42, 0.55, 0.32), stoneMat, 0, 0.37, 0);
+            this.tokenPart(group, new THREE.BoxGeometry(0.30, 0.28, 0.30), stoneMat, 0, 0.78, 0);
+            this.tokenPart(group, new THREE.BoxGeometry(0.14, 0.42, 0.14), stoneMat, -0.30, 0.42, 0);
+            this.tokenPart(group, new THREE.BoxGeometry(0.14, 0.42, 0.14), stoneMat, 0.30, 0.42, 0);
+            this.tokenPart(group, new THREE.BoxGeometry(0.20, 0.06, 0.06), trimMat, 0, 0.82, 0.16);
+        } else {
+            // Orc / brute (default): bulky body, horned head, shoulder spikes
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x7a3b26, roughness: 0.75 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x2e1c14, roughness: 0.85 });
+            const hornMat = new THREE.MeshStandardMaterial({ color: 0xd8cdb4, roughness: 0.6 });
+            this.tokenPart(group, new THREE.CylinderGeometry(0.20, 0.30, 0.52, 8), bodyMat, 0, 0.36, 0);
+            this.tokenPart(group, new THREE.SphereGeometry(0.17, 12, 10), bodyMat, 0, 0.74, 0);
+            const hornGeo = new THREE.ConeGeometry(0.05, 0.22, 6);
+            const hornL = this.tokenPart(group, hornGeo, hornMat, -0.15, 0.90, 0); hornL.rotation.z = 0.65;
+            const hornR = this.tokenPart(group, hornGeo, hornMat, 0.15, 0.90, 0); hornR.rotation.z = -0.65;
+            this.tokenPart(group, new THREE.SphereGeometry(0.11, 10, 8), darkMat, -0.26, 0.58, 0);
+            this.tokenPart(group, new THREE.SphereGeometry(0.11, 10, 8), darkMat, 0.26, 0.58, 0);
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffaa00, emissiveIntensity: 1.2 });
+            this.tokenPart(group, new THREE.SphereGeometry(0.032, 8, 8), eyeMat, -0.07, 0.76, 0.15);
+            this.tokenPart(group, new THREE.SphereGeometry(0.032, 8, 8), eyeMat, 0.07, 0.76, 0.15);
+        }
+
+        group.scale.setScalar(0.8);
+        return group;
+    }
+
+    /**
+     * Sync enemy miniatures with game.enemies. Enemies were previously
+     * never rendered in 3D at all (sprite instances were registered for
+     * the hero only), so this creates/updates/removes tokens per render.
+     */
+    renderEnemies(): void {
+        if (!this.scene || !this.game.hexGrid) return;
+        const grid = this.game.hexGrid;
+        const scale = 0.02;
+        const seen = new Set<string>();
+
+        (this.game.enemies || []).forEach((enemy: any, index: number) => {
+            if (!enemy?.position || (typeof enemy.isDefeated === 'function' && enemy.isDefeated())) return;
+            const id = String(enemy.id ?? enemy.name ?? index);
+            seen.add(id);
+            let token = this.enemyTokens.get(id);
+            if (!token) {
+                token = this.createEnemyTokenMesh(enemy);
+                token.name = `enemy-token-${id}`;
+                this.enemyTokens.set(id, token);
+                this.scene!.add(token);
+            }
+            const pixel = grid.axialToPixelOffset(enemy.position.q, enemy.position.r);
+            token.position.set(pixel.x * scale, 0.1, pixel.y * scale);
+        });
+
+        for (const [id, token] of [...this.enemyTokens]) {
+            if (!seen.has(id)) {
+                this.scene.remove(token);
+                this.enemyTokens.delete(id);
+            }
+        }
     }
 
     updateLighting(): void {
@@ -862,7 +1016,14 @@ export class Game3D {
         const targetZ = pixel.y * scale;
 
         this.controls.target.set(targetX, 0, targetZ);
-        // Don't jump camera position, just target
+        // Frame the camera once, close to the hero. Previously the camera
+        // stayed at its init position (0,10,10) which is ~14 units away,
+        // so the starting hexes rendered as a tiny cluster in a void.
+        if (!this.cameraFramed && this.camera) {
+            this.camera.position.set(targetX, 4.2, targetZ + 4.2);
+            this.cameraFramed = true;
+        }
+        // Don't jump camera position on later calls, just target
         this.controls.update();
     }
 

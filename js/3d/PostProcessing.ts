@@ -101,26 +101,27 @@ const ColorGradingShader = {
 
             float blue = color.b * (LUT_SIZE - 1.0);
             int slice1 = int(blue);
-            int slice2 = min(slice1 + 1, int(LUT_SIZE - 1));
+            int slice2 = min(slice1 + 1, int(LUT_SIZE - 1.0));
             float sliceFrac = fract(blue);
 
             vec2 slice1UV = vec2(
                 (color.r * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE,
-                (slice1 + color.g * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE
+                (float(slice1) + color.g * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE
             );
             vec2 slice2UV = vec2(
                 (color.r * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE,
-                (slice2 + color.g * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE
+                (float(slice2) + color.g * (LUT_SIZE - 1.0) + 0.5) / LUT_SIZE
             );
 
-            // Alternative layout for 2D LUT (strip of squares)
+            // Alternative layout for 2D LUT (strip of squares). mod() not
+            // %: GLSL ES 1.0 has no float modulo operator.
             vec2 lutUV1 = vec2(
-                (slice1 % 8.0 + color.r * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0,
-                (floor(slice1 / 8.0) + color.g * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0
+                (mod(float(slice1), 8.0) + color.r * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0,
+                (floor(float(slice1) / 8.0) + color.g * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0
             );
             vec2 lutUV2 = vec2(
-                (slice2 % 8.0 + color.r * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0,
-                (floor(slice2 / 8.0) + color.g * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0
+                (mod(float(slice2), 8.0) + color.r * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0,
+                (floor(float(slice2) / 8.0) + color.g * (LUT_SIZE - 1.0) + 0.5) / 8.0 / LUT_SIZE * 8.0
             );
 
             vec3 c1 = texture2D(lut, lutUV1).rgb;
@@ -604,9 +605,9 @@ export class PostProcessingManager {
     }
 }
 
-// Singleton instance
-export const postProcessingManager = new PostProcessingManager(
-    null as any, // Will be initialized properly in Game3D
-    null as any,
-    null as any
-);
+// NOTE: no module-level singleton here. A previous eager
+// `new PostProcessingManager(null, null, null)` ran at import time and
+// threw inside EffectComposer (renderer.getPixelRatio on null), which
+// killed the whole lazy Game3D import - the 3D view could never be
+// enabled. Consumers construct their own manager with a real renderer
+// (Game3D does, guarded by try/catch with direct-render fallback).

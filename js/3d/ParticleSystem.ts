@@ -23,15 +23,18 @@ const POSITION_SHADER = `
     uniform float uSpeed;
     uniform int uParticleType; // 0=spell, 1=combat, 2=ambient
 
-    varying float vAge;
-    varying float vLife;
-    varying vec3 vVelocity;
-    varying vec3 vColor;
+    // GPUComputationRenderer (three r187) renders a clip-space quad with
+    // NO vUv varying; compute fragments derive uv from gl_FragCoord via
+    // the injected resolution define. (Color/age are derived in the
+    // points render material from the life texture - varyings are
+    // read-only inputs here, so the old vColor/vAge assignments in this
+    // fragment shader were compile errors.)
 
     void main() {
-        vec4 posData = texture2D(uPositionTexture, vUv);
-        vec4 velData = texture2D(uVelocityTexture, vUv);
-        vec4 lifeData = texture2D(uLifeTexture, vUv);
+        vec2 uv = gl_FragCoord.xy / resolution.xy;
+        vec4 posData = texture2D(uPositionTexture, uv);
+        vec4 velData = texture2D(uVelocityTexture, uv);
+        vec4 lifeData = texture2D(uLifeTexture, uv);
 
         vec3 position = posData.xyz;
         vec3 velocity = velData.xyz;
@@ -47,7 +50,7 @@ const POSITION_SHADER = `
             age = 0.0;
 
             // Random spawn within emitter radius
-            vec2 rand = fract(sin(vUv * 1234.56 + uTime) * 4321.0);
+            vec2 rand = fract(sin(uv * 1234.56 + uTime) * 4321.0);
             float angle = rand.x * 6.28318;
             float radius = rand.y * uEmitterRadius;
 
@@ -74,23 +77,6 @@ const POSITION_SHADER = `
             position += velocity * uDeltaTime;
         }
 
-        // Color based on age/life ratio and type
-        float lifeRatio = age / life;
-        if (type == 0) {
-            // Spell: bright -> fade
-            vColor = mix(vec3(1.0, 0.5, 0.0), vec3(0.5, 0.0, 1.0), lifeRatio);
-        } else if (type == 1) {
-            // Combat: red/orange
-            vColor = mix(vec3(1.0, 0.3, 0.0), vec3(0.5, 0.1, 0.0), lifeRatio);
-        } else {
-            // Ambient: subtle white/blue
-            vColor = mix(vec3(0.8, 0.9, 1.0), vec3(0.2, 0.3, 0.5), lifeRatio);
-        }
-
-        vAge = age;
-        vLife = life;
-        vVelocity = velocity;
-
         gl_FragColor = vec4(position, 1.0);
     }
 `;
@@ -104,8 +90,9 @@ const VELOCITY_SHADER = `
     uniform float uTurbulenceStrength;
 
     void main() {
-        vec4 velData = texture2D(uVelocityTexture, vUv);
-        vec4 lifeData = texture2D(uLifeTexture, vUv);
+        vec2 uv = gl_FragCoord.xy / resolution.xy;
+        vec4 velData = texture2D(uVelocityTexture, uv);
+        vec4 lifeData = texture2D(uLifeTexture, uv);
 
         vec3 velocity = velData.xyz;
         float age = lifeData.x;
@@ -115,7 +102,7 @@ const VELOCITY_SHADER = `
         velocity += uWind * uDeltaTime * 0.1;
 
         // Turbulence
-        vec3 toCenter = uTurbulenceCenter - texture2D(uPositionTexture, vUv).xyz;
+        vec3 toCenter = uTurbulenceCenter - texture2D(uPositionTexture, uv).xyz;
         float dist = length(toCenter);
         if (dist < 5.0 && dist > 0.0) {
             velocity += normalize(cross(toCenter, vec3(0.0, 1.0, 0.0))) * uTurbulenceStrength * (5.0 - dist) * uDeltaTime;
@@ -128,7 +115,8 @@ const VELOCITY_SHADER = `
 // Life Update Shader
 const LIFE_SHADER = `
     void main() {
-        vec4 lifeData = texture2D(uLifeTexture, vUv);
+        vec2 uv = gl_FragCoord.xy / resolution.xy;
+        vec4 lifeData = texture2D(uLifeTexture, uv);
         // Life data is updated in position shader (age/life/type)
         gl_FragColor = lifeData;
     }
@@ -238,7 +226,15 @@ export class GPUParticleSystem {
         // Init compute renderer
         const error = this.gpuCompute.init();
         if (error) {
+            // No float render targets (e.g. headless SwiftShader): bail
+            // out cleanly. Continuing created a points mesh whose every
+            // compute() call spammed incomplete-framebuffer warnings.
+            // ParticleSystemManager.createSystem() treats a missing mesh
+            // as "no effect", which is the correct graceful degradation.
             console.error('GPU Particle System init error:', error);
+            this.gpuCompute.dispose();
+            this.gpuCompute = null;
+            return;
         }
 
         // Create render material

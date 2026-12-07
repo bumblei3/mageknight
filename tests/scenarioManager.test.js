@@ -272,6 +272,25 @@ describe('ScenarioManager', () => {
         });
     });
 
+    describe('getNextScenarioId', () => {
+        it('returns the following scenario in record order', () => {
+            const mgr = new ScenarioManager(game);
+            mgr.loadScenario('druid_nights');
+            expect(mgr.getNextScenarioId()).toBe('dungeon_lords');
+        });
+
+        it('returns the successor of the default scenario', () => {
+            const mgr = new ScenarioManager(game);
+            expect(mgr.getNextScenarioId()).toBe('mining_expedition');
+        });
+
+        it('returns null for the last scenario', () => {
+            const mgr = new ScenarioManager(game);
+            mgr.loadScenario('volkare_legacy');
+            expect(mgr.getNextScenarioId()).toBeNull();
+        });
+    });
+
     describe('checkVictory - corrupt enemy list resilience', () => {
         it('does not crash on a null entry in game.enemies (corrupt state)', () => {
             // A corrupt state can contain a literal null inside game.enemies

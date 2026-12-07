@@ -620,6 +620,40 @@ export class MageKnightGame {
     }
 
     /**
+     * Restarts the current scenario with the current hero (defeat overlay
+     * "Nochmal spielen"). Fresh hero/map/enemies via startNewGame.
+     */
+    restartScenario(): void {
+        const scenarioId = this.scenarioManager.getCurrentScenario()?.id ?? null;
+        const heroId = this.hero?.id ?? 'goldyx';
+        this.startNewGame(scenarioId, heroId);
+    }
+
+    /**
+     * Returns to the main menu (scenario selection) and leaves the
+     * 'playing'/'combat' states (game-over overlay "Hauptmenü").
+     */
+    stopGame(): void {
+        this.gameState = 'menu';
+        this.reset();
+    }
+
+    /**
+     * Starts the scenario following the current one with the current hero
+     * (victory overlay "Nächstes Szenario"). After the last scenario it
+     * falls back to the main menu (scenario selection).
+     */
+    nextScenario(): void {
+        const nextId = this.scenarioManager.getNextScenarioId();
+        if (!nextId) {
+            this.stopGame();
+            return;
+        }
+        const heroId = this.hero?.id ?? 'goldyx';
+        this.startNewGame(nextId, heroId);
+    }
+
+    /**
      * Initializes the game board by calling the map manager.
      */
     createGameBoard(): void {

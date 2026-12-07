@@ -422,6 +422,7 @@ export class UI {
             this.elements.gameOverVictoryNextBtn.addEventListener('click', () => {
                 if (this.game && this.game.sound) this.game.sound.click();
                 this.modals.hideGameOverOverlays();
+                this.game.nextScenario?.();
             });
         }
         if (this.elements.gameOverVictoryMenuBtn) {

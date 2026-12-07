@@ -253,6 +253,18 @@ export class ScenarioManager {
     }
 
     /**
+     * Returns the id of the scenario following the current one in
+     * definition order, or null when the current scenario is the last
+     * (or unknown).
+     */
+    getNextScenarioId(): string | null {
+        const ids = Object.keys(this.scenarios);
+        const idx = ids.indexOf(this.currentScenario);
+        if (idx < 0 || idx + 1 >= ids.length) return null;
+        return ids[idx + 1];
+    }
+
+    /**
      * Checks if the victory conditions for the current scenario are met.
      */
     checkVictory(): { victory: boolean, message: string } | false {

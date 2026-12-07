@@ -451,6 +451,34 @@
     filter: grayscale(0.4);
 }
 
+/* Rest modal card selection */
+.rest-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+}
+
+.rest-card-item {
+    font: inherit;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+}
+
+.rest-card-item:hover {
+    border-color: var(--color-accent-gold);
+}
+
+.rest-card-item.selected {
+    border-color: var(--color-accent-gold);
+    background: rgba(251, 191, 36, 0.18);
+    box-shadow: 0 0 0 1px var(--color-accent-gold);
+}
+
 .preview-label {
     color: var(--color-text-secondary);
 }
@@ -791,14 +819,31 @@
 }
 
 .debug-toggle {
-    width: 100%;
+    /* Fixed above the bottom dock, left side. Previously width:100% in body
+       flow (appended as a body child, not inside the panel), which stretched
+       a full-width strip across the top of the screen and intercepted
+       clicks on the header menu (Speichern/Laden) button. */
+    position: fixed;
+    left: 12px;
+    bottom: 272px;
+    width: auto;
+    z-index: 9998;
     padding: var(--space-2);
     background: rgba(0, 0, 0, 0.3);
     border: 1px dashed var(--color-border-default);
-    margin-bottom: var(--space-2);
     cursor: pointer;
     text-align: center;
     border-radius: var(--radius-md);
+}
+
+.debug-panel {
+    position: fixed;
+    left: 12px;
+    bottom: 312px;
+    width: 280px;
+    max-height: 50vh;
+    overflow-y: auto;
+    z-index: 9998;
 }
 
 /* Movement Display */

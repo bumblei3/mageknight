@@ -70,9 +70,31 @@ describe('Persistence System', () => {
             expect(loaded).toBeNull();
         });
 
-        // getSaveMeta does not exist in current SaveManager.ts
-        // Skipping or removing it.
-        // If metadata is needed, it should be part of the 'state' object passed to saveGame.
+        // SaveLoadModal relies on getSaveMeta to render slot info; it must
+        // exist (its absence threw in updateSlots and the dialog never opened).
+        it('getSaveMeta derives hero/turn/timestamp from the stored state', () => {
+            const data = createValidSaveState({
+                timestamp: 12345,
+                hero: { ...createValidSaveState().hero, name: 'Goldyx', level: 3 },
+                // TurnStateSchema strips turn.turnNumber on save; the stored
+                // round counter (time.round) is what the slot dialog shows.
+                time: { round: 7, timeOfDay: 'day' }
+            });
+            expect(SaveManager.saveGame('meta_slot', data)).toBe(true);
+
+            const meta = SaveManager.getSaveMeta('meta_slot');
+            expect(meta).not.toBeNull();
+            expect(meta.timestamp).toBe(12345);
+            expect(meta.heroName).toBe('Goldyx');
+            expect(meta.heroLevel).toBe(3);
+            expect(meta.turn).toBe(7);
+        });
+
+        it('getSaveMeta returns null for missing or corrupt saves', () => {
+            expect(SaveManager.getSaveMeta('nonexistent')).toBeNull();
+            localStorage.setItem('corrupt', 'not json');
+            expect(SaveManager.getSaveMeta('corrupt')).toBeNull();
+        });
 
     });
 

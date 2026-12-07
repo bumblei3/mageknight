@@ -112,4 +112,29 @@ export class SaveManager {
             return false;
         }
     }
+
+    /**
+     * Lightweight slot metadata for the save/load dialog.
+     * SaveLoadModal calls this per slot; its absence used to throw in
+     * updateSlots before the dialog ever activated (save/load UI dead).
+     * Returns null for missing/corrupt saves.
+     */
+    static getSaveMeta(slotKey: string | number): { timestamp: number; heroName: string; heroLevel: number; turn: number } | null {
+        try {
+            // Read the raw stored JSON: loadGame() migrates/validates, and
+            // schema validation strips turn.turnNumber (not in TurnStateSchema).
+            const raw = localStorage.getItem(String(slotKey));
+            if (!raw) return null;
+            const state = JSON.parse(raw);
+            if (!state || typeof state !== 'object') return null;
+            return {
+                timestamp: typeof state.timestamp === 'number' ? state.timestamp : Date.now(),
+                heroName: state.hero?.name ?? 'Held',
+                heroLevel: state.hero?.level ?? 1,
+                turn: state.turn?.turnNumber ?? state.time?.round ?? 1
+            };
+        } catch {
+            return null;
+        }
+    }
 }

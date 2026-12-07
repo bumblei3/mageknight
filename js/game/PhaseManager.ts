@@ -44,18 +44,91 @@ export class PhaseManager {
     }
 
     /**
-     * Executes the rest action.
+     * Executes the rest action: opens the rest modal so the player can
+     * pick cards to discard (then draws back up to the hand limit and
+     * ends the turn). Falls back to a direct rest with no selection when
+     * the modal DOM is unavailable (headless/unit contexts).
      */
     rest(): void {
         if (this.game.gameState !== 'playing') return;
 
-        const result = this.game.hero.rest();
-        if (result.success) {
-            this.game.addLog(result.message, 'success');
-            this.endTurn();
-        } else {
-            this.game.addLog(result.message, 'error');
+        const modal = document.getElementById('rest-modal');
+        if (!modal) {
+            this.finishRest([]);
+            return;
         }
+        this.showRestModal(modal);
+    }
+
+    private showRestModal(modal: HTMLElement): void {
+        const cardsEl = modal.querySelector('#rest-cards');
+        if (!cardsEl) {
+            this.finishRest([]);
+            return;
+        }
+        cardsEl.innerHTML = '';
+
+        (this.game.hero?.hand || []).forEach((card: any, index: number) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'rest-card-item';
+            item.setAttribute('aria-pressed', 'false');
+            item.textContent = card.name || card.id || '?';
+            item.addEventListener('click', () => {
+                const selected = item.classList.toggle('selected');
+                item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            cardsEl.appendChild(item);
+        });
+
+        const close = () => {
+            modal.classList.remove('active');
+            modal.classList.remove('show');
+        };
+        const selectedIndices = () =>
+            Array.from(cardsEl.querySelectorAll('.rest-card-item.selected')).map((el) =>
+                Array.from(cardsEl.querySelectorAll('.rest-card-item')).indexOf(el as HTMLElement)
+            );
+
+        const confirmBtn = modal.querySelector('#rest-confirm') as HTMLElement | null;
+        const cancelBtn = modal.querySelector('#rest-cancel') as HTMLElement | null;
+        const closeBtn = modal.querySelector('#rest-close') as HTMLElement | null;
+        if (confirmBtn) {
+            confirmBtn.onclick = () => {
+                const indices = selectedIndices();
+                close();
+                this.finishRest(indices);
+            };
+        }
+        if (cancelBtn) cancelBtn.onclick = close;
+        if (closeBtn) closeBtn.onclick = close;
+
+        // .show makes .modal visible (display:flex); .active is what
+        // isUIBlocked() recognizes - both are required.
+        modal.classList.add('show');
+        modal.classList.add('active');
+    }
+
+    private finishRest(cardIndices: number[]): void {
+        const result = this.game.hero.rest(cardIndices);
+        // Legacy shape (mocks/older heroes): { success, message }
+        if (result && !Array.isArray(result) && typeof result === 'object' && 'success' in result) {
+            if (result.success) {
+                this.game.addLog(result.message, 'success');
+                this.endTurn();
+            } else {
+                this.game.addLog(result.message, 'error');
+            }
+            return;
+        }
+        const discarded = Array.isArray(result) ? result.length : 0;
+        this.game.addLog(
+            discarded > 0
+                ? `Rasten: ${discarded} Karte(n) abgelegt und Hand aufgefüllt.`
+                : 'Rasten: Hand aufgefüllt.',
+            'success'
+        );
+        this.endTurn();
     }
 
     /**

@@ -25,6 +25,8 @@ export class ActionManager {
     private game: any;
     private history: Checkpoint[];
     private readonly MAX_HISTORY: number = 20;
+    /** Position/MP snapshot taken when a movement sequence starts (for cancel). */
+    private movementStartSnapshot: { position: { q: number; r: number }; movementPoints: number } | null = null;
 
     constructor(game: any) {
         this.game = game;
@@ -158,10 +160,50 @@ export class ActionManager {
      */
     enterMovementMode(): void {
         if (this.game.gameState !== 'playing' || this.game.combat) return;
+        if (!this.game.movementMode) {
+            // Snapshot once per movement sequence so Cancel can restore the
+            // start position/MP even if movement mode is re-entered mid-way
+            // (e.g. by playing another movement card).
+            this.movementStartSnapshot = {
+                position: { ...this.game.hero.position },
+                movementPoints: this.game.hero.movementPoints ?? 0
+            };
+        }
         this.game.movementMode = true;
         this.calculateReachableHexes();
         this.game.updatePhaseIndicator();
         eventBus.emit('movement:modeChanged', { active: true });
+    }
+
+    /**
+     * Confirms the movement steps taken this sequence: keeps the new
+     * position/MP and leaves movement mode. (Steps already applied
+     * immediately per hex click; confirm finalizes the sequence.)
+     */
+    confirmMovement(): void {
+        if (!this.game.movementMode) return;
+        this.movementStartSnapshot = null;
+        this.exitMovementMode();
+        this.game.addLog?.('Bewegung bestätigt.', 'info');
+    }
+
+    /**
+     * Cancels the movement sequence: restores position/MP from the snapshot
+     * taken when movement mode was entered, then leaves movement mode.
+     */
+    cancelMovement(): void {
+        if (!this.game.movementMode) return;
+        const snapshot = this.movementStartSnapshot;
+        this.movementStartSnapshot = null;
+        if (snapshot) {
+            this.game.hero.position = { ...snapshot.position };
+            this.game.hero.displayPosition = { ...snapshot.position };
+            this.game.hero.movementPoints = snapshot.movementPoints;
+        }
+        this.exitMovementMode();
+        this.game.addLog?.('Bewegung abgebrochen.', 'info');
+        this.game.updateStats?.();
+        this.game.render?.();
     }
 
     /**

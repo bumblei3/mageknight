@@ -654,6 +654,14 @@ export class MageKnightGame {
      * Disables movement mode.
      */
     exitMovementMode(): void { this.actionManager.exitMovementMode(); }
+    /**
+     * Confirms the movement sequence (keeps steps taken, exits mode).
+     */
+    confirmMovement(): void { this.actionManager.confirmMovement(); }
+    /**
+     * Cancels the movement sequence (restores pre-movement position/MP).
+     */
+    cancelMovement(): void { this.actionManager.cancelMovement(); }
 
     /**
      * Calculates and highlights reachable hexes for the hero.

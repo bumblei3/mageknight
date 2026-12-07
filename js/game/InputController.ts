@@ -252,6 +252,14 @@ export class InputController {
                 e.preventDefault();
             }
 
+            // Enter confirms the movement sequence (advertised on the
+            // action-bar confirm button; previously no handler existed).
+            if (e.key === 'Enter' && this.game.movementMode && !this.isUIBlocked()) {
+                this.game.actionManager.confirmMovement();
+                e.preventDefault();
+                return;
+            }
+
             // Commands via ShortcutManager
             if (this.game.shortcutManager) {
                 const action = this.game.shortcutManager.getAction(e);
@@ -282,7 +290,7 @@ export class InputController {
                         break;
                     case 'CANCEL':
                         if (this.game.movementMode) {
-                            this.game.actionManager.exitMovementMode();
+                            this.game.actionManager.cancelMovement();
                             this.game.addLog('Bewegungsmodus abgebrochen', 'info');
                         }
                         break;

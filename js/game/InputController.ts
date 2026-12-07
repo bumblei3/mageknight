@@ -273,12 +273,45 @@ export class InputController {
                 return;
             }
 
+            // Space advances the current combat phase. The combat
+            // action-bar buttons advertise Space for exactly that
+            // (skip ranged / done blocking / execute attack / end
+            // combat), but ShortcutManager binds Space to END_TURN,
+            // whose handler in combat only logs the "finish the
+            // combat first" warning - the phase never advanced.
+            // Route Space to the phase action (mirroring the
+            // ActionBarManager onClick chains, incl. complete ->
+            // combat.endCombat()). Never hijack Space aimed at a
+            // focused control (native activation must win, same as
+            // Enter above) or fire behind an open modal.
+            const isSpaceKey = e.key === ' ' || e.key === 'Spacebar';
+            if (isSpaceKey && this.game.combat && !onInteractive && !this.isUIBlocked()) {
+                const phase = String(this.game.combat.phase || '').toLowerCase();
+                const orch = this.game.combatOrchestrator;
+                if (phase === 'ranged') {
+                    orch?.endRangedPhase?.() || this.game.combat?.endRangedPhase?.();
+                } else if (phase === 'block') {
+                    orch?.endBlockPhase?.() || this.game.combat?.endBlockPhase?.();
+                } else if (phase === 'attack') {
+                    orch?.executeAttackAction?.() || orch?.executeAttack?.();
+                } else if (phase === 'complete') {
+                    orch?.endCombat?.() || this.game.combat?.endCombat?.();
+                }
+                e.preventDefault();
+                return;
+            }
+
             // Commands via ShortcutManager
             if (this.game.shortcutManager) {
                 const action = this.game.shortcutManager.getAction(e);
 
                 switch (action) {
                     case 'END_TURN':
+                        // A focused button gets Space natively (activation
+                        // on keyup); an open modal must not end the turn
+                        // behind it.
+                        if (isSpaceKey && onInteractive) break;
+                        if (this.isUIBlocked()) break;
                         if (!confirmEndTurnIfNeeded(this.game)) return;
                         this.game.turnManager.endTurn();
                         e.preventDefault();

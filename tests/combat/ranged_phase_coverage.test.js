@@ -165,7 +165,8 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             // result.defeated is array [enemy] when boss defeated
             expect(Array.isArray(result.defeated)).toBe(true);
             expect(result.fameGained).toBe(5);
-            expect(mockCombat.hero.gainFame).toHaveBeenCalledWith(5);
+            // Fame is awarded once by CombatOrchestrator.onCombatEnd, not here.
+            expect(mockCombat.hero.gainFame).not.toHaveBeenCalled();
         });
 
         it('defeats regular enemy when attack >= armor', () => {

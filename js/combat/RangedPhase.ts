@@ -153,9 +153,8 @@ export class RangedPhase {
         if (this.combat.defeatedEnemies) {
             this.combat.defeatedEnemies.push(enemy);
         }
-        if (this.combat.hero && typeof this.combat.hero.gainFame === 'function') {
-            this.combat.hero.gainFame(enemy.fame);
-        }
+        // Fame is reported via result.fameGained and awarded once by
+        // CombatOrchestrator.onCombatEnd - not granted here.
         if (this.combat.enemies) {
             this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== enemy.id);
         }

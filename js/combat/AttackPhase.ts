@@ -79,9 +79,10 @@ export class AttackPhase {
             messages: []
         };
 
+        // Fame is awarded once by CombatOrchestrator.onCombatEnd from the
+        // aggregated result.fameGained - phases only report it here.
         doomed.forEach((enemy: any) => {
             this.combat.defeatedEnemies.push(enemy);
-            this.combat.hero.gainFame(enemy.fame || 0);
             this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== enemy.id);
             result.destroyed.push(enemy);
             result.fameGained += enemy.fame || 0;
@@ -132,7 +133,6 @@ export class AttackPhase {
             bestGroup.forEach(groupMember => {
                 const enemy = groupMember.enemy;
                 this.combat.defeatedEnemies.push(enemy);
-                this.combat.hero.gainFame(enemy.fame);
                 result.defeated.push(enemy);
                 result.fameGained += enemy.fame;
                 this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== enemy.id);
@@ -161,7 +161,6 @@ export class AttackPhase {
 
             defeated.forEach(enemy => {
                 this.combat.defeatedEnemies.push(enemy);
-                this.combat.hero.gainFame(enemy.fame);
                 result.defeated.push(enemy);
                 result.fameGained += enemy.fame;
                 this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== enemy.id);
@@ -249,7 +248,6 @@ export class AttackPhase {
 
             if (damageResult.defeated) {
                 this.combat.defeatedEnemies.push(boss);
-                this.combat.hero.gainFame(boss.fame);
                 result.defeated.push(boss);
                 result.fameGained += boss.fame;
                 this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== boss.id);

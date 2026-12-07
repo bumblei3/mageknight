@@ -246,9 +246,11 @@ describe('Combat', () => {
         combat.endRangedPhase();
         combat.endBlockPhase();
         combat.resolveDamagePhase();
-        combat.attackEnemies(5); // Defeats both
+        const result = combat.attackEnemies(5); // Defeats both
 
-        expect(hero.fame).toBe(initialFame + 12);
+        // Phases only report fame; CombatOrchestrator.onCombatEnd awards it once.
+        expect(result.fameGained).toBe(12);
+        expect(hero.fame).toBe(initialFame);
     });
 
     it('should handle resistance to elements', () => {

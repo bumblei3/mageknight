@@ -183,7 +183,9 @@ describe('Combat with Bosses', () => {
             expect(result.success).toBe(true);
             expect(result.defeated.length).toBe(1);
             expect(result.fameGained).toBe(50);
-            expect(mockHero.fame).toBe(50);
+            // Fame is reported by the phase and awarded once by
+            // CombatOrchestrator.onCombatEnd - not granted here.
+            expect(mockHero.fame).toBe(0);
         });
 
         it('should report phase transitions', () => {

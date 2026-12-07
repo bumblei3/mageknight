@@ -86,7 +86,8 @@ describe('RangedPhase', () => {
             expect(r.success).toBe(true);
             expect(r.defeated).toContain(enemy);
             expect(r.fameGained).toBe(3);
-            expect(phase.combat.hero.gainFame).toHaveBeenCalledWith(3);
+            // Fame is awarded once by CombatOrchestrator.onCombatEnd, not here.
+            expect(phase.combat.hero.gainFame).not.toHaveBeenCalled();
         });
 
         it('defeats a fortified enemy using siege', () => {

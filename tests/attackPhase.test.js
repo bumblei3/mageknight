@@ -66,7 +66,9 @@ describe('AttackPhase - executeAttack (regular enemies)', () => {
         const res = phase.executeAttack(5);
         expect(res.success).toBe(true);
         expect(res.defeated).toContain(enemy);
-        expect(ctx.hero.gainFame).toHaveBeenCalledWith(2);
+        // Fame is reported, not granted, by the phase (awarded once at combat end).
+        expect(res.fameGained).toBe(2);
+        expect(ctx.hero.gainFame).not.toHaveBeenCalled();
         expect(ctx.defeatedEnemies).toContain(enemy);
     });
 
@@ -179,7 +181,9 @@ describe('AttackPhase - executeAttack (boss)', () => {
         const res = phase.executeAttack(20);
         expect(res.success).toBe(true);
         expect(res.defeated).toContain(boss);
-        expect(ctx.hero.gainFame).toHaveBeenCalledWith(10);
+        // Fame is reported, not granted, by the phase (awarded once at combat end).
+        expect(res.fameGained).toBe(10);
+        expect(ctx.hero.gainFame).not.toHaveBeenCalled();
     });
 
     it('skips enrage ability when transition ability is enrage', () => {

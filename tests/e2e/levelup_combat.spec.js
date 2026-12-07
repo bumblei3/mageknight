@@ -118,11 +118,15 @@ test.describe('Level-up from combat (real UI)', () => {
 
         const after = await page.evaluate(() => ({
             level: window.game.hero.level,
+            fame: window.game.hero.fame,
             skills: window.game.hero.skills.length,
             totalCards: window.game.hero.hand.length + (window.game.hero.deck?.length || 0) + (window.game.hero.discard?.length || 0),
             gameState: window.game.gameState,
         }));
         expect(after.level).toBe(before.level + 1);
+        // 9 (setup) + 2 (enemy fame, awarded once) + 1 (First Blood achievement).
+        // Before the fix the phase + combat-end double award produced 14.
+        expect(after.fame).toBe(12);
         expect(after.skills).toBe(before.skills + 1);
         expect(after.totalCards).toBe(before.totalCards + 1);
         expect(after.gameState).toBe('playing');

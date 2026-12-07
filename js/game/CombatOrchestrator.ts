@@ -62,6 +62,8 @@ export class CombatOrchestrator {
     public pendingDestroyEnemies: number;
     /** Burning Shield fire attacks, resolved as their own attack pass. */
     public pendingFireAttacks: number[];
+    /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
+    public pendingFameGained: number = 0;
     /** Site under the hero when this fight started. Null when the hex has nothing to conquer. */
     private combatSite: any = null;
     /** True after initiateCombat looked at the hero hex, so a stale currentSite is ignored. */
@@ -123,6 +125,7 @@ export class CombatOrchestrator {
         this.pendingDestroyEnemies = 0;
         this.pendingFireAttacks = [];
         this.activeBlocks = [];
+        this.pendingFameGained = 0;
     }
 
     playCardInCombat(index: number, card: Card, useStrong: boolean = false): void {
@@ -517,8 +520,10 @@ export class CombatOrchestrator {
         }
 
         // Disintegrate: destroy enemies outright, ignoring armor
+        let fameGainedTotal = 0;
         if (this.pendingDestroyEnemies > 0) {
             const destroyResult = this.game.combat.destroyEnemies(this.pendingDestroyEnemies);
+            fameGainedTotal += destroyResult?.fameGained || 0;
             if (destroyResult && destroyResult.message) {
                 this.game.addLog(destroyResult.message, destroyResult.success ? 'success' : 'warning');
             }
@@ -529,6 +534,7 @@ export class CombatOrchestrator {
         this.combatAreaStrikes.forEach((strike) => {
             [...this.game.combat.enemies].forEach((enemy: any) => {
                 const strikeResult = this.game.combat.attackEnemies(strike.value, strike.element, [enemy]);
+                fameGainedTotal += strikeResult?.fameGained || 0;
                 if (strikeResult && strikeResult.message) {
                     this.game.addLog(strikeResult.message, strikeResult.success ? 'success' : 'warning');
                 }
@@ -537,6 +543,7 @@ export class CombatOrchestrator {
         this.combatAreaStrikes = [];
 
         const attackResult = this.game.combat.attackEnemies(totalAttack, attackElement);
+        fameGainedTotal += attackResult?.fameGained || 0;
 
         if (totalAttack > 0) {
             eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, {
@@ -568,18 +575,19 @@ export class CombatOrchestrator {
         if (fireAttacks.length > 0 && this.game.combat && this.game.combat.phase === COMBAT_PHASES.ATTACK) {
             fireAttacks.forEach((value) => {
                 const fireResult = this.game.combat.attackEnemies(value, 'fire');
+                fameGainedTotal += fireResult?.fameGained || 0;
                 if (fireResult && fireResult.message) {
                     this.game.addLog(fireResult.message, fireResult.success ? 'success' : 'warning');
                 }
             });
             // A fire attack alone can end the fight
             if (this.game.combat.enemies.length === 0) {
-                this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy });
+                this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy, fameGained: fameGainedTotal });
                 return;
             }
         }
 
-        this.onCombatEnd({ victory: attackResult.success, enemy: this.game.combat.enemy });
+        this.onCombatEnd({ victory: attackResult.success, enemy: this.game.combat.enemy, fameGained: fameGainedTotal });
     }
 
     endRangedPhase(): void {
@@ -593,7 +601,7 @@ export class CombatOrchestrator {
             this.game.updateStats();
             this.updateCombatTotals();
         } else if (result.victory) {
-            this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy });
+            this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy, fameGained: result.fameGained });
         }
     }
 
@@ -789,22 +797,31 @@ export class CombatOrchestrator {
         const enemy = result.enemy || (this.game.combat ? this.game.combat.enemies[0] : null);
         this.game.combat = null;
 
+        // Fame is awarded exactly once, here at combat end: the reported
+        // total (phases no longer grant it themselves) plus any mid-fight
+        // ranged kills banked in pendingFameGained. Legacy direct calls
+        // without fameGained fall back to the single enemy's fame (victory
+        // only, and only when nothing is pending, to avoid double-counting).
+        const pendingFame = this.pendingFameGained || 0;
         this.resetCombatAccumulators();
+        const reportedFame = typeof result.fameGained === 'number' ? result.fameGained : null;
+        const fameGained =
+            pendingFame + (reportedFame ?? (result.victory && pendingFame === 0 ? enemy?.fame || 0 : 0));
+        const levelResult = fameGained > 0 ? this.game.hero.gainFame(fameGained) : null;
+        if (levelResult && levelResult.leveledUp && this.game.levelUpManager) {
+            this.game.levelUpManager.handleLevelUp(levelResult);
+        }
 
         if (result.victory && enemy) {
             this.game.addLog(t('combat.victoryOver', { enemy: enemy.name }), 'success');
             this.game.entityManager.removeEnemy(enemy);
 
-            const fameGained = enemy.fame || 0;
-            const levelResult = this.game.hero.gainFame(fameGained);
             if (this.game.statisticsManager) {
                 this.game.statisticsManager.increment('enemiesDefeated');
             }
 
-            this.game.addLog(t('combat.fameReward', { amount: fameGained }), 'info');
-
-            if (levelResult && levelResult.leveledUp && this.game.levelUpManager) {
-                this.game.levelUpManager.handleLevelUp(levelResult);
+            if (fameGained > 0) {
+                this.game.addLog(t('combat.fameReward', { amount: fameGained }), 'info');
             }
 
             const currentSite = this.siteForThisFight();
@@ -955,8 +972,10 @@ export class CombatOrchestrator {
             this.combatSiegeTotal = Math.max(0, this.combatSiegeTotal - (attackResult.consumedSiege || 0));
 
             if (this.game.combat.enemies.length === 0) {
-                this.onCombatEnd({ victory: true, enemy: enemy });
+                this.onCombatEnd({ victory: true, enemy: enemy, fameGained: attackResult.fameGained || 0 });
             } else {
+                // Mid-fight ranged kill: bank the fame, awarded once at combat end.
+                this.pendingFameGained += attackResult.fameGained || 0;
                 this.updateCombatInfo();
             }
         } else {

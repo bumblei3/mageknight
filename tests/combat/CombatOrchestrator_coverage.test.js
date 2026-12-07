@@ -1034,7 +1034,10 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.entityManager.removeEnemy).toHaveBeenCalledWith(enemy);
             expect(mockHero.gainFame).toHaveBeenCalledWith(5);
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruhm'), 'info');
-            expect(mockStatisticsManager.increment).toHaveBeenCalledWith('enemiesDefeated');
+            // enemiesDefeated is counted solely from COMBAT_ENDED
+            // (StatisticsManager.trackEnemyDefeated) — onCombatEnd must not
+            // increment it directly (that double-counted every kill).
+            expect(mockStatisticsManager.increment).not.toHaveBeenCalledWith('enemiesDefeated');
             expect(mockLevelUpManager.handleLevelUp).toHaveBeenCalled();
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruine'), 'success');
         });

@@ -86,6 +86,48 @@ describe('HexGridRenderer', () => {
             expect(renderer.highlightedHexes.size).toBe(0);
         });
 
+        it('tutorial hex channel is independent from gameplay highlights', () => {
+            renderer.setTutorialHexes([{ q: 0, r: 0 }, { q: 2, r: -1 }]);
+            expect(renderer.tutorialHexes.size).toBe(2);
+
+            // Gameplay highlight churn must not clear the tutorial channel.
+            renderer.highlightHexes([{ q: 5, r: 5 }]);
+            expect(renderer.tutorialHexes.size).toBe(2);
+            expect(renderer.highlightedHexes.size).toBe(1);
+
+            renderer.clearHighlights();
+            expect(renderer.tutorialHexes.size).toBe(2);
+
+            renderer.clearTutorialHexes();
+            expect(renderer.tutorialHexes.size).toBe(0);
+            // ...and clearing tutorial hexes leaves gameplay state alone.
+            renderer.highlightHexes([{ q: 1, r: 1 }]);
+            renderer.setTutorialHexes([{ q: 1, r: 1 }]);
+            renderer.clearTutorialHexes();
+            expect(renderer.highlightedHexes.size).toBe(1);
+        });
+
+        it('render strokes a blue outline for tutorial hexes', () => {
+            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
+            const strokes = [];
+            renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
+
+            renderer.setTutorialHexes([{ q: 0, r: 0 }]);
+            renderer.render();
+
+            expect(strokes.some((s) => typeof s === 'string' && s.includes('59, 130, 246'))).toBe(true);
+        });
+
+        it('render without tutorial hexes draws no blue outline', () => {
+            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
+            const strokes = [];
+            renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
+
+            renderer.render();
+
+            expect(strokes.some((s) => typeof s === 'string' && s.includes('59, 130, 246'))).toBe(false);
+        });
+
         it('selectHex / clearSelection', () => {
             renderer.selectHex(3, 4);
             expect(renderer.selectedHex).toEqual({ q: 3, r: 4 });

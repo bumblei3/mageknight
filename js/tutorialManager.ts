@@ -183,13 +183,10 @@ export default class TutorialManager {
 
     private highlightReachableHexes(): void {
         if (!this.game.reachableHexes || !this.game.hexGrid) return;
-        this.game.reachableHexes.forEach((hex: any) => {
-            const el = this.game.hexGrid.getHexElement?.(hex.q, hex.r);
-            if (el) {
-                el.style.animation = 'tutorial-pulse 1s ease-in-out infinite';
-                this.highlightedElements.push(el);
-            }
-        });
+        // Canvas hexes have no DOM elements — the old getHexElement?.()
+        // lookup silently did nothing. Use the renderer's tutorial
+        // channel (pulsing outline, cleared in clearHighlight()).
+        this.game.hexGrid.setTutorialHexes?.(this.game.reachableHexes);
     }
 
     nextStep(): void {
@@ -547,6 +544,10 @@ export default class TutorialManager {
     }
 
     clearHighlight(): void {
+        // Canvas tutorial outlines (reachable-hex pulse) live outside the
+        // DOM highlightedElements tracking — clear them here too. This runs
+        // in renderStep() before onEnter, so same-step highlights survive.
+        this.game?.hexGrid?.clearTutorialHexes?.();
         // Clear elements tracked in array
         this.highlightedElements.forEach(el => {
             el.style.zIndex = '';

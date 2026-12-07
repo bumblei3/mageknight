@@ -129,4 +129,12 @@ export class HexGrid {
     clearHighlights() {
         if (this.renderer) this.renderer.clearHighlights();
     }
+
+    setTutorialHexes(hexes: Array<{ q: number; r: number }>) {
+        if (this.renderer) this.renderer.setTutorialHexes(hexes);
+    }
+
+    clearTutorialHexes() {
+        if (this.renderer) this.renderer.clearTutorialHexes();
+    }
 }

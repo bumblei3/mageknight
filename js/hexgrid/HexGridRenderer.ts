@@ -11,6 +11,8 @@ interface HexDrawOptions {
     strokeColor?: string;
     lineWidth?: number;
     highlight?: boolean;
+    /** Tutorial pulse outline (separate channel from gameplay highlight) */
+    tutorial?: boolean;
     revealed?: boolean;
     terrain?: string;
     /** Enemy on hex — combat if you move here */
@@ -28,6 +30,8 @@ export class HexGridRenderer {
     public hexCosts: Map<string, number>;
     /** Hexes that start combat if entered (enemy present) */
     public dangerHexes: Set<string>;
+    /** Tutorial pulse-outline hexes — independent channel, never cleared by gameplay highlight churn */
+    public tutorialHexes: Set<string>;
     /** Hover path preview (ordered hexes from first step to target) */
     public pathPreview: Array<{ q: number; r: number }>;
     public pathPreviewCost: number | null;
@@ -48,6 +52,7 @@ export class HexGridRenderer {
         this.highlightedHexes = new Set();
         this.hexCosts = new Map();
         this.dangerHexes = new Set();
+        this.tutorialHexes = new Set();
         this.pathPreview = [];
         this.pathPreviewCost = null;
         this.animationFrame = 0;
@@ -107,6 +112,18 @@ export class HexGridRenderer {
         this.clearPathPreview();
     }
 
+    /** Tutorial-only pulse outlines; independent from gameplay highlights above. */
+    setTutorialHexes(hexList: Array<{ q: number; r: number }>) {
+        this.tutorialHexes.clear();
+        hexList.forEach(hex => {
+            this.tutorialHexes.add(this.logic.getHexKey(hex.q, hex.r));
+        });
+    }
+
+    clearTutorialHexes() {
+        this.tutorialHexes.clear();
+    }
+
     setPathPreview(path: Array<{ q: number; r: number }>, totalCost?: number) {
         this.pathPreview = path ? [...path] : [];
         this.pathPreviewCost = typeof totalCost === 'number' ? totalCost : null;
@@ -143,6 +160,7 @@ export class HexGridRenderer {
         for (const [key, hexData] of this.logic.hexes) {
             const isHighlighted = this.highlightedHexes.has(key);
             const isDanger = this.dangerHexes.has(key);
+            const isTutorial = this.tutorialHexes.has(key);
             const isSelected = this.selectedHex &&
                 this.selectedHex.q === hexData.q &&
                 this.selectedHex.r === hexData.r;
@@ -152,6 +170,7 @@ export class HexGridRenderer {
             this.drawHex(hexData.q, hexData.r, {
                 fillColor,
                 highlight: isHighlighted || (isSelected || false),
+                tutorial: isTutorial,
                 revealed: hexData.revealed,
                 terrain: hexData.terrain,
                 danger: isDanger
@@ -315,6 +334,7 @@ export class HexGridRenderer {
             strokeColor = '#374151',
             lineWidth = 2,
             highlight = false,
+            tutorial = false,
             revealed = true,
             terrain = null,
             danger = false
@@ -419,6 +439,19 @@ export class HexGridRenderer {
                 this.ctx.lineWidth = 5;
                 this.ctx.stroke();
             }
+            this.ctx.restore();
+            this.ctx.globalAlpha = 1.0;
+        }
+
+        // Tutorial pulse outline (blue, animated via animationFrame)
+        if (tutorial) {
+            const pulse = 0.55 + 0.45 * Math.sin(this.animationFrame * 0.15);
+            this.ctx.save();
+            this.ctx.shadowColor = '#3b82f6';
+            this.ctx.shadowBlur = 18 * pulse;
+            this.ctx.strokeStyle = `rgba(59, 130, 246, ${0.55 + 0.45 * pulse})`;
+            this.ctx.lineWidth = 4;
+            this.ctx.stroke();
             this.ctx.restore();
             this.ctx.globalAlpha = 1.0;
         }

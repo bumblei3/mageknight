@@ -27,12 +27,12 @@ test.describe('Unit Management', () => {
             // Wait for unit card to be rendered
             await page.waitForFunction(() => {
                 const card = document.querySelector('.unit-card');
-                return card && card.textContent.includes('Debug Unit');
+                return card && card.textContent.includes('Wachen');
             }, { timeout: 10000 });
 
             const unitCard = page.locator('.unit-card').first();
             await expect(unitCard).toBeVisible();
-            await expect(unitCard).toContainText('Debug Unit');
+            await expect(unitCard).toContainText('Wachen');
         });
 
         await test.step('Check Unit Tooltip', async () => {
@@ -53,7 +53,7 @@ test.describe('Unit Management', () => {
             // Wait for tooltip
             const tooltip = page.locator('.game-tooltip');
             await expect(tooltip).toBeVisible({ timeout: 10000 });
-            await expect(tooltip).toContainText('Debug Unit');
+            await expect(tooltip).toContainText('Wachen');
         });
     });
 });

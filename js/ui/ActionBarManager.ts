@@ -223,7 +223,7 @@ export class ActionBarManager {
             showCondition: () => {
                 const hero = this.game.hero;
                 if (!hero || this.game.combat) return false;
-                return (hero.wounds || 0) > 0 && (hero.healingPoints || 0) > 0;
+                return this.woundCount() > 0 && (hero.healingPoints || 0) > 0;
             },
             order: 5
         });
@@ -312,6 +312,12 @@ export class ActionBarManager {
         } catch {
             return false;
         }
+    }
+
+    /** Wound count: hero.wounds is a Card[] on the live hero (a number only in serialized state). */
+    private woundCount(): number {
+        const w = this.game.hero?.wounds;
+        return Array.isArray(w) ? w.length : w || 0;
     }
 
     canVisit(): boolean {
@@ -470,7 +476,7 @@ export class ActionBarManager {
         }
 
         // Healing available
-        if ((this.game.hero?.wounds || 0) > 0 && (this.game.hero?.healingPoints || 0) > 0) {
+        if (this.woundCount() > 0 && (this.game.hero?.healingPoints || 0) > 0) {
             return {
                 icon: '💚',
                 text: t('ui.coach.heal') || 'Du hast Heilung — nutze „Heilen“',
@@ -531,7 +537,7 @@ export class ActionBarManager {
             };
         }
 
-        if ((this.game.hero?.wounds || 0) > 0) {
+        if (this.woundCount() > 0) {
             return {
                 icon: '🏕️',
                 text: t('ui.coach.rest') || 'Wunden? Rasten heilt und erneuert die Hand',

@@ -1,5 +1,6 @@
 import { getRandomSkills } from '../skills/skillDefinitions';
 import { SkillSelectionModal } from '../ui/SkillSelectionModal';
+import { SAMPLE_ADVANCED_ACTIONS, createDeck } from '../card';
 
 /**
  * Manages the level-up process for the hero.
@@ -40,10 +41,23 @@ export class LevelUpManager {
         this.renderSkills(skillOffer);
 
         // For cards (Advanced Actions), we usually offer 3
-        const cardOffer = this.game.rewardManager ? this.game.rewardManager.getAdvancedActionOffer(3) : [];
+        const rawOffer = this.game.rewardManager ? this.game.rewardManager.getAdvancedActionOffer(3) : [];
+        const cardOffer = rawOffer.length
+            ? rawOffer.map((c: any) => createDeck([c])[0]).filter(Boolean)
+            : createDeck(SAMPLE_ADVANCED_ACTIONS);
         this.renderCards(cardOffer);
 
-        if (skillOffer.length > 0) {
+        if (typeof this.game.ui?.showLevelUpModal === 'function') {
+            // Live game path: the same modal HeroController.gainFame uses.
+            // (The SkillSelectionModal-only flow below never presented a
+            // card choice, and early-returned entirely in test/webdriver
+            // environments, so combat level-ups silently did nothing.)
+            this.game.ui.showLevelUpModal(
+                this.currentLevel,
+                { skills: skillOffer, cards: cardOffer },
+                (selection: any) => this.confirmSelection(selection)
+            );
+        } else if (skillOffer.length > 0) {
             if (this.game.isTestEnvironment) {
                 // Test environment: wait for manual confirmSelection
                 this.updateConfirmButton();

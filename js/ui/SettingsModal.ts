@@ -169,8 +169,15 @@ export class SettingsModal {
             }
         }
 
-        // Apply Theme
-        document.body.className = `theme-${settings.theme}`;
+        // Apply Theme — design tokens key off [data-theme] on <html>
+        // (classic → light, dark → dark, premium → premium). Keep the
+        // theme-<x> body class as a styling hook, but toggle classes
+        // instead of overwriting className so unrelated body classes
+        // (e.g. night-mode) survive a settings save.
+        const themeMap: Record<string, string> = { classic: 'light', dark: 'dark', premium: 'premium' };
+        document.documentElement.dataset.theme = themeMap[settings.theme] ?? 'dark';
+        document.body.classList.remove('theme-classic', 'theme-dark', 'theme-premium');
+        document.body.classList.add(`theme-${settings.theme}`);
 
         // Apply Tooltips
         if (this.ui.tooltipManager) {

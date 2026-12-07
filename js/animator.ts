@@ -16,6 +16,8 @@ export class Animator {
     private activeAnimations: Map<number, number>;
     private animationId: number;
     public easingFunctions: Record<string, EasingFunction>;
+    /** Global playback-rate multiplier (settings animation speed). 1 = normal, 2 = twice as fast, 0 = instant. */
+    public speedMultiplier = 1;
 
     constructor() {
         this.activeAnimations = new Map();
@@ -114,10 +116,12 @@ export class Animator {
         const id = this.animationId++;
         const startTime = performance.now();
         const easingFn = this.easingFunctions[easing] || this.easingFunctions.linear;
+        // Settings playback rate: 2x halves the duration, 0 = instant.
+        const effectiveDuration = this.speedMultiplier > 0 ? duration / this.speedMultiplier : 0;
 
         const animate = (currentTime: number) => {
             const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+            const progress = effectiveDuration > 0 ? Math.min(elapsed / effectiveDuration, 1) : 1;
             const easedProgress = easingFn(progress);
             const currentValue = from + (to - from) * easedProgress;
 
@@ -313,10 +317,11 @@ export function animateCounter(element: HTMLElement, from: number, to: number, d
 export function shake(element: HTMLElement, intensity: number = 10, duration: number = 500): void {
     const startTime = performance.now();
     const originalTransform = element.style.transform || '';
+    const effectiveDuration = animator.speedMultiplier > 0 ? duration / animator.speedMultiplier : 0;
 
     const animate = (currentTime: number) => {
         const elapsed = currentTime - startTime;
-        const progress = elapsed / duration;
+        const progress = effectiveDuration > 0 ? elapsed / effectiveDuration : 1;
 
         if (progress < 1) {
             const decay = 1 - progress;

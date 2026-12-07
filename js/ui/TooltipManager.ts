@@ -9,6 +9,8 @@ import { SITE_INFO } from '../sites';
 export class TooltipManager {
     private tooltip: HTMLElement | null = null;
     private currentTarget: HTMLElement | null = null;
+    /** Settings toggle: when false, showTooltip is a no-op (set via SettingsModal). */
+    public enabled = true;
     private hideTimeout: NodeJS.Timeout | number | null = null;
     /** Tail of hideTooltip() (fade out → display:none) — must be cancellable. */
     private hideFinishTimeout: NodeJS.Timeout | number | null = null;
@@ -160,6 +162,7 @@ export class TooltipManager {
      * @param {string} htmlContent - HTML content for tooltip
      */
     public showTooltip(element: HTMLElement, htmlContent: string): void {
+        if (!this.enabled) return;
         if (!this.tooltip) return;
         if (this.hideTimeout) clearTimeout(this.hideTimeout as any);
         // A hide that already started fading must not finish after we re-show,

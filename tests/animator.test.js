@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Animator, animateCounter, shake } from '../js/animator.js';
 
 describe('Animator', () => {
@@ -204,5 +204,50 @@ describe('Animator Helper Functions', () => {
         await new Promise(resolve => setTimeout(resolve, 100));
 
         expect(typeof mockElement.style.transform).toBe('string');
+    });
+
+    describe('speedMultiplier (settings animation speed)', () => {
+        function runWithCapturedFrame(multiplier, duration, atMs) {
+            const a = new Animator();
+            a.speedMultiplier = multiplier;
+            let rafCb;
+            const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+                rafCb = cb;
+                return 1;
+            });
+            const nowSpy = vi.spyOn(performance, 'now').mockReturnValue(1000);
+            try {
+                const progresses = [];
+                const onComplete = vi.fn();
+                a.animate({
+                    from: 0, to: 100, duration, easing: 'linear',
+                    onUpdate: (_v, p) => progresses.push(p),
+                    onComplete,
+                });
+                rafCb(atMs);
+                return { progresses, onComplete };
+            } finally {
+                rafSpy.mockRestore();
+                nowSpy.mockRestore();
+            }
+        }
+
+        it('2x speed finishes a 1000ms animation after 500ms elapsed', () => {
+            const { progresses, onComplete } = runWithCapturedFrame(2, 1000, 1500);
+            expect(progresses.at(-1)).toBe(1);
+            expect(onComplete).toHaveBeenCalledTimes(1);
+        });
+
+        it('speed 0 (Sofort) completes on the first frame', () => {
+            const { progresses, onComplete } = runWithCapturedFrame(0, 1000, 1001);
+            expect(progresses.at(-1)).toBe(1);
+            expect(onComplete).toHaveBeenCalledTimes(1);
+        });
+
+        it('default speed leaves duration unchanged', () => {
+            const { progresses, onComplete } = runWithCapturedFrame(1, 1000, 1500);
+            expect(progresses.at(-1)).toBe(0.5);
+            expect(onComplete).not.toHaveBeenCalled();
+        });
     });
 });

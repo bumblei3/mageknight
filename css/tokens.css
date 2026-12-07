@@ -178,6 +178,17 @@
     --glass-border: rgba(148, 163, 184, 0.2);
 }
 
+/* === Premium Mode (gold-accented dark) === */
+[data-theme='premium'] {
+    --color-bg-base: #0d0a06;
+    --color-bg-surface: #1a1409;
+    --color-bg-elevated: #2a2010;
+    --color-text-primary: #fff7e0;
+    --color-text-secondary: #e8d9b0;
+    --color-text-muted: #a68c5a;
+    --color-border-default: rgba(245, 197, 66, 0.35);
+}
+
 /* === High Contrast Mode === */
 @media (prefers-contrast: more) {
     :root {

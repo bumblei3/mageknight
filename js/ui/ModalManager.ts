@@ -277,8 +277,12 @@ export class ModalManager {
         // Render Skills
         el.skillChoices.innerHTML = '';
         (choices.skills as any[]).forEach(skill => {
-            const skillEl = document.createElement('div');
+            // Real button: focusable and Enter/Space-activatable, so keyboard
+            // users can actually make (and confirm) a level-up selection.
+            const skillEl = document.createElement('button');
+            skillEl.type = 'button';
             skillEl.className = 'skill-choice';
+            skillEl.setAttribute('aria-pressed', 'false');
             skillEl.innerHTML = `
                 <div class="skill-icon">${skill.icon}</div>
                 <div class="skill-name">${skill.name}</div>
@@ -287,8 +291,12 @@ export class ModalManager {
 
             skillEl.addEventListener('click', () => {
                 if (this.ui.game && this.ui.game.sound) this.ui.game.sound.click();
-                Array.from(el.skillChoices!.children).forEach(c => c.classList.remove('selected'));
+                Array.from(el.skillChoices!.children).forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 skillEl.classList.add('selected');
+                skillEl.setAttribute('aria-pressed', 'true');
                 selectedSkill = skill;
                 updateConfirmButton();
             });
@@ -301,13 +309,28 @@ export class ModalManager {
         (choices.cards as any[]).forEach((card, index) => {
             const cardEl = this.ui.createCardElement(card, index);
             cardEl.classList.add('card-choice');
+            // Keyboard-selectable (role=button pattern): focusable, Enter/Space selects.
+            cardEl.setAttribute('tabindex', '0');
+            cardEl.setAttribute('role', 'button');
+            cardEl.setAttribute('aria-pressed', 'false');
 
-            cardEl.addEventListener('click', () => {
+            const selectCard = () => {
                 if (this.ui.game && this.ui.game.sound) this.ui.game.sound.click();
-                Array.from(el.cardChoices!.children).forEach(c => c.classList.remove('selected'));
+                Array.from(el.cardChoices!.children).forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 cardEl.classList.add('selected');
+                cardEl.setAttribute('aria-pressed', 'true');
                 selectedCard = card;
                 updateConfirmButton();
+            };
+            cardEl.addEventListener('click', selectCard);
+            cardEl.addEventListener('keydown', (e: KeyboardEvent) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectCard();
+                }
             });
 
             el.cardChoices!.appendChild(cardEl);

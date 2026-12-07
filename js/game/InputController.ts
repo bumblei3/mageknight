@@ -258,10 +258,14 @@ export class InputController {
             // action-bar confirm button; previously no handler existed).
             // Never swallow Enter aimed at a button/control - native
             // activation (e.g. shop buttons in a site modal) must win.
+            const enterTarget = target as HTMLElement;
+            const onInteractive =
+                typeof enterTarget.closest === 'function' &&
+                !!enterTarget.closest('button, [role="button"], a[href], input, select, textarea');
             if (
                 e.key === 'Enter' &&
                 this.game.movementMode &&
-                target.tagName !== 'BUTTON' &&
+                !onInteractive &&
                 !this.isUIBlocked()
             ) {
                 this.game.actionManager.confirmMovement();

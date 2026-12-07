@@ -7,7 +7,7 @@ function makeGame(overrides = {}) {
     return {
         particleSystem: { engine: { emit: vi.fn() } },
         reachableHexes: [],
-        hexGrid: { getHexElement: () => null },
+        hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn() },
         showToast: vi.fn(),
         ...overrides,
     };
@@ -361,14 +361,18 @@ describe('TutorialManager', () => {
 
     describe('highlightReachableHexes', () => {
         it('highlights hexes when reachableHexes and hexGrid present', () => {
-            const el = document.createElement('div');
+            // Canvas hexes have no DOM elements (the old getHexElement mock
+            // masked a dead API): the tutorial now hands the reachable list
+            // to the renderer's tutorial channel.
+            const setTutorialHexes = vi.fn();
+            const reachableHexes = [{ q: 1, r: 1 }];
             const tm = new TutorialManager(makeGame({
-                reachableHexes: [{ q: 1, r: 1 }],
-                hexGrid: { getHexElement: () => el },
+                reachableHexes,
+                hexGrid: { setTutorialHexes, clearTutorialHexes: vi.fn() },
             }));
             tm.start();
             tm.highlightReachableHexes();
-            expect(tm.highlightedElements).toContain(el);
+            expect(setTutorialHexes).toHaveBeenCalledWith(reachableHexes);
         });
 
         it('no-ops without reachableHexes', () => {

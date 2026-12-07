@@ -254,7 +254,14 @@ export class InputController {
 
             // Enter confirms the movement sequence (advertised on the
             // action-bar confirm button; previously no handler existed).
-            if (e.key === 'Enter' && this.game.movementMode && !this.isUIBlocked()) {
+            // Never swallow Enter aimed at a button/control - native
+            // activation (e.g. shop buttons in a site modal) must win.
+            if (
+                e.key === 'Enter' &&
+                this.game.movementMode &&
+                target.tagName !== 'BUTTON' &&
+                !this.isUIBlocked()
+            ) {
                 this.game.actionManager.confirmMovement();
                 e.preventDefault();
                 return;
@@ -330,8 +337,8 @@ export class InputController {
     }
 
     isUIBlocked(): boolean {
-        // Check if any modal is active
-        const activeModals = document.querySelectorAll('.modal.active, .site-modal.active, .level-up-modal.active');
+        // Check if any modal is active (site modal uses .show, others .active)
+        const activeModals = document.querySelectorAll('.modal.active, .modal.show, .site-modal.active, .level-up-modal.active');
         if (activeModals.length > 0) return true;
 
         const helpModal = document.getElementById('help-modal');

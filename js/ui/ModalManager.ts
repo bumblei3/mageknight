@@ -178,9 +178,15 @@ export class ModalManager {
             grid.className = 'shop-grid';
 
             (opt.subItems as any[]).forEach((item) => {
-                const itemEl = document.createElement('div');
+                // Real <button>: focusable, keyboard-activatable, and it
+                // actually looks clickable (previously plain-text divs).
+                const itemEl = document.createElement('button');
+                itemEl.type = 'button';
                 itemEl.className = 'shop-item';
-                if (item.enabled === false) itemEl.classList.add('shop-item--disabled');
+                if (item.enabled === false) {
+                    itemEl.classList.add('shop-item--disabled');
+                    itemEl.disabled = true;
+                }
 
                 if (item.type === 'unit') {
                     itemEl.innerHTML = `

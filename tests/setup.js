@@ -4,6 +4,35 @@ import { vi } from 'vitest';
 // Global flag to indicate test environment
 globalThis.isTestEnvironment = true;
 
+// Vitest 5 installs jsdom globals as accessor properties whose setter
+// forwards the assignment to the jsdom window object. For unforgeable
+// window properties (document, localStorage, ...) that assignment throws
+// "Cannot set property ... which has only a getter", which breaks tests
+// that stub globals (global.document = mock, global.localStorage = mock).
+// Snapshot those globals as writable data properties, matching the
+// effective behaviour under Vitest 4.
+for (const key of [
+    'document', 'localStorage', 'sessionStorage', 'navigator', 'location',
+    'confirm', 'prompt', 'alert', 'innerWidth', 'innerHeight', 'outerWidth',
+    'outerHeight', 'devicePixelRatio', 'HTMLElement', 'MouseEvent',
+    'KeyboardEvent', 'CustomEvent', 'performance', 'Worker',
+    'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle',
+    'matchMedia',
+]) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    if (!descriptor || !descriptor.get) continue;
+    try {
+        Object.defineProperty(globalThis, key, {
+            value: globalThis[key],
+            writable: true,
+            configurable: true,
+            enumerable: descriptor.enumerable,
+        });
+    } catch {
+        // Keep the accessor property if it cannot be replaced.
+    }
+}
+
 // Mock AudioContext if not present (JSDOM doesn't have it)
 if (typeof window !== 'undefined' && !window.AudioContext) {
     window.AudioContext = vi.fn().mockImplementation(function () {

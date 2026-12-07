@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # vitest and @vitest/* are peer-locked to the exact same version;
+    # Dependabot must bump them in a single PR or npm ci fails with ERESOLVE.
+    groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
 
   - package-ecosystem: "github-actions"
     directory: "/"

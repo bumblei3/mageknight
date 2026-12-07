@@ -1,6 +1,9 @@
 /**
  * Card Component
- * Compact view for hand + Full preview modal on hover/long-press
+ * Compact view for hand + Full preview modal on right-click/long-press
+ * (deliberately NOT on hover: a hover-triggered modal intercepts board and
+ * card clicks and re-opens after every play while the cursor rests on the
+ * hand, which made sequential card play practically impossible)
  * Keyboard accessible, touch-friendly
  */
 
@@ -194,16 +197,11 @@ export function createCard(props: CardProps): HTMLElement {
             }
         });
 
-        // Hover preview (desktop only, after delay)
-        if (!('ontouchstart' in window)) {
-            let hoverTimer: number;
-            wrapper.addEventListener('mouseenter', () => {
-                hoverTimer = window.setTimeout(() => {
-                    if (onPreview) onPreview(cardData);
-                }, 800);
-            });
-            wrapper.addEventListener('mouseleave', () => clearTimeout(hoverTimer));
-        }
+        // NOTE: No hover preview. A hover-triggered full-screen modal
+        // intercepted clicks on other cards and on the board, and re-opened
+        // after each play while the cursor rested on the hand. The compact
+        // card already shows its effects inline; the full preview remains
+        // available via right-click, long-press and keyboard.
     }
 
     return wrapper;

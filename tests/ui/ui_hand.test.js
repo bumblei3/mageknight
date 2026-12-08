@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UI } from '../../js/ui.js';
 import { Card } from '../../js/card.js';
+import { eventBus } from '../../js/eventBus.js';
+import { GAME_EVENTS } from '../../js/constants.js';
 import { createSpy } from '../test-mocks.js';
 
 describe('UI Hand Rendering', () => {
@@ -77,5 +79,22 @@ describe('UI Hand Rendering', () => {
         cardEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 20, clientY: 20, button: 0 }));
 
         expect(clickSpy.callCount).toBe(0);
+    });
+
+    it('clears the played-cards pile when the turn ends', () => {
+        // The pile accumulates one full card element per play; if it is
+        // never cleared at turn end it grows unbounded and eventually
+        // pushes the hand out of the bottom dock (see hand_layout e2e).
+        const playArea = document.createElement('div');
+        const playedCards = document.createElement('div');
+        playedCards.innerHTML = '<div>played</div>';
+        playArea.style.display = 'flex';
+        ui.elements.playArea = playArea;
+        ui.elements.playedCards = playedCards;
+
+        eventBus.emit(GAME_EVENTS.TURN_ENDED, {});
+
+        expect(playedCards.children.length).toBe(0);
+        expect(playArea.style.display).toBe('none');
     });
 });

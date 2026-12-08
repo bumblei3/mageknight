@@ -99,6 +99,17 @@ describe('Card Animations - Coverage Boost', () => {
         it('handles missing elements', () => {
             expect(() => animateCardPlay(cardElement, targetElement)).not.toThrow();
         });
+
+        it('restores the original card visibility after the clone flight', async () => {
+            // The original is hidden while its clone flies to the play
+            // area; if it is never restored, every card in the played
+            // pile stays invisible for the whole session.
+            const promise = animateCardPlay(cardElement, targetElement);
+            expect(cardElement.style.opacity).toBe('0');
+            await vi.runAllTimersAsync();
+            await promise;
+            expect(cardElement.style.opacity).not.toBe('0');
+        });
     });
 
     describe('animateCardDiscard', () => {

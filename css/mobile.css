@@ -338,6 +338,15 @@
         padding: 4px 8px;
     }
 
+    /* Played pile stays a narrow, internally scrolling slice of the dock
+       instead of eating the hand's share (see desktop cap in cards.css). */
+    .play-area {
+        flex: 0 1 40vw;
+        max-width: 40vw;
+        min-width: 0;
+        overflow: hidden;
+    }
+
     .action-bar {
         flex: none;
         max-width: 54%;

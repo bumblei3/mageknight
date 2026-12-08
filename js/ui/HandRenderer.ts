@@ -1,4 +1,6 @@
 import { store, ACTIONS } from '../store';
+import { eventBus } from '../eventBus';
+import { GAME_EVENTS } from '../constants';
 import { t } from '../i18n/index';
 import * as CardAnimations from '../cardAnimations';
 import { UIElements } from '../ui';
@@ -39,6 +41,10 @@ export class HandRenderer {
     }
 
     private setupSubscriptions(): void {
+        // The played-cards pile shows cards played *this* turn. Without
+        // this it accumulated one full card element per play for the whole
+        // session, eventually pushing the hand out of the bottom dock.
+        eventBus.on(GAME_EVENTS.TURN_ENDED, () => this.hidePlayArea());
         if (!store) return;
         (store as any).subscribe((state: any, action: string) => {
             if (action === (ACTIONS as any).SET_HERO_STATS || action === (ACTIONS as any).SET_LANGUAGE) {
@@ -449,7 +455,7 @@ export class HandRenderer {
      * Hide played cards area
      */
     public hidePlayArea(): void {
-        if (this.elements.playArea) {
+        if (this.elements.playArea?.style) {
             this.elements.playArea.style.display = 'none';
         }
         if (this.elements.playedCards) {

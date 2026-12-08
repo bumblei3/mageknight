@@ -75,6 +75,9 @@ export function animateCardPlay(cardElement: HTMLElement, targetElement: HTMLEle
                 requestAnimationFrame(animate);
             } else {
                 clone.remove();
+                // Restore the original — it was hidden for the flight and
+                // otherwise stays invisible in the played pile forever.
+                cardElement.style.opacity = '';
                 resolve();
             }
         }

@@ -4,8 +4,22 @@
     contain: strict;
     /* Isolate layout from shifts within cards */
     width: 100%;
+    min-width: 0;
     display: flex;
-    justify-content: center;
+    /* flex-start + auto margins (below) = safe centering: when the hand
+       overflows its container, justify-content:center clips the first
+       card out of scroll reach; flex-start never does. */
+    justify-content: flex-start;
+}
+
+@media (min-width: 769px) {
+    #hand-cards .mk-card:first-child {
+        margin-left: auto;
+    }
+
+    #hand-cards .mk-card:last-child {
+        margin-right: auto;
+    }
 }
 
 /* Hand Cards Area */
@@ -528,6 +542,19 @@ button.mana-die {
     align-items: center;
     pointer-events: auto;
     transition: background var(--transition-base);
+    /* Take the dock space the other panels leave, but never push the dock
+       past the viewport edge; scroll the hand instead. */
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Cards keep their width and scroll instead of flex-shrinking into slices
+   when the hand container is narrow (measured: 112px -> 102px at 1280px
+   once the played pile took its share of the dock). */
+.hand-cards-container .mk-card {
+    flex: 0 0 auto;
 }
 
 .hand-cards-container:hover {
@@ -535,6 +562,12 @@ button.mana-die {
 }
 
 /* Play Area (Joined with Dock) */
+/* Dock children must be allowed to shrink (min-width:auto = min-content
+   made the pile + action bar force the hand off-screen as the pile grew). */
+.bottom-dock > * {
+    min-width: 0;
+}
+
 .play-area {
     display: flex;
     flex-direction: column;
@@ -545,11 +578,30 @@ button.mana-die {
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     pointer-events: auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+@media (min-width: 769px) {
+    .play-area {
+        /* Fixed slice of the dock: the hand (flex 1 1 auto, scrollable)
+           absorbs shrinkage instead of squeezing the pile shut. */
+        flex: 0 0 380px;
+        max-width: 380px;
+    }
 }
 
 .played-cards-container {
     display: flex;
     gap: var(--space-2);
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.played-cards-container .mk-card,
+.played-cards-container .card {
+    flex: 0 0 auto;
 }
 
 /* ===================================

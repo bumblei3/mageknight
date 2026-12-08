@@ -10,7 +10,7 @@ test.describe('Hero Movement', () => {
     test.beforeEach(async ({ page }) => {
         // Disable tutorial
         await page.addInitScript(() => {
-            localStorage.setItem('mageKnightTutorialCompleted', 'true');
+            localStorage.setItem('mk_tutorial_completed', 'true');
         });
 
         await page.goto('/');

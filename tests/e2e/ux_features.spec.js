@@ -26,7 +26,7 @@ test.describe('UX Features', () => {
             const newGameBtn = page.locator('#start-game-btn, #new-game-btn').first();
 
             // Handle potentially tricky overlay interactions
-            const tutorialOverlay = page.locator('#tutorial-overlay-custom');
+            const tutorialOverlay = page.locator('#tutorial-overlay');
             if (await tutorialOverlay.isVisible()) {
                 await newGameBtn.click({ force: true });
             } else {

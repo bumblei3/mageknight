@@ -126,10 +126,15 @@ describe('TouchController (real DOM, jsdom)', () => {
         expect(ctx.game.ui.tooltipManager.showEnemyTooltip).toHaveBeenCalled();
     });
 
-    it('handleCardLongPress calls game.handleCardRightClick when present', () => {
-        ctx.game.handleCardRightClick = vi.fn();
-        tc.handleCardLongPress(0);
-        expect(ctx.game.handleCardRightClick).toHaveBeenCalledWith(0);
+    it('destroy() unregisters the board touch handlers', () => {
+        // Handlers are bound through an AbortController signal; a plain
+        // cleanupDrag-only destroy left them live and reacting.
+        const startSpy = vi.spyOn(tc, 'handleTouchStart').mockImplementation(() => { });
+        ctx.canvas.dispatchEvent(new Event('touchstart'));
+        expect(startSpy).toHaveBeenCalledTimes(1);
+        tc.destroy();
+        ctx.canvas.dispatchEvent(new Event('touchstart'));
+        expect(startSpy).toHaveBeenCalledTimes(1);
     });
 
     it('handleSwipe logs direction on vertical/horizontal swipes', () => {

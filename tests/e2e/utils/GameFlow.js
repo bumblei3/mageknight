@@ -16,9 +16,10 @@ export class GameFlow {
     }
 
     async loadGame() {
-        // Disable tutorial via InitScript to avoid reload
+        // Disable tutorial via InitScript to avoid reload.
+        // (Key must match TutorialManager.hasCompleted: 'mk_tutorial_completed'.)
         await this.page.addInitScript(() => {
-            localStorage.setItem('mageKnightTutorialCompleted', 'true');
+            localStorage.setItem('mk_tutorial_completed', 'true');
         });
         await this.page.goto('/');
         await expect(this.page.locator('#loading-screen')).toBeHidden({ timeout: 15000 });
@@ -27,7 +28,7 @@ export class GameFlow {
     async skipTutorial() {
         // Try multiple selectors or strategies if tutorial structure changes
         const skipBtn = this.page.locator('#tutorial-skip-btn');
-        const overlay = this.page.locator('#tutorial-overlay-custom');
+        const overlay = this.page.locator('#tutorial-overlay');
 
         try {
             if (await skipBtn.isVisible({ timeout: 5000 })) {

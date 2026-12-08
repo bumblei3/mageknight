@@ -22,7 +22,7 @@ describe('TutorialManager Coverage Boost', () => {
 
     describe('createTutorialUI branches', () => {
         it('should create new UI elements when overlay does not exist', () => {
-            const existingOverlay = document.getElementById('tutorial-overlay-custom');
+            const existingOverlay = document.getElementById('tutorial-overlay');
             if (existingOverlay && existingOverlay.parentNode) {
                 existingOverlay.parentNode.removeChild(existingOverlay);
             }

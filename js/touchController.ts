@@ -3,6 +3,7 @@ import { GAME_EVENTS } from './constants';
 
 export default class TouchController {
     private game: any;
+    private abortController = new AbortController();
     private touchStartX: number = 0;
     private touchStartY: number = 0;
     private longPressTimer: any = null;
@@ -39,10 +40,14 @@ export default class TouchController {
         const board = document.getElementById('game-board');
         if (!board) return;
 
-        board.addEventListener('touchstart', (e) => this.handleTouchStart(e), { passive: false });
-        board.addEventListener('touchmove', (e) => this.handleTouchMove(e), { passive: false });
-        board.addEventListener('touchend', (e) => this.handleTouchEnd(e), { passive: false });
-        board.addEventListener('touchcancel', (e) => this.handleTouchCancel(e), { passive: false });
+        // Bound through the AbortController signal so destroy() actually
+        // unregisters these handlers (anonymous closures could not be
+        // removed before, so a destroyed controller kept reacting).
+        const opts = { passive: false, signal: this.abortController.signal };
+        board.addEventListener('touchstart', (e) => this.handleTouchStart(e), opts);
+        board.addEventListener('touchmove', (e) => this.handleTouchMove(e), opts);
+        board.addEventListener('touchend', (e) => this.handleTouchEnd(e), opts);
+        board.addEventListener('touchcancel', (e) => this.handleTouchCancel(e), opts);
     }
 
     handleTouchStart(e: any) {
@@ -432,18 +437,13 @@ export default class TouchController {
         }
     }
 
-    handleCardLongPress(cardIndex: number) {
-        if (this.game.hero?.hand && cardIndex < this.game.hero.hand.length) {
-            this.game.handleCardRightClick?.(cardIndex);
-        }
-    }
-
     static isTouchDevice() {
         return (('ontouchstart' in window) ||
             (navigator.maxTouchPoints > 0));
     }
 
     destroy() {
+        this.abortController.abort();
         this.cleanupDrag();
         if (this.longPressTimer) {
             clearTimeout(this.longPressTimer);

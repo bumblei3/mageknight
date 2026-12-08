@@ -447,8 +447,10 @@ export class MageKnightGame {
         this.setupVisualEffectsListeners();
         this.inputController.setup();
 
+        // TouchController is created exactly once in the constructor;
+        // instantiating it again here registered a second set of touch
+        // handlers on #game-board (both instances panned/zoomed per touch).
         if (TouchController.isTouchDevice()) {
-            this.touchController = new TouchController(this);
             this.addLog('Touch-Steuerung aktiviert', 'info');
         }
 
@@ -597,6 +599,11 @@ export class MageKnightGame {
      */
     showTutorial(): void {
         if (this.tutorial) {
+            // An explicit start (T shortcut / help button) replays the
+            // tutorial even after completion — start() alone early-returns
+            // on the completed flag, which made T a dead key for returning
+            // players. (The help button path already reset before calling.)
+            try { TutorialManager.reset(); } catch { /* no storage available */ }
             this.tutorial.start();
         }
     }

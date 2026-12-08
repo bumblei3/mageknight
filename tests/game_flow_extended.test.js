@@ -137,13 +137,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
             expect(ui.tooltipManager.showTerrainTooltip.called).toBe(true);
         });
 
-        it('should handle card long press', () => {
-            game.hero.hand = [{ name: 'Strike' }];
-            game.handleCardRightClick = createSpy();
-            touchController.handleCardLongPress(0);
-            expect(game.handleCardRightClick.called).toBe(true);
-        });
-
         it('should handle touch cancel', () => {
             touchController.longPressTimer = setTimeout(() => { }, 1000);
             touchController.isLongPress = true;

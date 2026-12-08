@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Skill Bar Smoke', () => {
     test.beforeEach(async ({ page }) => {
         await page.addInitScript(() => {
-            localStorage.setItem('mageKnightTutorialCompleted', 'true');
+            localStorage.setItem('mk_tutorial_completed', 'true');
         });
 
         await page.goto('/');

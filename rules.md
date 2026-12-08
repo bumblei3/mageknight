@@ -60,7 +60,7 @@ This document serves as a reference for the official game rules (based on *Mage 
 *   **Terrain Costs**: Day/Night differences for Forests/Deserts.
     *   ✅ Implemented
 *   **Rampaging Enemies**: Provoke attacks when moving adjacent.
-    *   ✅ Implemented in `MapManager` / `InteractionController`.
+    *   ❌ **Nicht implementiert** (Audit 2026-12-08: kein Rampage-Code in `MapManager`/`InteractionController` — die frühere ✅-Markierung war falsch). Kämpfe starten durch Betreten des Feind-Hexes; blosse Bewegung angrenzend löst keinen Angriff aus.
     *   **Sites:**
     *   *Villages*: Heal, Recruit. (✅ Implemented)
     *   *Monasteries*: Train Advanced Actions. (✅ Implemented + **Artifact Reward**)
@@ -172,6 +172,7 @@ UI (Tests, Bots) greift ein definierter Fallback statt Wirkungslosigkeit.
 *   **Tag/Nacht**: Alle 6 Züge wechselt die Tageszeit (Runde ++), mit Terrain-Kosten-Unterschieden (Wald/Wüste) und Mana-Regeln.
 
 ### Bekannte Gaps (Stand 2026-12-08)
+*   Rampaging: Kein Angriff beim Vorbeiziehen an Gegnern (§4) — Kampf startet nur durch Betreten des Feind-Hexes.
 *   Touch-Drag für Handkarten ist nicht verdrahtet (Board-Listener); mobil läuft der Kartenfluss über Tap/Long-Press-Vorschau.
 
 ---

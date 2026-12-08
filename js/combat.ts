@@ -43,6 +43,7 @@ export interface PhaseResult {
     nextPhase?: string;
     waitingForAssignment?: boolean;
     victory?: boolean;
+    defeat?: boolean;
     defeatedEnemies?: Enemy[];
     remainingEnemies?: Enemy[];
     fameGained?: number;
@@ -404,8 +405,12 @@ export class Combat {
         this.statusEffects.clear();
         this.phase = COMBAT_PHASES.COMPLETE;
         const allDefeated = this.enemies.length === 0;
+        // Mage Knight core rule: a hero whose wounds fill the hand limit is
+        // defeated — even on a killing blow in the same combat.
+        const heroDefeated = this.hero.handLimit > 0 && this.hero.wounds.length >= this.hero.handLimit;
         const result: PhaseResult = {
-            victory: allDefeated,
+            victory: allDefeated && !heroDefeated,
+            defeat: heroDefeated,
             defeatedEnemies: this.defeatedEnemies,
             remainingEnemies: this.enemies,
             woundsReceived: this.woundsReceived,

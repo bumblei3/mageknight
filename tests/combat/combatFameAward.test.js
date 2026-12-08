@@ -157,4 +157,26 @@ describe('combat fame awarded once at combat end', () => {
         expect(statisticsManager.get('enemiesDefeated')).toBe(1);
         expect(statisticsManager.get('sitesConquered')).toBe(1);
     });
+
+    it('hero defeated when wounds reach the hand limit — defeat overlay, no fame, no victory branch', () => {
+        const { game, hero } = makeOrchestratorGame();
+        game.hero.wounds = Array.from({ length: 5 }, () => ({}));
+        game.hero.handLimit = 5;
+        game.siteManager.currentSite = {
+            type: 'mine',
+            conquered: false,
+            getName: () => 'Kristallmine',
+        };
+        const orchestrator = new CombatOrchestrator(game);
+        const enemy = createMockEnemy({ fame: 2, name: 'Orc' });
+        game.combat = { enemies: [enemy], enemy, phase: COMBAT_PHASES.ATTACK };
+
+        // Even a killing blow does not save a hero whose hand is full of wounds.
+        orchestrator.onCombatEnd({ victory: true, enemy, fameGained: 2 });
+
+        expect(game.ui.showGameOverDefeat).toHaveBeenCalledTimes(1);
+        expect(game.ui.showGameOverVictory).not.toHaveBeenCalled();
+        expect(hero.gainFame).not.toHaveBeenCalled();
+        expect(game.siteManager.currentSite.conquered).toBe(false);
+    });
 });

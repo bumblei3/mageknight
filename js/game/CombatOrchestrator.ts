@@ -815,6 +815,16 @@ export class CombatOrchestrator {
         const enemy = result.enemy || (this.game.combat ? this.game.combat.enemies[0] : null);
         this.game.combat = null;
 
+        // Hero death (Mage Knight core rule): wounds filling the hand limit
+        // defeats the hero, even on a killing blow in the same combat.
+        // Computed centrally here because combat ends via several paths
+        // (attack resolution, ranged kill, complete-phase endCombat) whose
+        // result objects are synthesized differently — several never set
+        // `defeat` at all, which made the defeat overlay unreachable.
+        const heroDefeated = !!this.game.hero && (this.game.hero.handLimit ?? 0) > 0
+            && (this.game.hero.wounds?.length ?? 0) >= this.game.hero.handLimit;
+        const effectiveVictory = !!result.victory && !heroDefeated;
+
         // Fame is awarded exactly once, here at combat end: the reported
         // total (phases no longer grant it themselves) plus any mid-fight
         // ranged kills banked in pendingFameGained. Legacy direct calls
@@ -823,14 +833,14 @@ export class CombatOrchestrator {
         const pendingFame = this.pendingFameGained || 0;
         this.resetCombatAccumulators();
         const reportedFame = typeof result.fameGained === 'number' ? result.fameGained : null;
-        const fameGained =
-            pendingFame + (reportedFame ?? (result.victory && pendingFame === 0 ? enemy?.fame || 0 : 0));
+        const fameGained = heroDefeated ? 0 :
+            pendingFame + (reportedFame ?? (effectiveVictory && pendingFame === 0 ? enemy?.fame || 0 : 0));
         const levelResult = fameGained > 0 ? this.game.hero.gainFame(fameGained) : null;
         if (levelResult && levelResult.leveledUp && this.game.levelUpManager) {
             this.game.levelUpManager.handleLevelUp(levelResult);
         }
 
-        if (result.victory && enemy) {
+        if (effectiveVictory && enemy) {
             this.game.addLog(t('combat.victoryOver', { enemy: enemy.name }), 'success');
             this.game.entityManager.removeEnemy(enemy);
 
@@ -899,7 +909,7 @@ export class CombatOrchestrator {
                     }
                 }
             }
-        } else if (result.defeat && enemy) {
+        } else if ((result.defeat || heroDefeated) && enemy) {
             this.game.addLog(t('combat.defeatAgainst', { enemy: enemy.name }), 'error');
             // Show defeat overlay with combat summary
             const currentSite = this.siteForThisFight();
@@ -921,7 +931,7 @@ export class CombatOrchestrator {
         // those stats below (previously onCombatEnd incremented
         // enemiesDefeated directly to make the stat current in time —
         // which double-counted against the event listener).
-        eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: result.victory, enemy: enemy });
+        eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: effectiveVictory, enemy: enemy });
 
         if (this.game.checkAndShowAchievements) {
             this.game.checkAndShowAchievements();

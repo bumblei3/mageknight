@@ -69,13 +69,10 @@
         gap: var(--space-1);
     }
 
-    /* Hide less important buttons on mobile */
-    #toggle-3d-btn,
-    #language-btn,
-    #statistics-btn,
-    #achievements-btn {
-        display: none;
-    }
+    /* NOTE: #toggle-3d-btn/#language-btn/#statistics-btn/#achievements-btn
+       used to be direct header buttons hidden here on mobile; today they
+       are items inside the overflow menu, so hiding them would remove the
+       menu entries entirely. They stay visible in the menu. */
 
     /* Sidebars turn into Drawers or Bottom Sheets */
     .hud-sidebar {
@@ -187,6 +184,189 @@
     .hero-cards-grid {
         grid-template-columns: 1fr;
         /* Stack hero cards */
+    }
+}
+
+/* Drawer toggle tabs: hidden on desktop, shown ≤768px below */
+.hud-drawer-toggle {
+    display: none;
+}
+
+/* ========================================
+   MOBILE LAYOUT (≤768px) — actual layout grid + drawers
+   The main layout grid is .hud-layer (inline <style> in index.html:
+   260px columns, 260px dock row). Earlier mobile rules targeted
+   .game-container, which no longer carries the grid, so at phone widths
+   the fixed 260px columns overflowed the viewport (header buttons
+   off-screen) and the sidebars covered the board. The sidebarSlide
+   animation (fill: forwards, ends at translateX(0)) also permanently
+   overrode the drawer transforms — disable it here.
+   ======================================== */
+@media screen and (max-width: 768px) {
+    .hud-layer {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr 260px;
+    }
+
+    .hud-sidebar {
+        animation: none;
+        position: fixed;
+        pointer-events: auto;
+        background: var(--color-bg-overlay);
+        backdrop-filter: blur(10px);
+        z-index: 90;
+        border: 1px solid var(--color-border-default);
+        box-shadow: 0 0 var(--space-5) rgba(0, 0, 0, 0.5);
+        transition: transform 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .hud-left {
+        left: 0;
+        bottom: 260px;
+        width: 100%;
+        height: auto;
+        max-height: calc(100vh - 64px - 260px);
+        border-radius: var(--space-4) var(--space-4) 0 0;
+        transform: translateY(105%);
+    }
+
+    .hud-left.expanded {
+        transform: translateY(0);
+    }
+
+    .hud-right {
+        top: 64px;
+        right: 0;
+        width: min(300px, 85vw);
+        height: auto;
+        max-height: calc(100vh - 64px - 260px);
+        border-radius: var(--space-2) 0 0 var(--space-2);
+        transform: translateX(105%);
+    }
+
+    .hud-right.expanded {
+        transform: translateX(0);
+    }
+
+    .hud-drawer-toggle {
+        display: flex;
+        position: fixed;
+        top: 104px;
+        z-index: 120;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        color: var(--color-text-primary);
+        background: var(--color-bg-overlay);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        cursor: pointer;
+    }
+
+    .hud-drawer-toggle--left {
+        left: 8px;
+    }
+
+    .hud-drawer-toggle--right {
+        right: 8px;
+    }
+
+    /* Header: wrap instead of overflowing; the center phase hint is
+       useless below ~780px (its width collapses there). */
+    .hud-top-bar {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        row-gap: 4px;
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .header-center {
+        display: none;
+    }
+
+    .header-left,
+    .header-right {
+        flex-shrink: 1;
+        min-width: 0;
+        gap: var(--space-2);
+    }
+
+    .player-stats {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    /* Header must fit 390px: compact icon buttons; reputation pill, redo and
+       sound move behind the hero drawer / settings (info stays reachable,
+       just not in the top bar). Undo + settings + help + more stay direct. */
+    .hud-top-bar .btn-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header-left,
+    .header-right {
+        gap: var(--space-1);
+    }
+
+    .player-stats .stat-pill {
+        padding: var(--space-1) var(--space-2);
+    }
+
+    .hud-top-bar .stat-pill:has(#reputation-value),
+    #sound-toggle-btn,
+    #redo-btn {
+        display: none;
+    }
+
+    .game-container {
+        overflow-x: hidden;
+    }
+
+    .hud-layer {
+        min-width: 0;
+    }
+
+    /* Hand scrolls horizontally instead of clipping at the dock edge */
+    #hand-cards {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 4px 8px;
+    }
+
+    .action-bar {
+        flex: none;
+        max-width: 54%;
+        min-width: 0;
+    }
+
+    /* Cards keep their width and scroll instead of flex-shrinking into
+       unreadable slices inside the narrow dock. */
+    #hand-cards .mk-card {
+        flex: 0 0 auto;
+    }
+
+    .action-btn {
+        white-space: normal;
+        text-align: left;
+    }
+
+    /* No keyboard on touch: shortcut kbd chips just eat button width and
+       push the centered action row off-screen. */
+    .action-bar-content {
+        justify-content: flex-start;
+    }
+
+    .action-btn kbd {
+        display: none;
+    }
+
+    .action-bar-hint {
+        white-space: normal;
     }
 }
 

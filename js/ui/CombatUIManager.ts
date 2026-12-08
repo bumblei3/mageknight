@@ -24,6 +24,11 @@ export class CombatUIManager {
             this.elements.combatPanel.classList.add('active-combat');
             this.updateCombatInfo(enemies, phase, onEnemyClick);
         }
+        // Mobile: the combat panel lives in the right sidebar drawer, which
+        // starts off-canvas — slide it in so combat controls are reachable.
+        // (No-op on desktop: .expanded has no desktop rule.)
+        document.querySelector('.hud-right')?.classList.add('expanded');
+        document.getElementById('hud-right-toggle')?.setAttribute('aria-expanded', 'true');
     }
 
     /**

@@ -244,6 +244,24 @@ export class UI {
                 }
             });
         });
+
+        // Mobile drawer tabs (visible ≤768px only): sidebars are off-canvas
+        // drawers there; these toggle the .expanded class that slides them in.
+        const bindDrawerToggle = (btnId: string, sidebarSel: string) => {
+            const btn = document.getElementById(btnId) as HTMLElement | null;
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const sidebar = document.querySelector(sidebarSel);
+                if (!sidebar) return;
+                const expanded = sidebar.classList.toggle('expanded');
+                btn.setAttribute('aria-expanded', String(expanded));
+                if (this.game && this.game.sound) {
+                    this.game.sound.click();
+                }
+            });
+        };
+        bindDrawerToggle('hud-left-toggle', '.hud-left');
+        bindDrawerToggle('hud-right-toggle', '.hud-right');
     }
 
     private setupGlobalListeners(): void {

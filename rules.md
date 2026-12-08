@@ -15,7 +15,7 @@ This document serves as a reference for the official game rules (based on *Mage 
 | **Summon** | *Herbeirufen* | Draws a brown enemy token to **replace** the summoner in Block/Damage phase. Discarded after. | ✅ **Implemented** (Replaces Summoner with random token) |
 | **Swift** | *Flink* | Requires **2x Block** value. | ✅ Implemented `getBlockRequirement` |
 | **Brutal** | *Brutal* | Deals **2x Damage** if unblocked. | ✅ Implemented `getEffectiveAttack` |
-| **Poison** | *Giftig* | Wounded units/heroes take **2 Wounds** (one to hand, one to discard) or units destroyed. | ⚠️ **Partial** (Hero: Giftwunden gehen auf den Ablagestapel statt auf die Hand und zählen doppelt für Statistik/Tod; Einheit erhält eine zweite Wunde. Der Brettspiel-Split 1×Hand/1×Ablage wird nicht abgebildet — `DamageSystem.calculateDamage` / `assignDamageToUnit`) |
+| **Poison** | *Giftig* | Wounded units/heroes take **2 Wounds** (one to hand, one to discard) or units destroyed. | ✅ **Implemented** (Held: pro Basiswunde 1× Hand + 1× Ablage, `wounds[]`-Gesamtzahl verdoppelt — zählt damit auch für den Heldentod; Einheit erhält eine zweite Wunde — `DamageSystem.calculateDamage` / `assignDamageToUnit`) |
 | **Vampirism** | *Vampirismus* | Armor increases by +1 per wound dealt. | ✅ **Verified** (Correctly increases armor on wounds) |
 | **Paralyze** | *Versteinern* | Destroy wounded unit instantly. Hero must discard non-wound cards for wounds taken. | ✅ **Implemented** (Auto-discard logic active) |
 | **Cumbersome** | *Schwerfällig* | Can spend Movement Points to reduce attack value in Block phase. | ✅ **Implemented** (Smart Auto-Spend UI) |
@@ -172,7 +172,6 @@ UI (Tests, Bots) greift ein definierter Fallback statt Wirkungslosigkeit.
 *   **Tag/Nacht**: Alle 6 Züge wechselt die Tageszeit (Runde ++), mit Terrain-Kosten-Unterschieden (Wald/Wüste) und Mana-Regeln.
 
 ### Bekannte Gaps (Stand 2026-12-08)
-*   Gift beim Helden: alle Giftwunden auf den Ablagestapel statt Split Hand/Ablage (§1).
 *   Touch-Drag für Handkarten ist nicht verdrahtet (Board-Listener); mobil läuft der Kartenfluss über Tap/Long-Press-Vorschau.
 
 ---

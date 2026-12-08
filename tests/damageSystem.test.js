@@ -69,11 +69,11 @@ describe('DamageSystem', () => {
     });
 
     describe('calculateDamage - poison', () => {
-        it('routes wounds to discard pile and doubles count', () => {
+        it('splits poison wounds between hand and discard and doubles count', () => {
             const hero = makeHero({ armor: 2 });
             const result = ds.calculateDamage(hero, [makeEnemy({ attack: 4, poison: true })]);
-            expect(hero.discardWounds).toBe(2); // baseWounds from ceil(4/2)=2
-            expect(hero.handWounds).toBe(0);
+            expect(hero.handWounds).toBe(2); // one per base wound (ceil(4/2)=2)
+            expect(hero.discardWounds).toBe(2);
             expect(result.woundsReceived).toBe(4); // doubled for tracking
         });
 
@@ -82,6 +82,7 @@ describe('DamageSystem', () => {
             const enemy = makeEnemy({ attack: 2, abilities: ['poison'] });
             const result = ds.calculateDamage(hero, [enemy]);
             expect(result.woundsReceived).toBe(4); // doubled
+            expect(hero.handWounds).toBe(2);
             expect(hero.discardWounds).toBe(2);
         });
     });

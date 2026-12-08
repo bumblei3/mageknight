@@ -64,8 +64,12 @@ export class DamageSystem {
         let woundsReceived = baseWounds;
 
         if (isPoison) {
-            // Poison: All wounds go to Discard pile (not Hand)
+            // Poison: per base wound, one wound to HAND and one to DISCARD
+            // (the documented 2-wounds rule). Previously every poison wound
+            // went to discard only, so the hand-blocking half never landed
+            // and the wounds[] total undercounted poison lethality.
             for (let i = 0; i < baseWounds; i++) {
+                hero.takeWound();
                 hero.takeWoundToDiscard();
             }
             // Double the wound count for tracking/stats

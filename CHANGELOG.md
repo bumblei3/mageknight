@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **3D-Toggle über den echten UI-Pfad regression-gesichert:** Die bisherigen 3D-Specs öffneten das Overflow-Menü per `evaluate` (Umgehung, weil der ⋯-Button früher vom Debug-Toggle überlagert war — CSS-Fix liegt zwischenzeitlich vor). Neuer Spec `tests/e2e/three_d_toggle.spec.js` fährt die komplette Kette mit echten Klicks: Header-⋯-Button → Menü → „3D-Ansicht“ → Szene geladen, Orbit-Drag ohne Fehler, zweimal `V` (aus/an über denselben Button-Pfad aus `InputController`), plus Console-/Pageerror-Sammlung gegen Shader-Kompilierungsfehler.
 - **Time Walk** (`extra_turn`, Basis 1 / stark 2): gewährt echte zusätzliche Züge. Ein zusätzlicher Zug füllt Hand und Mana-Quelle wie ein normaler Zugwechsel auf, zählt aber nicht als Runde — der Tag/Nacht-Wechsel (alle 6 Züge) wartet (`Hero.consumeExtraTurn`, aufgerufen aus `TurnManager.endTurn`). Der Zustand übersteht Speichern/Laden.
 
 ### Fixed

@@ -32,6 +32,10 @@ describe('DebugManager', () => {
 
         mockGame = {
             hero: mockHero,
+            // DebugManager.addFame routes through game.gainFame (level-up
+            // handling lives there); delegate to the hero mock so the
+            // fameAdded assertion below observes the same call.
+            gainFame: (amount) => mockHero.gainFame(amount),
             ui: mockUI,
             addLog: createSpy('addLog'),
             updateStats: () => { },

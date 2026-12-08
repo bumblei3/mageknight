@@ -169,6 +169,17 @@ describe('applyRewards() - branch coverage', () => {
         expect(messages).toContain('4 Fame');
     });
 
+    it('routes a reached level-up from fame rewards to LevelUpManager', () => {
+        hero.fame = 8; // level 1, next threshold is 10
+        const game = { levelUpManager: { handleLevelUp: vi.fn() } };
+        mgr.applyRewards(hero, [
+            roll({ type: 'fame', name: 'Fame', value: 4, icon: '⭐' }),
+        ], game);
+        expect(game.levelUpManager.handleLevelUp).toHaveBeenCalledWith(
+            expect.objectContaining({ leveledUp: true, newLevel: 2 })
+        );
+    });
+
     it('heals wounds one-per-point until none remain', () => {
         hero.takeWound();
         hero.takeWound();

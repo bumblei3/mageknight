@@ -22,6 +22,7 @@ function makeHero(overrides = {}) {
 function makeGame(overrides = {}) {
     return {
         hero: makeHero(),
+        gainFame: vi.fn(),
         enemies: [],
         updateStats: vi.fn(),
         render: vi.fn(),
@@ -79,9 +80,9 @@ describe('DebugManager', () => {
             expect(game.updateStats).toHaveBeenCalled();
         });
 
-        it('addFame calls hero.gainFame', () => {
+        it('addFame routes through game.gainFame (level-up handling included)', () => {
             dm.addFame();
-            expect(game.hero.gainFame).toHaveBeenCalledWith(10);
+            expect(game.gainFame).toHaveBeenCalledWith(10);
         });
 
         it('addReputation calls hero.changeReputation', () => {

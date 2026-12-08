@@ -83,7 +83,7 @@ export class ExplorationHandler extends BaseSiteHandler {
         const rewardManager = SiteRewardManager.getInstance();
         const config = this.getSiteRewardConfig(siteType);
         const rolls = rewardManager.rollRewards(siteType, config.difficulty, config.count);
-        const messages = rewardManager.applyRewards(this.game.hero, rolls);
+        const messages = rewardManager.applyRewards(this.game.hero, rolls, this.game);
         
         if (messages.length > 0) {
             this.game.addLog(`Belohnung: ${messages.join(', ')}`, 'success');

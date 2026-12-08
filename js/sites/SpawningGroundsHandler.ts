@@ -72,7 +72,7 @@ export class SpawningGroundsHandler extends BaseSiteHandler {
         // Award rewards for clearing spawning grounds
         const rewardManager = SiteRewardManager.getInstance();
         const rolls = rewardManager.rollRewards('spawning_grounds', 'uncommon', 2);
-        const messages = rewardManager.applyRewards(this.game.hero, rolls);
+        const messages = rewardManager.applyRewards(this.game.hero, rolls, this.game);
         
         if (messages.length > 0) {
             this.game.addLog(`Belohnung: ${messages.join(', ')}`, 'success');

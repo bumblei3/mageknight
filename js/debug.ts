@@ -195,7 +195,10 @@ export class DebugManager {
 
     addFame() {
         if (!this.game.hero) return;
-        this.game.hero.gainFame(10);
+        // Route through game.gainFame so a reached level-up is presented
+        // (hero.gainFame only reports it; ignoring the result silently
+        // banks the fame without the level-up, like the site-reward paths).
+        this.game.gainFame?.(10);
         this.log('Debug: Added 10 fame');
         this.game.updateStats();
     }

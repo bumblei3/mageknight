@@ -101,6 +101,14 @@ describe('DenHandler', () => {
         expect(game.hero.movementPoints).toBe(1);
     });
 
+    it('claimSpoils routes a reached level-up to LevelUpManager', () => {
+        const game = makeGame({ movementPoints: 2, gainFame: vi.fn(() => ({ leveledUp: true, newLevel: 2 })) });
+        game.levelUpManager = { handleLevelUp: vi.fn() };
+        const handler = new DenHandler(game);
+        handler.claimSpoils();
+        expect(game.levelUpManager.handleLevelUp).toHaveBeenCalledWith({ leveledUp: true, newLevel: 2 });
+    });
+
     it('claimSpoils rejects when movement < 1', () => {
         const game = makeGame({ movementPoints: 0 });
         const handler = new DenHandler(game);

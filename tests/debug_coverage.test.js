@@ -29,6 +29,7 @@ describe('DebugManager - Coverage Boost', () => {
                 addMana: vi.fn()
             },
             enemies: [],
+            gainFame: vi.fn(),
             hexGrid: {
                 debugMode: false
             },
@@ -332,7 +333,7 @@ describe('DebugManager - Coverage Boost', () => {
         it('should add 10 fame', () => {
             debugManager.addFame();
             
-            expect(mockGame.hero.gainFame).toHaveBeenCalledWith(10);
+            expect(mockGame.gainFame).toHaveBeenCalledWith(10);
             expect(mockGame.addLog).toHaveBeenCalled();
             expect(mockGame.updateStats).toHaveBeenCalled();
         });

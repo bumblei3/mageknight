@@ -491,9 +491,13 @@ export class SiteRewardManager {
     /**
      * Apply rewards to hero
      */
-    applyRewards(hero: Hero, rewards: RewardRoll[]): string[] {
+    applyRewards(hero: Hero, rewards: RewardRoll[], game?: any): string[] {
         const messages: string[] = [];
-        
+        // Fame rewards must route a reached level-up to the LevelUpManager
+        // (same contract as combat/achievement fame); hero.gainFame only
+        // reports it, so an ignored result silently skips the level-up.
+        let pendingLevelResult: any = null;
+
         for (const roll of rewards) {
             const r = roll.reward;
             
@@ -504,10 +508,12 @@ export class SiteRewardManager {
                         messages.push(`${r.count}x ${r.color} Crystal`);
                     }
                     break;
-                case 'fame':
-                    hero.gainFame(r.value || 0);
+                case 'fame': {
+                    const levelResult = hero.gainFame(r.value || 0);
+                    if (levelResult?.leveledUp) pendingLevelResult = levelResult;
                     messages.push(`${r.value || 0} Fame`);
                     break;
+                }
                 case 'healing':
                     // Heal one wound per point of healing value
                     const healAmount = r.value || 0;
@@ -552,7 +558,11 @@ export class SiteRewardManager {
                     break;
             }
         }
-        
+
+        if (pendingLevelResult) {
+            game?.levelUpManager?.handleLevelUp(pendingLevelResult);
+        }
+
         return messages;
     }
 

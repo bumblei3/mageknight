@@ -43,7 +43,13 @@ export class DenHandler extends BaseSiteHandler {
         const fameGain = 2;
         const influenceGain = 3;
 
-        this.game.hero.gainFame(fameGain);
+        // Route a reached level-up like combat/achievements do: capturing
+        // the gainFame result, otherwise the spoils fame silently crosses
+        // the threshold without ever presenting the level-up.
+        const levelResult = this.game.hero.gainFame(fameGain);
+        if (levelResult?.leveledUp) {
+            this.game.levelUpManager?.handleLevelUp(levelResult);
+        }
         this.game.hero.influencePoints += influenceGain;
         this.game.hero.movementPoints -= 1;
 

@@ -481,7 +481,7 @@ describe('Site Handlers - Coverage Boost', () => {
             game.hero.influencePoints = 10;
             // buyCard checks mana inventory - mock it
             game.hero.getManaInventory = vi.fn().mockReturnValue(['red']);
-            game.hero.removeMana = vi.fn();
+            game.hero.spendMana = vi.fn();
             game.hero.discard = [];
             game.hero.discard.push = vi.fn();
             const result = firstCard.action();

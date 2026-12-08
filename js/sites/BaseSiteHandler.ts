@@ -102,7 +102,10 @@ export class BaseSiteHandler {
         }
 
         if (spendToken) {
-            this.game.hero.removeMana(manaColor);
+            // Hero has no removeMana — spendMana splices the exact token
+            // (gold wildcard fallback is unreachable here: spendToken is
+            // only set when the exact color is in the inventory).
+            this.game.hero.spendMana(manaColor);
         } else if (crystalKey) {
             this.game.hero.crystals[crystalKey]--;
         }

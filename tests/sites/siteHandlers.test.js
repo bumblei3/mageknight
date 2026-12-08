@@ -27,7 +27,7 @@ function makeMockGame() {
         addUnit: vi.fn().mockReturnValue(true),
         healWound: vi.fn().mockReturnValue(true),
         getManaInventory: vi.fn().mockReturnValue(['red', 'blue', 'green', 'white']),
-        removeMana: vi.fn(),
+        spendMana: vi.fn(),
     };
     return {
         hero,

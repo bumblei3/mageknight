@@ -13,7 +13,7 @@ function makeGame(overrides = {}) {
             healWound: vi.fn(() => true),
             addUnit: vi.fn(() => true),
             getManaInventory: () => [],
-            removeMana: vi.fn(),
+            spendMana: vi.fn(),
             discard: [],
             updateStats: vi.fn(),
         },
@@ -134,7 +134,7 @@ describe('BaseSiteHandler', () => {
             const cardData = { name: 'Frost', type: 'spell', color: 'blue' };
             const r = handler.buyCard(cardData, 2);
             expect(r.success).toBe(true);
-            expect(game.hero.removeMana).toHaveBeenCalledWith('blue');
+            expect(game.hero.spendMana).toHaveBeenCalledWith('blue');
         });
 
         it('buys a spell using a crystal', () => {
@@ -224,7 +224,7 @@ describe('BaseSiteHandler', () => {
             game.hero.getManaInventory = () => ['blue'];
             const result = handler.buyCard({ name: 'Frost', type: 'spell', color: 'blue' }, 2);
             expect(result.success).toBe(false);
-            expect(game.hero.removeMana).not.toHaveBeenCalled();
+            expect(game.hero.spendMana).not.toHaveBeenCalled();
         });
     });
 });

@@ -140,6 +140,21 @@ describe('GameStateManager - getGameState', () => {
         expect(state.combat.enemies[0].type).toBe('ghost');
     });
 
+    it('serializes a real Combat shape (no round field, plain enemy) without NaN', () => {
+        // js/combat.ts Combat has no `round` property; Number(undefined) is
+        // NaN and `NaN ?? 0` stays NaN, which fails save-schema validation
+        // for any save taken during combat (e.g. the autosave right after
+        // a Volkare catch starts combat mid-endTurn).
+        const plain = { id: 'p', type: 'ghost', name: 'Ghost' };
+        game.combat = { enemies: [plain], phase: 'block' };
+        const state = mgr.getGameState();
+        expect(state.combat.round).toBe(0);
+        expect(Number.isFinite(state.combat.enemies[0].armor)).toBe(true);
+        expect(state.combat.enemies[0].armor).toBe(0);
+        expect(state.combat.enemies[0].attack).toBe(0);
+        expect(state.combat.enemies[0].fame).toBe(0);
+    });
+
     it('skips a null entry inside combat.enemies (corrupt save serialize)', () => {
         // A corrupt combat.enemies array can contain a literal null entry.
         // getGameState() must skip it instead of crashing on null.getState().

@@ -73,6 +73,24 @@ describe('VolkareController', () => {
         }));
     });
 
+    it('portal arrival shows the defeat overlay once and stops marching', () => {
+        mockGame.ui = { showGameOverDefeat: vi.fn() };
+        const target = { q: 5, r: 5 };
+        volkare.spawn(target, target);
+
+        volkare.checkWinCondition();
+
+        expect(mockGame.ui.showGameOverDefeat).toHaveBeenCalledTimes(1);
+        expect(mockGame.ui.showGameOverDefeat).toHaveBeenCalledWith(
+            'General Volkare', expect.stringContaining('Portal')
+        );
+        expect(volkare.isActive).toBe(false);
+
+        // A second check (e.g. a later round's move) must not re-fire.
+        volkare.checkWinCondition();
+        expect(mockGame.ui.showGameOverDefeat).toHaveBeenCalledTimes(1);
+    });
+
     it('should trigger combat when catching Hero', () => {
         const hPos = { q: 1, r: -1 };
         mockGame.hero = { position: hPos };

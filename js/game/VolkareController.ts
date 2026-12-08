@@ -94,12 +94,20 @@ export class VolkareController {
 
         // Check if reached Portal
         if (this.position.q === this.target.q && this.position.r === this.target.r) {
+            // Once only: arrival ends the game (defeat overlay below), so
+            // stop marching instead of re-logging on every later check.
+            if (!this.isActive) return;
+            this.isActive = false;
             console.log('💀 Volkare reached the Portal! GAME OVER!');
             eventBus.emit(GAME_EVENTS.LOG_ADDED, {
                 message: "Volkare has conquered the Portal! All is lost.",
                 type: 'critical'
             });
-            // Trigger Game Over Modal/State here
+            this.game.ui?.showGameOverDefeat?.(
+                'General Volkare',
+                'Volkare hat das Portal erreicht — alles ist verloren.'
+            );
+            return;
         }
 
         // Check if Hero is on same hex -> Combat

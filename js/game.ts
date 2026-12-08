@@ -443,6 +443,23 @@ export class MageKnightGame {
                 this.volkare.move();
             }
         });
+        // Volkare stepping onto the hero hex must actually fight (the
+        // event was emitted with no listener anywhere, so catches were
+        // log-only). initiateCombat self-guards active combat/state.
+        eventBus.on('HERO_VOLKARE_COMBAT', () => {
+            this.combatOrchestrator.initiateCombat({
+                name: 'General Volkare',
+                armor: 5,
+                attack: 6,
+                hp: 14,
+                fame: 12,
+                icon: '💀',
+                type: 'volkare',
+                color: '#7f1d1d',
+                fortified: true,
+                attackType: 'fire',
+            });
+        });
 
         this.setupVisualEffectsListeners();
         this.inputController.setup();

@@ -57,8 +57,16 @@ export class GameStateManager {
      * @returns {any}
      /** Compiles the full game state object @returns {any} */
      getGameState(): any {
-         // Combat state
-         let combat = null;
+        // Number(undefined) is NaN and `NaN ?? 0` stays NaN (?? only catches
+        // null/undefined); Math.max(0, NaN) is NaN too, which then fails
+        // save-schema validation. Combat has no `round` field at all, and
+        // plain enemy objects may lack armor/attack/fame — coerce safely.
+        const finiteNonNegative = (v: any): number => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.max(0, n) : 0;
+        };
+        // Combat state
+        let combat = null;
          if (this.game.combat) {
              // Extract serializable combat state matching CombatStateSchema
              const combatEnemies = [];
@@ -72,9 +80,9 @@ export class GameStateManager {
                              type: state.type ?? 'unknown',
                              name: state.name ?? 'Unknown Enemy',
                              position: state.position ?? null,
-                             armor: Math.max(0, Number(state.armor) ?? 0),
-                             attack: Math.max(0, Number(state.attack) ?? 0),
-                             fame: Math.max(0, Number(state.fame) ?? 0),
+                             armor: finiteNonNegative(state.armor),
+                             attack: finiteNonNegative(state.attack),
+                             fame: finiteNonNegative(state.fame),
                              icon: state.icon ?? '',
                              color: state.color ?? '#888',
                              isBoss: state.isBoss ?? false,
@@ -100,7 +108,7 @@ export class GameStateManager {
              }
              combat = {
                  phase: this.game.combat.phase ?? 'not_in_combat',
-                 round: Math.max(0, Number(this.game.combat.round) ?? 0),
+                 round: finiteNonNegative(this.game.combat.round),
                  enemies: combatEnemies,
                  heroWounds: 0
              };

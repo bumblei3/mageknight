@@ -1,5 +1,7 @@
 # Mage Knight UX Redesign Plan
 
+> Planungsdokument — Umsetzungsstand und Abweichungen: `CHANGELOG.md` (u. a. Mobiles Layout, Dock-/Hand-Layout, Toast-Positionierung).
+
 ## Aktuelles Problem
 
 7000+ Zeilen CSS mit massiven Duplikationen:

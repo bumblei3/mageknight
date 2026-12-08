@@ -15,11 +15,11 @@ This document serves as a reference for the official game rules (based on *Mage 
 | **Summon** | *Herbeirufen* | Draws a brown enemy token to **replace** the summoner in Block/Damage phase. Discarded after. | ✅ **Implemented** (Replaces Summoner with random token) |
 | **Swift** | *Flink* | Requires **2x Block** value. | ✅ Implemented `getBlockRequirement` |
 | **Brutal** | *Brutal* | Deals **2x Damage** if unblocked. | ✅ Implemented `getEffectiveAttack` |
-| **Poison** | *Giftig* | Wounded units/heroes take **2 Wounds** (one to hand, one to discard) or units destroyed. | ⚠️ **Partial** (Basic poison check exists, explicitly double wounding needs verification) |
+| **Poison** | *Giftig* | Wounded units/heroes take **2 Wounds** (one to hand, one to discard) or units destroyed. | ⚠️ **Partial** (Hero: Giftwunden gehen auf den Ablagestapel statt auf die Hand und zählen doppelt für Statistik/Tod; Einheit erhält eine zweite Wunde. Der Brettspiel-Split 1×Hand/1×Ablage wird nicht abgebildet — `DamageSystem.calculateDamage` / `assignDamageToUnit`) |
 | **Vampirism** | *Vampirismus* | Armor increases by +1 per wound dealt. | ✅ **Verified** (Correctly increases armor on wounds) |
 | **Paralyze** | *Versteinern* | Destroy wounded unit instantly. Hero must discard non-wound cards for wounds taken. | ✅ **Implemented** (Auto-discard logic active) |
 | **Cumbersome** | *Schwerfällig* | Can spend Movement Points to reduce attack value in Block phase. | ✅ **Implemented** (Smart Auto-Spend UI) |
-| **Assassinate** | *Attentäter* | Damage **cannot** be assigned to Units. Must hit Hero. | ⚠️ **Partial** (Effectively active due to missing Unit Assignment) |
+| **Assassinate** | *Attentäter* | Damage **cannot** be assigned to Units. Must hit Hero. | ✅ **Implemented** (`DamageSystem.assignDamageToUnit` lehnt die Zuweisung ab, wenn der Gegner `assassin` ist) |
 | **Elusive** | *Ausweichend* | Higher base armor. Armor drops only in Attack phase AND if fully blocked. | ✅ **Verified** (Correctly handles dynamic armor) |
 | **Fortified** | *Befestigt* | Immune to Ranged (unless Siege) in Ranged Phase. **Ignored in Attack Phase.** | ✅ Implemented |
 
@@ -29,7 +29,7 @@ This document serves as a reference for the official game rules (based on *Mage 
 *   **Cold Fire Block**: Acts as ANY element (Fire, Ice, Physical) for blocking purposes.
 *   **Efficiency**: Wrong element blocks are halved (rounded down).
 *   **Unit Blocks**: Units contribute to block.
-    *   *Implementation Note*: Currently unit blocks are generic physical. Need to support elemental unit blocks.
+    *   *Implementation Note*: Elemental unit block/attack points werden in der `CombatUnitManager` pro Element geführt (Fähigkeiten mit `element`), inkl. Anzeige im Kampf-Panel.
 
 ### Damage Phase
 *   **Assignment**: Damage is assigned to Units or Hero.
@@ -43,14 +43,17 @@ This document serves as a reference for the official game rules (based on *Mage 
 
 ## 3. Scenarios
 
-### Implemented
-*   **Full Conquest (Vollständige Eroberung)**: Capture all cities.
-*   **Quick Start (Erste Erkundung)**: Simplified introductory scenario.
+### Implemented (7, in `js/game/ScenarioManager.ts`)
+*   **Freiheit für die Minen** (`mines_freedom`): Befreie 2 Minen und erobere 1 Festung.
+*   **Nächte der Druiden** (`druid_nights`): Überlebe 6 Runden und zerstöre 2 Brutstätten.
+*   **Dungeon Lords** (`dungeon_lords`): Erobere 2 Dungeons, 1 Gruft, 1 Ruine und 1 Labyrinth.
+*   **Labyrinth Rising** (`labyrinth_rising`): Durchquere 3 Labyrinthe, bevor die Zeit abläuft.
+*   **Volkare's Quest** (`volkare_quest`): Besiege Volkare, bevor er das Portal erreicht, oder erobere 2 Festungen.
+*   **Volkare's Return** (`volkare_return`): Besiege Volkare in seinem Lager, während du seine Generäle ausschaltest.
+*   **Volkare's Legacy** (`volkare_legacy`): Reinige 3 Brutstätten und besiege seinen Avatar im finalen Kampf.
 
 ### Planned
-*   **Mines Liberation (Freiheit den Bergwerken)**: Conquer mines. (Concept: Light/Darkness mechanics in mines)
-*   **Druid Nights (Druidennächte)**: Activate magical glades. (Concept: Summoning mechanics)
-*   **Dungeon Lords**: Conquer Dungeons, Tombs, and Ruins.
+*   Ein 8. Szenario (Roadmap-Ziel „8+“); „Vollständige Eroberung aller Städte“ und „Schnellstart“ aus älteren Planungen sind durch die obigen Szenarien ersetzt.
 
 ## 4. Map & Movement
 
@@ -66,16 +69,19 @@ This document serves as a reference for the official game rules (based on *Mage 
     *   *Dungeons/Tombs/Ruins*: Adventure sites. (✅ Implemented; reward rules forward to real cards/units — see SiteRewards)
     *   *Spawning Grounds*: Brutstätten. (✅ Implemented — SpawningGroundsHandler)
     *   *Mazes/Labyrinths*: (✅ Implemented — LabyrinthHandler)
+    *   *Cities*: Heilen (teuer), Elite-Einheiten rekrutieren, Zauber im Laden kaufen. (✅ Implemented — CityHandler)
+    *   *Magic Glades*: Wächter besiegen (erobern), danach Mana kanalisieren (1 Bewegung → 1 Mana-Token). (✅ Implemented — MagicGladeHandler)
+    *   *Dens (Horte)*: Wächter besiegen (erobern), danach Beute sichern (1 Bewegung → +2 Ruhm, +3 Einfluss). (✅ Implemented — DenHandler)
 
-## 5. UI/UX Suggestions (Planned)
+## 5. UI/UX (Implemented)
 
-*   **Combat Log**: More detailed breakdown of resistances and block efficiency.
-*   **Interactive Tooltips**: Mouseover enemy icons for exact rules.
-*   **Undo**: Allow taking back actions within a phase if no new info was revealed.
+*   **Combat Log**: Spiel-Log + Kampf-Panel mit Phasen-Schritten, Feind-Infos und Schadens-/Block-Anzeigen.
+*   **Interactive Tooltips**: Karten-, Feind-, Ort- und Stat-Tooltips (`TooltipManager`, Hover + Fokus + Touch-Long-Press); per Einstellung abschaltbar.
+*   **Undo/Redo**: Aktionen innerhalb der Kampfgrenzen rückgängig/wiederholen (Buttons + Strg+Z / Strg+Y bzw. Strg+Shift+Z), inkl. Bewegungs-Abbruch per Esc mit Positions-Reset.
 
 ## 6. Artefakte (Gold Cards)
 
-Artefakte sind spezielle Gold-Karten (=Artifacts), die permanent ausgerüstet werden können. Sie bieten passive Boni solange sie ausgerüstet sind.
+Artefakte sind spezielle Gold-Karten (12 verschiedene in `SAMPLE_ARTIFACTS`). **Aktueller Spielstand:** Sie werden wie normale Handkarten gespielt (Basis-/Stark-Effekt beim Ausspielen über die Karten-Effekt-Meta, §7) und kommen danach auf den Ablagestapel. Das im Hero-Code vorhandene Ausrüstungs-System (`equipArtifact` mit sofortigen Passiv-Effekten, `useArtifactStrongEffect`, max. 1 ausgerüstet) ist **noch nicht verdrahtet** — es gibt weder einen Equip-Klick noch eine Artefakt-Anzeige in der UI, und ein ausgerüstetes Artefakt wird aktuell auch nicht persistiert (kein Feld in `getState`/`loadState`). Passiv-Dauereffekte über mehrere Züge sind damit derzeit nicht erreichbar; siehe Gap-Liste in §8.
 
 | Artefakt | Typ | Basiseffekt | Verstärkter Effekt |
 |----------|-----|-------------|-------------------|
@@ -91,16 +97,12 @@ Artefakte sind spezielle Gold-Karten (=Artifacts), die permanent ausgerüstet we
 | Circlet of Command | Command | +1 Command Limit | +2 Command Limit |
 | Rune Sword | Attack | +4 Angriff (Ice) | +8 Angriff (Ice) |
 | Horn of Valor | Hybrid | +4 Inf, +3 Att | +8 Inf, +6 Att |
-| Banner of Glory | Influence | +3 Einfluss | +6 Einfluss |
 
-### Spielmechanik
+### Spielmechanik (Ist-Stand)
 - **Ziehen**: Artefakte kommen in die Hand wie normale Karten
-- **Ausrüsten**: Klick auf Artefakt in der Hand → ersetzt aktuelles Artefakt (altes kehrt in Hand zurück)
-- **Effekte**: Passive Boni werden sofort angewendet (Attack, Block, Movement, Influence, Command)
-- **Save/Load**: Ausgerüstetes Artefakt wird persistiert
-- **Nur 1 Artefakt gleichzeitig**
-
-### Artefakt Belohnungen (Site Handlers)
+- **Spielen**: Klick spielt den Basis-Effekt, Stark-Spielen mit Mana den verstärkten Effekt (wie bei allen Karten, §7); danach Ablagestapel
+- **Ausrüsten (Gap)**: `Hero.equipArtifact()` / `useArtifactStrongEffect()` existieren inkl. Passiv-Effekt-Anwendung, sind aber ohne Aufrufer/UI nicht erreichbar — kein Equip per Klick, keine Artefakt-Anzeige, keine Persistenz des ausgerüsteten Artefakts
+- **Artefakt-Belohnungen (Site Handlers)**:
 - **Mage Tower** (nach Eroberung): "Artefakt suchen" → zufälliges Artefakt in Discard
 - **Monastery**: "Artefakt suchen" → zufälliges Artefakt in Discard (1x pro Spiel)
 - **Keep** (nach Eroberung): "Artefakt suchen" → zufälliges Artefakt in Discard
@@ -159,4 +161,18 @@ UI (Tests, Bots) greift ein definierter Fallback statt Wirkungslosigkeit.
 
 ---
 
-*Last Updated: 2026-10-20*
+## 8. Sieg, Niederlage & Volkare
+
+*   **Sieg**: Szenario-Ziele erfüllen (z. B. Minen/Festungen erobern, Sites reinigen) — Prüfung im Kampfende über `ScenarioManager.checkVictory` nach Eroberungen bestimmter Site-Typen.
+*   **Niederlage (Heldentod)**: Am Kampfende gilt `hero.wounds.length >= hero.handLimit` als besiegt (inkl. Gift-Wunden auf dem Ablagestapel) — kein Ruhm, keine Eroberung, Defeat-Overlay (`CombatOrchestrator.onCombatEnd`).
+*   **Volkare**: Marschiert jede Runde (bei `TIME_CHANGED`, alle 6 Züge) einen Schritt Richtung Portal-Ziel. Erreicht er das Ziel, endet die Partie mit dem Defeat-Overlay; betritt er das Heldenfeld, startet der Bosskampf gegen General Volkare (`HERO_VOLKARE_COMBAT`-Listener in `game.ts`). Solange das Ziel-Hex nicht existiert/erforscht ist, bleibt er ggf. stecken (Greedy-Fallback) — üblich in frühen Runden, kein Bug.
+*   **Tag/Nacht**: Alle 6 Züge wechselt die Tageszeit (Runde ++), mit Terrain-Kosten-Unterschieden (Wald/Wüste) und Mana-Regeln.
+
+### Bekannte Gaps (Stand 2026-12-08)
+*   Artefakt-Ausrüstung/Passiv-Effekte nicht verdrahtet (§6) — Artefakte sind reine Handkarten.
+*   Gift beim Helden: alle Giftwunden auf den Ablagestapel statt Split Hand/Ablage (§1).
+*   Touch-Drag für Handkarten ist nicht verdrahtet (Board-Listener); mobil läuft der Kartenfluss über Tap/Long-Press-Vorschau.
+
+---
+
+*Last Updated: 2026-12-08*

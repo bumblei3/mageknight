@@ -1,5 +1,7 @@
 # Mage Knight - Premium Graphics Upgrade
 
+> Feature-Dokumentation (historischer Stand). Aktueller Umsetzungsstand: `CHANGELOG.md`.
+
 ## 🎨 Übersicht
 
 Das Spiel wurde mit umfassenden grafischen Verbesserungen ausgestattet, die eine **Premium**-Atmosphäre schaffen.

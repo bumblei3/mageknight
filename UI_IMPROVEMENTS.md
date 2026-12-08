@@ -1,5 +1,7 @@
 # UI/UX Improvements
 
+> Feature-Dokumentation (historischer Stand). Verbindliche Steuerungs-/Shortcut-Liste: README (§ Steuerung) und die In-Game-Tastaturübersicht (`?`).
+
 ## 🎯 Übersicht
 
 Das Spiel wurde mit wichtigen UI/UX-Verbesserungen ausgestattet, die das Spielerlebnis deutlich verbessern.

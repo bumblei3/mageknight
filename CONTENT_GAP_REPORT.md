@@ -1,5 +1,7 @@
 # Mage Knight — Echter Content/Regel-Gap-Report (Stand 2026-07-15)
 
+> **Historische Momentaufnahme (2026-07-15).** Aktuelle Zahlen: `npx tsx scripts/count_content.mts`. Verbindliche Regel-/Gap-Wahrheit: `rules.md` (insb. §8) und `CHANGELOG.md`.
+
 Generiert aus den echten Quellexports (nicht aus der veralteten AAA_ROADMAP.md).
 Gemessen via `scripts/count_content.mts` (läuft echte Exports aus constants.ts / unit.ts /
 CardDefinitions.ts / HeroManager.ts / ScenarioManager.ts).

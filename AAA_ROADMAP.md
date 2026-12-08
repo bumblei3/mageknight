@@ -1,6 +1,6 @@
 # Mage Knight - AAA Roadmap
 
-*Status: Stand 2026-10-20 | Basis: 3490 Unit Tests (239 Dateien), 80%-Coverage-Gate grün (94.9% Stmts / 85.9% Branch), CI grün (Lint, Typecheck, Build, E2E, Deploy). Phase1 Visual AAA + Foundation-Hardening abgeschlossen. Solo-Fokus (kein Multiplayer). Echte Content-Zahlen: `npx tsx scripts/count_content.mts` (4 Helden, 20 Feinde, 8 Szenarien, 16 Spells, 24 Actions, 11 Unit-Typen, 12 Artefakte, 4 Skill-Gruppen).*
+*Status: Stand 2026-12-08 | Basis: 3563 Unit Tests (250 Dateien), 80%-Coverage-Gate, CI grün (Lint, Typecheck, Build, E2E, Deploy). Phase1 Visual AAA + Foundation-Hardening abgeschlossen. Solo-Fokus (kein Multiplayer). Echte Content-Zahlen: `npx tsx scripts/count_content.mts` (4 Helden, 20 Feinde, 7 Szenarien, 16 Spells, 24 Actions, 11 Unit-Typen, 12 Artefakte, 4 Skill-Gruppen). Verbindliche Regel-/Statuswahrheit: `rules.md` + `CHANGELOG.md`.*
 
 *Letzte echte Anpassung (2026-07-15): Skill-Gap A geschlossen — arythea + tovak haben jetzt eigene Skill-Gruppen (zuvor hard-coded 'goldyx' in HeroController + LevelUpManager).*
 
@@ -22,9 +22,9 @@
 |-----------|---------|----------|
 | **Graphics** | Premium CSS/Canvas, 3D opt. | Cinematic Shaders, Particle Systems, Sprite Animation |
 | **Audio** | Adaptive Musik + SFX (AdaptiveMusicManager) | Spatial Audio, Polish |
-| **Rules Coverage** | 100% (Core) — 24/24 Actions, 16/16 Spells, 10 Site-Handler, alle Unit-Typen, alle Effekt-Typen | — |
+| **Rules Coverage** | 100% (Core) — 24/24 Actions, 16/16 Spells, 13 Site-Typ-Handler, alle Unit-Typen, alle Effekt-Typen | — |
 | **AI** | Worker-basiert, regelbasiert + MCTS-Andockpunkt | MCTS/Neural, Schwierigkeitsgrade, Personality |
-| **Content** | 4 Helden, 20 Feinde, 8 Szenarien, 24/24 Actions, 16/16 Spells, 11 Unit-Typen, 12 Artefakte, 4 Skill-Gruppen | 5. Held (optional), Modding-API |
+| **Content** | 4 Helden, 20 Feinde, 7 Szenarien, 24/24 Actions, 16/16 Spells, 11 Unit-Typen, 12 Artefakte, 4 Skill-Gruppen | 5. Held (optional), 8. Szenario, Modding-API |
 | **Multiplayer** | Nein (Solo-Fokus, bewusst) | Nein (bewusst ausgeschlossen) |
 | **Accessibility** | Basis (Shortcuts, ARIA) | WCAG 2.1 AA, Screenreader, Colorblind, Remapping |
 | **Platform** | Web (Desktop/Mobile) | PWA, Desktop (Tauri), Konsolen-Port möglich |
@@ -44,7 +44,7 @@
 
 ## 🎨 Phase1: Visuelle AAA-Qualität (Woche 3-8) ✅ **ABGESCHLOSSEN** (Stand 2026-07-15)
 
-*Shader-Pipeline, Particle System v2, Sprite Animation, Dynamic Lighting, Adaptive Music + SFX, 13 Artefakte, Touch-Controller, 3D-Lazy-Load sind alle implementiert (siehe Git-Log + mageknight-web-game-development Skill). Die Tasks unten sind historisch; kein offener Phase-1-Backlog mehr.*
+*Shader-Pipeline, Particle System v2, Sprite Animation, Dynamic Lighting, Adaptive Music + SFX, 12 Artefakte, Touch-Controller, 3D-Lazy-Load sind alle implementiert (siehe Git-Log + mageknight-web-game-development Skill). Die Tasks unten sind historisch; kein offener Phase-1-Backlog mehr.*
 
 ### 1.1 Cinematic Rendering Pipeline
 | Task | Aufwand | Details |
@@ -192,8 +192,8 @@
 
 | Meilenstein | Success Criteria |
 |-------------|------------------|
-| **M1: Visual AAA** ✅ | 3D-Pipeline, Particles, Sprite-Anim, Dynamic Lighting, Adaptive Music/SFX, 13 Artefakte, Touch-Controller |
-| **M2: Rules Complete** ✅ | 24/24 Actions, 16/16 Spells, 11 Unit-Typen, 8 Szenarien, 10 Site-Handler, 20 Feinde, 4 Skill-Gruppen, alle Effekt-Typen (incl. Spell Mastery) |
+| **M1: Visual AAA** ✅ | 3D-Pipeline, Particles, Sprite-Anim, Dynamic Lighting, Adaptive Music/SFX, 12 Artefakte, Touch-Controller |
+| **M2: Rules Complete** ✅ | 24/24 Actions, 16/16 Spells, 11 Unit-Typen, 7 Szenarien (Ziel 8+ offen), 13 Site-Typ-Handler, 20 Feinde, 4 Skill-Gruppen, alle Effekt-Typen (incl. Spell Mastery) |
 | **M3: AI 2.0** | MCTS schlägt 80% der Spieler auf "Normal" |
 | **M4: Accessibility Audit** | Externes Audit: WCAG 2.1 AA Pass |
 | **M5: Desktop Release** | Tauri App, < 1% Crash Rate |

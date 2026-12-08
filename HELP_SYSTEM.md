@@ -1,157 +1,46 @@
-# Hilfe-System Implementierung
+# Hilfe-System — Implementierung & Verhalten (Stand 2026-12-08)
 
 ## Übersicht
 
-Ein umfassendes Hilfe-System wurde zu Mage Knight hinzugefügt, das neuen Spielern hilft, das Spiel zu verstehen und erfahrenen Spielern als Referenz dient.
+Zwei getrennte Systeme: das **Hilfe-Modal** (statische Referenz in `index.html`, verdrahtet in `js/ui.ts`) und das **interaktive Tutorial** (`js/tutorialManager.ts`, Overlay wird per JS erzeugt). UI-Strings sind über `js/i18n/` (Deutsch/Englisch) lokalisiert; die Hilfe-Tab-Texte selbst sind aktuell hartcodiertes Deutsch in `index.html` und werden vom Sprachwechsel nicht mitübersetzt.
 
-## Features
+## Hilfe-Modal
 
-### 1. Hilfe-Button
-- **Position**: Oben rechts im Header neben Ruhm/Ansehen
-- **Icon**: ❓ Fragezeichen
-- **Aktion**: Öffnet das Hilfe-Modal
+- **Öffnen**: Header-Button `#help-btn` (❓) oder Taste `H` (InputController klickt den Button). Modal `#help-modal` wird per Klasse `active` gezeigt (`css/modals.css`).
+- **5 Tabs** (`data-tab`): Grundlagen (`#help-basics`), Karten (`#help-cards`), Bewegung (`#help-movement`), Kampf (`#help-combat`), Terrain (`#help-terrain`) — Umschalten in `UI.setupHelpSystem`.
+- **Ziel im Grundlagen-Tab**: Szenario-Ziele erfüllen (z. B. Minen/Festung), nicht „alle Feinde besiegen“. Niederlage über Heldentod (Wunden = Handlimit) oder Volkare am Portal — siehe `rules.md` §8.
+- **Schließen**: ×-Button (`#help-close`), Klick auf den Backdrop (`e.target === helpModal`) oder `Esc` (eigener Keydown-Listener in `setupHelpSystem`, nur wenn das Modal aktiv ist).
+- **Tutorial-Start aus der Hilfe**: Button `#help-start-tutorial` im Grundlagen-Tab — schließt das Modal, resetet das Completed-Flag und startet das Tutorial.
 
-### 2. Hilfe-Modal mit Tabs
+## Tutorial
 
-Das Modal enthält 5 Tabs mit umfassenden Informationen:
+- **11 Schritte** (`TutorialManager.steps` in `js/tutorialManager.ts`), u. a. Willkommen, Held & Stats, Handkarten, Bewegung (erreichbare Hexe werden über den Tutorial-Highlight-Kanal des Renderers markiert), Kampf und Ziel.
+- **Overlay**: Wird von `createTutorialUI()` dynamisch erzeugt (`#tutorial-overlay` mit `#tutorial-box`, Spotlight, Schritt-Anzeige) — es gibt **kein** statisches Tutorial-HTML in `index.html` und keine ID `tutorial-overlay-custom` (alter, nie existierender Selektor).
+- **Auto-Start**: Nur beim allerersten Start — `startNewGame` plant `tutorial.start()` nach 1,5 s, wenn `!isTestEnvironment && !TutorialManager.hasCompleted()`. Completion-Key im localStorage: **`mk_tutorial_completed`** (nicht `mageKnightTutorialCompleted`, das war ein falscher Key im E2E-Harness).
+- **Replay**: Bewusst jederzeit möglich — der Hilfe-Button **und** die Taste `T` (`game.showTutorial()`) resetten das Completed-Flag vor dem Start. (Früher war `T` nach Abschluss ein toter Key, weil `start()` bei gesetztem Flag sofort umkehrte und nur der Hilfe-Button resetete.)
+- **Navigation**: Zurück/Weiter/Skip-Buttons (`#tutorial-skip-btn`), Pfeiltasten links/rechts, `Enter` = weiter, `Esc` = überspringen (Skip markiert das Tutorial als abgeschlossen). Bei Abschluss/Skip wird `mk_tutorial_completed=true` gesetzt und das Overlay entfernt (`stop()`/`complete()`).
 
-#### **Tab 1: Grundlagen**
-- Spielziel
-- Spielablauf (4 Schritte)
-- Tastenbelegung (inkl. Undo Strg+Z)
-- Held Stats Erklärung
+## Tooltips
 
-#### **Tab 2: Karten**
-- Kartentypen (4 Farben mit Icons)
-- Kartenwirkungen (Basic/Strong/Seitlich)
-- Kartenverwaltung
+- `TooltipManager` (`js/ui/TooltipManager.ts`): Karten-, Feind-, Ort- und Stat-Tooltips bei Hover, Tastatur-Fokus und Touch-Long-Press.
+- Per Einstellung „Tooltips anzeigen“ abschaltbar — der Schalter schreibt `tooltipManager.enabled`, gelesen in der zentralen `showTooltip()`-Methode (Regression: `tests/e2e/settings_apply.spec.js`).
 
-#### **Tab 3: Bewegung**
-- Schritt-für-Schritt Anleitung
-- Bewegungskosten für alle Terrain-Typen
-- Strategietipps
+## Dateien
 
-#### **Tab 4: Kampf**
-- Kampf starten
-- 3 Kampfphasen detailliert erklärt
-- Feind-Stats
-- Kampf-Tipps
+| Datei | Rolle |
+|---|---|
+| `index.html` | `#help-btn`, `#help-modal` mit den 5 Tab-Inhalten, `#help-start-tutorial` |
+| `js/ui.ts` | `setupHelpSystem()` (Öffnen/Schließen/Tabs/Tutorial-Start) |
+| `js/game.ts` | `showTutorial()` (Reset + Start), Auto-Start im `startNewGame` |
+| `js/tutorialManager.ts` | Schritte, Overlay-Erzeugung (`createTutorialUI`), Navigation, Completion-Key |
+| `js/game/InputController.ts` | Tasten `H` (Hilfe-Button-Klick) und `T` (Tutorial) |
+| `css/modals.css` | Modal-Basisstyles |
+| `css/tutorial.css` | Tutorial-Overlay/Box |
+| `css/mobile.css` | Scrollbare Hilfe-Tabs auf kleinen Bildschirmen |
 
-#### **Tab 5: Terrain**
-- Alle 7 Terrain-Typen mit Icons
-- Kosten und Beschreibungen
-- Strategietipps
+## Tests
 
-### 3. Tutorial-System
-
-Für neue Spieler gibt es ein interaktives Tutorial mit 5 Schritten:
-
-1. **Willkommen** - Begrüßung und Überspringen-Option
-2. **Karten spielen** - Links-/Rechtsklick (Modal) Erklärung
-3. **Bewegung** - Grüne Karten und Hex-Auswahl
-4. **Kampf** - Block- und Angriffskarten
-5. **Ziel** - Feinde besiegen
-
-**Features**:
-- Erscheint automatisch beim ersten Besuch
-- Kann übersprungen werden
-- Wird in localStorage gespeichert
-- Wird nicht erneut angezeigt
-
-### 4. Navigation
-
-- **ESC-Taste**: Schließt das Hilfe-Modal
-- **Außerhalb klicken**: Schließt ebenfalls das Modal
-- **X-Button**: Expliziter Schließen-Button
-- **Tab-Switching**: Nahtloser Wechsel zwischen Themen
-
-## Technische Umsetzung
-
-### Dateien geändert:
-
-1. **index.html**
-   - Hilfe-Button im Header hinzugefügt
-   - Hilfe-Modal HTML-Struktur
-   - Tutorial-Overlay HTML
-
-2. **styles.css**
-   - `.btn-help` - Rundes Icon-Button-Styling
-   - `.help-modal-content` - Größeres Modal für Tabs
-   - `.help-tabs` - Tab-Navigation
-   - `.help-tab-content` - Inhaltsbereiche
-   - `.tutorial-overlay` - Fullscreen Tutorial
-   - Styling für alle Inhaltstypen (Listen, Phasen, Terrain-Liste)
-
-3. **js/game.js**
-   - `setupHelpSystem()` - Event Listener Setup
-   - `showTutorial()` - Tutorial-Logik mit 5 Schritten
-   - localStorage Integration
-   - Keyboard Navigation (ESC)
-
-## Styling-Highlights
-
-- **Dark Fantasy Theme**: Konsistent mit dem restlichen Spiel
-- **Tabs**: Aktiver Tab mit violettem Underline
-- **Content Boxes**: Graue Hintergrund-Boxes für Kartentypen, Phasen, Terrain
-- **Icons**: Große, farbige Emojis für visuelle Orientierung
-- **Typography**: Klare Hierarchie mit verschiedenen Überschriften
-- **Scrollbar**: Styled für bessere Ästhetik
-
-## Benutzer-Flows
-
-### Erster Besuch:
-1. Spiel lädt
-2. Nach 1 Sekunde erscheint Tutorial
-3. Nutzer klickt durch 5 Schritte
-4. Tutorial wird als "gesehen" markiert
-
-### Hilfe öffnen:
-1. Klick auf ❓-Button
-2. Modal öffnet sich mit "Grundlagen" Tab
-3. Nutzer wechselt zwischen Tabs
-4. ESC oder Klick außerhalb schließt Modal
-
-## Screenshots
-
-### Tutorial
-
-### Hilfe-Modal - Grundlagen
-
-### Hilfe-Modal - Kampf
-
-### Demo-Video
-
-## Verbesserungen gegenüber vorher
-
-✅ **Keine README nötig**: Alle Infos im Spiel verfügbar
-✅ **Kontextbezogen**: Themen in Tabs organisiert
-✅ **Interaktiv**: Tutorial führt durch erste Schritte
-✅ **Persistent**: Tutorial-Status wird gespeichert
-✅ **Accessibility**: Keyboard-Navigation mit ESC
-✅ **Responsive**: Funktioniert auf verschiedenen Bildschirmgrößen
-
-## Zukünftige Erweiterungen
-
-Mögliche Verbesserungen:
-- Kontext-sensitive Hilfe (z.B. während Kampf spezieller Hilfe-Button)
-- Tooltips bei Hover über UI-Elemente
-- Video-Tutorials einbetten
-- Interaktive Guided Tour durch die UI
-- Mehrsprachigkeit
-
-## Testing
-
-✅ Tutorial erscheint beim ersten Besuch
-✅ Tutorial kann übersprungen werden
-✅ Hilfe-Button öffnet Modal
-✅ Alle 5 Tabs funktionieren
-✅ Tab-Switching nahtlos
-✅ ESC schließt Modal
-✅ Außerhalb-Klick schließt Modal
-✅ X-Button schließt Modal
-✅ localStorage funktioniert
-✅ Responsive auf verschiedenen Größen
-
-## Fazit
-
-Das Hilfe-System ist voll funktionsfähig und bietet eine umfassende Einführung für neue Spieler sowie eine nützliche Referenz für erfahrene Spieler. Die Integration ist nahtlos und folgt dem ästhetischen Design des restlichen Spiels.
+- `tests/e2e/shortcut_sweep.spec.js` — echte Tasten `H` (Hilfe-Modal sichtbar) und `T` (Tutorial aktiv + Overlay sichtbar, auch nach gesetztem Completed-Flag).
+- `tests/e2e/tutorial_hex_highlight.spec.js` — Tutorial per Hilfe-Button mit echten Klicks; erreichbare Hexe im Tutorial-Kanal markiert, Gameplay-Highlights unverändert.
+- `tests/e2e/settings_apply.spec.js` — Tooltip-Schalter grenzt `tooltipManager.enabled` real aus (Hover-Test).
+- `tests/e2e/modal_active_visibility.spec.js` — `.modal.active` wird tatsächlich angezeigt (Hilfe war historisch ein toter Button, weil nur `.show` `display:flex` bekam).

@@ -2,31 +2,34 @@
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/bumblei3/mageknight/ci.yml?branch=master&label=build&logo=github)](https://github.com/bumblei3/mageknight/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/bumblei3/mageknight?logo=codecov)](https://codecov.io/gh/bumblei3/mageknight)
-![Tests: 3504 passing](https://img.shields.io/badge/tests-3504%20passing-brightgreen)
+![Tests: 3563 passing](https://img.shields.io/badge/tests-3563%20passing-brightgreen)
 
 Eine vereinfachte, spielbare Web-Version des Mage Knight Brettspiels.
 
-- **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots
-- **Artefakte**: 13 Gold-Artefakte mit permanenten Boni (Ausrüsten für passive Effekte)
-- **Feinde verfolgen Helden**: KI-gesteuerte Bewegung über Web Worker
+- **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots (Save während eines Kampfes ist gültig)
+- **Artefakte**: 12 Gold-Artefakte als mächtige Handkarten (Basis-/Stark-Effekt beim Spielen)
+- **Volkare-Gegner**: Der feindliche General marschiert jede Runde auf das Portal zu — erreicht er es, ist das Spiel verloren; fängt er dich, kommt es zum Bosskampf
 
 ## 🎮 Über das Spiel
 
 Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Das Spiel bietet die Kern-Mechaniken des Originals in vereinfachter Form:
 
-- **Solo-Modus**: Spiele als Held Goldyx gegen KI-gesteuerte Feinde
-- **Hex-basiertes Spielfeld**: Bewege dich über verschiedene Terraintypen
-- **Kartenbasiertes Gameplay**: Nutze Aktionskarten für Bewegung, Angriff und Verteidigung
-- **Taktischer Kampf**: Bekämpfe Feinde in einem vereinfachten Kampfsystem
-- **Ressourcen-Management**: Verwalte Mana, Ruhm und Verletzungen
+- **Solo-Modus**: Wähle aus 4 Helden (Goldyx, Norowas, Arythea, Tovak) gegen KI-gesteuerte Feinde (Feind-KI nutzt einen Web Worker für die Pfadsuche)
+- **7 Szenarien**: z. B. „Freiheit für die Minen“ (2 Minen befreien + 1 Festung erobern), „Nächte der Druiden“, „Dungeon Lords“, Volkare-Szenarien
+- **Hex-basiertes Spielfeld**: Entdecke neue Gebiete (Erkunden kostet 2 Bewegungspunkte) und besuche Orte wie Dörfer, Städte, Klöster, Magiertürme, Höhlen und Tempel
+- **Kartenbasiertes Gameplay**: Nutze Aktionskarten für Bewegung, Angriff und Verteidigung — dazu Zauber, Einheiten zum Rekrutieren und Skills zum Leveln
+- **Taktischer Kampf**: Fernkampf-, Block-, Schadens- und Angriffsphase gegen Feinde mit Fähigkeiten (Resistenzen, Gift, Flink, Befestigt …)
+- **Tag/Nacht & Volkare**: Alle 6 Züge wechselt die Tageszeit (Kosten/Vorteile ändern sich); jede Runde marschiert Volkare einen Schritt Richtung Portal
+- **Ressourcen-Management**: Verwalte Mana, Ruhm, Ansehen, Einfluss und Verletzungen
 - **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots
-- **Artefakte**: 13 Gold-Artefakte mit permanenten Boni (Ausrüsten für passive Effekte)
+- **Artefakte**: 12 Gold-Artefakte als mächtige Handkarten (Basis-/Stark-Effekt beim Spielen)
+- **3D-Ansicht & Mobil**: Optionaler 3D-Modus (Taste `V`) und spielbares Touch-Layout auf kleinen Bildschirmen
 
 ## 🚀 Spielstart
 
-1. Öffne `index.html` in einem modernen Webbrowser
+1. Öffne `index.html` in einem modernen Webbrowser (oder starte den Dev-Server, siehe unten)
 2. Das Spiel startet automatisch
-3. Du beginnst mit 5 Handkarten und Goldyx auf Position (0,0)
+3. Wähle ein Szenario und einen Helden — du beginnst mit Karten bis zum Handlimit des Helden (i. d. R. 5) auf dem Startfeld
 
 ## 📚 Dokumentation & Updates
 
@@ -44,7 +47,9 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 
 ### Grundlagen
 
-**Ziel**: Besiege alle Feinde auf der Karte!
+**Ziel**: Erfülle die Ziele des gewählten Szenarios (z. B. „Freiheit für die Minen“: 2 Minen befreien und 1 Festung erobern). Die konkreten Ziele stehen im Szenario-Auswahlbildschirm und im Spiel-Log.
+
+**Niederlage**: Du verlierst, wenn deine Wunden dein Handlimit füllen (Held fällt im Kampf) — oder wenn Volkare das Portal erreicht. Volkare marschiert jede Runde (alle 6 Züge) einen Schritt Richtung Portal; fängt er dich unterwegs, kommt es zum Bosskampf gegen ihn.
 
 **Dein Held**:
 - **Rüstung**: Reduziert erhaltenen Schaden
@@ -65,13 +70,19 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 3. **Kampf**:
    - Betritt ein Feld mit einem Feind, um den Kampf zu beginnen
    - **Block-Phase**: Spiele Block-Karten (blaue Karten), um Feindangriffe zu blockieren
-   - **Schadens-Phase**: Automatisch - du erhältst Verletzungen für ungeblockten Schaden
+   - **Schadens-Phase**: Wird Schaden nicht geblockt, teilst du ihn zu — Einheiten können Schaden aufnehmen (Klick auf die Einheit), der Rest trifft den Helden (Rüstung reduziert die Wunden)
    - **Angriffs-Phase**: Spiele Angriffs-Karten (rote Karten), um Feinde zu besiegen
    
 4. **Zug beenden**:
    - Klicke auf "Zug beenden"
    - Gespielte Karten gehen auf den Ablagestapel
    - Ziehe neue Karten bis zum Handlimit
+
+### Steuerung
+
+- **Maus**: Karte anklicken = Basis-Effekt, Shift+Klick = Stark (mit Mana), Rechtsklick = Seitlich spielen (+1); Hex anklicken zum Bewegen; Aktionsleiste für Erkunden, Besuchen, Rasten und Zugende
+- **Tastatur**: `1`–`5` Karte spielen · `Space` Kampfphase vorrücken / Zug beenden · `Enter` Bewegung bestätigen · `Esc` Bewegung abbrechen · `R` Rasten · `E` Erkunden · `M` Mana-Panel · `H` Hilfe · `T` Tutorial · `V` 3D-Ansicht · `?` Tastaturübersicht · `Strg+S`/`Strg+L` Speichern/Laden · `Strg+Z` / `Strg+Y` Rückgängig/Wiederholen
+- **Touch**: Tippen spielt Karten; langes Tippen (halten) öffnet die Karten-Vorschau mit Seitwärts-Option; Seitenleisten öffnen über die Tabs am Bildschirmrand
 
 ### Kartentypen
 
@@ -115,7 +126,7 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 3. **Nutze das Terrain**: Manchmal ist der längere Weg über Ebenen besser als der kurze durch Berge
 4. **Karten seitlich spielen**: Wenn du nur +1 brauchst, spare die starken Effekte für später
 5. **Raste mit Bedacht**: Lege unerwünschte Karten ab, um bessere Karten nachzuziehen
-6. **Fehler machen erlaubt**: Nutze den Undo-Button (↩️) oder Strg+Z, um Bewegungs- oder Manafehler zu korrigieren.
+6. **Fehler machen erlaubt**: Nutze Undo (↩️ / Strg+Z) und Redo (↪️ / Strg+Y), um Bewegungs- oder Manafehler zu korrigieren.
 
 ## 🛠️ Technische Details
 
@@ -133,17 +144,19 @@ Das Spiel ist modular aufgebaut:
 - `js/mana.ts` - Mana-Quelle und Kristall-Verwaltung
 - `js/persistence/SaveManager.ts` - Robustes Speichersystem (Zod Schema + Migration)
 - `js/persistence/SaveSchema.ts` - Zod Schemas & Migration für Save/Load
-- `js/card/CardDefinitions.ts` - Karten-Definitionen + 13 Artefakte (Gold)
-- `js/statistics.js` - Performance- und Spielstatistiken
+- `js/card/CardFactory.ts` + `js/card/CardDefinitions.ts` - Karten-Definitionen (16 Zauber, 24 Aktionen, 12 Artefakte) und Effekt-Normalisierung
+- `js/statistics.ts` - Performance- und Spielstatistiken
 - `js/terrain.ts` - Terrain-Definitionen
-- `js/ui.ts` - UI-Rendering und Interaktion
-- `js/particles.js` - Leistungsstarkes Partikelsystem
-- `js/skills.js` - Fähigkeiten-System
-- `js/tutorialManager.js` - Erweitertes Tutorial-System
+- `js/ui.ts` (+ `js/ui/`) - UI-Rendering, Modals und Interaktion
+- `js/particles.ts` - Partikelsystem
+- `js/hero/HeroSkills.ts` - Fähigkeiten-System
+- `js/tutorialManager.ts` - Interaktives Tutorial (11 Schritte, via Hilfe-Button oder Taste `T` startbar)
 - `js/combat/CombatPredictor.ts` - Kampf-Vorhersage-System
 - `js/combat/CombatUnitManager.ts` - Elementare Unit-Angriffe/Blöcke
 - `js/game/CombatOrchestrator.ts` - Combat UI Orchestrierung
 - `js/game/GameStateManager.ts` - Save/Load State Management
+- `js/game/VolkareController.ts` - Volkares Marsch Richtung Portal (Portal-Ankunft = Niederlage, Fang = Bosskampf)
+- `js/sites/` - Ortstypen-Handler (Dorf, Stadt, Kloster, Magierturm, Hain, Hort, Verlies …)
 - `js/workers/aiWorker.js` - Web Worker für KI-Pfadfindung
 
 ### Technologie-Stack
@@ -160,9 +173,12 @@ Das Spiel ist modular aufgebaut:
 
 ## 🧪 Testing
 
-Das Projekt verfügt über eine hochmoderne Test-Suite mit **3490 Tests** (239 Test-Dateien, Vitest + V8-Coverage mit 80%-Gate; inkl. headless jsdom-UI-Tests für Modal-/Accessibility-Manager).
+Das Projekt verfügt über eine hochmoderne Test-Suite mit **3563 Tests** (250 Test-Dateien, Vitest + V8-Coverage mit 80%-Gate; inkl. headless jsdom-UI-Tests) plus **63 Playwright-E2E-Specs** (echte Klicks/Touches/Tastatur gegen das laufende Spiel).
 
 ```bash
+# Dev-Server (Vite)
+npm run dev
+
 # Alle Tests ausführen
 npm test
 

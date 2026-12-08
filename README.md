@@ -7,7 +7,7 @@
 Eine vereinfachte, spielbare Web-Version des Mage Knight Brettspiels.
 
 - **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots (Save während eines Kampfes ist gültig)
-- **Artefakte**: 12 Gold-Artefakte als mächtige Handkarten (Basis-/Stark-Effekt beim Spielen)
+- **Artefakte**: 12 Gold-Artefakte zum Ausrüsten — anklicken trägt sie (Passive wirken, solange getragen), im Helden-Panel per „Stark wirken“ verbrauchen oder „Ablegen“ zurücknehmen
 - **Volkare-Gegner**: Der feindliche General marschiert jede Runde auf das Portal zu — erreicht er es, ist das Spiel verloren; fängt er dich, kommt es zum Bosskampf
 
 ## 🎮 Über das Spiel
@@ -22,7 +22,7 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 - **Tag/Nacht & Volkare**: Alle 6 Züge wechselt die Tageszeit (Kosten/Vorteile ändern sich); jede Runde marschiert Volkare einen Schritt Richtung Portal
 - **Ressourcen-Management**: Verwalte Mana, Ruhm, Ansehen, Einfluss und Verletzungen
 - **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots
-- **Artefakte**: 12 Gold-Artefakte als mächtige Handkarten (Basis-/Stark-Effekt beim Spielen)
+- **Artefakte**: 12 Gold-Artefakte zum Ausrüsten — anklicken trägt sie (Passive wirken, solange getragen), im Helden-Panel per „Stark wirken“ verbrauchen oder „Ablegen“ zurücknehmen
 - **3D-Ansicht & Mobil**: Optionaler 3D-Modus (Taste `V`) und spielbares Touch-Layout auf kleinen Bildschirmen
 
 ## 🚀 Spielstart

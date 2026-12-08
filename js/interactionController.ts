@@ -262,6 +262,15 @@ export class InteractionController {
             return;
         }
 
+        // Artifacts are worn, not played: out of combat a click equips
+        // (passives apply while worn; swapping returns the old artifact
+        // to hand). In combat they fall through to the normal play path.
+        const isArtifact = typeof (card as any).isArtifact === 'function' && (card as any).isArtifact();
+        if (isArtifact && !this.game.combat) {
+            this.game.equipArtifactFromHand?.(index);
+            return;
+        }
+
         // --- MANA AMPLIFICATION CHECK ---
         const isNight = this.game.timeManager.isNight();
         const canAffordStrong = this.game.hero.canAffordMana(card, isNight);

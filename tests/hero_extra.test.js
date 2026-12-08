@@ -454,6 +454,31 @@ describe('Hero - artifacts', () => {
         expect(hero.blockPoints).toBe(5);
     });
 
+    it('useArtifactStrongEffect consumes the artifact to discard (no re-equip loop)', () => {
+        const art = mockCard({ id: 'a1', name: 'Amulet', isArtifact: () => true, basicEffect: { attack: 1 }, strongEffect: { block: 5 } });
+        hero.hand.push(art);
+        hero.equipArtifact(hero.hand.length - 1);
+        hero.useArtifactStrongEffect();
+        expect(hero.discard).toContain(art);
+        expect(hero.hand).not.toContain(art);
+        expect(hero.getEquippedArtifact()).toBeNull();
+    });
+
+    it('loadState restores the equipped artifact without re-applying passives', () => {
+        // getState saves the already-boosted stats; re-applying the
+        // passive on load would double-count it (13 -> 16 influence).
+        const art = mockCard({ id: 'banner_of_glory', name: 'Banner of Glory', isArtifact: () => true, basicEffect: { influence: 3 }, strongEffect: { influence: 6 } });
+        hero.influencePoints = 10;
+        hero.hand.push(art);
+        hero.equipArtifact(hero.hand.length - 1);
+        expect(hero.influencePoints).toBe(13);
+        const state = hero.getState();
+        const restored = new Hero('Goldyx');
+        restored.loadState(state);
+        expect(restored.getEquippedArtifact()?.id).toBe('banner_of_glory');
+        expect(restored.influencePoints).toBe(13);
+    });
+
     it('unequipArtifact returns null when nothing equipped', () => {
         expect(hero.unequipArtifact()).toBeNull();
     });

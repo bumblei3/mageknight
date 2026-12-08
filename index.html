@@ -357,6 +357,14 @@
                                     </div>
                                 </div>
                                 <div id="skill-list" class="skill-list-container"></div>
+                                <div id="equipped-artifact" class="equipped-artifact" style="display: none">
+                                    <span class="artifact-slot-label" data-i18n="ui.labels.equippedArtifact">Artefakt:</span>
+                                    <span id="equipped-artifact-name" class="artifact-slot-name"></span>
+                                    <span class="artifact-slot-actions">
+                                        <button type="button" class="btn btn-secondary artifact-action-btn" id="artifact-strong-btn" data-i18n="ui.buttons.artifactStrong">Stark wirken</button>
+                                        <button type="button" class="btn btn-secondary artifact-action-btn" id="artifact-unequip-btn" data-i18n="ui.buttons.artifactUnequip">Ablegen</button>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -574,6 +582,7 @@
                                 <strong>Seitlich spielen</strong> - Jede Karte kann für +1
                                 Bewegung/Angriff/Block/Einfluss gespielt werden
                             </li>
+                            <li><strong>Artefakte (gold)</strong> - Anklicken außerhalb des Kampfes rüstet aus: Passive wirken, solange getragen. Im Helden-Panel kannst du sie mit „Stark wirken“ verbrauchen oder mit „Ablegen“ zurück auf die Hand nehmen</li>
                         </ul>
 
                         <h3>Kartenverwaltung</h3>

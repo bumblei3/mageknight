@@ -50,6 +50,10 @@ const HeroStateSchema = z.object({
   skills: z.array(HeroSkillSchema).default([]),
   tempMana: z.array(z.string()).default([]),
   units: z.array(z.any()).default([]), // Unit state validated separately
+  /** Currently equipped artifact card id (null when none worn). */
+  equippedArtifact: z.string().nullable().default(null),
+  /** Pending free spell casts (Spell Mastery). */
+  freeSpellCasts: z.number().int().min(0).default(0),
   /** Pending extra turns from the Time Walk spell. */
   extraTurns: z.number().int().min(0).default(0),
 });

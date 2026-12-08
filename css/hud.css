@@ -312,6 +312,40 @@
     gap: var(--space-1);
 }
 
+/* Equipped artifact slot in the hero panel */
+.equipped-artifact {
+    margin-top: var(--space-2);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-overlay);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.artifact-slot-label {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.artifact-slot-name {
+    font-weight: 600;
+    color: var(--color-accent-gold);
+}
+
+.artifact-slot-actions {
+    display: flex;
+    gap: var(--space-1);
+    margin-left: auto;
+}
+
+.artifact-action-btn {
+    padding: 2px 8px;
+    font-size: var(--font-size-sm);
+}
+
 /* Skills List */
 .skill-list-container {
     margin-top: var(--space-4);

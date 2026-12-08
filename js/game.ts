@@ -804,6 +804,46 @@ export class MageKnightGame {
      * Grants fame to the hero.
      */
     gainFame(amount: number): void { this.heroController.gainFame(amount); }
+
+    /** Equip an artifact card from hand (out of combat); passives apply while worn. Undo-safe via checkpoint. */
+    equipArtifactFromHand(index: number): boolean {
+        if (!this.hero || this.combat) return false;
+        const card = this.hero.hand[index];
+        if (!card || !(card as any).isArtifact?.()) return false;
+        this.actionManager?.saveCheckpoint?.();
+        if (!this.hero.equipArtifact(index)) return false;
+        this.sound.cardPlay();
+        this.addLog(`Artefakt ausgerüstet: ${card.name}`, 'success');
+        this.updateStats();
+        this.renderHand();
+        return true;
+    }
+
+    /** Use the equipped artifact's strong effect (consumes it to discard). */
+    useEquippedArtifactStrong(): void {
+        if (!this.hero?.equippedArtifact) return;
+        this.actionManager?.saveCheckpoint?.();
+        const result = this.hero.useArtifactStrongEffect();
+        if (result.success) {
+            this.sound.cardPlay();
+            this.addLog(result.message!, 'success');
+        } else {
+            this.addLog(result.message, 'warning');
+        }
+        this.updateStats();
+        this.renderHand();
+    }
+
+    /** Take the equipped artifact off (returns to hand, passives removed). */
+    unequipArtifact(): void {
+        if (!this.hero?.equippedArtifact) return;
+        this.actionManager?.saveCheckpoint?.();
+        const name = this.hero.equippedArtifact.name;
+        this.hero.unequipArtifact();
+        this.addLog(`Artefakt abgelegt: ${name}`, 'info');
+        this.updateStats();
+        this.renderHand();
+    }
     /**
      * Triggers the level-up process.
      */

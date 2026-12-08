@@ -81,7 +81,7 @@ This document serves as a reference for the official game rules (based on *Mage 
 
 ## 6. Artefakte (Gold Cards)
 
-Artefakte sind spezielle Gold-Karten (12 verschiedene in `SAMPLE_ARTIFACTS`). **Aktueller Spielstand:** Sie werden wie normale Handkarten gespielt (Basis-/Stark-Effekt beim Ausspielen über die Karten-Effekt-Meta, §7) und kommen danach auf den Ablagestapel. Das im Hero-Code vorhandene Ausrüstungs-System (`equipArtifact` mit sofortigen Passiv-Effekten, `useArtifactStrongEffect`, max. 1 ausgerüstet) ist **noch nicht verdrahtet** — es gibt weder einen Equip-Klick noch eine Artefakt-Anzeige in der UI, und ein ausgerüstetes Artefakt wird aktuell auch nicht persistiert (kein Feld in `getState`/`loadState`). Passiv-Dauereffekte über mehrere Züge sind damit derzeit nicht erreichbar; siehe Gap-Liste in §8.
+Artefakte sind spezielle Gold-Karten (12 verschiedene in `SAMPLE_ARTIFACTS`). **Ausrüsten:** Anklicken einer Artefakt-Karte außerhalb des Kampfes rüstet sie aus (im Kampf wird sie normal gespielt): Die Basiseffekte wirken als Passive, solange sie getragen wird, im Helden-Panel zeigt der Artefakt-Slot Name + Aktionen. „Stark wirken“ wendet den verstärkten Effekt an und verbraucht das Artefakt auf den Ablagestapel (kein Equip→Stark→Re-Equip-Loop); „Ablegen“ nimmt es mit entfernten Passiven zurück auf die Hand. Ein zweites Artefakt tauschen geht durch Anklicken (altes kehrt auf die Hand zurück). Ausgerüstete Artefakte werden gespeichert (`equippedArtifact` in `getState`/`SaveSchema`) und beim Laden exakt einmal gewirkt wiederhergestellt (gespeicherte Stats enthalten die Passive bereits — kein erneutes Anwenden beim Laden).
 
 | Artefakt | Typ | Basiseffekt | Verstärkter Effekt |
 |----------|-----|-------------|-------------------|
@@ -98,10 +98,13 @@ Artefakte sind spezielle Gold-Karten (12 verschiedene in `SAMPLE_ARTIFACTS`). **
 | Rune Sword | Attack | +4 Angriff (Ice) | +8 Angriff (Ice) |
 | Horn of Valor | Hybrid | +4 Inf, +3 Att | +8 Inf, +6 Att |
 
-### Spielmechanik (Ist-Stand)
+### Spielmechanik
 - **Ziehen**: Artefakte kommen in die Hand wie normale Karten
-- **Spielen**: Klick spielt den Basis-Effekt, Stark-Spielen mit Mana den verstärkten Effekt (wie bei allen Karten, §7); danach Ablagestapel
-- **Ausrüsten (Gap)**: `Hero.equipArtifact()` / `useArtifactStrongEffect()` existieren inkl. Passiv-Effekt-Anwendung, sind aber ohne Aufrufer/UI nicht erreichbar — kein Equip per Klick, keine Artefakt-Anzeige, keine Persistenz des ausgerüsteten Artefakts
+- **Ausrüsten**: Anklicken außerhalb des Kampfes (Hand/Zug-Phasen) — ersetzt das aktuell getragene Artefakt (altes kehrt auf die Hand zurück); im Kampf wird die Karte normal gespielt
+- **Passive**: Basiseffekte wirken, solange getragen (Angriff/Block/Bewegung/Einfluss/Kommando/Vampirismus)
+- **Stark wirken** (Helden-Panel): entfernt die Passive, wendet den Stark-Effekt an und legt das Artefakt auf den Ablagestapel
+- **Ablegen** (Helden-Panel): entfernt die Passive und nimmt das Artefakt zurück auf die Hand
+- **Save/Load**: Ausgerüstetes Artefakt wird als ID persistiert und beim Laden ohne Doppelzählung der Passive wiederhergestellt; Undo über eine Equip-Grenze stellt Hand + ausgerüstetes Artefakt konsistent wieder her
 - **Artefakt-Belohnungen (Site Handlers)**:
 - **Mage Tower** (nach Eroberung): "Artefakt suchen" → zufälliges Artefakt in Discard
 - **Monastery**: "Artefakt suchen" → zufälliges Artefakt in Discard (1x pro Spiel)
@@ -169,7 +172,6 @@ UI (Tests, Bots) greift ein definierter Fallback statt Wirkungslosigkeit.
 *   **Tag/Nacht**: Alle 6 Züge wechselt die Tageszeit (Runde ++), mit Terrain-Kosten-Unterschieden (Wald/Wüste) und Mana-Regeln.
 
 ### Bekannte Gaps (Stand 2026-12-08)
-*   Artefakt-Ausrüstung/Passiv-Effekte nicht verdrahtet (§6) — Artefakte sind reine Handkarten.
 *   Gift beim Helden: alle Giftwunden auf den Ablagestapel statt Split Hand/Ablage (§1).
 *   Touch-Drag für Handkarten ist nicht verdrahtet (Board-Listener); mobil läuft der Kartenfluss über Tap/Long-Press-Vorschau.
 

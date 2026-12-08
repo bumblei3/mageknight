@@ -1,6 +1,7 @@
 import { animator, animateCounter } from '../animator';
 import { store, ACTIONS } from '../store';
 import { UIElements } from '../ui';
+import { findCardDefinition } from '../card/CardDefinitions';
 
 export class StatsRenderer {
     private elements: UIElements;
@@ -164,6 +165,34 @@ export class StatsRenderer {
             }
         }
         this.syncContextualActionPanel();
+        this.renderEquippedArtifact(hero, stats);
+    }
+
+    /** Artifact slot in the hero panel: name + strong/unequip actions. */
+    private renderEquippedArtifact(hero: any, stats: any): void {
+        const slot = document.getElementById('equipped-artifact') as HTMLElement | null;
+        if (!slot) return;
+        const raw = hero?.equippedArtifact ?? stats?.equippedArtifact ?? null;
+        let name = '';
+        if (typeof raw === 'string' && raw) {
+            // Store-driven updates carry the artifact id, not the Card.
+            name = findCardDefinition(raw)?.name ?? raw;
+        } else if (raw && typeof raw === 'object') {
+            name = raw.name ?? '';
+        }
+        slot.style.display = name ? '' : 'none';
+        const nameEl = document.getElementById('equipped-artifact-name');
+        if (nameEl) nameEl.textContent = name;
+
+        const wire = (id: string, fn: () => void) => {
+            const btn = document.getElementById(id) as HTMLButtonElement | null;
+            if (btn && !(btn as any)._artifactWired) {
+                btn.addEventListener('click', fn);
+                (btn as any)._artifactWired = true;
+            }
+        };
+        wire('artifact-strong-btn', () => this.ui?.game?.useEquippedArtifactStrong?.());
+        wire('artifact-unequip-btn', () => this.ui?.game?.unequipArtifact?.());
     }
 
     /** Show left action panel only when heal/visit are relevant */

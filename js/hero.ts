@@ -630,6 +630,15 @@ export class Hero {
         // Unequip artifact (removes passive effects, returns to hand)
         this.unequipArtifact();
 
+        // Consume the artifact to the discard pile instead of leaving it
+        // in hand: otherwise equip (+passive) -> strong (net stronger
+        // passive applied) -> re-equip would loop stat gains forever.
+        const handIdx = this.hand.indexOf(artifact);
+        if (handIdx >= 0) {
+            this.hand.splice(handIdx, 1);
+            this.discard.push(artifact);
+        }
+
         // Apply strong effect
         this.applyArtifactEffects(strongEffect);
 
@@ -1028,14 +1037,20 @@ export class Hero {
         if (state.skills) this.skills = [...state.skills];
         if (state.tempMana) this.tempMana = [...state.tempMana];
         if (state.units) this.units = state.units as Unit[];
-        // Restore equipped artifact
+        // Restore equipped artifact. Do NOT re-apply its passive effects:
+        // getState() saved the already-boosted stat values above, so
+        // applying again here would double-count them on every load
+        // (and on every undo/redo snapshot restore).
         if (state.equippedArtifact) {
             const def = findCardDefinition(state.equippedArtifact);
             if (def) {
                 this.equippedArtifact = new Card(def);
-                // Apply passive effects on load
-                this.applyArtifactEffects(this.equippedArtifact.basicEffect);
             }
+        } else {
+            // Snapshot without an artifact (e.g. undo across an equip):
+            // clear any currently equipped one so it cannot linger while
+            // its card is simultaneously back in hand from the snapshot.
+            this.equippedArtifact = null;
         }
     }
 

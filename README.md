@@ -100,7 +100,7 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 - ⛰️ **Hügel**: 3 Bewegungspunkte
 - 🏔️ **Berge**: 5 Bewegungspunkte
 - 🏜️ **Wüste**: 5 Bewegungspunkte (Tag), 3 (Nacht)
-- ☠️ **Ödland**: 3 Bewegungspunkte
+- ☠️ **Ödland**: 4 Bewegungspunkte
 - 💧 **Wasser**: Unpassierbar
 
 ### Feinde

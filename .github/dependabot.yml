@@ -12,9 +12,18 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
+      # Everything else in one combined PR per week instead of one PR per
+      # package (six separate dev-tool PRs on 2026-12-18). Listed after
+      # "vitest" so the peer-locked vitest packages keep their own group.
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]

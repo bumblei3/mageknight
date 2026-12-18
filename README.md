@@ -1,10 +1,12 @@
-# Mage Knight - Base Game
+# Mage Knight – inoffizielle Web-Umsetzung
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/bumblei3/mageknight/ci.yml?branch=master&label=build&logo=github)](https://github.com/bumblei3/mageknight/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/bumblei3/mageknight?logo=codecov)](https://codecov.io/gh/bumblei3/mageknight)
 ![Tests: 3563 passing](https://img.shields.io/badge/tests-3563%20passing-brightgreen)
 
-Eine vereinfachte, spielbare Web-Version des Mage Knight Brettspiels.
+Inoffizielle, vereinfachte Fan-Umsetzung des Brettspiels Mage Knight für den Browser: Solo-Spiel mit Speicherständen, Artefakten und Volkare als Gegner. Kein offizielles Produkt, nicht mit WizKids verbunden. Mit KI-Hilfe entwickelt.
+
+**[👉 Im Browser spielen](https://bumblei3.github.io/mageknight/)**
 
 - **Speichern & Laden**: Speichere deinen Fortschritt in mehreren Slots (Save während eines Kampfes ist gültig)
 - **Artefakte**: 12 Gold-Artefakte zum Ausrüsten — anklicken trägt sie (Passive wirken, solange getragen), im Helden-Panel per „Stark wirken“ verbrauchen oder „Ablegen“ zurücknehmen

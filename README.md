@@ -43,7 +43,7 @@ Dies ist eine Basis-Version von Mage Knight, implementiert als Web-Anwendung. Da
 - **[Regeln & Status](rules.md)**: Detaillierte Übersicht der implementierten Regeln, Feindfähigkeiten und fehlenden Features.
 - **[Test Guide](TEST_WRITING_GUIDE.md)**: Anleitung zum Schreiben von Tests für dieses Projekt.
 - **[Hilfe System](HELP_SYSTEM.md)**: Dokumentation des Hilfesystems.
-- **[Original-Brettspiel-Regeln (Hintergrund)](anleitungen/Mage-Knight.pdf)**: Das vollständige Regelwerk des *Brettspiels* Mage Knight (Regelheft + Szenarioheft). Hinweis: Dies ist das Original-Brettspiel, **keine** Anleitung für diese Web-App — die Web-Version ist eine vereinfachte Solo-Implementierung (siehe oben). Nützlich als Hintergrund für die Spielmechaniken. [Ultimate-Variante](anleitungen/mageknight_ultimate.pdf) enthält zusätzliche Feindplättchen-Eigenschaften.
+- **Original-Brettspiel-Regeln (Hintergrund)**: Das Regelheft des *Brettspiels* Mage Knight gibt es beim Verlag [WizKids](https://wizkids.com/). Hinweis: Das ist das Original-Brettspiel, **keine** Anleitung für diese Web-App, die Web-Version ist eine vereinfachte Solo-Umsetzung (siehe oben). Nützlich als Hintergrund für die Spielmechaniken.
 
 ## 📖 Spielanleitung
 

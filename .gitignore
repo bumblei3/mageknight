@@ -30,3 +30,6 @@ dist/
 # TypeScript build artifacts
 *.tsbuildinfo
 tsconfig.tsbuildinfo
+
+# Original-Regelhefte (urheberrechtlich geschützt, nur lokal als Referenz)
+anleitungen/

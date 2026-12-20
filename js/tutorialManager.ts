@@ -39,6 +39,9 @@ export default class TutorialManager {
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;
+        // While the box is open it is the one voice: css/tutorial.css hides
+        // the coach strip, the action-bar hints and the log.
+        document.body.classList.add('tutorial-running');
         this.bindKeyboardShortcuts();
         this.showStep(0);
     }
@@ -76,6 +79,7 @@ export default class TutorialManager {
 
     private close(): void {
         this.isActive = false;
+        document.body.classList.remove('tutorial-running');
         this.stopPolling();
         this.clearHighlight();
         this.unbindKeyboardShortcuts();

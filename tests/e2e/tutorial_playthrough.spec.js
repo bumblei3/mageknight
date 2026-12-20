@@ -62,6 +62,11 @@ test.describe('guided tutorial (real input)', () => {
         const handRect = await card('March').boundingBox();
         expect(boxRect.y + boxRect.height <= handRect.y || boxRect.x + boxRect.width <= handRect.x).toBe(true);
         expect(await page.evaluate(() => getComputedStyle(document.getElementById('tutorial-spotlight')).boxShadow)).not.toContain('9999px');
+        // One voice: the other hints and the log wait until the box closes;
+        // panels the tutorial never uses are not shown at all.
+        for (const sel of ['#coach-strip', '#action-bar-hint', '#phase-hint', '.log-panel', '.units-panel', '#skill-list', '#reputation-value']) {
+            await expect(page.locator(sel), sel).toBeHidden();
+        }
         await page.locator('#tutorial-next-btn').click();
         await waitStep('hand');
         await page.locator('#tutorial-next-btn').click();
@@ -115,6 +120,9 @@ test.describe('guided tutorial (real input)', () => {
         await expect(box).toHaveCount(0);
         expect(await page.evaluate(() => localStorage.getItem('mk_tutorial_completed'))).toBe('true');
         expect(await page.evaluate(() => window.game.gameState)).toBe('playing');
+        // Free play: the log and the hints are back.
+        await expect(page.locator('.log-panel')).toBeVisible();
+        await expect(page.locator('#coach-strip')).toBeVisible();
         await page.keyboard.press('t');
         await expect(box).toBeVisible({ timeout: 5000 });
         await expect.poll(step).toBe('welcome');

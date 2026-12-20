@@ -197,3 +197,21 @@
 #tutorial-box.tutorial-box--docked #tutorial-step-indicator {
     margin-top: 8px !important;
 }
+
+/* Parts of the HUD the tutorial game never uses (no units, skills or
+   reputation in it). The elements stay for the code that fills them. */
+.units-panel,
+#skill-list,
+.stat-pill:has(#reputation-value) {
+    display: none !important;
+}
+
+/* While the tutorial box is open it is the one voice: no second and third
+   copy of the instructions (coach strip, action-bar hints, phase hint) and
+   no log scrolling beside it. They come back when the box closes. */
+body.tutorial-running #coach-strip,
+body.tutorial-running #action-bar-hint,
+body.tutorial-running #phase-hint,
+body.tutorial-running .log-panel {
+    display: none !important;
+}

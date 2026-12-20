@@ -79,3 +79,32 @@ describe('tutorial: ending the fight with too little attack', () => {
         expect(game.actionManager.clearHistory).toHaveBeenCalled();
     });
 });
+
+describe('a neighbour clicked without movement', () => {
+    function setup({ movementMode = false, combat = null, distance = 1, cost = 3 } = {}) {
+        const showToast = vi.fn();
+        const game = {
+            movementMode, combat,
+            hero: { position: { q: 0, r: 0 } },
+            timeManager: { isNight: () => false },
+            hexGrid: { distance: () => distance, getMovementCost: () => cost },
+            showToast,
+        };
+        const ic = Object.create(InteractionController.prototype);
+        ic.game = game;
+        return { ic, showToast };
+    }
+    it('says how much movement is needed', () => {
+        const { ic, showToast } = setup();
+        ic.explainNoMovement(1, -1);
+        expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/3/), 'info');
+    });
+    it('stays quiet for far hexes and impassable ones', () => {
+        const far = setup({ distance: 2 });
+        far.ic.explainNoMovement(2, -2);
+        expect(far.showToast).not.toHaveBeenCalled();
+        const wall = setup({ cost: 999 });
+        wall.ic.explainNoMovement(1, -1);
+        expect(wall.showToast).not.toHaveBeenCalled();
+    });
+});

@@ -190,13 +190,39 @@ export default class TutorialManager {
         el.style.display = 'block';
     }
 
-    /** Off the planned path and stuck: say so and offer to undo. */
+    /**
+     * Off the planned path: say so and offer to undo. If undo cannot help
+     * any more (nothing left to take back, or the step says it is stuck),
+     * offer to start the tutorial over instead.
+     */
     private showOffTrack(step: GuidedStep): void {
         const box = document.getElementById('tutorial-offtrack');
         if (!box) return;
         let off = false;
+        let stuck = false;
         try { off = !!step.offTrack?.(this.game, this.stepEntry); } catch { off = false; }
-        box.style.display = off ? 'block' : 'none';
+        try { stuck = !!step.stuck?.(this.game); } catch { stuck = false; }
+        const am = this.game?.actionManager;
+        const canUndo = typeof am?.canUndo === 'function' ? am.canUndo() : true;
+        if (off && !canUndo) stuck = true;
+        const text = document.getElementById('tutorial-offtrack-text');
+        const undoBtn = document.getElementById('tutorial-undo-btn');
+        const restartBtn = document.getElementById('tutorial-restart-btn');
+        if (text) text.textContent = t(stuck ? 'tutorial.stuck.text' : 'tutorial.offTrack.text');
+        if (undoBtn) undoBtn.style.display = stuck ? 'none' : 'inline-block';
+        if (restartBtn) restartBtn.style.display = stuck ? 'inline-block' : 'none';
+        const show = off || stuck;
+        if (show && box.style.display !== 'block') {
+            box.classList.remove('mk-attention');
+            void box.offsetWidth; // restart the animation
+            box.classList.add('mk-attention');
+        }
+        box.style.display = show ? 'block' : 'none';
+    }
+
+    /** The stuck box's button: a fresh tutorial game from step 1. */
+    restartTutorial(): void {
+        try { this.game?.showTutorial?.(); } catch { /* keep the page usable */ }
     }
 
     /** The off-track box's button: undo the last move or card. */
@@ -393,6 +419,7 @@ export default class TutorialManager {
         offTrack.style.border = '1px solid rgba(251, 191, 36, 0.5)';
         offTrack.style.fontSize = '0.9rem';
         const offText = document.createElement('div');
+        offText.id = 'tutorial-offtrack-text';
         offText.textContent = t('tutorial.offTrack.text');
         offTrack.appendChild(offText);
         const undoBtn = document.createElement('button');
@@ -402,6 +429,14 @@ export default class TutorialManager {
         undoBtn.style.marginTop = '8px';
         undoBtn.onclick = () => this.undoLast();
         offTrack.appendChild(undoBtn);
+        const restartBtn = document.createElement('button');
+        restartBtn.id = 'tutorial-restart-btn';
+        restartBtn.textContent = t('tutorial.stuck.restart');
+        this.styleButton(restartBtn, '#d97706');
+        restartBtn.style.marginTop = '8px';
+        restartBtn.style.display = 'none';
+        restartBtn.onclick = () => this.restartTutorial();
+        offTrack.appendChild(restartBtn);
         this.tutorialBox.appendChild(offTrack);
 
         // Button container

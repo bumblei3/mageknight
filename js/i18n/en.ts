@@ -459,6 +459,9 @@ const en = {
         }
     },
     // Tutorial
+    move: {
+        needMovement: 'You need {cost} movement to go there. Play a movement card first, or a card sideways (+1).'
+    },
     explore: {
         tooFar: 'You can only explore from a hex right next to it.',
         needMove: 'Exploring costs {cost} movement.',
@@ -504,7 +507,8 @@ const en = {
         attack: {
             title: 'Fight: attack',
             text: 'The orc has armor 3. Click Rage (+2), play a card sideways (+1 attack), then "Attack".',
-            notEnough: 'Not enough attack yet ({have} of {need}). Play cards first, or the orc gets away.'
+            notEnough: 'Not enough attack yet ({have} of {need}). Play cards first, or the orc gets away.',
+            button: 'Attack ({have} of {need})'
         },
         won: {
             title: 'Victory!',
@@ -535,6 +539,10 @@ const en = {
         offTrack: {
             text: 'That was a different move, so you can\'t go on this way. Undo it and try again.',
             undo: '↩ Undo'
+        },
+        stuck: {
+            text: 'You can\'t go on from here. Just start the tutorial again.',
+            restart: '⟲ Restart tutorial'
         },
         hint: {
             doIt: '👉 Do it in the game, the tutorial then moves on by itself.'

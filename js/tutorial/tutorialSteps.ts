@@ -29,6 +29,11 @@ export interface GuidedStep {
     offTrack?: (game: any, entry: StepEntry) => boolean;
     /** Live count shown under the text, e.g. block 1 of 2. */
     progress?: (game: any) => StepProgress | null;
+    /**
+     * The step can no longer be done, not even with undo (e.g. the fight
+     * ended and the orc still stands): the box offers to start over.
+     */
+    stuck?: (game: any) => boolean;
 }
 
 export interface StepProgress {
@@ -64,6 +69,14 @@ export const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => 
 // From the fight on, every earlier step counts as done.
 const fighting = (game: any) => !!game?.combat || orcBeaten(game);
 const inHand = (game: any, id: string) => (game?.hero?.hand || []).some((c: any) => c.id === id);
+/** Movement still possible this turn: points left, plus what the hand can give (move cards their value, others +1 sideways). */
+const movementLeft = (game: any) => mp(game) + (game?.hero?.hand || []).reduce((sum: number, c: any) => {
+    if (c?.isWound?.() || c?.type === 'wound') return sum;
+    const move = Number(c?.basicEffect?.movement) || 0;
+    return sum + Math.max(move, 1);
+}, 0);
+/** The orc can no longer be reached from the hills this turn. */
+const cannotReachOrc = (game: any) => !fighting(game) && at(game, TUTORIAL_HILLS) && movementLeft(game) < 2;
 
 export function buildGuidedSteps(): GuidedStep[] {
     return [
@@ -120,6 +133,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'play_stamina',
+            stuck: cannotReachOrc,
             titleKey: 'tutorial.playStamina.title',
             textKey: 'tutorial.playStamina.text',
             tutorialBoxPosition: 'top',
@@ -129,6 +143,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'enter_fight',
+            stuck: cannotReachOrc,
             titleKey: 'tutorial.enterFight.title',
             textKey: 'tutorial.enterFight.text',
             tutorialBoxPosition: 'top',
@@ -138,6 +153,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'block',
+            stuck: (g) => !g?.combat && !orcBeaten(g),
             titleKey: 'tutorial.block.title',
             textKey: 'tutorial.block.text',
             tutorialBoxPosition: 'top',
@@ -158,6 +174,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'attack',
+            stuck: (g) => !g?.combat && !orcBeaten(g),
             titleKey: 'tutorial.attack.title',
             textKey: 'tutorial.attack.text',
             tutorialBoxPosition: 'top',

@@ -78,7 +78,19 @@ export class InteractionController {
         if (this.game.movementMode) {
             logger.info(`Attempting move to ${hex.q},${hex.r}`);
             this.game.moveHero(hex.q, hex.r);
+        } else if (!this.game.combat) {
+            this.explainNoMovement(hex.q, hex.r);
         }
+    }
+
+    /** A click on a neighbour without movement used to do nothing: say why. */
+    private explainNoMovement(q: number, r: number): void {
+        const pos = this.game.hero?.position;
+        if (!pos || this.game.hexGrid.distance(pos.q, pos.r, q, r) !== 1) return;
+        const isDay = !this.game.timeManager?.isNight?.();
+        const cost = this.game.hexGrid.getMovementCost(q, r, !isDay, false);
+        if (!(cost > 0) || cost >= 999) return;
+        this.game.showToast?.(t('move.needMovement', { cost }), 'info');
     }
 
     handleMouseMove(e: MouseEvent): void {

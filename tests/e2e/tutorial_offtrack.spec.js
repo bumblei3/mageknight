@@ -55,6 +55,12 @@ test.describe('guided tutorial: off track (real input)', () => {
         const start = await hand();
         await expect(note).toBeHidden();
 
+        // A click on a neighbour without movement says what is missing.
+        await settle();
+        await clickHex(1, -1);
+        await expect(page.locator('.toast-message', { hasText: /brauchst du 3 Bewegung|You need 3 movement/ })).toBeVisible({ timeout: 5000 });
+        expect(await page.evaluate(() => window.game.hero.position)).toEqual({ q: 0, r: 0 });
+
         // An attack card outside a fight is refused at once: nothing is lost.
         await playBasic('Rage');
         await expect(page.locator('.toast-message', { hasText: /nur im Kampf|only counts in a fight/ })).toBeVisible({ timeout: 5000 });

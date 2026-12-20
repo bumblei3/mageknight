@@ -1,3 +1,4 @@
+import { enemyTokenImg, inlineIcon } from './components/drawnIcons';
 import { COMBAT_PHASES, ACTION_TYPES } from '../constants';
 import { UIElements } from '../ui';
 import { t } from '../i18n/index';
@@ -336,12 +337,12 @@ export class CombatUIManager {
         const blockReq = typeof enemy.getBlockRequirement === 'function' ? enemy.getBlockRequirement() : attackValue;
 
         const typeIcons: Record<string, string> = {
-            physical: '⚔️',
+            physical: inlineIcon('attack') || '⚔️',
             fire: '🔥',
             ice: '❄️',
             cold_fire: '🔥❄️'
         };
-        const typeIcon = typeIcons[attackType] || '⚔️';
+        const typeIcon = typeIcons[attackType] || typeIcons.physical;
 
         let bossHealthHTML = '';
         if (enemy.isBoss) {
@@ -380,7 +381,7 @@ export class CombatUIManager {
 
         el.innerHTML = `
             <div class="enemy-icon" style="color: ${enemy.color}">
-                ${isBlocked ? '🛡️' : enemy.icon}
+                ${isBlocked ? (inlineIcon('block') || '🛡️') : (enemyTokenImg(enemy) || enemy.icon)}
             </div>
             <div class="enemy-details">
                 <div class="enemy-name">
@@ -388,7 +389,7 @@ export class CombatUIManager {
                     ${enemy.name}
                 </div>
                 <div class="enemy-stats">
-                    <div class="stat" title="${t('ui.labels.armor') || 'Rüstung'}">🛡️ ${enemy.armor}</div>
+                    <div class="stat" title="${t('ui.labels.armor') || 'Rüstung'}">${inlineIcon('block') || '🛡️'} ${enemy.armor}</div>
                     <div class="stat" title="${t('combat.ui.attack') || 'Angriff'}">
                         <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="${attackType}">${typeIcon}</span> <span>${attackValue}</span>
                     </div>

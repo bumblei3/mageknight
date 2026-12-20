@@ -1,3 +1,4 @@
+import { applyDrawnIcons } from './ui/components/drawnIcons';
 import { TooltipManager } from './ui/TooltipManager';
 import i18n from './i18n/index';
 const { t } = i18n as any;
@@ -125,6 +126,7 @@ export class UI {
         this.setupTooltips();
         this.setupPanelToggles();
         this.setupGlobalListeners();
+        applyDrawnIcons();
         this.setupStoreSubscriptions();
         this.setupHudChrome();
     }

@@ -313,3 +313,16 @@ body.tutorial-running .log-panel {
 #hand-cards .mk-card.mk-card--locked:hover {
     transform: none;
 }
+
+/* Drawn HUD icons (mana crystals, enemy token, small card symbols). */
+.mana-die .mana-gem { width: 62%; height: 62%; color: rgba(255, 255, 255, 0.92); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+.mana-die.black .mana-gem { color: #9ca3af; }
+.mana-die.gold .mana-gem { color: #fff7d6; }
+.mana-die.white .mana-gem { color: #6b7280; }
+.mana-die.mini .mana-gem { width: 70%; height: 70%; }
+.enemy-icon .enemy-token { display: block; width: 56px; height: 56px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.mk-inline-icon { display: inline-flex; vertical-align: -0.18em; width: 1.05em; height: 1.05em; color: currentColor; }
+.mk-inline-icon svg, [data-icon] svg { width: 100%; height: 100%; }
+.enemy-icon .mk-inline-icon { width: 48px; height: 48px; color: #93c5fd; }
+.movement-display .stat-icon[data-icon] { display: inline-flex; width: 26px; height: 26px; color: #fbbf24; }
+.sideways-btn .btn-icon[data-icon] { display: inline-flex; width: 1.2em; height: 1.2em; }

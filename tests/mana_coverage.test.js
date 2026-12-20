@@ -46,7 +46,9 @@ describe('ManaRenderer Coverage', () => {
         expect(dice.length).toBe(3);
         expect(dice[0].className).toContain('red');
         expect(dice[1].className).toContain('used');
-        expect(dice[2].textContent).toBe('⭐');
+        // A drawn crystal instead of the old emoji; the die keeps its colour class.
+        expect(dice[2].className).toContain('gold');
+        expect(dice[2].querySelector('svg.mana-gem')).not.toBeNull();
     });
 
     it('should handle die click', () => {

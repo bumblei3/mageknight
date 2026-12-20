@@ -5,6 +5,7 @@
  * done what they ask.
  */
 import { t } from './i18n/index';
+import { tutorialCardUsable } from './tutorial/cardLock';
 import { buildGuidedSteps, GuidedStep, TutorialFocus, StepEntry } from './tutorial/tutorialSteps';
 
 const POLL_MS = 300;
@@ -34,6 +35,25 @@ export default class TutorialManager {
 
     isRunning(): boolean {
         return this.isActive;
+    }
+
+    /** Which cards the current step lets the player use (null = all). */
+    currentAllow(): import('./tutorial/cardLock').CardAllow | null {
+        if (!this.isActive) return null;
+        return this.steps[this.currentStep]?.allow ?? null;
+    }
+
+    /** Dim the hand cards the current step does not use. */
+    private markLockedCards(): void {
+        const hand: any[] = this.game?.hero?.hand || [];
+        document.querySelectorAll<HTMLElement>('#hand-cards .mk-card[data-index]').forEach((el) => {
+            const card = hand[Number(el.dataset.index)];
+            el.classList.toggle('mk-card--locked', !!card && !tutorialCardUsable(this.game, card));
+        });
+    }
+
+    private clearLockedCards(): void {
+        document.querySelectorAll('.mk-card--locked').forEach((el) => el.classList.remove('mk-card--locked'));
     }
 
     start(): void {
@@ -87,6 +107,7 @@ export default class TutorialManager {
         document.body.classList.remove('tutorial-running');
         this.stopPolling();
         this.clearHighlight();
+        this.clearLockedCards();
         this.unbindKeyboardShortcuts();
         if (this.overlay && this.overlay.parentNode) {
             this.overlay.parentNode.removeChild(this.overlay);
@@ -171,6 +192,7 @@ export default class TutorialManager {
         this.applyFocus(step);
         this.showOffTrack(step);
         this.showProgress(step);
+        this.markLockedCards();
     }
 
     /** Live count for fight steps: "Block: 1 von 2", ✓ once enough. */
@@ -253,6 +275,7 @@ export default class TutorialManager {
         this.applyFocus(step);
         this.showOffTrack(step);
         this.showProgress(step);
+        this.markLockedCards();
         if (this.currentStep === 0) this.showWelcomeAnimation();
         if (this.currentStep === this.steps.length - 1) this.showCompletionConfetti();
 

@@ -10,7 +10,7 @@ test.describe('guided tutorial: off track (real input)', () => {
     test.setTimeout(120000);
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test('wrong card, wrong hex and a wrong block card are offered undo', async ({ page }) => {
+    test('locked cards say what is due; a wrong hex is offered undo', async ({ page }) => {
         const pageErrors = [];
         page.on('pageerror', (e) => pageErrors.push(e.message));
         const gf = new GameFlow(page);
@@ -58,19 +58,18 @@ test.describe('guided tutorial: off track (real input)', () => {
         // A click on a neighbour without movement says what is missing.
         await settle();
         await clickHex(1, -1);
-        await expect(page.locator('.toast-message', { hasText: /brauchst du 3 Bewegung|You need 3 movement/ })).toBeVisible({ timeout: 5000 });
+        await expect(page.locator('.toast-message', { hasText: /brauchst du 3 Bewegung\. Jetzt ist March dran|need 3 movement to go there\. Now it is March/ })).toBeVisible({ timeout: 5000 });
         expect(await page.evaluate(() => window.game.hero.position)).toEqual({ q: 0, r: 0 });
 
-        // An attack card outside a fight is refused at once: nothing is lost.
-        await playBasic('Rage');
-        await expect(page.locator('.toast-message', { hasText: /nur im Kampf|only counts in a fight/ })).toBeVisible({ timeout: 5000 });
-        expect(await hand()).toEqual(start);
-        await expect(note).toBeHidden();
-
-        // A wrong card: Tranquility instead of March.
-        await playBasic('Tranquility');
-        await undo();
-        expect(await hand()).toEqual(start);
+        // Other cards are dimmed and locked: a click says what is due, nothing is lost.
+        await expect(card('Rage')).toHaveClass(/mk-card--locked/);
+        await expect(card('March')).not.toHaveClass(/mk-card--locked/);
+        for (const name of ['Rage', 'Tranquility']) {
+            await playBasic(name);
+            await expect(page.locator('.toast-message', { hasText: /March/ }).last()).toBeVisible({ timeout: 5000 });
+            expect(await hand()).toEqual(start);
+            await expect(note).toBeHidden();
+        }
         await waitStep('play_march');
 
         // Back on the path: March, Promise sideways.
@@ -96,10 +95,10 @@ test.describe('guided tutorial: off track (real input)', () => {
         await waitStep('block');
         await expect.poll(() => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('block');
 
-        // A wrong block card: Rage would be gone for the attack.
+        // A wrong block card: Rage sideways is locked, it is kept for the attack.
         const inFight = await hand();
         await sideways('Rage', 'block');
-        await undo();
+        await expect(page.locator('.toast-message', { hasText: /Determination/ }).last()).toBeVisible({ timeout: 5000 });
         expect(await hand()).toEqual(inFight);
         await expect(note).toBeHidden();
 

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Geführte Schritte sperren die anderen Karten.** In jedem Tutorial-Schritt lässt sich nur die Karte spielen, die gerade dran ist (bzw. nur die genannten Karten seitlich); die übrigen sind gedimmt, ein Klick sagt „Jetzt ist March dran.“ So bleiben die Karten für den Kampf übrig. Nach dem Tutorial oder nach „Überspringen“ ist alles frei.
 - **Kampfkarten für Zug 2 bleiben.** Wer im Schritt „Zug beenden“ noch Karten spielt (z. B. seitlich), bekommt den Rückgängig-Hinweis: Determination, Rage und Tranquility werden im Kampf gebraucht. Reicht die Hand im Kampf nicht mehr für den Ork, gibt es keine Sackgasse: „Kampf beenden“ geht dann, und das Tutorial bietet den Neustart an.
 - **Tutorial merkt, wenn der Ork unerreichbar ist** (am Hügel weniger als 2 Bewegung übrig, auch mit allen Handkarten) und bietet den Neustart an. Der Hinweis „anderer Zug / Rückgängig“ pulsiert beim Erscheinen, damit man ihn nicht übersieht.
 - **Tutorial neu starten, wenn nichts mehr geht.** Kommt das Tutorial nicht mehr weiter (der Kampf ist vorbei und der Ork steht noch, oder es gibt nichts mehr rückgängig zu machen), zeigt der Kasten „Hier kommst du nicht mehr weiter“ mit „⟲ Tutorial neu starten“.

@@ -2,6 +2,7 @@
  * Manages hero actions: Movement, Exploration, and Site Interactions.
  * Implements Undo/Redo functionality via the Command Pattern (snapshot-based).
  */
+import { tutorialBlocksCard } from '../tutorial/cardLock';
 import { eventBus } from '../eventBus';
 import { GAME_EVENTS } from '../constants';
 import { logger } from '../logger';
@@ -477,6 +478,7 @@ export class ActionManager {
 
     playCardSideways(index: number, effectType: string): any {
         if (this.game.combat) return null;
+        if (tutorialBlocksCard(this.game, this.game.hero?.hand?.[index], 'sideways')) return null;
 
         this.saveCheckpoint();
 

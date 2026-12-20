@@ -569,6 +569,7 @@ const de = {
     },
     // Tutorial
     move: {
+        needMovementShort: 'Dorthin brauchst du {cost} Bewegung.',
         needMovement: 'Dorthin brauchst du {cost} Bewegung. Spiel erst eine Bewegungskarte oder eine Karte seitlich (+1).'
     },
     explore: {
@@ -648,6 +649,12 @@ const de = {
         offTrack: {
             text: 'Das war ein anderer Zug, so geht es nicht weiter. Mach ihn rückgängig und versuch es noch einmal.',
             undo: '↩ Rückgängig'
+        },
+        lock: {
+            readFirst: 'Lies erst den Kasten links und klick auf „Weiter“.',
+            play: 'Jetzt ist {name} dran.',
+            sideways: 'Jetzt {name} seitlich spielen: Rechtsklick auf die Karte.',
+            none: 'Gerade keine Karte – mach, was im Kasten links steht.'
         },
         stuck: {
             text: 'Hier kommst du nicht mehr weiter. Fang das Tutorial einfach noch einmal an.',

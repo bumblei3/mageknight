@@ -298,7 +298,8 @@
                                         <svg class="stat-icon armor" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                                         </svg>
-                                        <span id="hero-armor">2</span>
+                                        <span class="stat-word" data-i18n="ui.labels.armor">Rüstung</span>
+                                        <span class="stat-num" id="hero-armor">2</span>
                                     </div>
                                     <div class="stat-item" title="Handlimit">
                                         <svg class="stat-icon hand" viewBox="0 0 24 24" width="16" height="16">
@@ -306,7 +307,8 @@
                                             <rect x="9" y="2" width="6" height="10" rx="1" />
                                             <rect x="15" y="4" width="6" height="10" rx="1" />
                                         </svg>
-                                        <span id="hero-handlimit">5</span>
+                                        <span class="stat-word" data-i18n="ui.labels.handLimit">Handlimit</span>
+                                        <span class="stat-num" id="hero-handlimit">5</span>
                                     </div>
                                     <div class="stat-item" title="Verletzungen">
                                         <svg class="stat-icon wounds" viewBox="0 0 24 24" width="16" height="16">
@@ -315,7 +317,8 @@
                                             />
                                             <path d="m12 13-1-1 2-2-3-3 2-2" />
                                         </svg>
-                                        <span id="hero-wounds">0</span>
+                                        <span class="stat-word" data-i18n="ui.labels.wounds">Wunden</span>
+                                        <span class="stat-num" id="hero-wounds">0</span>
                                     </div>
                                 </div>
                                 <div id="skill-list" class="skill-list-container"></div>
@@ -346,7 +349,7 @@
                         <div class="movement-display">
                             <span class="stat-icon">👣</span>
                             <span class="stat-value" id="movement-points">0</span>
-                            <span class="movement-label">MP</span>
+                            <span class="movement-label" data-i18n="ui.labels.movement">Bewegung</span>
                         </div>
                         <div id="movement-preview" class="movement-preview" style="display: none">
                             <span class="preview-label">Kosten:</span>
@@ -363,7 +366,7 @@
                 <!-- Right HUD (Mana, Combat, Log) — phase lives in header -->
                 <aside class="hud-sidebar hud-right">
                     <div class="panel mana-panel mana-panel--compact">
-                        <h2 data-i18n="ui.labels.manaSource">Mana</h2>
+                        <h2 data-i18n="ui.labels.manaSource">Mana-Quelle</h2>
                         <div class="mana-dice" id="mana-source"></div>
                     </div>
 

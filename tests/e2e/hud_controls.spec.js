@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { GameFlow } from './utils/GameFlow.js';
 
 /**
- * HUD chrome controls with real clicks: log filters, panel collapse,
+ * HUD chrome controls with real clicks: log filters,
  * coach-strip pulse, shortcuts bar, and settings sound apply. Written as a
  * probe over previously unverified controls; kept as regression coverage.
  * (Language switching lives in language_switch.spec.js.)
@@ -25,19 +25,6 @@ test.describe('probe remaining controls', () => {
         await page.locator('[data-filter="all"]').click();
         await page.waitForTimeout(300);
         expect(await visible()).toBe(all);
-    });
-
-    test('panel toggle collapses hero panel', async ({ page }) => {
-        const state = () => page.evaluate(() => {
-            const btn = document.querySelector('.panel-toggle');
-            return btn?.closest('.panel')?.classList.contains('collapsed') ?? null;
-        });
-        const before = await state();
-        await page.locator('.panel-toggle').first().click();
-        await page.waitForTimeout(300);
-        const after = await state();
-        console.log('PANELTOGGLE before=', before, 'after=', after);
-        expect(after).toBe(!before);
     });
 
     test('coach strip click pulses relevant cards', async ({ page }) => {

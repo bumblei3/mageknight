@@ -234,3 +234,47 @@ body.tutorial-running .log-panel {
         display: none !important;
     }
 }
+
+/* Hero panel: name and labelled numbers, no extra header row. */
+.hero-panel .panel-header {
+    display: none !important;
+}
+
+.hero-panel {
+    padding-bottom: var(--space-3) !important;
+}
+
+.hero-panel .hero-stats-grid {
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hero-panel .hero-stats-grid .stat-item {
+    gap: var(--space-2);
+}
+
+.hero-panel .stat-word {
+    min-width: 5.5em;
+    color: var(--color-text-secondary);
+}
+
+.hero-panel .stat-num {
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.movement-panel .movement-label {
+    text-transform: none;
+}
+
+/* Resting never comes up in the tutorial. */
+#action-bar [data-action-id="rest"],
+#rest-btn {
+    display: none !important;
+}
+
+/* Without Rasten the bar shrank below "Zug beenden" and clipped it. */
+#action-bar {
+    flex-shrink: 0;
+    min-width: 210px;
+}

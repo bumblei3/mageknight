@@ -51,8 +51,12 @@ test.describe('mobile combat (390x844 touch, real taps)', () => {
         // Right drawer slid in automatically; combat panel inside viewport.
         await expect(page.locator('.hud-right')).toHaveClass(/expanded/);
         await expect(page.locator('#combat-panel')).toBeVisible({ timeout: 5000 });
-        const panelBox = await page.locator('#combat-panel').boundingBox();
-        expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(390);
+        // The drawer slides in (0.3 s): wait for it to arrive, then the panel
+        // must end inside the viewport.
+        await expect.poll(async () => {
+            const panelBox = await page.locator('#combat-panel').boundingBox();
+            return panelBox ? panelBox.x + panelBox.width : Infinity;
+        }, { timeout: 5000 }).toBeLessThanOrEqual(390);
 
         await page.locator('#execute-attack-btn').tap();
         await expect.poll(async () => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('attack');

@@ -44,16 +44,6 @@ test.describe('keyboard shortcuts + drag&drop sweep (real input)', () => {
         await expect(page.locator('#tutorial-overlay')).toBeVisible();
     });
 
-    test('Ctrl+S opens the save dialog', async ({ page }) => {
-        await page.keyboard.press('Control+s');
-        await expect(page.locator('.modal-overlay.save-load-modal-overlay.active')).toBeVisible();
-    });
-
-    test('Ctrl+L opens the load dialog', async ({ page }) => {
-        await page.keyboard.press('Control+l');
-        await expect(page.locator('.modal-overlay.save-load-modal-overlay.active')).toBeVisible();
-    });
-
     test('? toggles the shortcuts bar', async ({ page }) => {
         const state = () => page.evaluate(() => {
             const bar = document.getElementById('shortcuts-bar');
@@ -72,17 +62,6 @@ test.describe('keyboard shortcuts + drag&drop sweep (real input)', () => {
             () => page.evaluate(() => document.querySelector('.mana-panel')?.classList.contains('highlight-pulse') === true),
             { timeout: 900 },
         ).toBe(true);
-    });
-
-    test('E explores (lays a tile, spends 2 MP)', async ({ page }) => {
-        // Same setup as explore.spec.js: hero one step off-centre has open edges.
-        await page.evaluate(() => {
-            window.game.hero.position = { q: -1, r: 0 };
-            window.game.hero.movementPoints = 5;
-            window.game.updateStats();
-        });
-        await page.keyboard.press('e');
-        await expect.poll(() => page.evaluate(() => window.game.hero.movementPoints), { timeout: 5000 }).toBe(3);
     });
 
     test('digit key 1 plays the first card', async ({ page }) => {

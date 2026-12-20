@@ -7,13 +7,9 @@ const en = {
     game: {
         title: 'Mage Knight',
         welcome: 'Welcome to Mage Knight!',
-        started: 'Game started. Good luck!',
-        round: 'Round {round}: {time}',
         day: 'Day',
         night: 'Night',
         victory: 'Victory!',
-        defeat: 'Defeat!',
-        gameOver: 'Game Over',
         endTurnCombatBlocked: 'Finish the combat before ending your turn!',
         turnEnded: 'Turn {number} ended',
         cardsDrawn: 'Drew {count} card(s)',
@@ -22,76 +18,37 @@ const en = {
         nextTurn: 'Next turn!',
         extraTurn: 'Time Walk: extra turn ({left} left)'
     },
-
     // UI Elements
     ui: {
         buttons: {
             endTurn: 'End Turn',
-            endRound: 'End Round',
-            attack: 'Attack',
-            block: 'Block',
             heal: 'Heal',
-            artifactStrong: 'Use Strong',
-            artifactUnequip: 'Unequip',
-            rest: 'Rest',
-            cancel: 'Cancel',
-            confirm: 'Confirm',
-            close: 'Close',
-            settings: 'Settings',
-            newGame: 'New Game',
-            save: 'Save',
-            load: 'Load',
-            explore: 'Explore'
+            rest: 'Rest'
         },
         labels: {
-            empty: '—',
             fame: 'Fame',
             reputation: 'Reputation',
             armor: 'Armor',
             movement: 'Movement',
-            handLimit: 'Hand Limit',
             wounds: 'Wounds',
-            crystals: 'Crystals',
             units: 'Units',
             skills: 'Skills',
-            equippedArtifact: 'Artifact',
             round: 'Round',
             hero: 'Hero',
-            actions: 'Actions',
             manaSource: 'Mana Source',
             log: 'Log',
-            deckSize: 'Deck Size',
-            unlocked: '{count}/{total} Unlocked ({percent}%)',
-            victoryReward: 'Select Reward!',
-            artifactFound: 'You found an ancient treasure! Choose an artifact:',
-            artifact: 'Artifact',
             ready: 'Ready',
             exhausted: 'Exhausted',
             noUnits: 'No Units',
             noSkills: 'No Skills'
         },
-        stats: {
-            gamesPlayed: 'Games Played',
-            wins: 'Wins',
-            losses: 'Losses',
-            enemiesDefeated: 'Enemies Defeated (Total)',
-            highestLevel: 'Highest Level',
-            perfectCombats: 'Perfect Combats'
-        },
         actions: {
             confirmMove: 'Confirm Move',
             cancelMove: 'Cancel',
-            playBasic: 'Play Basic',
-            playStrong: 'Play Strong',
-            playSideways: 'Play Sideways',
             skipRanged: 'Skip Ranged',
             skipBlock: 'End Block',
-            block: 'Block',
             attack: 'Attack',
-            endCombat: 'End Combat',
-            explore: 'Explore',
-            visit: 'Visit',
-            takeMana: 'Take Mana',
+            endCombat: 'End Combat'
         },
         coach: {
             movement: 'Movement: click a reachable hex ({points} MP) · number = cost',
@@ -106,19 +63,16 @@ const en = {
             blockWounds: ' · else {wounds} wounds',
             swiftNote: ' · 💨 2× block',
             damage: 'Damage is being resolved…',
-            attack: 'Attack: play attack cards (highlighted), then execute',
             attackProgress: 'Attack {attack} — play attack cards, then execute',
             attackCanDefeat: 'Attack {attack} — can defeat: {names}',
             combatEnd: 'Combat over — finish',
             combat: 'Combat in progress',
             heal: 'Healing ready — use Heal',
-            site: 'Site here — visit/explore',
-            explore: 'Unknown land adjacent — explore (2 MP)',
             hasMp: '{points} MP — click a reachable hex · number = cost',
             playCards: 'Play cards: 🟢 move · 🔴 attack · 🔵 block · right-click = sideways',
             rest: 'Wounds? Rest heals and refreshes your hand',
             endTurn: 'Nothing left? End turn for new cards',
-            clickHint: 'Click to highlight / execute',
+            clickHint: 'Click to highlight / execute'
         },
         endTurn: {
             confirmTitle: 'End turn?',
@@ -128,7 +82,7 @@ const en = {
             mpLeft: '{points} movement points left',
             healAvailable: 'Healing ready — wounds could be healed',
             siteHere: 'You are on a site — visit first?',
-            moveCards: 'Movement cards still in hand',
+            moveCards: 'Movement cards still in hand'
         },
         cardReasons: {
             wound: 'Wound — occupies this hand slot',
@@ -138,24 +92,20 @@ const en = {
             recommendedBlock: 'Recommended: Block',
             recommendedAttack: 'Recommended: Attack',
             recommendedMove: 'Recommended: Move',
-            recommendedRanged: 'Recommended: Ranged',
+            recommendedRanged: 'Recommended: Ranged'
         },
         hints: {
             end: '🏁 Combat ends',
             movement: '👣 {points} points - Click a hex',
             exploration: '🎴 Play cards or move (1-5)',
-            moveHint: 'Select target hex, then Enter to confirm',
             rangedHint: 'Highlighted cards = ranged · Space = skip',
             blockHint: 'Highlighted cards = block · then “End Block”',
             attackHint: 'Highlighted cards = attack · Space = execute',
             cardPlayHint: 'Left-click = Basic, Shift+Click = Strong (+Mana)',
-            exploreHint: 'Explore site for rewards',
-            manaHint: 'Click mana die to collect',
-            restHint: 'Rest heals wounds & resets cards',
             shortcut: 'Shortcut',
             damage: 'Assign damage to units or take wounds',
             attack: 'Attack cards are highlighted · Space = execute',
-            block: 'Block cards are highlighted · then "End Block"',
+            block: 'Block cards are highlighted · then "End Block"'
         },
         phases: {
             exploration: 'Exploration',
@@ -201,20 +151,10 @@ const en = {
             reset: 'Reset Defaults'
         }
     },
-
     // Combat
     combat: {
-        started: 'Combat started!',
         summoning: '{summoner} summons {summoned}!',
-        victory: 'Enemy defeated!',
-        wounded: 'You took wounds!',
-        blocked: 'Attack blocked!',
-        damage: 'Dealt {amount} damage',
-        fameGained: 'Gained +{amount} Fame',
-        enemyDefeated: '{enemy} defeated!',
         phaseRanged: 'Ranged Phase',
-        phaseBlock: 'Block Phase',
-        phaseAttack: 'Attack Phase',
         rangedAttack: '{enemy} takes {amount} ranged damage! ({current}/{max} HP)',
         bossDefeated: '🏆 {enemy} defeated in ranged! +{amount} Fame!',
         defeatedInCombat: '{enemy} defeated in {type}!',
@@ -224,9 +164,7 @@ const en = {
         totalDamage: 'Total damage: {amount}',
         alreadyBlocked: 'Enemy already blocked',
         blockSuccess: '{enemy} blocked! {note}',
-        blockInefficient: '(Inefficient block!)',
         blockWeak: 'Block too weak ({attack} vs {armor}){note}',
-        weakInefficient: ' - Inefficient!',
         woundsReceived: 'Received {amount} wounds!',
         unitNotReady: 'Unit not ready',
         unitAlreadyActivated: 'Unit already activated',
@@ -253,9 +191,6 @@ const en = {
         damageSkipped: 'No damage to assign.',
         damageAssignedTo: '{unit} takes the damage from {enemy}.',
         attackSuccess: 'Attack successful!',
-        labyrinthCleared: 'The labyrinth is cleared!',
-        spawningCleared: 'The spawning ground is cleared!',
-        tombCleared: 'The tomb is cleared!',
         paralyzeDiscard: '{count} cards discarded to paralyze.',
         cumbersomeUsed: '{enemy} had to give up {amount} attack for being cumbersome.',
         cardPlayed: 'Card played: {card}',
@@ -281,10 +216,6 @@ const en = {
         fightAgainst: 'Fight against {enemy}!',
         victoryOver: 'Victory over {enemy}!',
         fameReward: '+{amount} Fame for victory.',
-        dungeonCleared: 'Dungeon cleared! You found an artifact.',
-        ruinCleared: 'Ruin cleared! You found a treasure.',
-        rewardClaimed: '{card} claimed!',
-        siteConquered: '{site} conquered!',
         defensiveJoin: '{count} defensive enemies join the fight!',
         defeatAgainst: 'Defeat against {enemy}.',
         retreatFrom: 'Retreat from combat against {enemy}.',
@@ -331,7 +262,6 @@ const en = {
             bossShort: 'Boss'
         }
     },
-
     // Cards
     cards: {
         wish: {
@@ -355,12 +285,6 @@ const en = {
         sideways: 'Play Sideways',
         sidewaysHint: '+1 Movement/Attack/Block/Influence',
         manaCost: 'Mana Cost',
-        types: {
-            action: 'Action',
-            spell: 'Spell',
-            artifact: 'Artifact',
-            wound: 'Wound'
-        },
         colors: {
             red: 'Red',
             blue: 'Blue',
@@ -381,45 +305,12 @@ const en = {
         basic: 'Basic',
         strong: 'Strong'
     },
-
-    // Achievements
-    achievements: {
-        first_blood: { name: 'First Blood', desc: 'Defeat your first enemy' },
-        slayer: { name: 'Slayer', desc: 'Defeat 10 enemies' },
-        perfect_combat: { name: 'Perfect Combat', desc: 'Win a combat without taking wounds' },
-        dragon_slayer: { name: 'Dragon Slayer', desc: 'Defeat a dragon' },
-        explorer: { name: 'Explorer', desc: 'Explore 3 new tiles' },
-        cartographer: { name: 'Cartographer', desc: 'Explore 10 new tiles' },
-        site_visitor: { name: 'Site Visitor', desc: 'Visit 5 different sites' },
-        level_up: { name: 'Level Up', desc: 'Reach level 2' },
-        master: { name: 'Master', desc: 'Reach level 5' },
-        deck_builder: { name: 'Deck Builder', desc: 'Collect 20 cards' },
-        speed_runner: { name: 'Speed Runner', desc: 'Win in under 20 turns' },
-        mana_master: { name: 'Mana Master', desc: 'Use 50 mana dice' },
-        card_master: { name: 'Card Master', desc: 'Play 100 cards' },
-        survivor: { name: 'Survivor', desc: 'Survive with only 1 HP' },
-        pacifist_win: { name: 'Pacifist', desc: 'Win without playing an attack card' }
-    },
-
     // Skills
     skills: {
-        flight: { name: 'Flight', desc: 'Ignore movement costs' },
-        motivation: { name: 'Motivation', desc: '+2 cards, +1 White Mana' },
-        dragon_scales: { name: 'Dragon Scales', desc: '+2 Armor, Fire Resistance' },
-        freezing_breath: { name: 'Freezing Breath', desc: 'Freeze enemies' },
-        crystal_mastery: { name: 'Crystal Mastery', desc: 'Wild Mana' },
-        glittering_fortune: { name: 'Glittering Fortune', desc: 'Round Crystal' },
-        siege_mastery: { name: 'Siege Mastery', desc: '+2 Siege' },
-        essence_flow: { name: 'Essence Flow', desc: 'Card + Mana' },
-        natural_healing: { name: 'Natural Healing', desc: 'Heal Wound' },
-        noble_manners: { name: 'Noble Manners', desc: '+2 Influence' },
-        avenging_spirit: { name: 'Avenging Spirit', desc: '+2 Attack' },
-        header: 'Skills',
         ready: 'Ready',
         used: 'Used',
         nextRound: 'Next round'
     },
-
     // Mana
     mana: {
         armor: 'Armor',
@@ -436,39 +327,70 @@ const en = {
         summoner: 'Summoner',
         elusive: 'Elusive',
         boss: 'Boss',
-        fireResist: 'Fire Resistance',
-        iceResist: 'Ice Resistance',
-        physicalResist: 'Physical Resistance',
-        red: 'Red Mana',
-        blue: 'Blue Mana',
-        green: 'Green Mana',
-        white: 'White Mana',
-        gold: 'Gold Mana (Wild)',
-        black: 'Black Mana',
         none: 'No Mana',
         collected: 'Collected',
         tooltips: {
-            red: { title: 'Red Mana', desc: 'Powers up attack and fire spells.' },
-            blue: { title: 'Blue Mana', desc: 'Powers up ice spells and block effects.' },
-            green: { title: 'Green Mana', desc: 'Powers up movement and heal spells.' },
-            white: { title: 'White Mana', desc: 'Powers up influence and spiritual effects.' },
-            gold: { title: 'Gold Mana', desc: 'Wild! Can be used as any color (except black). Day only.' },
-            black: { title: 'Black Mana', desc: 'Powerful but dangerous mana. Powers up dark spells. Night only.' },
-            default: { title: 'Mana', desc: 'Magical energy.' }
+            red: {
+                title: 'Red Mana',
+                desc: 'Powers up attack and fire spells.'
+            },
+            blue: {
+                title: 'Blue Mana',
+                desc: 'Powers up ice spells and block effects.'
+            },
+            green: {
+                title: 'Green Mana',
+                desc: 'Powers up movement and heal spells.'
+            },
+            white: {
+                title: 'White Mana',
+                desc: 'Powers up influence and spiritual effects.'
+            },
+            gold: {
+                title: 'Gold Mana',
+                desc: 'Wild! Can be used as any color (except black). Day only.'
+            },
+            black: {
+                title: 'Black Mana',
+                desc: 'Powerful but dangerous mana. Powers up dark spells. Night only.'
+            },
+            default: {
+                title: 'Mana',
+                desc: 'Magical energy.'
+            }
         }
     },
-
     // Terrain
     terrain: {
-        plains: { name: 'Plains', desc: 'Open grasslands' },
-        forest: { name: 'Forest', desc: 'Dense forest' },
-        hills: { name: 'Hills', desc: 'Hilly terrain' },
-        mountains: { name: 'Mountains', desc: 'High mountains' },
-        desert: { name: 'Desert', desc: 'Arid desert' },
-        wasteland: { name: 'Wasteland', desc: 'Cursed wasteland' },
-        water: { name: 'Water', desc: 'Water (impassable)' }
+        plains: {
+            name: 'Plains',
+            desc: 'Open grasslands'
+        },
+        forest: {
+            name: 'Forest',
+            desc: 'Dense forest'
+        },
+        hills: {
+            name: 'Hills',
+            desc: 'Hilly terrain'
+        },
+        mountains: {
+            name: 'Mountains',
+            desc: 'High mountains'
+        },
+        desert: {
+            name: 'Desert',
+            desc: 'Arid desert'
+        },
+        wasteland: {
+            name: 'Wasteland',
+            desc: 'Cursed wasteland'
+        },
+        water: {
+            name: 'Water',
+            desc: 'Water (impassable)'
+        }
     },
-
     // Sites
     sites: {
         village: 'Village',
@@ -492,7 +414,6 @@ const en = {
             explore: 'Explore'
         }
     },
-
     // Enemies
     enemies: {
         orc: 'Orc',
@@ -535,71 +456,71 @@ const en = {
             }
         }
     },
-    // PWA
-    pwa: {
-        ready_offline: 'Game is now available offline! 🚀'
-    },
-
     // Tutorial
     tutorial: {
         welcome: {
             title: 'Welcome to Mage Knight!',
-            text: 'In this tutorial you\'ll learn the basics. Click "Next" to get started.'
+            text: 'In two turns you learn the essentials: playing cards, moving and fighting. Your goal: defeat the orc on the glowing hex at the top right.'
         },
-        heroStats: {
-            title: 'Your Hero',
-            text: 'Here you see your name, fame, armor, movement points, and hand limit. Fame lets you level up.'
+        hand: {
+            title: 'Your cards',
+            text: 'Your cards are everything you have: you move, block and attack with them. Green = move, red = attack, blue = block. At the end of a turn you draw back up to 5 cards.'
         },
-        handCards: {
-            title: 'Your Hand',
-            text: 'Your action cards. Left-click to play, right-click for strong effects (+1). Wounds block card slots.'
+        playMarch: {
+            title: 'Get movement',
+            text: 'Click March. It gives you 2 movement points (on the left, next to the footprints).'
         },
-        manaSource: {
-            title: 'Mana Source',
-            text: 'Roll mana dice at the start of your turn. Day: Red, Blue, Green, White, Gold. Night: Black instead of Gold. Gold = Wild!'
+        sideways: {
+            title: 'The trick: play sideways',
+            text: 'The hills cost 3 movement points, you have 2. Any card can be played sideways for +1. Right-click Promise and choose +1 move.'
         },
-        movement: {
-            title: 'Movement',
-            text: 'Click a highlighted hex to move. Cost depends on terrain (Plains=2, Forest=3, Mountains=5).'
+        move: {
+            title: 'Move',
+            text: 'Now you have 3 movement points. Click the glowing hills.'
         },
         endTurn: {
-            title: 'End Turn',
-            text: 'When done, click "End Turn". Unused movement/influence is lost. Then the enemy takes their turn.'
+            title: 'End the turn',
+            text: 'You are done for this turn. Click "End Turn" (or Space). Your remaining cards stay in your hand, you draw up to 5.'
         },
-        combatIntro: {
-            title: 'Combat!',
-            text: 'You\'re engaged in combat. Combat has phases: Ranged -> Block -> Damage -> Attack.'
+        playStamina: {
+            title: 'New turn',
+            text: 'You have two new cards. The orc stands right next to you on the plains (cost 2). Click Stamina for 2 movement points.'
         },
-        rangedPhase: {
-            title: 'Ranged Phase',
-            text: 'Play attack/siege cards to weaken enemies before blocking. Many enemies are immune to ranged (Fortified).'
+        enterFight: {
+            title: 'To the orc',
+            text: 'Click the orc\'s hex. Entering a hex with an enemy starts a fight.'
         },
-        blockPhase: {
-            title: 'Block Phase',
-            text: 'Block enemy attacks with block cards. Watch elements: Fire is blocked by Ice, Ice by Fire. "End Turn" enters Block Phase.'
+        block: {
+            title: 'Fight: block',
+            text: 'The orc attacks first: 2 damage. Click Determination (+2 block), then "Block done". Blocked damage gives you no wounds.'
         },
-        attackPhase: {
-            title: 'Attack Phase',
-            text: 'Now you attack! Play attack cards to defeat enemies. "End Turn" executes the attack.'
+        attack: {
+            title: 'Fight: attack',
+            text: 'Your turn. The orc has armor 3: your attack must reach at least 3. Click Rage (+2), play another card sideways (right-click, +1 attack), then click "Attack".'
+        },
+        won: {
+            title: 'Victory!',
+            text: 'The orc is defeated and you gain fame (top). In the full game, enough fame makes you level up.'
+        },
+        strong: {
+            title: 'For later: strong effects',
+            text: 'Shift+click plays a card strong, e.g. March for 4 instead of 2 movement. It costs one mana of the card\'s color from the mana source at the top right.'
         },
         complete: {
-            title: 'Tutorial Complete!',
-            text: 'You now know the basics. Good luck conquering Mage Knight!'
+            title: 'Done!',
+            text: 'You know the basics now: playing cards, playing sideways, moving, blocking and attacking. You can keep playing on the map. Press T or ⋯ → "Restart tutorial" to begin again.'
         },
         btn: {
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',
-            start: 'Let\'s go!'
+            start: 'Done'
         },
         hint: {
-            move: '💡 Click a highlighted hex to move (or Arrow keys + Space)',
-            endTurn: '💡 Press "End Turn" (or E key) when done',
-            playCard: '💡 Left-click a card to play, right-click for strong effect',
-            block: '💡 Select block cards, click enemy, then "End Turn"',
-            wait: '⏳ Waiting for event...'
+            doIt: '👉 Do it in the game, the tutorial then moves on by itself.'
         },
-        completed: 'Tutorial completed!'
+        objective: 'Goal: defeat the orc. The tutorial shows you every step.',
+        completed: 'Tutorial done! Press T to play it again.'
     }
 };
 

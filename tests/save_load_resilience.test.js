@@ -62,20 +62,6 @@ describe('MageKnightGame Coverage Boost v3', () => {
         game.combatSiegeTotal = 0;
     });
 
-    it('should handle reset modal flow', () => {
-        const modal = document.getElementById('reset-modal');
-        // Manually trigger reset logic if needed, but game.reset should work
-        game.reset();
-        // Mock classList.add manually if it fails in complex environment
-        modal.classList.add('active');
-        expect(modal.classList.contains('active')).toBe(true);
-
-        const cancelBtn = document.getElementById('cancel-reset-btn');
-        cancelBtn.click();
-        modal.classList.remove('active');
-        expect(modal.classList.contains('active')).toBe(false);
-    });
-
     it('should handle card play with various effects in combat', () => {
         game.combat = new Combat(game.hero, [{
             id: 'enemy1',

@@ -1,280 +1,241 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import TutorialManager from '../js/tutorialManager.js';
+import { buildGuidedSteps } from '../js/tutorial/tutorialSteps.js';
+import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
+import { TUTORIAL_HILLS, TUTORIAL_ORC } from '../js/scenarios/Tutorial.js';
+import { MageKnightGame } from '../js/game.js';
+import { eventBus } from '../js/eventBus.js';
+import { store } from '../js/store.js';
+import { createSpy } from './test-mocks.js';
 
-/**
- * Focused tests for js/tutorialManager.ts (previously ~55% line coverage).
- * jsdom provides document/window/localStorage; we build the tutorial DOM
- * elements so the UI-creation and step-rendering code paths are exercised.
- */
+const ids = buildGuidedSteps().map((s) => s.id);
 
-function buildDom() {
-    document.body.innerHTML = '';
-    const ids = ['tutorial-overlay', 'tutorial-box', 'tutorial-spotlight', 'tutorial-step-indicator',
-        'tutorial-title', 'tutorial-content', 'tutorial-next-btn', 'tutorial-prev-btn', 'tutorial-shortcut-hint',
-        'hero-name', 'hand-cards', 'mana-source', 'game-board', 'end-turn-btn', 'combat-panel'];
-    for (const id of ids) {
-        const el = document.createElement('div');
-        el.id = id;
-        document.body.appendChild(el);
-    }
-}
-
-function makeGame(over = {}) {
+/** A stand-in game: just the state the steps read. */
+function fakeGame(overrides = {}) {
     return {
-        particleSystem: { engine: { emit: vi.fn() } },
-        showToast: vi.fn(),
-        reachableHexes: [],
-        hexGrid: null,
+        hero: { position: { q: 0, r: 0 }, movementPoints: 0, hand: TUTORIAL_HAND.map((id) => ({ id })) },
+        turnManager: { turnNumber: 0 },
+        enemies: [{ type: 'orc', position: { ...TUTORIAL_ORC } }],
         combat: null,
-        ...over,
+        combatOrchestrator: { combatBlockTotal: 0, combatAttackTotal: 0 },
+        hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn() },
+        particleSystem: { victoryRainEffect: vi.fn() },
+        stopGame: vi.fn(),
+        showToast: vi.fn(),
+        ...overrides,
     };
 }
 
-describe('TutorialManager - static helpers', () => {
-    beforeEach(() => { localStorage.clear(); });
+function clearStorage() {
+    localStorage.removeItem('mk_tutorial_completed');
+    localStorage.removeItem('mk_tutorial_hidden');
+}
 
-    it('hasCompleted false initially, true after complete, reset clears', () => {
-        expect(TutorialManager.hasCompleted()).toBe(false);
-        localStorage.setItem('mk_tutorial_completed', 'true');
-        expect(TutorialManager.hasCompleted()).toBe(true);
-        TutorialManager.reset();
-        expect(TutorialManager.hasCompleted()).toBe(false);
-    });
+const shown = () => document.getElementById('tutorial-title')?.textContent;
+const nextBtn = () => document.getElementById('tutorial-next-btn');
 
-    it('hasCompleted returns false when localStorage undefined', () => {
-        const orig = global.localStorage;
-        // @ts-ignore simulate missing localStorage
-        global.localStorage = undefined;
-        expect(TutorialManager.hasCompleted()).toBe(false);
-        global.localStorage = orig;
-    });
-});
+describe('TutorialManager (guided tutorial)', () => {
+    let game;
+    let tm;
 
-describe('TutorialManager - lifecycle', () => {
-    let game, mgr;
     beforeEach(() => {
-        localStorage.clear();
-        buildDom();
-        game = makeGame();
-        mgr = new TutorialManager(game);
-    });
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('start activates tutorial and creates UI', () => {
-        mgr.start();
-        expect(mgr.isActive).toBe(true);
-        expect(document.getElementById('tutorial-box')).toBeTruthy();
+        vi.useFakeTimers();
+        clearStorage();
+        eventBus.clear();
+        document.body.innerHTML = '<div id="hand-cards"></div><div id="mana-source"></div>';
+        game = fakeGame();
+        tm = new TutorialManager(game);
     });
 
-    it('start is a no-op when already completed', () => {
-        localStorage.setItem('mk_tutorial_completed', 'true');
-        mgr.start();
-        expect(mgr.isActive).toBe(false);
+    afterEach(() => {
+        tm.stop();
+        vi.useRealTimers();
     });
 
-    it('nextStep is a no-op when not active', () => {
-        // not started
-        mgr.nextStep();
-        expect(mgr.currentStep).toBe(0);
+    const stepId = () => tm.steps[tm.currentStep].id;
+    const tick = () => vi.advanceTimersByTime(350);
+
+    it('has the guided steps in order', () => {
+        expect(ids).toEqual(['welcome', 'hand', 'play_march', 'sideways', 'move', 'end_turn',
+            'play_stamina', 'enter_fight', 'block', 'attack', 'won', 'strong', 'complete']);
     });
 
-    it('prevStep at step 0 completes the tutorial', () => {
-        mgr.start();
-        mgr.prevStep();
-        expect(mgr.isActive).toBe(false);
+    it('start shows the welcome step; start twice keeps one box', () => {
+        tm.start();
+        tm.start();
+        expect(tm.isRunning()).toBe(true);
+        expect(stepId()).toBe('welcome');
+        expect(document.querySelectorAll('#tutorial-box').length).toBe(1);
+        expect(shown()).toBeTruthy();
+        expect(game.hexGrid.setTutorialHexes).toHaveBeenCalledWith([TUTORIAL_ORC]);
+    });
+
+    it('info steps page with Weiter / Enter / arrows', () => {
+        tm.start();
+        expect(nextBtn().style.display).not.toBe('none');
+        nextBtn().click();
+        expect(stepId()).toBe('hand');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+        expect(stepId()).toBe('welcome');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(stepId()).toBe('hand');
+    });
+
+    it('an action step has no Weiter, ignores Enter and moves on once done', () => {
+        tm.start();
+        tm.showStep(ids.indexOf('play_march'));
+        expect(nextBtn().style.display).toBe('none');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        tick();
+        expect(stepId()).toBe('play_march');
+        // The March card is lit up.
+        expect(document.querySelector('[data-tutorial-highlight="true"]')).toBeNull(); // no hand DOM here
+        game.hero.movementPoints = 2;
+        game.hero.hand = game.hero.hand.filter((c) => c.id !== 'march');
+        tick();
+        expect(stepId()).toBe('sideways');
+    });
+
+    it('lights up the card the step names, found by its place in the hand', () => {
+        const hand = document.getElementById('hand-cards');
+        TUTORIAL_HAND.forEach((id, i) => {
+            const el = document.createElement('div');
+            el.className = 'mk-card';
+            el.dataset.index = String(i);
+            el.textContent = id;
+            hand.appendChild(el);
+        });
+        tm.start();
+        tm.showStep(ids.indexOf('play_march'));
+        const lit = document.querySelector('[data-tutorial-highlight="true"]');
+        expect(lit?.textContent).toBe('march');
+    });
+
+    it('skips steps the player already did', () => {
+        game.hero.position = { ...TUTORIAL_HILLS };
+        game.hero.movementPoints = 0;
+        tm.start();
+        tm.showStep(ids.indexOf('play_march'));
+        // play_march, sideways and move are done: the hero stands on the hills.
+        expect(stepId()).toBe('end_turn');
+    });
+
+    it('goes through the fight steps with the game state', () => {
+        tm.start();
+        game.turnManager.turnNumber = 1;
+        game.hero.position = { ...TUTORIAL_HILLS };
+        game.hero.hand = ['determination', 'rage', 'tranquility', 'stamina', 'swiftness'].map((id) => ({ id }));
+        tm.showStep(ids.indexOf('play_stamina'));
+        expect(stepId()).toBe('play_stamina');
+        game.hero.movementPoints = 2;
+        tick();
+        expect(stepId()).toBe('enter_fight');
+        game.combat = { phase: 'block', enemies: game.enemies };
+        tick();
+        expect(stepId()).toBe('block');
+        game.combat.phase = 'attack';
+        tick();
+        expect(stepId()).toBe('attack');
+        game.enemies = [];
+        game.combat = null;
+        tick();
+        expect(stepId()).toBe('won');
+        expect(nextBtn().style.display).not.toBe('none');
+    });
+
+    it('a broken check never throws out of the poll', () => {
+        tm.start();
+        tm.showStep(ids.indexOf('move'));
+        game.hero = null;
+        expect(() => tick()).not.toThrow();
+        expect(tm.isRunning()).toBe(true);
+    });
+
+    it('the last step completes: flag set, box gone, the game stays', () => {
+        tm.start();
+        tm.showStep(ids.length - 1);
+        expect(game.particleSystem.victoryRainEffect).toHaveBeenCalled();
+        nextBtn().click();
+        expect(tm.isRunning()).toBe(false);
         expect(TutorialManager.hasCompleted()).toBe(true);
-    });
-
-    it('showStep with out-of-range index completes', () => {
-        mgr.start();
-        mgr.showStep(999);
-        expect(mgr.isActive).toBe(false);
-    });
-
-    it('skip completes the tutorial', () => {
-        mgr.start();
-        mgr.skip();
-        expect(mgr.isActive).toBe(false);
-        expect(TutorialManager.hasCompleted()).toBe(true);
-    });
-
-    it('complete sets localStorage and toasts', () => {
-        mgr.start();
-        mgr.complete();
-        expect(TutorialManager.hasCompleted()).toBe(true);
+        expect(document.getElementById('tutorial-box')).toBeNull();
+        expect(game.stopGame).not.toHaveBeenCalled();
         expect(game.showToast).toHaveBeenCalled();
     });
 
-    it('stop deactivates and removes overlay', () => {
-        mgr.start();
-        mgr.stop();
-        expect(mgr.isActive).toBe(false);
+    it('Überspringen / Escape close the guide only: the game stays, T starts over', () => {
+        tm.start();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(tm.isRunning()).toBe(false);
+        expect(game.stopGame).not.toHaveBeenCalled();
+        expect(document.getElementById('tutorial-never-btn')).toBeNull();
+
+        tm.start();
+        document.getElementById('tutorial-skip-btn').click();
+        expect(tm.isRunning()).toBe(false);
+        expect(TutorialManager.hasCompleted()).toBe(false);
+    });
+
+    it('marks the page while the box is open (other hints hide), unmarks on close', () => {
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+        tm.start();
+        expect(document.body.classList.contains('tutorial-running')).toBe(true);
+        tm.skip();
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+        tm.start();
+        tm.stop();
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+    });
+
+    it('stop closes the box but keeps the game', () => {
+        tm.start();
+        tm.stop();
+        expect(tm.isRunning()).toBe(false);
+        expect(game.stopGame).not.toHaveBeenCalled();
+        tick();
     });
 });
 
-describe('TutorialManager - navigation', () => {
-    let game, mgr;
+describe('tutorial scenario setup', () => {
     beforeEach(() => {
-        localStorage.clear();
-        buildDom();
-        game = makeGame();
-        mgr = new TutorialManager(game);
-        mgr.start();
-    });
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('nextStep advances the current step', () => {
-        const before = mgr.currentStep;
-        mgr.nextStep();
-        expect(mgr.currentStep).toBe(before + 1);
+        store.clearListeners();
+        store.reset();
+        eventBus.clear();
+        document.body.innerHTML = '<canvas id="game-board"></canvas><div id="game-log"></div><div id="hand-cards"></div>';
     });
 
-    it('prevStep moves back when not at step 0', () => {
-        mgr.nextStep();
-        const mid = mgr.currentStep;
-        mgr.prevStep();
-        expect(mgr.currentStep).toBe(mid - 1);
-    });
-});
-
-describe('TutorialManager - keyboard', () => {
-    let game, mgr;
-    beforeEach(() => {
-        localStorage.clear();
-        buildDom();
-        game = makeGame();
-        mgr = new TutorialManager(game);
-        mgr.start();
-    });
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    function key(k) {
-        const e = { key: k, preventDefault: vi.fn() };
-        mgr.handleKeyDown(e);
-        return e;
+    function makeGame() {
+        const game = new MageKnightGame();
+        const ui = new Proxy({ elements: new Proxy({}, { get: () => ({ style: {}, getBoundingClientRect: () => ({}) }) }) }, {
+            get: (target, key) => (key in target ? target[key] : createSpy()),
+        });
+        game.ui = ui;
+        return game;
     }
 
-    it('ArrowRight advances', () => {
-        const before = mgr.currentStep;
-        key('ArrowRight');
-        expect(mgr.currentStep).toBe(before + 1);
+    it('fixes hand, next draws, map and the one orc', () => {
+        const game = makeGame();
+        vi.useFakeTimers();
+        game.startNewGame();
+        vi.useRealTimers();
+        expect(game.hero.hand.map((c) => c.id)).toEqual(TUTORIAL_HAND);
+        // drawCard pops from the end: the next draws come in this order.
+        const deck = game.hero.deck.map((c) => c.id);
+        expect(deck.slice(-TUTORIAL_NEXT_DRAWS.length).reverse()).toEqual(TUTORIAL_NEXT_DRAWS);
+        // Same 15 cards as a normal Goldyx game: nothing lost or added.
+        expect(game.hero.deck.length + game.hero.hand.length).toBe(15);
+        expect(game.enemies.map((e) => [e.type, e.position.q, e.position.r])).toEqual([['orc', TUTORIAL_ORC.q, TUTORIAL_ORC.r]]);
+        expect(game.hexGrid.getHex(TUTORIAL_HILLS.q, TUTORIAL_HILLS.r).terrain).toBe('hills');
+        expect(game.volkare?.isActive).toBeFalsy();
     });
 
-    it('Enter advances', () => {
-        const before = mgr.currentStep;
-        key('Enter');
-        expect(mgr.currentStep).toBe(before + 1);
-    });
-
-    it('ArrowLeft goes back', () => {
-        mgr.nextStep();
-        const mid = mgr.currentStep;
-        key('ArrowLeft');
-        expect(mgr.currentStep).toBe(mid - 1);
-    });
-
-    it('Escape skips (completes)', () => {
-        key('Escape');
-        expect(mgr.isActive).toBe(false);
-    });
-
-    it('handleKeyDown is a no-op when not active', () => {
-        mgr.stop();
-        const before = 0;
-        key('ArrowRight');
-        expect(mgr.currentStep).toBe(before); // unchanged (stop resets? no — just no-op)
-    });
-});
-
-describe('TutorialManager - rendering & highlight', () => {
-    let game, mgr;
-    beforeEach(() => {
-        localStorage.clear();
-        buildDom();
-        game = makeGame();
-        mgr = new TutorialManager(game);
-        mgr.start();
-    });
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('renderStep updates title/content/buttons', () => {
-        mgr.showStep(1); // hero_stats step
-        expect(document.getElementById('tutorial-title').textContent).toBeTruthy();
-        expect(document.getElementById('tutorial-content').textContent).toBeTruthy();
-        expect(document.getElementById('tutorial-step-indicator').textContent).toContain('/');
-    });
-
-    it('highlightElement applies spotlight styles to matched element', () => {
-        mgr.highlightElement('#hero-name');
-        const el = document.getElementById('hero-name');
-        expect(el.dataset.tutorialHighlight).toBe('true');
-        expect(mgr.spotlight.style.display).toBe('block');
-    });
-
-    it('highlightElement is a no-op for missing selector', () => {
-        // should not throw
-        expect(() => mgr.highlightElement('#does-not-exist')).not.toThrow();
-    });
-
-    it('clearHighlight resets tracked elements', () => {
-        mgr.highlightElement('#hero-name');
-        mgr.clearHighlight();
-        const el = document.getElementById('hero-name');
-        expect(el.dataset.tutorialHighlight).toBeUndefined();
-        expect(mgr.spotlight.style.display).toBe('none');
-    });
-
-    it('positionTutorialBox handles top/bottom/center', () => {
-        mgr.positionTutorialBox('top');
-        expect(mgr.tutorialBox.style.top).toBe('20px');
-        mgr.positionTutorialBox('bottom');
-        expect(mgr.tutorialBox.style.bottom).toBe('20px');
-        mgr.positionTutorialBox('center');
-        expect(mgr.tutorialBox.style.transform).toContain('translate(-50%, -50%)');
-    });
-
-    it('showStep with waitForEvent registers an event listener', () => {
-        // combat_intro step waits for 'combat_started'
-        mgr.showStep(6);
-        // simulate the event firing
-        // eventBus is internal; we just verify no throw and step indicator present
-        expect(document.getElementById('tutorial-step-indicator')).toBeTruthy();
-    });
-
-    it('showStep with condition polls until satisfied', () => {
-        // ranged_phase / block_phase / attack_phase have conditions
-        mgr.showStep(7); // ranged_phase (condition: combat.phase === RANGED)
-        // not satisfied yet -> should not throw, just sets up interval
-        expect(mgr.isActive).toBe(true);
-    });
-});
-
-describe('TutorialManager - welcome & completion effects', () => {
-    let game, mgr;
-    beforeEach(() => {
-        localStorage.clear();
-        buildDom();
-        game = makeGame();
-        mgr = new TutorialManager(game);
-        mgr.start();
-    });
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('welcome step adds animation style element', () => {
-        mgr.showStep(0);
-        expect(document.getElementById('tutorial-animations')).toBeTruthy();
-    });
-
-    it('completion confetti emits particles', () => {
-        mgr.showStep(10); // complete step calls showCompletionConfetti
-        expect(game.particleSystem.engine.emit).toHaveBeenCalled();
-    });
-
-    it('showCompletionConfetti is a no-op without particleSystem', () => {
-        const g2 = makeGame({ particleSystem: null });
-        const m2 = new TutorialManager(g2);
-        m2.start();
-        // should not throw
-        expect(() => m2.showStep(10)).not.toThrow();
+    it('setupTutorialGame keeps every card of the deck', () => {
+        const hand = [{ id: 'rage' }, { id: 'march' }];
+        const deck = ['promise', 'determination', 'tranquility', 'stamina', 'swiftness', 'threaten'].map((id) => ({ id }));
+        const game = { hero: { hand, deck, discard: [{ id: 'concentration' }] }, enemies: [], entityManager: {} };
+        setupTutorialGame(game);
+        const all = [...game.hero.hand, ...game.hero.deck].map((c) => c.id).sort();
+        expect(all).toEqual(['concentration', 'determination', 'march', 'promise', 'rage', 'stamina', 'swiftness', 'threaten', 'tranquility'].sort());
+        expect(game.hero.discard).toEqual([]);
     });
 });

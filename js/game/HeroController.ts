@@ -1,5 +1,3 @@
-import { getRandomSkills } from '../skills/skillDefinitions';
-import { SAMPLE_ADVANCED_ACTIONS, createDeck } from '../card';
 
 /**
  * HeroController - Manages hero-related game logic.
@@ -13,66 +11,11 @@ export class HeroController {
     }
 
     /**
-     * Award fame to hero and trigger level-up if applicable.
+     * Award fame (no level-ups in the tutorial: the first comes at 10 fame).
      */
     gainFame(amount: number): void {
         if (!this.game.hero) return;
-
-        const result = this.game.hero.gainFame(amount);
-        if (result.leveledUp) {
-            if (this.game.statisticsManager) {
-                this.game.statisticsManager.trackLevelUp(result.newLevel);
-            }
-            this.game.addLog(`🎉 STUFENAUFSTIEG! Stufe ${result.newLevel} erreicht!`, 'success');
-            this.game.showNotification(`Stufe ${result.newLevel} erreicht!`, 'success');
-            this.triggerLevelUp(result.newLevel);
-        }
-    }
-
-    /**
-     * Show level-up modal with skill and card choices.
-     */
-    triggerLevelUp(newLevel: number): void {
-        const ownedSkillIds = new Set(this.game.hero.skills.map((s: any) => s.id)) as Set<string>;
-        const skills = getRandomSkills(this.game.hero.id, ownedSkillIds, 2);
-        const cards = createDeck(SAMPLE_ADVANCED_ACTIONS);
-
-        if (this.game.ui) {
-            this.game.ui.showLevelUpModal(newLevel, { skills, cards }, (selection: any) => {
-                this.handleLevelUpSelection(selection);
-            });
-        }
-    }
-
-    /**
-     * Apply player's level-up selection.
-     */
-    handleLevelUpSelection(selection: any): void {
-        if (!this.game.hero) return;
-
-        if (selection.skill) {
-            this.game.hero.addSkill(selection.skill);
-            this.game.addLog(`Fähigkeit gelernt: ${selection.skill.name}`, 'success');
-        }
-
-        if (selection.card) {
-            this.game.hero.gainCardToHand(selection.card);
-            this.game.addLog(`Karte erhalten (auf die Hand): ${selection.card.name}`, 'success');
-        }
-
-        this.game.hero.levelUp();
-
-        // Particle Effect
-        if (this.game.particleSystem && this.game.hexGrid) {
-            const heroPixel = this.game.hexGrid.axialToPixel(
-                this.game.hero.displayPosition.q,
-                this.game.hero.displayPosition.r
-            );
-            this.game.particleSystem.levelUpExplosion(heroPixel.x, heroPixel.y);
-        }
-
-        this.game.updateStats();
-        this.game.render();
+        this.game.hero.gainFame(amount);
     }
 
     /**

@@ -1,0 +1,25 @@
+import { TERRAIN_TYPES } from '../constants';
+import type { TerrainType } from '../terrain';
+
+/**
+ * The tutorial map: eight fixed hexes, all in sight. Turn 1: March plus one
+ * card sideways onto the hills (cost 3). Turn 2: Stamina onto the orc's
+ * plains, block its attack 2 with Determination, beat armor 3 with Rage plus
+ * one card sideways. Hand and orc are set up in setupTutorialGame
+ * (js/tutorial/tutorialSetup.ts); the steps are in js/tutorial/tutorialSteps.ts.
+ */
+export const TUTORIAL_HILLS = { q: 1, r: -1 };
+export const TUTORIAL_ORC = { q: 2, r: -2 };
+
+export interface MapHex { q: number; r: number; terrain: TerrainType }
+
+export const TUTORIAL_MAP: MapHex[] = [
+    { q: 0, r: 0, terrain: TERRAIN_TYPES.PLAINS },
+    { q: TUTORIAL_HILLS.q, r: TUTORIAL_HILLS.r, terrain: TERRAIN_TYPES.HILLS },
+    { q: TUTORIAL_ORC.q, r: TUTORIAL_ORC.r, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 1, r: 0, terrain: TERRAIN_TYPES.FOREST },
+    { q: 0, r: 1, terrain: TERRAIN_TYPES.PLAINS },
+    { q: -1, r: 1, terrain: TERRAIN_TYPES.FOREST },
+    { q: -1, r: 0, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 0, r: -1, terrain: TERRAIN_TYPES.FOREST }
+];

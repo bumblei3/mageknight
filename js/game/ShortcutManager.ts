@@ -17,12 +17,10 @@ export class ShortcutManager {
         this.defaultBindings = {
             'END_TURN': { key: ' ', label: 'Zug beenden' },
             'REST': { key: 'r', label: 'Ausruhen' },
-            'EXPLORE': { key: 'e', label: 'Erkunden' },
             'TUTORIAL': { key: 't', label: 'Tutorial' },
             'HELP': { key: 'h', label: 'Hilfe' },
             'CANCEL': { key: 'Escape', label: 'Abbrechen' },
-            'MANA_PANEL': { key: 'm', label: 'Mana anzeigen' },
-            'TOGGLE_3D': { key: 'v', label: '3D-Ansicht umschalten' }
+            'MANA_PANEL': { key: 'm', label: 'Mana anzeigen' }
         };
 
         this.bindings = this.loadBindings();

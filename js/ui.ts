@@ -1,5 +1,4 @@
 import { TooltipManager } from './ui/TooltipManager';
-import TutorialManager from './tutorialManager';
 import i18n from './i18n/index';
 const { t } = i18n as any;
 import { NotificationManager } from './ui/NotificationManager';
@@ -46,7 +45,6 @@ export interface UIElements {
     skillList: HTMLElement | null;
     endTurnBtn: HTMLElement | null;
     restBtn: HTMLElement | null;
-    exploreBtn: HTMLElement | null;
     newGameBtn: HTMLElement | null;
     languageBtn: HTMLElement | null;
     settingsBtn: HTMLElement | null;
@@ -61,33 +59,13 @@ export interface UIElements {
     heroUnits: HTMLElement | null;
     healBtn: HTMLElement | null;
     gameBoard: HTMLElement | null;
+    // The choice dialog (card effects that need a decision) reuses the site modal markup.
     siteModal: HTMLElement | null;
     siteClose: HTMLElement | null;
     siteModalIcon: HTMLElement | null;
     siteModalTitle: HTMLElement | null;
     siteModalDescription: HTMLElement | null;
     siteOptions: HTMLElement | null;
-    siteCloseBtn: HTMLElement | null;
-    levelUpModal: HTMLElement | null;
-    newLevelDisplay: HTMLElement | null;
-    skillChoices: HTMLElement | null;
-    cardChoices: HTMLElement | null;
-    confirmLevelUpBtn: HTMLElement | null;
-    eventModal: HTMLElement | null;
-    eventClose: HTMLElement | null;
-    eventTitle: HTMLElement | null;
-    eventDescription: HTMLElement | null;
-    eventOptions: HTMLElement | null;
-    gameOverDefeatModal: HTMLElement | null;
-    gameOverDefeatMessage: HTMLElement | null;
-    gameOverDefeatStats: HTMLElement | null;
-    gameOverDefeatRestartBtn: HTMLElement | null;
-    gameOverDefeatMenuBtn: HTMLElement | null;
-    gameOverVictoryModal: HTMLElement | null;
-    gameOverVictoryMessage: HTMLElement | null;
-    gameOverVictoryStats: HTMLElement | null;
-    gameOverVictoryNextBtn: HTMLElement | null;
-    gameOverVictoryMenuBtn: HTMLElement | null;
 }
 
 /**
@@ -106,9 +84,6 @@ export class UI {
     public unitRenderer: any;
     public handRenderer: any;
     public skillRenderer: any;
-    public saveLoadModal: any = null;
-    public scenarioSelectionModal: any = null;
-    public heroSelectionModal: any = null;
     public settingsModal: any = null;
     public shortcutsModal: any = null;
     public floatingText: any;
@@ -211,7 +186,6 @@ export class UI {
         eventBus.on('HERO_HEALED', () => this.game.sound.heal());
         eventBus.on('CARD_PLAYED', () => this.game.sound.cardPlay());
         eventBus.on('MANA_GAINED', () => this.game.sound.manaUse());
-        eventBus.on('LEVEL_UP', () => this.game.sound.levelUp());
         eventBus.on('COMBAT_START', () => this.game.sound.combatStart());
         eventBus.on('NOTIFY', () => this.game.sound.notification());
     }
@@ -340,7 +314,6 @@ export class UI {
             skillList: document.getElementById('skill-list'),
             endTurnBtn: document.getElementById('end-turn-btn'),
             restBtn: document.getElementById('rest-btn'),
-            exploreBtn: document.getElementById('explore-btn'),
             newGameBtn: document.getElementById('new-game-btn'),
             languageBtn: document.getElementById('language-btn'),
             settingsBtn: document.getElementById('settings-btn'),
@@ -360,28 +333,7 @@ export class UI {
             siteModalIcon: document.getElementById('site-modal-icon'),
             siteModalTitle: document.getElementById('site-modal-title'),
             siteModalDescription: document.getElementById('site-modal-description'),
-            siteOptions: document.getElementById('site-options'),
-            siteCloseBtn: document.getElementById('site-close'),
-            levelUpModal: document.getElementById('level-up-modal'),
-            newLevelDisplay: document.getElementById('new-level-display'),
-            skillChoices: document.getElementById('skill-choices'),
-            cardChoices: document.getElementById('card-choices'),
-            confirmLevelUpBtn: document.getElementById('confirm-level-up'),
-            eventModal: document.getElementById('event-modal'),
-            eventClose: document.getElementById('event-close'),
-            eventTitle: document.getElementById('event-title'),
-            eventDescription: document.getElementById('event-description'),
-            eventOptions: document.getElementById('event-options'),
-            gameOverDefeatModal: document.getElementById('game-over-defeat-modal'),
-            gameOverDefeatMessage: document.getElementById('game-over-defeat-message'),
-            gameOverDefeatStats: document.getElementById('game-over-defeat-stats'),
-            gameOverDefeatRestartBtn: document.getElementById('game-over-restart-btn'),
-            gameOverDefeatMenuBtn: document.getElementById('game-over-menu-btn'),
-            gameOverVictoryModal: document.getElementById('game-over-victory-modal'),
-            gameOverVictoryMessage: document.getElementById('game-over-victory-message'),
-            gameOverVictoryStats: document.getElementById('game-over-victory-stats'),
-            gameOverVictoryNextBtn: document.getElementById('game-over-next-btn'),
-            gameOverVictoryMenuBtn: document.getElementById('game-over-menu-btn-victory')
+            siteOptions: document.getElementById('site-options')
         };
     }
 
@@ -396,16 +348,11 @@ export class UI {
 
         if (this.elements.siteClose) {
             this.elements.siteClose.addEventListener('click', () => {
-                this.hideSiteModal();
+                this.modals.hideSiteModal();
                 if (this.game && this.game.sound) this.game.sound.click();
             });
         }
-        if (this.elements.eventClose) {
-            this.elements.eventClose.addEventListener('click', () => {
-                this.elements.eventModal?.classList.remove('active');
-                if (this.game && this.game.sound) this.game.sound.click();
-            });
-        }
+
         if (this.elements.languageBtn) {
             this.elements.languageBtn.addEventListener('click', () => {
                 this.toggleLanguage();
@@ -416,39 +363,6 @@ export class UI {
             this.elements.settingsBtn.addEventListener('click', async () => {
                 await this.showSettings();
                 if (this.game && this.game.sound) this.game.sound.click();
-            });
-        }
-        // Game-over defeat overlay buttons
-        if (this.elements.gameOverDefeatRestartBtn) {
-            this.elements.gameOverDefeatRestartBtn.addEventListener('click', () => {
-                if (this.game && this.game.sound) this.game.sound.click();
-                this.modals.hideGameOverOverlays();
-                this.game.ui?.hideCombatPanel();
-                this.game.restartScenario?.();
-            });
-        }
-        if (this.elements.gameOverDefeatMenuBtn) {
-            this.elements.gameOverDefeatMenuBtn.addEventListener('click', () => {
-                if (this.game && this.game.sound) this.game.sound.click();
-                this.modals.hideGameOverOverlays();
-                this.game.ui?.hideCombatPanel();
-                this.game.stopGame?.();
-            });
-        }
-        // Game-over victory overlay buttons
-        if (this.elements.gameOverVictoryNextBtn) {
-            this.elements.gameOverVictoryNextBtn.addEventListener('click', () => {
-                if (this.game && this.game.sound) this.game.sound.click();
-                this.modals.hideGameOverOverlays();
-                this.game.nextScenario?.();
-            });
-        }
-        if (this.elements.gameOverVictoryMenuBtn) {
-            this.elements.gameOverVictoryMenuBtn.addEventListener('click', () => {
-                if (this.game && this.game.sound) this.game.sound.click();
-                this.modals.hideGameOverOverlays();
-                this.game.ui?.hideCombatPanel();
-                this.game.stopGame?.();
             });
         }
     }
@@ -611,14 +525,6 @@ export class UI {
         this.notifications.showToast(message, type);
     }
 
-    public showGameOverDefeat(enemyName: string, message: string): void {
-        this.modals.showDefeatOverlay(enemyName, message);
-    }
-
-    public showGameOverVictory(message: string, stats?: { totalEnemies?: number; totalSites?: number }): void {
-        this.modals.showVictoryOverlay(message, stats);
-    }
-
     public showCombatPanel(enemies: any[], phase: string, onEnemyClick: (enemy: any) => void): void {
         this.combatUI.showCombatPanel(enemies, phase, onEnemyClick);
     }
@@ -664,30 +570,6 @@ export class UI {
         this.shortcutsModal.show();
     }
 
-    public async showSaveLoad(type: 'save' | 'load'): Promise<string | number | null> {
-        if (!this.saveLoadModal) {
-            const { SaveLoadModal } = await import('./ui/SaveLoadModal').catch(handleImportError) as any;
-            this.saveLoadModal = new SaveLoadModal(this);
-        }
-        return await this.saveLoadModal.show(type);
-    }
-
-    public async showScenarioSelection(): Promise<void> {
-        if (!this.scenarioSelectionModal) {
-            const { ScenarioSelectionModal } = await import('./ui/ScenarioSelectionModal').catch(handleImportError) as any;
-            this.scenarioSelectionModal = new ScenarioSelectionModal(this);
-        }
-        this.scenarioSelectionModal.show();
-    }
-
-    public async showHeroSelection(scenarioId: string): Promise<void> {
-        if (!this.heroSelectionModal) {
-            const { HeroSelectionModal } = await import('./ui/HeroSelectionModal').catch(handleImportError) as any;
-            this.heroSelectionModal = new HeroSelectionModal(this);
-        }
-        this.heroSelectionModal.show(scenarioId);
-    }
-
     public showPlayArea(): void {
         this.handRenderer.showPlayArea();
     }
@@ -712,6 +594,7 @@ export class UI {
         }
     }
 
+    /** The choice dialog (site modal markup): show / hide. */
     public showSiteModal(interactionData: any): void {
         this.modals.showSiteModal(interactionData);
     }
@@ -749,10 +632,6 @@ export class UI {
         this.combatUI.reset();
         this.manaRenderer.reset();
         this.statsRenderer.reset();
-    }
-
-    public showLevelUpModal(newLevel: number, choices: any, onConfirm: (selection: any) => void): void {
-        this.modals.showLevelUpModal(newLevel, choices, onConfirm);
     }
 
     public setupParticleSystem(gameCanvas: HTMLCanvasElement): any {
@@ -812,7 +691,6 @@ export class UI {
         if (tutorialBtn) {
             tutorialBtn.addEventListener('click', () => {
                 helpModal.classList.remove('active');
-                TutorialManager.reset();
                 if (this.game) this.game.showTutorial();
             }, { signal });
         }

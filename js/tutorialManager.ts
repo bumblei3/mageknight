@@ -1,24 +1,13 @@
 /**
- * Manages the interactive tutorial
+ * The guided tutorial: steps over the tutorial scenario (js/scenarios/Tutorial.ts,
+ * steps in js/tutorial/tutorialSteps.ts). Info steps move on with "Weiter";
+ * action steps watch the game state (polled) and move on once the player has
+ * done what they ask.
  */
 import { t } from './i18n/index';
-import { COMBAT_PHASES, GAME_EVENTS } from './constants';
-import { eventBus } from './eventBus';
+import { buildGuidedSteps, GuidedStep, TutorialFocus } from './tutorial/tutorialSteps';
 
-interface TutorialStep {
-    id: string;
-    titleKey: string;
-    textKey: string;
-    highlightSelector?: string;
-    tutorialBoxPosition?: 'top' | 'bottom' | 'center';
-    action?: 'move' | 'playCard' | 'endTurn' | 'clickEnemy' | 'block' | 'attack' | 'auto';
-    waitForEvent?: string;
-    condition?: (game: any) => boolean;
-    nextOnAction?: string;
-    // New: custom handler for complex steps
-    onEnter?: (manager: TutorialManager) => void;
-    onAction?: (manager: TutorialManager, action: string) => boolean; // return true to advance
-}
+const POLL_MS = 300;
 
 export default class TutorialManager {
     private game: any;
@@ -28,114 +17,197 @@ export default class TutorialManager {
     public tutorialBox: any;
     public spotlight: any;
     public stepIndicator: any;
-    public steps: TutorialStep[] = [];
+    public steps: GuidedStep[] = [];
     private highlightedElements: HTMLElement[] = [];
-    private isWaitingForAction: boolean = false;
     private boundOnKeyDown: ((e: KeyboardEvent) => void) | null = null;
+    private pollTimer: ReturnType<typeof setInterval> | null = null;
+    private focusKey = '';
 
     constructor(game: any) {
         this.game = game;
         this.currentStep = 0;
         this.isActive = false;
-        this.initializeSteps();
+        this.steps = buildGuidedSteps();
     }
 
-    private initializeSteps(): void {
-        this.steps = [
-            // Step 1: Welcome
-            {
-                id: 'welcome',
-                titleKey: 'tutorial.welcome.title',
-                textKey: 'tutorial.welcome.text',
-                tutorialBoxPosition: 'center',
-                onEnter: () => this.showWelcomeAnimation(),
-            },
-            // Step 2: Hero & Stats
-            {
-                id: 'hero_stats',
-                titleKey: 'tutorial.heroStats.title',
-                textKey: 'tutorial.heroStats.text',
-                highlightSelector: '#hero-name',
-            },
-            // Step 3: Hand Cards
-            {
-                id: 'hand_cards',
-                titleKey: 'tutorial.handCards.title',
-                textKey: 'tutorial.handCards.text',
-                highlightSelector: '#hand-cards',
-            },
-            // Step 4: Mana Source
-            {
-                id: 'mana_source',
-                titleKey: 'tutorial.manaSource.title',
-                textKey: 'tutorial.manaSource.text',
-                highlightSelector: '#mana-source',
-            },
-            // Step 5: Movement - wait for actual move action
-            {
-                id: 'movement',
-                titleKey: 'tutorial.movement.title',
-                textKey: 'tutorial.movement.text',
-                highlightSelector: '#game-board',
-                action: 'move',
-                nextOnAction: 'hero_moved',
-                onEnter: () => this.highlightReachableHexes(),
-            },
-            // Step 6: End Turn Button
-            {
-                id: 'end_turn',
-                titleKey: 'tutorial.endTurn.title',
-                textKey: 'tutorial.endTurn.text',
-                highlightSelector: '#action-bar-end-turn, #action-bar, #end-turn-btn',
-                action: 'endTurn',
-                nextOnAction: 'turn_ended',
-            },
-            // Step 7: Combat Intro (when combat starts)
-            {
-                id: 'combat_intro',
-                titleKey: 'tutorial.combatIntro.title',
-                textKey: 'tutorial.combatIntro.text',
-                highlightSelector: '#combat-panel',
-                waitForEvent: 'combat_started',
-            },
-            // Step 8: Ranged Phase
-            {
-                id: 'ranged_phase',
-                titleKey: 'tutorial.rangedPhase.title',
-                textKey: 'tutorial.rangedPhase.text',
-                highlightSelector: '#action-bar, #end-turn-btn',
-                condition: (game) => game.combat && game.combat.phase === COMBAT_PHASES.RANGED,
-                action: 'endTurn',
-                nextOnAction: 'phase_changed',
-            },
-            // Step 9: Block Phase
-            {
-                id: 'block_phase',
-                titleKey: 'tutorial.blockPhase.title',
-                textKey: 'tutorial.blockPhase.text',
-                highlightSelector: '#combat-panel',
-                action: 'block',
-                condition: (game) => game.combat && game.combat.phase === COMBAT_PHASES.BLOCK,
-            },
-            // Step 10: Attack Phase
-            {
-                id: 'attack_phase',
-                titleKey: 'tutorial.attackPhase.title',
-                textKey: 'tutorial.attackPhase.text',
-                highlightSelector: '#action-bar, #end-turn-btn',
-                condition: (game) => game.combat && game.combat.phase === COMBAT_PHASES.ATTACK,
-                action: 'endTurn',
-                nextOnAction: 'phase_changed',
-            },
-            // Step 11: Complete
-            {
-                id: 'complete',
-                titleKey: 'tutorial.complete.title',
-                textKey: 'tutorial.complete.text',
-                tutorialBoxPosition: 'center',
-                onEnter: () => this.showCompletionConfetti(),
-            },
-        ];
+    isRunning(): boolean {
+        return this.isActive;
+    }
+
+    start(): void {
+        if (this.isActive) return;
+        this.createTutorialUI();
+        this.isActive = true;
+        this.currentStep = 0;
+        // While the box is open it is the one voice: css/tutorial.css hides
+        // the coach strip, the action-bar hints and the log.
+        document.body.classList.add('tutorial-running');
+        this.bindKeyboardShortcuts();
+        this.showStep(0);
+    }
+
+    nextStep(): void {
+        if (!this.isActive) return;
+        this.showStep(this.currentStep + 1);
+    }
+
+    prevStep(): void {
+        if (!this.isActive || this.currentStep <= 0) return;
+        // Only back to an info step: action steps would skip ahead at once.
+        let i = this.currentStep - 1;
+        while (i > 0 && this.steps[i].doneWhen) i--;
+        this.showStep(i);
+    }
+
+    /** Closes the guide; the game stays and can be played on freely. T starts over. */
+    skip(): void {
+        this.close();
+    }
+
+    complete(): void {
+        try { localStorage.setItem('mk_tutorial_completed', 'true'); } catch { /* no storage available */ }
+        this.close();
+        if (this.game.showToast) {
+            this.game.showToast(t('tutorial.completed'), 'success');
+        }
+    }
+
+    /** Closes the box (a new game started). */
+    stop(): void {
+        this.close();
+    }
+
+    private close(): void {
+        this.isActive = false;
+        document.body.classList.remove('tutorial-running');
+        this.stopPolling();
+        this.clearHighlight();
+        this.unbindKeyboardShortcuts();
+        if (this.overlay && this.overlay.parentNode) {
+            this.overlay.parentNode.removeChild(this.overlay);
+        }
+        if (this.spotlight && this.spotlight.parentNode) {
+            this.spotlight.parentNode.removeChild(this.spotlight);
+        }
+    }
+
+    private bindKeyboardShortcuts(): void {
+        this.boundOnKeyDown = (e: KeyboardEvent) => this.handleKeyDown(e);
+        document.addEventListener('keydown', this.boundOnKeyDown);
+    }
+
+    private unbindKeyboardShortcuts(): void {
+        if (this.boundOnKeyDown) {
+            document.removeEventListener('keydown', this.boundOnKeyDown);
+            this.boundOnKeyDown = null;
+        }
+    }
+
+    private handleKeyDown(e: KeyboardEvent): void {
+        if (!this.isActive) return;
+        const step = this.steps[this.currentStep];
+        // Enter / arrows page through info steps only: on an action step
+        // Enter is the game's (confirm movement) and must reach it.
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            this.skip();
+            return;
+        }
+        if (step?.doneWhen) return;
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            e.preventDefault();
+            this.nextStep();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            this.prevStep();
+        }
+    }
+
+    private stopPolling(): void {
+        if (this.pollTimer) {
+            clearInterval(this.pollTimer);
+            this.pollTimer = null;
+        }
+    }
+
+    showStep(stepIndex: number): void {
+        if (!this.isActive) return;
+        this.stopPolling();
+        const step = this.steps[stepIndex];
+        if (!step) {
+            this.complete();
+            return;
+        }
+        this.currentStep = stepIndex;
+        // Already done (the player went ahead): straight on.
+        if (step.doneWhen && this.safeCheck(step)) {
+            this.showStep(stepIndex + 1);
+            return;
+        }
+        this.renderStep(step);
+        if (step.doneWhen) {
+            this.pollTimer = setInterval(() => this.poll(), POLL_MS);
+        }
+    }
+
+    private safeCheck(step: GuidedStep): boolean {
+        try { return !!step.doneWhen?.(this.game); } catch { return false; }
+    }
+
+    private poll(): void {
+        if (!this.isActive) { this.stopPolling(); return; }
+        const step = this.steps[this.currentStep];
+        if (!step) return;
+        if (this.safeCheck(step)) {
+            this.nextStep();
+            return;
+        }
+        this.applyFocus(step);
+    }
+
+    private renderStep(step: GuidedStep): void {
+        if (!this.tutorialBox) return;
+        if (this.stepIndicator) {
+            this.stepIndicator.textContent = `${this.currentStep + 1} / ${this.steps.length}`;
+        }
+        const titleEl = document.getElementById('tutorial-title');
+        const contentEl = document.getElementById('tutorial-content');
+        const nextBtn = document.getElementById('tutorial-next-btn');
+        const prevBtn = document.getElementById('tutorial-prev-btn');
+        const shortcutHint = document.getElementById('tutorial-shortcut-hint');
+        if (titleEl) titleEl.textContent = t(step.titleKey);
+        if (contentEl) contentEl.textContent = t(step.textKey);
+        if (shortcutHint) shortcutHint.textContent = step.doneWhen ? t('tutorial.hint.doIt') : '';
+        this.positionTutorialBox(step.tutorialBoxPosition || 'top');
+
+        this.focusKey = '';
+        this.applyFocus(step);
+        if (this.currentStep === 0) this.showWelcomeAnimation();
+        if (this.currentStep === this.steps.length - 1) this.showCompletionConfetti();
+
+        // Action steps move on by themselves: no "Weiter" there.
+        if (nextBtn) {
+            nextBtn.style.display = step.doneWhen ? 'none' : 'inline-block';
+            nextBtn.textContent = this.currentStep >= this.steps.length - 1 ? t('tutorial.btn.start') : t('tutorial.btn.next');
+        }
+        if (prevBtn) {
+            prevBtn.style.display = this.currentStep > 0 && !step.doneWhen ? 'inline-block' : 'none';
+        }
+    }
+
+    /** Lights up what the step points at now; redone only when it changes. */
+    private applyFocus(step: GuidedStep): void {
+        let focus: TutorialFocus | null = null;
+        try { focus = step.focus ? step.focus(this.game) : null; } catch { focus = null; }
+        const selector = focus?.card ? this.cardSelector(focus.card) : focus?.selector;
+        const key = JSON.stringify([selector || '', focus?.hexes || []]);
+        // A re-rendered hand replaces the card element: light it again.
+        const el = selector ? document.querySelector(selector) : null;
+        if (key === this.focusKey && (!el || (el as HTMLElement).dataset.tutorialHighlight === 'true')) return;
+        this.focusKey = key;
+        this.clearHighlight();
+        if (selector) this.highlightElement(selector);
+        if (focus?.hexes?.length) this.game?.hexGrid?.setTutorialHexes?.(focus.hexes);
     }
 
     private showWelcomeAnimation(): void {
@@ -147,8 +219,8 @@ export default class TutorialManager {
                 style.id = 'tutorial-animations';
                 style.textContent = `
                     @keyframes tutorial-pop-in {
-                        from { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
-                        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+                        from { opacity: 0; translate: 0 20px; }
+                        to { opacity: 1; translate: 0 0; }
                     }
                     @keyframes tutorial-pulse {
                         0%, 100% { box-shadow: 0 0 0 4px #3b82f6, 0 0 0 8px rgba(59, 130, 246, 0.3); }
@@ -161,235 +233,15 @@ export default class TutorialManager {
     }
 
     private showCompletionConfetti(): void {
-        if (!this.game.particleSystem) return;
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
-        for (let i = 0; i < 30; i++) {
-            const angle = (i / 30) * Math.PI * 2;
-            const velocity = 150 + Math.random() * 100;
-            this.game.particleSystem.engine.emit('confetti', {
-                x: centerX,
-                y: centerY,
-                count: 1,
-                color: ['#3b82f6', '#10b981', '#fbbf24', '#ef4444', '#8b5cf6'][i % 5],
-                velocity,
-                angle,
-                life: 2,
-                size: 8,
-                gravity: 200
-            });
-        }
+        // The page's particle system (UI overlay) has effects, no raw emit.
+        try {
+            this.game.particleSystem?.victoryRainEffect?.(window.innerWidth, window.innerHeight);
+        } catch { /* effects are optional */ }
     }
 
-    private highlightReachableHexes(): void {
-        if (!this.game.reachableHexes || !this.game.hexGrid) return;
-        // Canvas hexes have no DOM elements — the old getHexElement?.()
-        // lookup silently did nothing. Use the renderer's tutorial
-        // channel (pulsing outline, cleared in clearHighlight()).
-        this.game.hexGrid.setTutorialHexes?.(this.game.reachableHexes);
-    }
-
-    nextStep(): void {
-        if (!this.isActive) return;
-        this.showStep(this.currentStep + 1);
-    }
-
-    prevStep(): void {
-        if (!this.isActive) return;
-        if (this.currentStep <= 0) {
-            this.complete();
-            return;
-        }
-        this.showStep(this.currentStep - 1);
-    }
-
-    skip(): void {
-        this.complete();
-    }
-
-    start(): void {
-        if (TutorialManager.hasCompleted()) return;
-
-        this.createTutorialUI();
-        this.isActive = true;
-        this.currentStep = 0;
-        this.bindKeyboardShortcuts();
-        this.showStep(0);
-    }
-
-    private bindKeyboardShortcuts(): void {
-        this.boundOnKeyDown = (e: KeyboardEvent) => this.handleKeyDown(e);
-        document.addEventListener('keydown', this.boundOnKeyDown);
-    }
-
-    private handleKeyDown(e: KeyboardEvent): void {
-        if (!this.isActive) return;
-        // Arrow right / Enter -> Next
-        if (e.key === 'ArrowRight' || e.key === 'Enter') {
-            e.preventDefault();
-            this.nextStep();
-        }
-        // Arrow left -> Previous
-        if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            this.prevStep();
-        }
-        // Escape -> Skip
-        if (e.key === 'Escape') {
-            this.skip();
-        }
-    }
-
-    stop(): void {
-        this.isActive = false;
-        this.isWaitingForAction = false;
-        this.clearHighlight();
-        this.unbindKeyboardShortcuts();
-        if (this.overlay && this.overlay.parentNode) {
-            this.overlay.parentNode.removeChild(this.overlay);
-        }
-        if (this.spotlight && this.spotlight.parentNode) {
-            this.spotlight.parentNode.removeChild(this.spotlight);
-        }
-    }
-
-    private unbindKeyboardShortcuts(): void {
-        if (this.boundOnKeyDown) {
-            document.removeEventListener('keydown', this.boundOnKeyDown);
-            this.boundOnKeyDown = null;
-        }
-    }
-
-    showStep(stepIndex: number): void {
-        if (!this.isActive) return;
-        
-        const step = this.steps[stepIndex];
-        if (!step) {
-            this.complete();
-            return;
-        }
-
-        this.currentStep = stepIndex;
-        this.isWaitingForAction = !!step.action || !!step.waitForEvent;
-
-        // Check condition
-        if (step.condition && !step.condition(this.game)) {
-            // Wait for condition - poll every 500ms
-            const checkInterval = setInterval(() => {
-                if (!this.isActive) {
-                    clearInterval(checkInterval);
-                    return;
-                }
-                if (step.condition && step.condition(this.game)) {
-                    clearInterval(checkInterval);
-                    this.renderStep(step);
-                }
-            }, 500);
-            return;
-        }
-
-        // Wait for event
-        if (step.waitForEvent) {
-            const handler = () => {
-                eventBus.off(step.waitForEvent!, handler);
-                if (this.isActive) this.renderStep(step);
-            };
-            eventBus.on(step.waitForEvent, handler);
-            return;
-        }
-
-        this.renderStep(step);
-        
-        // Call onEnter callback
-        if (step.onEnter) {
-            step.onEnter(this);
-        }
-        
-        // If waiting for action, set up listener
-        if (step.nextOnAction) {
-            this.setupActionListener(step.nextOnAction);
-        }
-    }
-
-    private setupActionListener(eventName: string): void {
-        const handler = () => {
-            eventBus.off(eventName, handler);
-            if (this.isActive && this.isWaitingForAction) {
-                this.isWaitingForAction = false;
-                this.nextStep();
-            }
-        };
-        eventBus.on(eventName, handler);
-    }
-
-    private renderStep(step: TutorialStep): void {
-        if (!this.tutorialBox) return;
-
-        // Update step indicator
-        if (this.stepIndicator) {
-            this.stepIndicator.textContent = `${this.currentStep + 1} / ${this.steps.length}`;
-        }
-
-        // Update content
-        const titleEl = document.getElementById('tutorial-title');
-        const contentEl = document.getElementById('tutorial-content');
-        const nextBtn = document.getElementById('tutorial-next-btn');
-        const prevBtn = document.getElementById('tutorial-prev-btn');
-        const shortcutHint = document.getElementById('tutorial-shortcut-hint');
-        
-        if (titleEl) titleEl.textContent = t(step.titleKey);
-        if (contentEl) contentEl.textContent = t(step.textKey);
-        
-        // Add shortcut hint based on action
-        if (shortcutHint) {
-            let hint = '';
-            if (step.action === 'move') hint = t('tutorial.hint.move');
-            else if (step.action === 'endTurn') hint = t('tutorial.hint.endTurn');
-            else if (step.action === 'playCard') hint = t('tutorial.hint.playCard');
-            else if (step.action === 'block') hint = t('tutorial.hint.block');
-            else if (step.waitForEvent) hint = t('tutorial.hint.wait');
-            shortcutHint.textContent = hint;
-        }
-        
-        // Position box
-        if (step.tutorialBoxPosition) {
-            this.positionTutorialBox(step.tutorialBoxPosition);
-        }
-
-        // Highlight element
-        this.clearHighlight();
-        if (step.highlightSelector) {
-            this.highlightElement(step.highlightSelector);
-        }
-
-        // Update buttons
-        if (nextBtn) {
-            if (this.currentStep >= this.steps.length - 1) {
-                nextBtn.textContent = t('tutorial.btn.start');
-            } else {
-                nextBtn.textContent = t('tutorial.btn.next');
-            }
-        }
-        if (prevBtn) {
-            prevBtn.style.display = this.currentStep > 0 ? 'inline-block' : 'none';
-        }
-    }
-
-    complete(): void {
-        this.isActive = false;
-        this.isWaitingForAction = false;
-        localStorage.setItem('mk_tutorial_completed', 'true');
-        this.clearHighlight();
-        this.unbindKeyboardShortcuts();
-        if (this.overlay && this.overlay.parentNode) {
-            this.overlay.parentNode.removeChild(this.overlay);
-        }
-        if (this.spotlight && this.spotlight.parentNode) {
-            this.spotlight.parentNode.removeChild(this.spotlight);
-        }
-        if (this.game.showToast) {
-            this.game.showToast(t('tutorial.completed'), 'success');
-        }
+    private cardSelector(cardId: string): string | undefined {
+        const index = (this.game?.hero?.hand || []).findIndex((c: any) => c.id === cardId);
+        return index >= 0 ? `#hand-cards [data-index="${index}"]` : undefined;
     }
 
     createTutorialUI(): void {
@@ -480,6 +332,7 @@ export default class TutorialManager {
         skipBtn.onclick = () => this.skip();
         this.styleButton(skipBtn, '#ef4444');
 
+
         btnContainer.appendChild(prevBtn);
         btnContainer.appendChild(nextBtn);
         btnContainer.appendChild(skipBtn);
@@ -501,7 +354,8 @@ export default class TutorialManager {
         this.spotlight.style.display = 'none';
         this.spotlight.style.pointerEvents = 'none';
         this.spotlight.style.zIndex = '9998';
-        this.spotlight.style.boxShadow = '0 0 0 9999px rgba(0, 0, 0, 0.7)';
+        // A glow around the focus only: the rest of the screen stays readable.
+        this.spotlight.style.boxShadow = '0 0 0 3px #fbbf24, 0 0 24px 4px rgba(251, 191, 36, 0.55)';
         this.spotlight.style.borderRadius = '8px';
         this.spotlight.style.transition = 'all 0.3s ease';
         document.body.appendChild(this.spotlight);
@@ -574,7 +428,13 @@ export default class TutorialManager {
         if (!this.tutorialBox) return;
         this.tutorialBox.style.top = '';
         this.tutorialBox.style.bottom = '';
+        this.tutorialBox.style.left = '50%';
+        this.tutorialBox.style.maxWidth = '420px';
+        this.tutorialBox.style.maxHeight = '';
+        this.tutorialBox.style.overflowY = '';
         this.tutorialBox.style.transform = 'translateX(-50%)';
+        this.tutorialBox.classList.remove('tutorial-box--docked');
+        if (this.dockBox()) return;
 
         if (position === 'top') {
             this.tutorialBox.style.top = '20px';
@@ -584,6 +444,48 @@ export default class TutorialManager {
             this.tutorialBox.style.top = '50%';
             this.tutorialBox.style.transform = 'translate(-50%, -50%)';
         }
+    }
+
+    /**
+     * On a desktop-sized screen the box sits in the left column: below the
+     * hero and movement panels where there is room, else over them (lower
+     * screens). The header, the map, the hand and the combat panel stay
+     * visible. Returns false on small or mobile screens, which keeps the
+     * top/bottom/center placement.
+     */
+    private dockBox(): boolean {
+        if (typeof window === 'undefined' || window.innerWidth < 1100 || window.innerHeight < 600) return false;
+        const box = this.tutorialBox;
+        const rectOf = (sel: string) => {
+            const r = document.querySelector(sel)?.getBoundingClientRect();
+            return r && r.height > 0 ? r : null;
+        };
+        const below = rectOf('.movement-panel');
+        const column = rectOf('.hud-left');
+        if (!below || !column) return false;
+        const roomFrom = (top: number) => {
+            let bottom = window.innerHeight;
+            for (const sel of ['#action-bar', '#played-cards']) {
+                const r = rectOf(sel);
+                if (r && r.top > top) bottom = Math.min(bottom, r.top);
+            }
+            return bottom - 12 - top;
+        };
+        let top = below.bottom + 12;
+        let room = roomFrom(top);
+        if (room < 220) {
+            top = column.top + 8;
+            room = roomFrom(top);
+        }
+        if (room < 220) return false;
+        box.classList.add('tutorial-box--docked');
+        box.style.left = '12px';
+        box.style.top = `${top}px`;
+        box.style.transform = 'none';
+        box.style.maxWidth = '360px';
+        box.style.maxHeight = `${room}px`;
+        box.style.overflowY = 'auto';
+        return true;
     }
 
     static reset(): void {

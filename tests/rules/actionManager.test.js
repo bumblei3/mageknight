@@ -235,29 +235,3 @@ describe('ActionManager — Movement guards', () => {
         expect(am.history.length).toBe(0); // history cleared on combat start
     });
 });
-
-describe('ActionManager — explore guard', () => {
-    let game;
-    let am;
-
-    beforeEach(() => {
-        game = makeMockGame();
-        am = new ActionManager(game);
-    });
-
-    it('explore is a no-op when not playing', () => {
-        game.gameState = 'gameover';
-        const explored = vi.fn(() => ({ success: true }));
-        game.mapManager.explore = explored;
-        am.explore();
-        expect(explored).not.toHaveBeenCalled();
-    });
-
-    it('explore is a no-op during combat', () => {
-        game.combat = { loadState: vi.fn() };
-        const explored = vi.fn(() => ({ success: true }));
-        game.mapManager.explore = explored;
-        am.explore();
-        expect(explored).not.toHaveBeenCalled();
-    });
-});

@@ -6,8 +6,6 @@
         "test:watch": "npx vitest",
         "test:coverage": "npx vitest run --coverage",
         "test:e2e": "playwright test",
-        "test:visual": "playwright test --project=visual-chromium --project=visual-firefox",
-        "test:visual:update": "UPDATE_BASELINE=1 playwright test --project=visual-chromium --project=visual-firefox",
         "lint": "eslint \"js/**/*.{js,ts}\"",
         "lint:fix": "eslint \"js/**/*.{js,ts}\" --fix",
         "typecheck": "tsc --noEmit",
@@ -24,8 +22,6 @@
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/cli": "^2.13.0",
         "@types/node": "^26.6.12",
-        "@types/pngjs": "^6.0.5",
-        "@types/three": "^0.187.0",
         "@vitest/coverage-istanbul": "^5.1.2",
         "@vitest/coverage-v8": "^5.1.2",
         "c8": "^12.0.0",
@@ -34,8 +30,6 @@
         "globals": "^17.15.0",
         "http-server": "^14.1.1",
         "jsdom": "^31.2.0",
-        "pixelmatch": "^8.0.0",
-        "pngjs": "^7.0.0",
         "terser": "^5.51.4",
         "typescript": "^7.0.2",
         "vite": "^8.4.2",
@@ -49,7 +43,6 @@
             "js/**/*.{js,ts}"
         ],
         "exclude": [
-            "js/three.min.js",
             "js/main.js",
             "js/card.ts",
             "js/errorHandler.ts",
@@ -57,7 +50,6 @@
             "js/workers/aiWorker.js",
             "js/icons.ts",
             "js/event-bus-types.ts",
-            "js/3d/Game3D.ts",
             "js/hexgrid.ts",
             "js/ui.ts",
             "js/ui/**",
@@ -84,7 +76,6 @@
         "statements": 80
     },
     "dependencies": {
-        "three": "^0.187.0",
         "zod": "^4.6.7"
     }
 }

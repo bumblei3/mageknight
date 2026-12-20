@@ -124,16 +124,6 @@ describe('InteractionController - Branch Coverage Boost', () => {
             controller.handleCanvasClick({ clientX: 400, clientY: 300 });
             expect(game.moveHero).not.toHaveBeenCalled();
         });
-
-        it('debug teleports when debugTeleport flag is set', () => {
-            game.debugTeleport = true;
-            controller.handleCanvasClick({ clientX: 400, clientY: 300 });
-            expect(game.hero.position).toEqual({ q: 1, r: 1 });
-            expect(game.hero.displayPosition).toEqual({ q: 1, r: 1 });
-            expect(game.render).toHaveBeenCalled();
-            expect(game.addLog).toHaveBeenCalledWith('Debug: Teleported to 1,1', 'info');
-            expect(game.debugTeleport).toBe(false);
-        });
     });
 
     describe('selectHex', () => {

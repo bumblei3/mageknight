@@ -88,23 +88,6 @@ describe('UI Synchronization Tests', () => {
         expect(game.combat.enemies.length).toBe(1);
     });
 
-    it('should show visit button only when on a site', () => {
-        // Mock a hex with a site
-        const hex = { q: 1, r: 1, terrain: 'village', site: { getName: () => 'Dorf', getIcon: () => '🏠' } };
-        game.hexGrid.setHex(1, 1, hex);
-        game.hero.position = { q: 1, r: 1 };
-
-        game.updateStats(); // Trigger movement logic
-
-        const visitBtn = document.getElementById('visit-btn');
-        expect(visitBtn.style.display).toBe('inline-block');
-
-        // Move away
-        game.hero.position = { q: 2, r: 2 };
-        game.updateStats();
-        expect(visitBtn.style.display).toBe('none');
-    });
-
     it('should synchronize stat pills with hero state', () => {
         game.hero.armor = 4;
         game.hero.movementPoints = 3;

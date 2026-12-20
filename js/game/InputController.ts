@@ -40,23 +40,8 @@ export class InputController {
             }, { signal });
         }
 
-        if (this.game.ui.elements.exploreBtn) {
-            this.game.ui.elements.exploreBtn.addEventListener('click', () => {
-                if (this.isUIBlocked()) return;
-                this.game.actionManager.explore();
-            }, { signal });
-        }
-
-        const visitBtn = document.getElementById('visit-btn');
-        if (visitBtn) visitBtn.addEventListener('click', () => this.game.actionManager.visitSite(), { signal });
-
         const executeAttackBtn = document.getElementById('execute-attack-btn');
         if (executeAttackBtn) executeAttackBtn.addEventListener('click', () => this.game.combatOrchestrator.executeAttackAction(), { signal });
-
-        const saveBtn = document.getElementById('save-btn');
-        const loadBtn = document.getElementById('load-btn');
-        if (saveBtn) saveBtn.addEventListener('click', () => this.game.openSaveDialog(), { signal });
-        if (loadBtn) loadBtn.addEventListener('click', () => this.game.openLoadDialog(), { signal });
 
         const undoBtn = document.getElementById('undo-btn');
         if (undoBtn) undoBtn.addEventListener('click', () => this.game.actionManager.undoLastAction(), { signal });
@@ -64,7 +49,7 @@ export class InputController {
         // to ActionManager.redoLastAction) - do not wire it again here.
 
         if (this.game.ui.elements.newGameBtn) {
-            this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.reset(), { signal });
+            this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.showTutorial(), { signal });
         }
 
         // Canvas Events
@@ -135,7 +120,6 @@ export class InputController {
 
         // UI Modals & Toggles
         this.setupSoundToggle();
-        this.setupUIListeners();
     }
 
     setupSoundToggle(): void {
@@ -163,74 +147,6 @@ export class InputController {
                 if (soundBtn) soundBtn.innerHTML = enabled ? '🔊' : '🔇';
                 this.game.addLog(enabled ? 'Sound aktiviert' : 'Sound deaktiviert', 'info');
             }
-        }, { signal });
-    }
-
-    setupUIListeners(): void {
-        const signal = this.abortController.signal;
-
-        // Achievements Modal
-        const achievementsBtn = document.getElementById('achievements-btn');
-        const achievementsModal = document.getElementById('achievements-modal');
-        const achievementsClose = document.getElementById('achievements-close');
-
-        if (achievementsBtn && achievementsModal) {
-            achievementsBtn.addEventListener('click', () => {
-                this.game.renderController.renderAchievements('all');
-                achievementsModal.classList.add('active');
-            }, { signal });
-
-            if (achievementsClose) {
-                achievementsClose.addEventListener('click', () => {
-                    achievementsModal.classList.remove('active');
-                }, { signal });
-            }
-
-            // Tabs
-            const tabs = achievementsModal.querySelectorAll('.tab-btn');
-            tabs.forEach(tab => {
-                tab.addEventListener('click', (e) => {
-                    const target = e.target as HTMLElement;
-                    tabs.forEach(t => t.classList.remove('active'));
-                    target.classList.add('active');
-                    this.game.renderController.renderAchievements(target.dataset.category);
-                }, { signal });
-            });
-        }
-
-        // Statistics Modal
-        const statsBtn = document.getElementById('statistics-btn');
-        const statsModal = document.getElementById('statistics-modal');
-        const statsClose = document.getElementById('statistics-close');
-
-        if (statsBtn && statsModal) {
-            statsBtn.addEventListener('click', () => {
-                this.game.renderController.renderStatistics('global');
-                statsModal.classList.add('active');
-            }, { signal });
-
-            if (statsClose) {
-                statsClose.addEventListener('click', () => {
-                    statsModal.classList.remove('active');
-                }, { signal });
-            }
-
-            // Tabs
-            const tabs = statsModal.querySelectorAll('.tab-btn');
-            tabs.forEach(tab => {
-                tab.addEventListener('click', (e) => {
-                    const target = e.target as HTMLElement;
-                    tabs.forEach(t => t.classList.remove('active'));
-                    target.classList.add('active');
-                    this.game.renderController.renderStatistics(target.dataset.category);
-                }, { signal });
-            });
-        }
-
-        // Close modals on outside click
-        window.addEventListener('click', (e) => {
-            if (e.target === achievementsModal) achievementsModal?.classList.remove('active');
-            if (e.target === statsModal) statsModal?.classList.remove('active');
         }, { signal });
     }
 
@@ -330,10 +246,6 @@ export class InputController {
                         this.game.rest();
                         e.preventDefault();
                         break;
-                    case 'EXPLORE':
-                        this.game.actionManager.explore();
-                        e.preventDefault();
-                        break;
                     case 'TUTORIAL':
                         if (typeof this.game.showTutorial === 'function') this.game.showTutorial();
                         e.preventDefault();
@@ -353,24 +265,12 @@ export class InputController {
                         }
                         break;
                     }
-                    case 'TOGGLE_3D': {
-                        const toggleBtn = document.getElementById('toggle-3d-btn');
-                        if (toggleBtn) toggleBtn.click();
-                        e.preventDefault();
-                        break;
-                    }
                 }
             }
 
             // Ctrl combinations
             if (e.ctrlKey || e.metaKey) {
-                if (e.key === 's') {
-                    e.preventDefault();
-                    this.game.openSaveDialog();
-                } else if (e.key === 'l') {
-                    e.preventDefault();
-                    this.game.openLoadDialog();
-                } else if (e.key === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
+                if (e.key === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
                     e.preventDefault();
                     this.game.actionManager.redoLastAction();
                 } else if (e.key === 'z') {

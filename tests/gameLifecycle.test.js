@@ -187,68 +187,6 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
         });
     });
 
-    describe('checkAndShowAchievements', () => {
-        function mockSystems(achievements) {
-            const stats = { gamesPlayed: 1 };
-            const achievementManager = {
-                checkAchievements: vi.fn(() => achievements),
-                setGame: vi.fn(),
-            };
-            const statisticsManager = {
-                getAll: vi.fn(() => stats),
-            };
-            game.achievementManager = achievementManager;
-            game.statisticsManager = statisticsManager;
-
-            let notification = null;
-            eventBus.on(GAME_EVENTS.NOTIFICATION_SHOW, (d) => { notification = d; });
-            return { getNotification: () => notification };
-        }
-
-        it('notifies and logs each unlocked achievement', () => {
-            const { getNotification } = mockSystems([
-                { name: 'First Blood', description: 'Win a battle', reward: null },
-            ]);
-            const result = game.checkAndShowAchievements();
-            expect(result).toHaveLength(1);
-            expect(getNotification()).not.toBeNull();
-            expect(getNotification().message).toContain('First Blood');
-        });
-
-        it('plays sound when sound manager is available', () => {
-            const soundSpy = vi.fn();
-            game.sound = { achievement: soundSpy };
-            mockSystems([{ name: 'A', description: 'd', reward: null }]);
-            game.checkAndShowAchievements();
-            expect(soundSpy).toHaveBeenCalled();
-        });
-
-        it('does not call sound when sound manager lacks achievement method', () => {
-            game.sound = {};
-            mockSystems([{ name: 'A', description: 'd', reward: null }]);
-            expect(() => game.checkAndShowAchievements()).not.toThrow();
-        });
-
-        it('applies fame reward and triggers level-up', () => {
-            const levelUpSpy = vi.fn();
-            game.levelUpManager.handleLevelUp = levelUpSpy;
-            const gainFameSpy = vi.fn(() => ({ leveledUp: true, newLevel: 2 }));
-            game.hero.gainFame = gainFameSpy;
-            mockSystems([{ name: 'A', description: 'd', reward: { fame: 3 } }]);
-            game.checkAndShowAchievements();
-            expect(gainFameSpy).toHaveBeenCalledWith(3);
-            expect(levelUpSpy).toHaveBeenCalled();
-        });
-
-        it('does not trigger level-up when reward has no fame', () => {
-            game.levelUpManager.handleLevelUp = vi.fn();
-            game.hero.gainFame = vi.fn(() => ({ leveledUp: false }));
-            mockSystems([{ name: 'A', description: 'd', reward: { mana: 1 } }]);
-            game.checkAndShowAchievements();
-            expect(game.levelUpManager.handleLevelUp).not.toHaveBeenCalled();
-        });
-    });
-
     describe('handleResize', () => {
         it('resizes canvas when present', () => {
             const canvas = document.getElementById('game-board');
@@ -288,12 +226,6 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
     });
 
     describe('startNewGame', () => {
-        it('loads a scenario when scenarioId provided', () => {
-            const loadSpy = vi.fn();
-            game.scenarioManager.loadScenario = loadSpy;
-            game.startNewGame('conquest', 'goldyx');
-            expect(loadSpy).toHaveBeenCalledWith('conquest');
-        });
 
         it('resets turn number and game state', () => {
             game.startNewGame(null, 'goldyx');
@@ -301,16 +233,14 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
             expect(game.gameState).toBe('playing');
         });
 
-        it('skips tutorial in test environment', () => {
-            expect(game.isTestEnvironment).toBe(true);
+        it('starts the guided steps with every new game (the game is the tutorial)', () => {
             const startSpy = vi.fn();
-            game.tutorial = { start: startSpy };
-            // In test env, the setTimeout(() => this.tutorial.start()) must NOT fire
+            game.tutorial = { start: startSpy, stop: vi.fn() };
             vi.useFakeTimers();
-            game.startNewGame(null, 'goldyx');
+            game.startNewGame();
             vi.advanceTimersByTime(2000);
             vi.useRealTimers();
-            expect(startSpy).not.toHaveBeenCalled();
+            expect(startSpy).toHaveBeenCalledOnce();
         });
     });
 
@@ -340,21 +270,18 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
             expect(game.sound).toBe(s);
         });
 
-        it('statisticsManager getter lazily initializes', () => {
-            game.statisticsManager = null;
-            expect(game.statisticsManager).toBeTruthy();
-        });
-
         it('tutorial getter lazily initializes', () => {
             game.tutorial = null;
             expect(game.tutorial).toBeTruthy();
         });
 
-        it('showTutorial starts tutorial when present', () => {
-            const startSpy = vi.fn();
-            game.tutorial = { start: startSpy };
+        it('showTutorial starts the tutorial scenario (after asking, from a running game)', () => {
+            const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+            const newGameSpy = vi.spyOn(game, 'startNewGame').mockImplementation(() => {});
             game.showTutorial();
-            expect(startSpy).toHaveBeenCalled();
+            expect(newGameSpy).toHaveBeenCalled();
+            newGameSpy.mockRestore();
+            confirmSpy.mockRestore();
         });
 
         it('showToast and showNotification emit events', () => {
@@ -371,20 +298,6 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
             const result = game.getPlayableCardsCount();
             expect(result).toHaveProperty('playable');
             expect(result).toHaveProperty('total');
-        });
-
-        it('reset opens scenario selection', () => {
-            const spy = vi.fn();
-            game.stateManager.openScenarioSelection = spy;
-            game.reset();
-            expect(spy).toHaveBeenCalled();
-        });
-
-        it('createGameBoard delegates to mapManager', () => {
-            const spy = vi.fn();
-            game.mapManager.createStartingMap = spy;
-            game.createGameBoard();
-            expect(spy).toHaveBeenCalled();
         });
     });
 });

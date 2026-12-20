@@ -21,34 +21,6 @@ test.describe('UX Features', () => {
         }
     });
 
-    test('should allow selecting a hero and starting the game', async ({ page }) => {
-        await test.step('Start New Game', async () => {
-            const newGameBtn = page.locator('#start-game-btn, #new-game-btn').first();
-
-            // Handle potentially tricky overlay interactions
-            const tutorialOverlay = page.locator('#tutorial-overlay');
-            if (await tutorialOverlay.isVisible()) {
-                await newGameBtn.click({ force: true });
-            } else {
-                if (await newGameBtn.isVisible()) {
-                    await newGameBtn.click({ force: true });
-                }
-            }
-        });
-
-        await test.step('Select Hero', async () => {
-            const heroModal = page.locator('#hero-selection-modal');
-            if (await heroModal.isVisible()) {
-                await page.locator('.hero-card').first().click();
-            }
-        });
-
-        await test.step('Verify Board Visibility', async () => {
-            await expect(page.locator('#game-board')).toBeVisible();
-            await expect(page.locator('.hud-top-bar')).toBeVisible();
-        });
-    });
-
     test('should open and close Shortcuts modal via Settings', async ({ page }) => {
         await test.step('Open Settings', async () => {
             // Use evaluate to click directly

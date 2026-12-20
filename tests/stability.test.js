@@ -91,7 +91,7 @@ describe('Core Stability Tests', () => {
         it('should generate enemy IDs without trailing spaces', () => {
             document.body.innerHTML = '<canvas id="game-board"></canvas>';
             const game = new MageKnightGame();
-            game.createEnemies();
+            game.startNewGame();
             if (game.enemies.length > 0) {
                 const id = game.enemies[0].id;
                 expect(id.endsWith(' ')).toBe(false);

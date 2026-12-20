@@ -144,12 +144,5 @@ describe('UI Healing & Input Blocking', () => {
             mockElements.endTurnBtn.click();
             expect(mockGame.turnManager.endTurn.called).toBe(false);
         });
-
-        it('should call actionManager.explore when exploreBtn is clicked', () => {
-            handler.isUIBlocked = () => false;
-            mockElements.exploreBtn.click();
-            expect(mockGame.actionManager.explore.called).toBe(true);
-            expect(mockGame.explore.called).toBe(false); // Ensure legacy method is NOT called
-        });
     });
 });

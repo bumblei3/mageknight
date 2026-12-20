@@ -117,14 +117,6 @@
             }
         </style>
 
-        <script type="importmap">
-            {
-                "imports": {
-                    "three": "./js/vendor/three.module.js",
-                    "three/addons/": "./js/vendor/"
-                }
-            }
-        </script>
         <!-- Import Main Styles (Vite will bundle these) -->
         <script type="module" src="./js/main.ts"></script>
 
@@ -187,20 +179,6 @@
             <div class="canvas-layer">
                 <canvas id="game-board" width="1600" height="1200"></canvas>
             </div>
-            <!-- 3D Layer -->
-            <div
-                id="game-container-3d"
-                style="
-                    display: none;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100vw;
-                    height: 100vh;
-                    z-index: 5;
-                    contain: strict;
-                "
-            ></div>
 
             <!-- HUD Layer (Overlay) -->
             <div class="hud-layer">
@@ -285,31 +263,15 @@
                                     role="menu"
                                     hidden
                                 >
-                                    <button class="header-menu-item" id="save-btn" role="menuitem" title="Speichern (Ctrl+S)" aria-label="Spiel speichern">
-                                        <span class="header-menu-label">Speichern</span>
-                                        <kbd>Ctrl+S</kbd>
-                                    </button>
-                                    <button class="header-menu-item" id="load-btn" role="menuitem" title="Laden (Ctrl+L)" aria-label="Spiel laden">
-                                        <span class="header-menu-label">Laden</span>
-                                        <kbd>Ctrl+L</kbd>
-                                    </button>
-                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" title="Neues Spiel" aria-label="Neues Spiel starten">
-                                        <span class="header-menu-label">Neues Spiel</span>
+                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" title="Tutorial neu starten (T)" aria-label="Tutorial neu starten">
+                                        <span class="header-menu-label">Tutorial neu starten</span>
+                                        <kbd>T</kbd>
                                     </button>
                                     <div class="header-menu-sep" role="separator"></div>
-                                    <button class="header-menu-item" id="toggle-3d-btn" role="menuitem" title="3D Ansicht umschalten" aria-label="3D Ansicht umschalten">
-                                        <span class="header-menu-label">3D-Ansicht</span>
-                                    </button>
                                     <button class="header-menu-item" id="language-btn" role="menuitem" title="Sprache wechseln" aria-label="Sprache wechseln">
                                         <span class="header-menu-label">Sprache</span>
                                     </button>
                                     <div class="header-menu-sep" role="separator"></div>
-                                    <button class="header-menu-item" id="achievements-btn" role="menuitem" title="Erfolge anzeigen" aria-label="Erfolge anzeigen">
-                                        <span class="header-menu-label">Erfolge</span>
-                                    </button>
-                                    <button class="header-menu-item" id="statistics-btn" role="menuitem" title="Statistiken anzeigen" aria-label="Statistiken anzeigen">
-                                        <span class="header-menu-label">Statistiken</span>
-                                    </button>
                                     <button class="header-menu-item" id="shortcuts-toggle-btn" role="menuitem" title="Tastenkürzel (?)" aria-label="Tastenkürzel anzeigen">
                                         <span class="header-menu-label">Tastenkürzel</span>
                                         <kbd>?</kbd>
@@ -357,14 +319,6 @@
                                     </div>
                                 </div>
                                 <div id="skill-list" class="skill-list-container"></div>
-                                <div id="equipped-artifact" class="equipped-artifact" style="display: none">
-                                    <span class="artifact-slot-label" data-i18n="ui.labels.equippedArtifact">Artefakt:</span>
-                                    <span id="equipped-artifact-name" class="artifact-slot-name"></span>
-                                    <span class="artifact-slot-actions">
-                                        <button type="button" class="btn btn-secondary artifact-action-btn" id="artifact-strong-btn" data-i18n="ui.buttons.artifactStrong">Stark wirken</button>
-                                        <button type="button" class="btn btn-secondary artifact-action-btn" id="artifact-unequip-btn" data-i18n="ui.buttons.artifactUnequip">Ablegen</button>
-                                    </span>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -377,9 +331,6 @@
                                 Zug beenden
                             </button>
                             <button class="btn btn-secondary action-btn-legacy" id="rest-btn" data-i18n="ui.buttons.rest">Rasten</button>
-                            <button class="btn btn-secondary action-btn-legacy" id="explore-btn" disabled data-i18n="ui.buttons.explore">
-                                Erkunden
-                            </button>
                             <button
                                 class="btn btn-success"
                                 id="heal-btn"
@@ -388,7 +339,6 @@
                             >
                                 Heilen
                             </button>
-                            <button class="btn btn-primary" id="visit-btn" style="display: none">Besuchen</button>
                         </div>
                     </div>
 
@@ -473,11 +423,8 @@
                 <div class="shortcut-item"><kbd>1-5</kbd> Karten spielen</div>
                 <div class="shortcut-item"><kbd>Space</kbd> Zug beenden</div>
                 <div class="shortcut-item"><kbd>R</kbd> Rasten</div>
-                <div class="shortcut-item"><kbd>Ctrl+S</kbd> Speichern</div>
-                <div class="shortcut-item"><kbd>Ctrl+L</kbd> Laden</div>
-                <div class="shortcut-item"><kbd>T</kbd> Tutorial</div>
+                <div class="shortcut-item"><kbd>T</kbd> Tutorial neu starten</div>
                 <div class="shortcut-item"><kbd>H</kbd> Hilfe</div>
-                <div class="shortcut-item"><kbd>V</kbd> 3D-Ansicht umschalten</div>
                 <div class="shortcut-item"><kbd>?</kbd> Dieses Menü</div>
                 <div class="shortcut-item"><kbd>Esc</kbd> Abbrechen</div>
             </div>
@@ -511,7 +458,7 @@
                     <!-- Basics Tab -->
                     <div class="help-tab-content active" id="help-basics">
                         <h3>Spielziel</h3>
-                        <p>Erfülle die Ziele des gewählten Szenarios (z. B. Minen befreien und die Festung erobern). Niederlage: Deine Wunden füllen dein Handlimit — oder Volkare erreicht das Portal. Volkare marschiert jede Runde (alle 6 Züge) auf das Portal zu; fängt er dich unterwegs, kommt es zum Bosskampf.</p>
+                        <p>Besiege den Ork. Das Tutorial führt dich in zwei Zügen durch Karten spielen, Bewegen und Kämpfen. Danach kannst du auf der Karte frei weiterspielen oder mit <kbd>T</kbd> von vorn beginnen.</p>
 
                         <h3>Spielablauf</h3>
                         <ol>
@@ -530,15 +477,11 @@
                             <li><strong>1–5</strong> - Karte der Position spielen</li>
                             <li><strong>Space</strong> - Kampfphase vorrücken bzw. Zug beenden</li>
                             <li><strong>Enter / Esc</strong> - Bewegungsfolge bestätigen / abbrechen (Position wird zurückgesetzt)</li>
-                            <li><strong>R / E / M</strong> - Rasten / Erkunden / Mana-Panel hervorheben</li>
-                            <li><strong>T / H / ?</strong> - Tutorial / Hilfe / Tastaturübersicht</li>
-                            <li><strong>Strg+S / Strg+L</strong> - Speichern- / Laden-Dialog öffnen</li>
-                            <li><strong>V</strong> - 3D-Ansicht ein-/ausblenden</li>
+                            <li><strong>R / M</strong> - Rasten / Mana-Panel hervorheben</li>
+                            <li><strong>T / H / ?</strong> - Tutorial neu starten / Hilfe / Tastaturübersicht</li>
                         </ul>
 
                         <h3>Held Stats</h3>
-
-                        <button class="btn btn-primary" id="help-start-tutorial" style="margin-top: 1rem;">🎓 Tutorial starten</button>
                         <ul>
                             <li><strong>🛡️ Rüstung</strong> - Reduziert erhaltenen Schaden</li>
                             <li><strong>🎴 Handlimit</strong> - Max. Karten auf der Hand</li>
@@ -546,6 +489,8 @@
                             <li><strong>⭐ Ruhm</strong> - Punkte für besiegte Feinde</li>
                             <li><strong>💬 Ansehen</strong> - Beeinflusst Interaktionen</li>
                         </ul>
+
+                        <button class="btn btn-primary" id="help-start-tutorial" style="margin-top: 1rem;">🎓 Tutorial neu starten</button>
                     </div>
 
                     <!-- Cards Tab -->
@@ -582,7 +527,6 @@
                                 <strong>Seitlich spielen</strong> - Jede Karte kann für +1
                                 Bewegung/Angriff/Block/Einfluss gespielt werden
                             </li>
-                            <li><strong>Artefakte (gold)</strong> - Anklicken außerhalb des Kampfes rüstet aus: Passive wirken, solange getragen. Im Helden-Panel kannst du sie mit „Stark wirken“ verbrauchen oder mit „Ablegen“ zurück auf die Hand nehmen</li>
                         </ul>
 
                         <h3>Kartenverwaltung</h3>
@@ -612,17 +556,12 @@
                             <li>🌾 <strong>Ebenen</strong> - 2 Punkte</li>
                             <li>🌲 <strong>Wald</strong> - 3 Punkte</li>
                             <li>⛰️ <strong>Hügel</strong> - 3 Punkte</li>
-                            <li>🏔️ <strong>Berge</strong> - 5 Punkte</li>
-                            <li>🏜️ <strong>Wüste</strong> - 3 Punkte</li>
-                            <li>☠️ <strong>Ödland</strong> - 3 Punkte</li>
-                            <li>💧 <strong>Wasser</strong> - Unpassierbar</li>
                         </ul>
 
                         <h3>Tipps</h3>
                         <ul>
                             <li>Plane deine Route vorher durch</li>
                             <li>Ebenen sind am günstigsten</li>
-                            <li>Vermeide Berge wenn möglich</li>
                             <li>Du kannst mehrere Bewegungskarten kombinieren</li>
                         </ul>
                     </div>
@@ -640,7 +579,7 @@
                                     <li>Spiele <strong>blaue Block-Karten</strong></li>
                                     <li>Blocke den Feind-Angriff vollständig</li>
                                     <li>Block ≥ Feind-Angriff → Feind geblockt</li>
-                                    <li>Klicke "Zug beenden" für nächste Phase</li>
+                                    <li>Klicke „Blocken fertig“ für die nächste Phase</li>
                                 </ul>
                             </div>
                             <div class="combat-phase">
@@ -707,44 +646,11 @@
                                     <p>Kosten: 3 | Hügeliges Gelände</p>
                                 </div>
                             </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">🏔️</span>
-                                <div>
-                                    <strong>Berge</strong>
-                                    <p>Kosten: 5 | Hohe Berge, sehr schwer zu passieren</p>
-                                </div>
-                            </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">🏜️</span>
-                                <div>
-                                    <strong>Wüste</strong>
-                                    <p>Kosten: 3 | Trockene Wüste</p>
-                                </div>
-                            </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">☠️</span>
-                                <div>
-                                    <strong>Ödland</strong>
-                                    <p>Kosten: 3 | Verfluchtes, unwirtliches Land</p>
-                                </div>
-                            </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">💧</span>
-                                <div>
-                                    <strong>Wasser</strong>
-                                    <p>Kosten: ∞ | <strong>Unpassierbar</strong></p>
-                                </div>
-                            </div>
                         </div>
 
                         <h3>Strategie-Tipps</h3>
                         <ul>
                             <li>Plane deine Route entlang von Ebenen wenn möglich</li>
-                            <li>Vermeide Berge außer in Notfällen</li>
                             <li>Manchmal ist eine längere Route über Ebenen schneller</li>
                             <li>Spare Bewegungspunkte für den Kampf</li>
                         </ul>
@@ -795,20 +701,6 @@
             </div>
         </div>
 
-        <!-- World Event Modal -->
-        <div class="modal" id="event-modal">
-            <div class="modal-content event-modal-content">
-                <span class="modal-close" id="event-close" aria-label="Schließen">&times;</span>
-                <div class="event-header">
-                    <h2 id="event-title">Event</h2>
-                </div>
-                <p id="event-description" class="event-description"></p>
-
-                <div class="event-options" id="event-options">
-                    <!-- Options injected here -->
-                </div>
-            </div>
-        </div>
 
         <!-- Card Play Modal (Mana Amplification) -->
         <div class="modal" id="card-play-modal">
@@ -871,84 +763,9 @@
             </div>
         </div>
 
-        <!-- Level Up Modal -->
-        <div id="level-up-modal" class="modal">
-            <div class="modal-content level-up-content">
-                <h2 class="modal-title">Stufenaufstieg!</h2>
-                <div class="level-up-message">Du hast Stufe <span id="new-level-display">2</span> erreicht!</div>
 
-                <div class="level-up-section">
-                    <h3>Wähle eine Fertigkeit:</h3>
-                    <div id="skill-choices" class="choices-grid">
-                        <!-- Skills will be rendered here -->
-                    </div>
-                </div>
 
-                <div class="level-up-section">
-                    <h3>Wähle eine Fortgeschrittene Aktion:</h3>
-                    <div id="card-choices" class="choices-grid">
-                        <!-- Cards will be rendered here -->
-                    </div>
-                </div>
 
-                <button id="confirm-level-up" class="btn btn-primary" disabled>Bestätigen</button>
-            </div>
-        </div>
-
-        <!-- Achievements Modal -->
-        <div class="modal" id="achievements-modal">
-            <div class="modal-content achievements-modal-content">
-                <span class="modal-close" id="achievements-close" aria-label="Schließen">&times;</span>
-                <h2>🏆 Erfolge</h2>
-                <div class="achievements-summary">
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" id="achievements-progress-bar" style="width: 0%"></div>
-                    </div>
-                    <span id="achievements-progress-text">0/0 Freigeschaltet</span>
-                </div>
-                <div class="achievements-tabs">
-                    <button class="tab-btn active" data-category="all">Alle</button>
-                    <button class="tab-btn" data-category="combat">Kampf</button>
-                    <button class="tab-btn" data-category="exploration">Erkundung</button>
-                    <button class="tab-btn" data-category="progression">Fortschritt</button>
-                    <button class="tab-btn" data-category="mastery">Meisterschaft</button>
-                </div>
-                <div class="achievements-list" id="achievements-list">
-                    <!-- Achievements will be injected here -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Reward Selection Modal -->
-        <div id="reward-modal" class="modal">
-            <div class="modal-content reward-content">
-                <h2 class="modal-title" data-i18n="ui.labels.victoryReward">Belohnung wählen!</h2>
-                <div class="reward-message" data-i18n="ui.labels.artifactFound">
-                    Du hast einen uralten Schatz gefunden! Wähle ein Artefakt:
-                </div>
-
-                <div id="reward-choices" class="choices-grid reward-grid">
-                    <!-- Artifact choices will be rendered here -->
-                </div>
-
-                <p class="reward-hint">Klicke auf ein Artefakt, um es deinem Deck hinzuzufügen.</p>
-            </div>
-        </div>
-
-        <!-- Statistics Modal -->
-        <div class="modal" id="statistics-modal">
-            <div class="modal-content statistics-modal-content">
-                <span class="modal-close" id="statistics-close" aria-label="Schließen">&times;</span>
-                <h2>📊 Statistiken</h2>
-                <div class="statistics-tabs">
-                    <button class="tab-btn active" data-category="global">Global</button>
-                    <button class="tab-btn" data-category="current">Aktuelles Spiel</button>
-                </div>
-                <div class="statistics-grid" id="statistics-grid">
-                    <!-- Statistics will be injected here -->
-                </div>
-            </div>
-        </div>
 
         <!-- Scripts -->
         <!-- Day/Night Transition Overlay -->
@@ -956,44 +773,7 @@
             <div id="day-night-message" class="day-night-message">Nacht bricht herein...</div>
         </div>
 
-        <!-- Scenario Selection Modal -->
-        <div class="modal" id="scenario-selection-modal">
-            <div class="modal-content scenario-selection-content">
-                <span class="modal-close" id="scenario-selection-close" aria-label="Schließen">&times;</span>
-                <div class="scenario-selection-header">
-                    <h2 data-i18n="ui.titles.selectScenario">Szenario wählen</h2>
-                    <p data-i18n="ui.labels.selectScenarioDesc">
-                        Wähle dein nächstes Abenteuer. Jedes Szenario bietet einzigartige Herausforderungen.
-                    </p>
-                </div>
 
-                <div class="scenario-cards-grid" id="scenario-cards-grid">
-                    <!-- Scenario cards will be injected here -->
-                </div>
-
-                <div class="modal-actions">
-                    <button class="btn btn-secondary" id="scenario-cancel-btn" data-i18n="ui.buttons.cancel">
-                        Abbrechen
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Hero Selection Modal -->
-        <div class="modal" id="hero-selection-modal">
-            <div class="modal-content hero-selection-content">
-                <div class="hero-selection-header">
-                    <h2 data-i18n="ui.titles.selectHero">Helden wählen</h2>
-                    <p data-i18n="ui.labels.selectHeroDesc">
-                        Wähle deinen Helden. Jeder Charakter hat eigene Stärken und ein einzigartiges Start-Deck.
-                    </p>
-                </div>
-
-                <div class="hero-cards-grid" id="hero-cards-grid">
-                    <!-- Hero cards will be injected here -->
-                </div>
-            </div>
-        </div>
 
         <!-- Settings Modal -->
         <div class="modal" id="settings-modal">
@@ -1077,32 +857,6 @@
             </div>
         </div>
 
-        <!-- Game Over: Defeat Overlay -->
-        <div class="modal" id="game-over-defeat-modal">
-            <div class="modal-content game-over-content game-over-defeat">
-                <div class="game-over-icon">💀</div>
-                <h2 class="game-over-title" data-i18n="ui.gameOver">Held besiegt</h2>
-                <p class="game-over-message" id="game-over-defeat-message"></p>
-                <div class="game-over-stats" id="game-over-defeat-stats"></div>
-                <div class="modal-actions game-over-actions">
-                    <button class="btn btn-primary" id="game-over-restart-btn" data-i18n="ui.restart">Nochmal spielen</button>
-                    <button class="btn btn-secondary" id="game-over-menu-btn" data-i18n="ui.mainMenu">Hauptmenü</button>
-                </div>
-            </div>
-        </div>
 
-        <!-- Game Over: Victory Overlay -->
-        <div class="modal" id="game-over-victory-modal">
-            <div class="modal-content game-over-content game-over-victory">
-                <div class="game-over-icon">🏆</div>
-                <h2 class="game-over-title" data-i18n="ui.victory">Sieg!</h2>
-                <p class="game-over-message" id="game-over-victory-message"></p>
-                <div class="game-over-stats" id="game-over-victory-stats"></div>
-                <div class="modal-actions game-over-actions">
-                    <button class="btn btn-primary" id="game-over-next-btn" data-i18n="ui.nextScenario">Nächstes Szenario</button>
-                    <button class="btn btn-secondary" id="game-over-menu-btn-victory" data-i18n="ui.mainMenu">Hauptmenü</button>
-                </div>
-            </div>
-        </div>
     </body>
 </html>

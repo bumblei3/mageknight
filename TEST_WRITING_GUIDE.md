@@ -219,9 +219,8 @@ npm run test:coverage          # full coverage report (text + html in ./coverage
 
 - `tests/eventBus.test.js` — small class, full behavior + error isolation
 - `tests/manaSource.test.js` — RNG branches forced via `Math.random` spy + plain mock
-- `tests/siteRewards.test.js` — data tables + many switch-branches
-- `tests/sites/siteHandlers.test.js`, `tests/sites/siteHandlers2.test.js` — site
-  handlers with plain-object mock games and sub-item action coverage
+- `tests/tutorialManager.test.js` — the tutorial steps driven by a stand-in game
+  state (fake timers for the 300 ms check), plus the real tutorial setup
 
 ## Getting help
 

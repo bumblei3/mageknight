@@ -709,7 +709,8 @@ function buildPreviewHTML(params: {
         html += '</div>';
     }
 
-    // Sideways
+    // Sideways (labels in German like the rest of this dialog)
+    const SIDEWAYS_LABELS: Record<string, string> = { movement: 'Bewegung', attack: 'Angriff', block: 'Block', influence: 'Einfluss' };
     if (canPlaySideways) {
         html += `
             <div style="margin-top: 20px; padding: 16px; background: #374151; border-radius: 12px; border-left: 4px solid #fbbf24;">
@@ -718,7 +719,7 @@ function buildPreviewHTML(params: {
                 <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
                     ${['movement', 'attack', 'block', 'influence'].map(k => `
                         <button data-action="play-sideways" data-effect="${k}" style="flex: 1; min-width: 80px; padding: 8px 12px; background: #1f2937; border: 1px solid #4b5563; border-radius: 8px; color: white; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;">
-                            ${getEffectIcon(k)} ${k.charAt(0).toUpperCase() + k.slice(1)}
+                            ${getEffectIcon(k)} +1 ${SIDEWAYS_LABELS[k]}
                         </button>
                     `).join('')}
                 </div>

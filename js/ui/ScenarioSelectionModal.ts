@@ -58,7 +58,7 @@ export class ScenarioSelectionModal {
         card.dataset.scenario = scenario.id;
 
         const difficulty = this.getDifficultyLabel(scenario.id);
-        const imagePath = `assets/scenarios/${scenario.id}_medium.webp`;
+        const imagePath = `assets/scenarios/${scenario.image || scenario.id}_medium.webp`;
 
         card.innerHTML = `
             <div class="scenario-difficulty ${difficulty.toLowerCase()}">${difficulty}</div>
@@ -84,6 +84,7 @@ export class ScenarioSelectionModal {
 
     private getDifficultyLabel(scenarioId: string): string {
         const difficulties: Record<string, string> = {
+            'tutorial': 'Easy',
             'mines_freedom': 'Medium',
             'mining_expedition': 'Easy',
             'druid_nights': 'Hard'

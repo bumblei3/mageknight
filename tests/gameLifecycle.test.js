@@ -350,11 +350,24 @@ describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
             expect(game.tutorial).toBeTruthy();
         });
 
-        it('showTutorial starts tutorial when present', () => {
-            const startSpy = vi.fn();
-            game.tutorial = { start: startSpy };
+        it('showTutorial starts the tutorial scenario (after asking, from a running game)', () => {
+            const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+            const newGameSpy = vi.spyOn(game, 'startNewGame').mockImplementation(() => {});
             game.showTutorial();
-            expect(startSpy).toHaveBeenCalled();
+            expect(newGameSpy).toHaveBeenCalledWith('tutorial', 'goldyx');
+            newGameSpy.mockRestore();
+            confirmSpy.mockRestore();
+        });
+
+        it('showTutorial keeps the running game when the player says no', () => {
+            game.gameState = 'playing';
+            const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+            const newGameSpy = vi.spyOn(game, 'startNewGame').mockImplementation(() => {});
+            game.showTutorial();
+            expect(game.hero).toBeTruthy();
+            expect(newGameSpy).not.toHaveBeenCalled();
+            newGameSpy.mockRestore();
+            confirmSpy.mockRestore();
         });
 
         it('showToast and showNotification emit events', () => {

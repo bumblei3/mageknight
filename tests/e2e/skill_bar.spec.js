@@ -13,7 +13,7 @@ test.describe('Skill Bar Smoke', () => {
         try {
             const scenarioModal = page.locator('#scenario-selection-modal');
             await scenarioModal.waitFor({ state: 'visible', timeout: 5000 });
-            await page.locator('.scenario-card').first().click();
+            await page.locator('.scenario-card:not([data-scenario="tutorial"])').first().click();
             await scenarioModal.waitFor({ state: 'hidden', timeout: 5000 });
         } catch (e) {
             // Modal might not appear

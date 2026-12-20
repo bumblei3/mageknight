@@ -544,62 +544,71 @@ const en = {
     tutorial: {
         welcome: {
             title: 'Welcome to Mage Knight!',
-            text: 'In this tutorial you\'ll learn the basics. Click "Next" to get started.'
+            text: 'In two turns you learn the essentials: playing cards, moving and fighting. Your goal: defeat the orc on the glowing hex at the top right.'
         },
-        heroStats: {
-            title: 'Your Hero',
-            text: 'Here you see your name, fame, armor, movement points, and hand limit. Fame lets you level up.'
+        hand: {
+            title: 'Your cards',
+            text: 'Your cards are everything you have: you move, block and attack with them. Green = move, red = attack, blue = block. At the end of a turn you draw back up to 5 cards.'
         },
-        handCards: {
-            title: 'Your Hand',
-            text: 'Your action cards. Left-click to play, right-click for strong effects (+1). Wounds block card slots.'
+        playMarch: {
+            title: 'Get movement',
+            text: 'Click March. It gives you 2 movement points (on the left, next to the footprints).'
         },
-        manaSource: {
-            title: 'Mana Source',
-            text: 'Roll mana dice at the start of your turn. Day: Red, Blue, Green, White, Gold. Night: Black instead of Gold. Gold = Wild!'
+        sideways: {
+            title: 'The trick: play sideways',
+            text: 'The hills cost 3 movement points, you have 2. Any card can be played sideways for +1. Right-click Promise and choose +1 move.'
         },
-        movement: {
-            title: 'Movement',
-            text: 'Click a highlighted hex to move. Cost depends on terrain (Plains=2, Forest=3, Mountains=5).'
+        move: {
+            title: 'Move',
+            text: 'Now you have 3 movement points. Click the glowing hills.'
         },
         endTurn: {
-            title: 'End Turn',
-            text: 'When done, click "End Turn". Unused movement/influence is lost. Then the enemy takes their turn.'
+            title: 'End the turn',
+            text: 'You are done for this turn. Click "End Turn" (or Space). Your remaining cards stay in your hand, you draw up to 5.'
         },
-        combatIntro: {
-            title: 'Combat!',
-            text: 'You\'re engaged in combat. Combat has phases: Ranged -> Block -> Damage -> Attack.'
+        playStamina: {
+            title: 'New turn',
+            text: 'You have two new cards. The orc stands right next to you on the plains (cost 2). Click Stamina for 2 movement points.'
         },
-        rangedPhase: {
-            title: 'Ranged Phase',
-            text: 'Play attack/siege cards to weaken enemies before blocking. Many enemies are immune to ranged (Fortified).'
+        enterFight: {
+            title: 'To the orc',
+            text: 'Click the orc\'s hex. Entering a hex with an enemy starts a fight.'
         },
-        blockPhase: {
-            title: 'Block Phase',
-            text: 'Block enemy attacks with block cards. Watch elements: Fire is blocked by Ice, Ice by Fire. "End Turn" enters Block Phase.'
+        block: {
+            title: 'Fight: block',
+            text: 'The orc attacks first: 2 damage. Click Determination (+2 block), then "Block done". Blocked damage gives you no wounds.'
         },
-        attackPhase: {
-            title: 'Attack Phase',
-            text: 'Now you attack! Play attack cards to defeat enemies. "End Turn" executes the attack.'
+        attack: {
+            title: 'Fight: attack',
+            text: 'Your turn. The orc has armor 3: your attack must reach at least 3. Click Rage (+2), play another card sideways (right-click, +1 attack), then click "Attack".'
+        },
+        won: {
+            title: 'Victory!',
+            text: 'The orc is defeated and you gain fame (top). With enough fame you level up and get new skills and cards.'
+        },
+        strong: {
+            title: 'For later: strong effects',
+            text: 'Shift+click plays a card strong, e.g. March for 4 instead of 2 movement. It costs one mana of the card\'s color from the mana source at the top right.'
+        },
+        explore: {
+            title: 'For later: explore',
+            text: 'In real scenarios unknown land lies at the edge. "Explore" (E key) reveals new hexes: villages, mines, keeps and enemies. That is where the scenario goals are.'
         },
         complete: {
-            title: 'Tutorial Complete!',
-            text: 'You now know the basics. Good luck conquering Mage Knight!'
+            title: 'Ready!',
+            text: 'You know the basics now. Next, pick a scenario; "Mining Expedition" is a good start. Press T to play the tutorial again any time.'
         },
         btn: {
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',
             never: 'Don\'t show again',
-            start: 'Let\'s go!'
+            start: 'To the scenarios'
         },
         hint: {
-            move: '💡 Click a highlighted hex to move (or Arrow keys + Space)',
-            endTurn: '💡 Press "End Turn" (or Space) when done',
-            playCard: '💡 Left-click plays a card, Shift+click strong (with mana), right-click sideways (+1)',
-            block: '💡 Select block cards, click enemy, then "End Turn"',
-            wait: '⏳ Waiting for event...'
+            doIt: '👉 Do it in the game, the tutorial then moves on by itself.'
         },
+        confirmLeave: 'Start the tutorial? The current game ends (the last autosave is kept).',
         completed: 'Tutorial completed!'
     }
 };

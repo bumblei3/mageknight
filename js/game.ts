@@ -9,6 +9,7 @@ import { EnemyAI } from './enemyAI';
 import { UI } from './ui';
 import Terrain from './terrain';
 import TutorialManager from './tutorialManager';
+import { setupTutorialGame } from './tutorial/tutorialSetup';
 import { TimeManager } from './timeManager';
 import { MapManager } from './mapManager';
 import { VolkareController } from './game/VolkareController';
@@ -309,6 +310,13 @@ export class MageKnightGame {
     init(): void {
         this.initializeSystem();
 
+        // First visit (tutorial neither finished nor turned off): straight
+        // into the guided tutorial instead of the scenario selection.
+        if (!this.isTestEnvironment && !TutorialManager.hasCompleted() && !TutorialManager.isHidden()) {
+            this.startNewGame('tutorial', 'goldyx');
+            return;
+        }
+
         // Start default game so UI has valid state
         this.startNewGame(null, 'goldyx');
 
@@ -516,6 +524,11 @@ export class MageKnightGame {
      * Called when a scenario is selected. Triggers hero selection.
      */
     selectScenario(scenarioId: string): void {
+        // The tutorial's hand is built from Goldyx's deck: no hero choice.
+        if (this.scenarioManager.getScenario?.(scenarioId)?.tutorial) {
+            this.finishGameSetup(scenarioId, 'goldyx');
+            return;
+        }
         this.stateManager.openHeroSelection(scenarioId);
     }
 
@@ -588,10 +601,17 @@ export class MageKnightGame {
         // Create enemies
         this.createEnemies();
 
+        // The guided tutorial: one orc, a fixed hand and draw order, no Volkare.
+        const isTutorial = !!currentScenario?.tutorial;
+        if (isTutorial) setupTutorialGame(this);
+
         // Spawn Volkare (Demo Scenario)
         // Hardcoded positions: Start far away, Target is Hero's start (Portal?)
         // Assuming map has some size.
-        if (this.volkare) {
+        if (this.volkare && isTutorial) {
+            // A Volkare still walking from an earlier game stays out of it.
+            this.volkare.isActive = false;
+        } else if (this.volkare) {
             const startPos = { q: -3, r: 0 }; // Arbitrary start
             const targetPos = { q: 2, r: 0 }; // Hero/Portal area
             this.volkare.spawn(startPos, targetPos);
@@ -601,18 +621,12 @@ export class MageKnightGame {
         this.render();
         logger.debug('Initial game state rendered.');
 
-        // The interactive tutorial starts with every new game until the
-        // player turns it off ("Nicht mehr zeigen"); T and the help page
-        // start it any time.
-        // Not over the scenario or hero choice: the start of the page runs a
-        // placeholder game behind the scenario modal, so the tutorial waits
-        // for the game that follows the choice.
-        if (!this.isTestEnvironment && !TutorialManager.isHidden()) {
-            this.setGameTimeout(() => {
-                if (typeof document !== 'undefined' &&
-                    document.querySelector('.modal.show, .modal.active')) return;
-                this.tutorial.start();
-            }, 1500);
+        // The tutorial scenario plays with the guided steps.
+        if (isTutorial) {
+            this.tutorial.stop?.();
+            this.setGameTimeout(() => this.tutorial.start(), 600);
+        } else if (this._tutorial?.isRunning?.()) {
+            this._tutorial.stop?.();
         }
 
         this.addLog(t('game.welcome'), 'info');
@@ -624,11 +638,15 @@ export class MageKnightGame {
      * Triggers the interactive tutorial.
      */
     showTutorial(): void {
-        if (this.tutorial) {
-            // An explicit start (T shortcut / help button) always plays it,
-            // also after "Nicht mehr zeigen".
-            this.tutorial.start();
+        // T / the help button: (re)start the tutorial scenario. Leaving a
+        // real game for it asks first.
+        const inTutorial = !!this.scenarioManager?.getCurrentScenario()?.tutorial;
+        const inGame = this.gameState === 'playing' && !!this.hero;
+        if (inGame && !inTutorial && typeof window !== 'undefined' && typeof window.confirm === 'function' &&
+            !window.confirm(t('tutorial.confirmLeave'))) {
+            return;
         }
+        this.startNewGame('tutorial', 'goldyx');
     }
 
     /**

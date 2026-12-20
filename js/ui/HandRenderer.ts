@@ -263,6 +263,9 @@ export class HandRenderer {
                 }
             });
 
+            // Its place in the hand (the tutorial lights up cards by it).
+            cardEl.dataset.index = index.toString();
+
             // Animate card draw only if it's new
             if (!this.animatedCards.has(card)) {
                 (CardAnimations as any).animateCardDraw(cardEl, index);

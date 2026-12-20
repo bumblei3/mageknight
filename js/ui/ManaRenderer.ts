@@ -1,3 +1,4 @@
+import { MANA_GEM_SVG } from './components/drawnIcons';
 import { t } from '../i18n/index';
 import { store, ACTIONS } from '../store';
 import { UIElements } from '../ui';
@@ -69,8 +70,7 @@ export class ManaRenderer {
                 dieEl.classList.add('used');
             }
 
-            const icon = this.getManaIcon(die.color);
-            dieEl.textContent = icon;
+            dieEl.innerHTML = MANA_GEM_SVG;
 
             if (die.available && onDieClick) {
                 dieEl.addEventListener('click', () => {
@@ -157,7 +157,7 @@ export class ManaRenderer {
         manaInventory.forEach(color => {
             const manaEl = document.createElement('div');
             manaEl.className = `mana-die mini ${color}`;
-            manaEl.textContent = this.getManaIcon(color);
+            manaEl.innerHTML = MANA_GEM_SVG;
             manaEl.title = color.toUpperCase();
 
             // Attach styled tooltip (intuitive: explain what each mana color does)

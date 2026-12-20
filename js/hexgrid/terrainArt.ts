@@ -314,7 +314,7 @@ function badge(ctx: Ctx, x: number, y: number, r: number, color: string, text: s
  * Enemy token: drawn orc face for orcs, the enemy's icon otherwise; armor
  * (blue) and attack (red) badges at the bottom.
  */
-export function drawEnemyToken(ctx: Ctx, x: number, y: number, radius: number, enemy: any): void {
+export function drawEnemyToken(ctx: Ctx, x: number, y: number, radius: number, enemy: any, opts: { badges?: boolean } = {}): void {
     ctx.save();
     tokenDisc(ctx, x, y, radius, '#d9cdb0', '#9b2c2c');
     const u = radius / 10;
@@ -327,6 +327,7 @@ export function drawEnemyToken(ctx: Ctx, x: number, y: number, radius: number, e
         ctx.fillText(enemy?.icon || '👹', x, y);
     }
     const br = Math.max(6, radius * 0.32);
+    if (opts.badges === false) { ctx.restore(); return; }
     if (enemy?.armor) badge(ctx, x - radius * 0.72, y + radius * 0.72, br, '#2b5fa8', String(enemy.armor));
     if (enemy?.attack) badge(ctx, x + radius * 0.72, y + radius * 0.72, br, '#a83232', String(enemy.attack));
     ctx.restore();

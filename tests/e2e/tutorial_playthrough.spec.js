@@ -96,17 +96,19 @@ test.describe('guided tutorial (real input)', () => {
 
         await card('Determination').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatBlockTotal)).toBe(2);
-        await page.locator('[data-action-id="combat-block-done"]').click();
+        await expect(page.locator('#execute-attack-btn')).toHaveText(/Block beenden|End Block/);
+        await page.locator('#execute-attack-btn').click();
 
         await waitStep('attack');
         await card('Rage').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(2);
         await sideways('Tranquility', 'attack');
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(3);
-        await page.locator('[data-action-id="combat-attack"]').click();
+        await expect(page.locator('#execute-attack-btn')).toHaveText(/Angreifen|Attack/);
+        await page.locator('#execute-attack-btn').click();
         const ended = await page.waitForFunction(() => window.game.combat === null, null, { timeout: 4000 })
             .then(() => true).catch(() => false);
-        if (!ended) await page.locator('[data-action-id="combat-end"]').click();
+        if (!ended) await page.locator('#execute-attack-btn').click();
 
         await waitStep('won');
         expect(await page.evaluate(() => window.game.enemies.length)).toBe(0);

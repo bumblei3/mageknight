@@ -200,10 +200,10 @@ const de = {
         message: 'Kampf gegen {count} Feinde!',
         combatEnded: 'Kampf beendet',
         uiActions: {
-            endRanged: 'Fernkampf beenden -> Blocken',
-            endBlock: 'Blocken beenden -> Schaden',
+            endRanged: 'Fernkampf beenden',
+            endBlock: 'Block beenden',
             acceptDamage: 'Schaden akzeptieren (Rest auf Held)',
-            executeAttack: 'Angriff ausführen',
+            executeAttack: 'Angreifen',
             endCombat: 'Kampf beenden'
         },
         boss: {

@@ -54,7 +54,7 @@ test.describe('mobile combat (390x844 touch, real taps)', () => {
         const panelBox = await page.locator('#combat-panel').boundingBox();
         expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(390);
 
-        await page.locator('[data-action-id="combat-block-done"]').tap();
+        await page.locator('#execute-attack-btn').tap();
         await expect.poll(async () => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('attack');
 
         await page.locator('#hand-cards .mk-card', { hasText: 'Rage' }).first().tap();

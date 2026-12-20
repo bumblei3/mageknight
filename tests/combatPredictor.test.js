@@ -187,3 +187,18 @@ describe('CombatPredictor.getPreCombatPrediction', () => {
         expect(prediction.enemiesDefeated).toHaveLength(0);
     });
 });
+
+describe('CombatPredictor: block points not assigned yet', () => {
+    it('counts the current block toward combat.enemy, as ending the block phase does', async () => {
+        const { Combat } = await import('../js/combat.js');
+        const { default: Enemy } = await import('../js/enemy.js').then((m) => ({ default: m.Enemy || m.default }));
+        const hero = { armor: 2, wounds: [], hand: [], takeWound() {}, getEffectiveArmor: () => 2 };
+        const orc = new Enemy({ id: 'orc1', name: 'Ork', type: 'orc', armor: 3, attack: 2, fame: 2, position: { q: 0, r: 0 } });
+        const combat = new Combat(hero, [orc], () => {});
+        combat.start();
+        combat.phase = 'block';
+        expect(CombatPredictor.getPredictedOutcome(combat, 0, 0).expectedWounds).toBe(1);
+        expect(CombatPredictor.getPredictedOutcome(combat, 0, 1).expectedWounds).toBe(1);
+        expect(CombatPredictor.getPredictedOutcome(combat, 0, 2).expectedWounds).toBe(0);
+    });
+});

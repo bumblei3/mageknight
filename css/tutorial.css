@@ -199,10 +199,12 @@
 }
 
 /* Parts of the HUD the tutorial game never uses (no units, skills or
-   reputation in it). The elements stay for the code that fills them. */
+   reputation in it) or that only repeat the hand (the played-cards strip).
+   The elements stay for the code that fills them. */
 .units-panel,
 #skill-list,
-.stat-pill:has(#reputation-value) {
+.stat-pill:has(#reputation-value),
+#play-area {
     display: none !important;
 }
 
@@ -214,4 +216,21 @@ body.tutorial-running #action-bar-hint,
 body.tutorial-running #phase-hint,
 body.tutorial-running .log-panel {
     display: none !important;
+}
+
+/* One control per job in a fight: the combat panel's button
+   (#execute-attack-btn) ends each phase and attacks; the action bar keeps
+   the phase stepper but not a second copy of that button. Space still works. */
+#action-bar [data-action-id^="combat-"] {
+    display: none !important;
+}
+
+/* Low screens: during a fight the combat panel needs the right column
+   (enemy, block/attack total, its button); the tutorial fight uses no mana,
+   and the log comes back when the fight is over. */
+@media (max-height: 820px) {
+    .hud-right:has(.combat-panel.active-combat) .mana-panel,
+    .hud-right:has(.combat-panel.active-combat) .log-panel {
+        display: none !important;
+    }
 }

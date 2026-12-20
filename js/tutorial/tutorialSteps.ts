@@ -104,10 +104,10 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => ['attack', 'complete', 'reward'].includes(phase(g)) || orcBeaten(g),
             focus: (g) => {
-                if (phase(g) === 'ranged') return { selector: '[data-action-id="combat-ranged"]' };
+                if (phase(g) === 'ranged') return { selector: '#execute-attack-btn' };
                 const blocked = g?.combatOrchestrator?.combatBlockTotal ?? 0;
                 if (blocked < 2 && inHand(g, 'determination')) return { card: 'determination' };
-                return { selector: '[data-action-id="combat-block-done"]' };
+                return { selector: '#execute-attack-btn' };
             },
         },
         {
@@ -117,14 +117,14 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => orcBeaten(g) && !g?.combat,
             focus: (g) => {
-                if (phase(g) !== 'attack') return { selector: '[data-action-id="combat-end"]' };
+                if (phase(g) !== 'attack') return { selector: '#execute-attack-btn' };
                 const total = g?.combatOrchestrator?.combatAttackTotal ?? 0;
                 if (total < 2 && inHand(g, 'rage')) return { card: 'rage' };
                 if (total < 3) {
                     const spare = ['tranquility', 'swiftness', 'determination'].find((id) => inHand(g, id));
                     return spare ? { card: spare } : null;
                 }
-                return { selector: '[data-action-id="combat-attack"]' };
+                return { selector: '#execute-attack-btn' };
             },
         },
         {

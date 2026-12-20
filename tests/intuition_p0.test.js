@@ -91,8 +91,9 @@ describe('Intuition P0 — auto-skip empty ranged phase', () => {
         orch.initiateCombat(game.enemies[0]);
         expect(game.combat).toBeTruthy();
         expect(game.combat.phase).toBe(COMBAT_PHASES.BLOCK);
-        expect(game.showToast).toHaveBeenCalled();
+        // Logged, not toasted: it would stack on the fight's own toast.
         expect(game.addLog).toHaveBeenCalled();
+        expect(game.showToast).not.toHaveBeenCalledWith(expect.stringMatching(/Fernkampf/), expect.anything());
     });
 
     it('initiateCombat stays in RANGED when ranged card present', () => {

@@ -1595,9 +1595,11 @@
 }
 
 .block-badge {
-    position: absolute;
-    bottom: -var(--space-2);
-    right: 10px;
+    /* In the flow under the name: absolute + an invalid bottom value put it
+       on top of the enemy's name. */
+    position: static;
+    display: inline-block;
+    margin-top: var(--space-1);
     background: var(--color-blue-500);
     color: white;
     padding: 2px 10px;

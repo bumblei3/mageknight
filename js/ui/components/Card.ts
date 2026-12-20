@@ -255,12 +255,10 @@ function buildCardHTML(params: {
     };
     const typeLabel = typeLabels[type] || type;
 
-    // One-line play preview: always scannable before click
-    const effects = appendStrongAffordHint(
-        buildPlayPreviewLines(basicEffect, strongEffect, color),
-        strongAffordable,
-        color
-    );
+    // The face says what the card does when clicked, in words; strong and
+    // sideways are in the hover tooltip and the right-click window.
+    const effects = basicEffectLines(basicEffect);
+    void strongAffordable;
 
     let html = '';
 
@@ -271,19 +269,19 @@ function buildCardHTML(params: {
         html += `<div class="mk-card__mana-cost mk-card__mana-cost--${color}" aria-hidden="true" aria-label="${color} Mana">${color === 'gold' ? '★' : '◆'}</div>`;
     }
 
-    // Art / Icon
-    html += `<div class="mk-card__art" aria-hidden="true">${getCardArt(type, color)}</div>`;
+    // Art: the icon of what the card does (👣 / ⚔️ / 🛡️ …)
+    html += `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type, color)}</div>`;
 
     // Name
     html += `<div class="mk-card__name">${escapeHtml(name)}</div>`;
 
-    // Type
-    html += `<div class="mk-card__type">${typeLabel}</div>`;
-
-    // Disabled reason badge (intuitive: show why a card can't be played)
-    if (disabledReason) {
-        html += `<div class="mk-card__disabled-reason" aria-hidden="true">${escapeHtml(disabledReason)}</div>`;
+    // Type only where it is not the usual action card
+    if (type !== 'action') {
+        html += `<div class="mk-card__type">${typeLabel}</div>`;
     }
+
+    // Why a card is dimmed stays in the title (hover), not on the face.
+    void disabledReason;
 
     // Effects (compact play-preview)
     if (effects.length > 0) {
@@ -293,22 +291,8 @@ function buildCardHTML(params: {
             .join('')}</div>`;
     }
 
-    // Compact effect icons strip (always scannable)
-    const iconBits: string[] = [];
-    if (basicEffect.movement || strongEffect?.movement) iconBits.push('👣');
-    if (basicEffect.attack || strongEffect?.attack) iconBits.push('⚔️');
-    if (basicEffect.ranged || strongEffect?.ranged || basicEffect.siege || strongEffect?.siege) iconBits.push('🏹');
-    if (basicEffect.block || strongEffect?.block) iconBits.push('🛡️');
-    if (basicEffect.influence || strongEffect?.influence) iconBits.push('💬');
-    if (basicEffect.healing || strongEffect?.healing) iconBits.push('💚');
-    if (iconBits.length > 0) {
-        html += `<div class="mk-card__icons" aria-hidden="true">${iconBits.join('')}</div>`;
-    }
-
-    // Sideways indicator
-    if (showSideways && canPlaySideways) {
-        html += `<div class="mk-card__sideways" title="Seitlich spielen (+1)" aria-hidden="true" aria-label="Seitlich spielbar">↗</div>`;
-    }
+    // (Every card can go sideways: no extra corner mark for it.)
+    void showSideways; void canPlaySideways;
 
     // Played badge
     if (played) {
@@ -324,61 +308,25 @@ function buildCardHTML(params: {
 }
 
 /** Compact one-line previews: "+2 🛡 · Stark +4 🛡" + optional mana cue */
-function buildPlayPreviewLines(basic: any, strong: any, color: string | null): string[] {
-    const lines: string[] = [];
-    const pairs: Array<[string, string]> = [
-        ['movement', '👣'],
-        ['attack', '⚔️'],
-        ['ranged', '🏹'],
-        ['siege', '🏰'],
-        ['block', '🛡️'],
-        ['influence', '💬'],
-        ['healing', '💚']
-    ];
-    let hasStrong = false;
-    for (const [key, icon] of pairs) {
-        const b = basic?.[key];
-        const s = strong?.[key];
-        if (!b && !s) continue;
-        if (b && s && s !== b) {
-            lines.push(`+${b}${icon} · Stark +${s}${icon}`);
-            hasStrong = true;
-        } else if (b) {
-            lines.push(`+${b}${icon}`);
-            if (s) hasStrong = true;
-        } else if (s) {
-            lines.push(`Stark +${s}${icon}`);
-            hasStrong = true;
-        }
-    }
-    if (basic?.mana || strong?.mana) lines.push('💎 Mana');
-    if (hasStrong && color && color !== 'gold') {
-        const manaSym: Record<string, string> = {
-            red: '🔴',
-            blue: '🔵',
-            green: '🟢',
-            white: '⚪',
-            black: '⚫'
-        };
-        lines.push(`${manaSym[color] || '💎'} stark`);
-    }
-    return [...new Set(lines)].slice(0, 3);
+const EFFECT_WORDS: Array<[string, string, string]> = [
+    ['movement', '👣', 'Bewegung'],
+    ['attack', '⚔️', 'Angriff'],
+    ['ranged', '🏹', 'Fernkampf'],
+    ['siege', '🏰', 'Belagerung'],
+    ['block', '🛡️', 'Block'],
+    ['influence', '💬', 'Einfluss'],
+    ['healing', '💚', 'Heilung']
+];
+
+/** "+2 Bewegung" lines for the card face (basic effect only). */
+function basicEffectLines(basic: any): string[] {
+    const lines = EFFECT_WORDS.filter(([key]) => basic?.[key]).map(([key, , word]) => `+${basic[key]} ${word}`);
+    if (basic?.mana) lines.push('+Mana');
+    return lines.slice(0, 2);
 }
 
-function appendStrongAffordHint(
-    lines: string[],
-    strongAffordable: boolean | null | undefined,
-    color: string | null
-): string[] {
-    if (strongAffordable === null || strongAffordable === undefined) return lines;
-    if (!lines.some((l) => l.includes('Stark') || l.includes('stark'))) return lines;
-    const mark = strongAffordable ? '✓' : '✗';
-    return lines.map((l) => {
-        if (l.includes('stark') || l.includes('Stark')) {
-            return `${l} ${mark}`;
-        }
-        return l;
-    });
+function mainEffectIcon(basic: any): string {
+    return EFFECT_WORDS.find(([key]) => basic?.[key])?.[1] || '';
 }
 
 const _effectIcons: Record<string, string> = Object.fromEntries(
@@ -685,9 +633,11 @@ function buildPreviewHTML(params: {
     let html = '';
 
     // Header with color bar
-    html += `<div class="mk-card-preview__header" style="background: ${color ? getColorBorder(color) : '#3b82f6'}; border-radius: 14px 14px 0 0; padding: 16px 20px;">
-        <h2 id="mk-card-preview-title" style="margin: 0; color: white; font-size: 1.25rem;">${escapeHtml(name)}</h2>
-        <div style="font-size: 0.8rem; opacity: 0.9;">${typeLabels[type] || type}${color ? ` • ${color}` : ''}</div>
+    // Light card colours (white, gold) get dark text, or the title vanishes.
+    const headerText = color === 'white' || color === 'gold' ? '#111827' : 'white';
+    html += `<div class="mk-card-preview__header" style="background: ${color ? getColorBorder(color) : '#3b82f6'}; border-radius: 14px 14px 0 0; padding: 16px 20px; color: ${headerText};">
+        <h2 id="mk-card-preview-title" style="margin: 0; color: ${headerText}; font-size: 1.25rem;">${escapeHtml(name)}</h2>
+        <div style="font-size: 0.8rem; opacity: 0.9;">${typeLabels[type] || type}</div>
     </div>`;
 
     // Effects
@@ -697,7 +647,7 @@ function buildPreviewHTML(params: {
         html += '<h3 style="margin: 0 0 12px; font-size: 0.9rem; color: #9ca3af; text-transform: uppercase;">Basiseffekt</h3>';
         html += '<div class="mk-card-preview__effect-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">';
         
-        html += effectTilesHTML(basicEffect, strongEffect);
+        html += effectTilesHTML(basicEffect);
         html += '</div>';
     }
 
@@ -717,7 +667,7 @@ function buildPreviewHTML(params: {
                 <div style="font-weight: 600; color: #fbbf24; margin-bottom: 8px;">↗ Seitlich spielen</div>
                 <div style="font-size: 0.85rem; color: #d1d5db;">Wähle einen Bonus (+1):</div>
                 <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-                    ${['movement', 'attack', 'block', 'influence'].map(k => `
+                    ${['movement', 'attack', 'block'].map(k => `
                         <button data-action="play-sideways" data-effect="${k}" style="flex: 1; min-width: 80px; padding: 8px 12px; background: #1f2937; border: 1px solid #4b5563; border-radius: 8px; color: white; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;">
                             ${getEffectIcon(k)} +1 ${SIDEWAYS_LABELS[k]}
                         </button>
@@ -732,9 +682,9 @@ function buildPreviewHTML(params: {
     // Action buttons
     html += `
         <div class="mk-card-preview__actions" style="display: flex; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid #374151; flex-wrap: wrap;">
-            <button data-action="play" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #3b82f6; border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.15s;">Spielen</button>
+            <button data-action="play" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #3b82f6; border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.15s;">Basis spielen</button>
             ${strongEffect && Object.keys(strongEffect).length > 0 ? `
-                <button data-action="play-strong" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #1e3a5f; border: 2px solid #3b82f6; border-radius: 10px; color: #60a5fa; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Stark (Mana)</button>
+                <button data-action="play-strong" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #1e3a5f; border: 2px solid #3b82f6; border-radius: 10px; color: #60a5fa; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Stark spielen (1 Mana)</button>
             ` : ''}
             <button data-action="close" style="padding: 12px 20px; background: transparent; border: 1px solid #4b5563; border-radius: 10px; color: #d1d5db; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Schließen</button>
         </div>

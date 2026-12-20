@@ -467,9 +467,16 @@ export class HexGridRenderer {
         this.ctx.fillText(text, pos.x, pos.y);
     }
 
+    /** Icons grow with the hexes (sizes below are for the default 40). */
+    private get iconScale(): number {
+        return Math.max(1, (this.hexSize || 40) / 40);
+    }
+
     drawHexIcon(q: number, r: number, icon: string, offsetY: number = 0) {
         const pos = this.axialToPixel(q, r);
-        this.ctx.font = '24px sans-serif';
+        const s = this.iconScale;
+        offsetY *= s;
+        this.ctx.font = `${Math.round(24 * s)}px sans-serif`;
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText(icon, pos.x, pos.y + offsetY);
@@ -479,7 +486,8 @@ export class HexGridRenderer {
 
     drawEnemy(q: number, r: number, enemy: any) {
         const pos = this.axialToPixel(q, r);
-        const radius = 18;
+        const s = this.iconScale;
+        const radius = 18 * s;
 
         this.ctx.save();
         this.ctx.shadowColor = enemy.color || '#ef4444';
@@ -495,7 +503,7 @@ export class HexGridRenderer {
         gradient.addColorStop(1, this.darkenColor(baseColor, 20));
 
         this.ctx.beginPath();
-        this.ctx.arc(pos.x, pos.y + 10, radius, 0, Math.PI * 2);
+        this.ctx.arc(pos.x, pos.y + 10 * s, radius, 0, Math.PI * 2);
         this.ctx.fillStyle = gradient;
         this.ctx.fill();
         this.ctx.strokeStyle = this.lightenColor(baseColor, 60);
@@ -503,14 +511,14 @@ export class HexGridRenderer {
         this.ctx.stroke();
         this.ctx.restore();
 
-        this.ctx.font = '28px Arial';
+        this.ctx.font = `${Math.round(28 * s)}px Arial`;
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
-        this.ctx.fillText(enemy.icon || '👹', pos.x, pos.y + 10);
+        this.ctx.fillText(enemy.icon || '👹', pos.x, pos.y + 10 * s);
 
         if (enemy.armor) {
-            const barWidth = 30, barHeight = 3;
-            const barX = pos.x - barWidth / 2, barY = pos.y - 12;
+            const barWidth = 30 * s, barHeight = 3 * s;
+            const barX = pos.x - barWidth / 2, barY = pos.y - 12 * s;
             this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
             this.ctx.fillRect(barX, barY, barWidth, barHeight);
             this.ctx.fillStyle = '#3b82f6';
@@ -520,17 +528,18 @@ export class HexGridRenderer {
 
     drawHeroAt(x: number, y: number) {
         this.ctx.save();
+        const s = this.iconScale;
         const pulse = Math.sin(Date.now() * 0.003) * 0.5 + 0.5;
-        const gradient = this.ctx.createRadialGradient(x, y, 5, x, y, 40 + pulse * 10);
+        const gradient = this.ctx.createRadialGradient(x, y, 5 * s, x, y, (40 + pulse * 10) * s);
         gradient.addColorStop(0, 'rgba(168, 85, 247, 0.4)');
         gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
         this.ctx.fillStyle = gradient;
         this.ctx.beginPath();
-        this.ctx.arc(x, y, 50, 0, Math.PI * 2);
+        this.ctx.arc(x, y, 50 * s, 0, Math.PI * 2);
         this.ctx.fill();
         this.ctx.shadowBlur = 10 + pulse * 10;
         this.ctx.shadowColor = '#a855f7';
-        this.ctx.font = '34px Arial';
+        this.ctx.font = `${Math.round(34 * s)}px Arial`;
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🧙', x, y);

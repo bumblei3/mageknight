@@ -140,7 +140,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.enemies.push(enemy);
             game.hexGrid.distance.mockReturnValue(2);
             controller.selectHex(1, 1);
-            expect(game.addLog).toHaveBeenCalledWith(expect.stringContaining('Feind gefunden'), 'combat');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringMatching(/Feind gefunden|Enemy found/), 'combat');
             expect(game.combatOrchestrator.initiateCombat).not.toHaveBeenCalled();
         });
 
@@ -258,7 +258,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             const card = makeCard({ isWound: () => true });
             controller.handleCardClick(0, card);
             expect(game.sound.error).toHaveBeenCalled();
-            expect(game.addLog).toHaveBeenCalledWith('Verletzungen können nicht gespielt werden.', 'warning');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringMatching(/^(Verletzungen können nicht gespielt werden\.|Wounds cannot be played\.)$/), 'warning');
         });
 
         it('shows modal when strong effect affordable', () => {

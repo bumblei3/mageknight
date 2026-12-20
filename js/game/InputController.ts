@@ -1,3 +1,4 @@
+import { t } from '../i18n/index';
 /**
  * Handles user input (keyboard, mouse, UI buttons)
  */
@@ -168,7 +169,7 @@ export class InputController {
                 if (this.game.hero && index < this.game.hero.hand.length) {
                     if (this.game.interactionController && typeof this.game.interactionController.handleCardClick === 'function') {
                         this.game.interactionController.handleCardClick(index, this.game.hero.hand[index]);
-                        this.game.addLog(`Karte ${e.key} gespielt (Tastatur)`, 'info');
+                        this.game.addLog(t('log.cardKey', { key: e.key }), 'info');
                     }
                 }
                 e.preventDefault();

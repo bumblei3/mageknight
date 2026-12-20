@@ -134,7 +134,7 @@ export class ActionManager {
      */
     undoLastAction(): void {
         if (this.history.length === 0) {
-            this.game.showToast('Nichts zum Rückgängig machen.', 'info');
+            this.game.showToast(t('log.nothingToUndo'), 'info');
             return;
         }
 
@@ -142,7 +142,7 @@ export class ActionManager {
 
         // Check if we are trying to undo a non-combat state while in combat, or vice versa
         if (this.game.combat && !checkpoint.combat) {
-            this.game.showToast('Kann nicht über Kampf-Grenzen hinweg rückgängig machen.', 'error');
+            this.game.showToast(t('log.undoAcrossFight'), 'error');
             this.clearHistory();
             return;
         }
@@ -159,9 +159,9 @@ export class ActionManager {
         this.restoreCheckpoint(checkpoint);
 
         // Visual Feedback
-        this.game.addLog('Aktion rückgängig gemacht.', 'info');
+        this.game.addLog(t('log.undone'), 'info');
         logger.info('Action undone. State restored.');
-        this.game.showToast('Rückgängig gemacht', 'info');
+        this.game.showToast(t('log.undoneShort'), 'info');
 
         this.afterRestore();
     }
@@ -171,7 +171,7 @@ export class ActionManager {
      */
     redoLastAction(): void {
         if (this.redoStack.length === 0) {
-            this.game.showToast('Nichts zu wiederholen.', 'info');
+            this.game.showToast(t('log.nothingToRedo'), 'info');
             return;
         }
 
@@ -179,7 +179,7 @@ export class ActionManager {
 
         // Never redo across a combat boundary (mirrors the undo guard).
         if (!!this.game.combat !== !!checkpoint.combat) {
-            this.game.showToast('Kann nicht über Kampf-Grenzen hinweg wiederholen.', 'error');
+            this.game.showToast(t('log.redoAcrossFight'), 'error');
             this.redoStack = [];
             this.updateUndoUI();
             return;
@@ -387,7 +387,7 @@ export class ActionManager {
 
         if (distance !== 1) {
             logger.warn(`moveHero failed: distance is ${distance}, not 1`);
-            this.game.showToast('Du kannst dich nur auf angrenzende Felder bewegen!', 'warning');
+            this.game.showToast(t('log.adjacentOnly'), 'warning');
             return;
         }
 
@@ -398,7 +398,7 @@ export class ActionManager {
         );
 
         if (this.game.hero.movementPoints < cost) {
-            this.game.showToast('Nicht genug Bewegungspunkte!', 'warning');
+            this.game.showToast(t('log.notEnoughMovement'), 'warning');
             return;
         }
 

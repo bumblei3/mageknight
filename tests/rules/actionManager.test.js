@@ -81,7 +81,7 @@ describe('ActionManager — Undo boundaries', () => {
     it('undoLastAction with empty history shows an info toast and does nothing', () => {
         expect(am.history.length).toBe(0);
         am.undoLastAction();
-        expect(game.showToast).toHaveBeenCalledWith('Nichts zum Rückgängig machen.', 'info');
+        expect(game.showToast).toHaveBeenCalledWith(expect.stringMatching(/^(Nichts zum Rückgängig machen\.|Nothing to undo\.)$/), 'info');
     });
 
     it('undoLastAction refuses to cross combat boundaries and clears history', () => {
@@ -91,7 +91,7 @@ describe('ActionManager — Undo boundaries', () => {
         game.combat = { loadState: vi.fn() };
         am.undoLastAction();
         expect(game.showToast).toHaveBeenCalledWith(
-            'Kann nicht über Kampf-Grenzen hinweg rückgängig machen.', 'error'
+            expect.stringMatching(/Kampf-Grenzen|across a fight/), 'error'
         );
         expect(am.history.length).toBe(0);
     });
@@ -197,7 +197,7 @@ describe('ActionManager — Movement guards', () => {
         await am.moveHero(3, 0);
         expect(game.hero.position).toEqual({ q: 0, r: 0 });
         expect(game.showToast).toHaveBeenCalledWith(
-            'Du kannst dich nur auf angrenzende Felder bewegen!', 'warning'
+            expect.stringMatching(/angrenzende Felder|adjacent hexes/), 'warning'
         );
     });
 
@@ -207,7 +207,7 @@ describe('ActionManager — Movement guards', () => {
         game.hexGrid.getMovementCost = () => 2; // cost exceeds available
         await am.moveHero(1, 0);
         expect(game.hero.position).toEqual({ q: 0, r: 0 });
-        expect(game.showToast).toHaveBeenCalledWith('Nicht genug Bewegungspunkte!', 'warning');
+        expect(game.showToast).toHaveBeenCalledWith(expect.stringMatching(/^(Nicht genug Bewegungspunkte!|Not enough movement points!)$/), 'warning');
     });
 
     it('moveHero consumes points on a valid adjacent move', async () => {

@@ -36,7 +36,7 @@ describe('PhaseManager', () => {
         it('delegates to turnManager and logs (no stats, no autosave)', () => {
             pm.endTurn();
             expect(game.turnManager.endTurn).toHaveBeenCalledOnce();
-            expect(game.addLog).toHaveBeenCalledWith('Zug beendet.', 'info');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringMatching(/^(Zug beendet\.|Turn ended\.)$/), 'info');
             expect(game.saveGame).not.toHaveBeenCalled();
         });
 
@@ -50,7 +50,7 @@ describe('PhaseManager', () => {
         it('skips turnManager when absent', () => {
             game.turnManager = null;
             expect(() => pm.endTurn()).not.toThrow();
-            expect(game.addLog).toHaveBeenCalledWith('Zug beendet.', 'info');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringMatching(/^(Zug beendet\.|Turn ended\.)$/), 'info');
         });
 
         it('works in combat state', () => {

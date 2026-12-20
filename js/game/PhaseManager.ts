@@ -24,7 +24,7 @@ export class PhaseManager {
             this.game.turnManager.endTurn();
         }
 
-        this.game.addLog('Zug beendet.', 'info');
+        this.game.addLog(t('log.turnEnded'), 'info');
 
         eventBus.emit(GAME_EVENTS.TURN_ENDED, { turn: this.game.turnNumber });
     }

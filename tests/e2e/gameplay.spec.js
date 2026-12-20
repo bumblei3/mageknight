@@ -89,7 +89,7 @@ test.describe('Gameplay Flow', () => {
             await page.waitForTimeout(500);
             const logText = await page.locator('#game-log').innerText();
             console.log('Game log after sideways:', logText);
-            await expect(page.locator('#game-log')).toContainText('seitlich gespielt', { timeout: 15000 });
+            await expect(page.locator('#game-log')).toContainText(/seitlich gespielt|played sideways/, { timeout: 15000 });
         });
 
         await test.step('Move Hero', async () => {

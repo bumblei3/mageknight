@@ -19,7 +19,7 @@ function fakeGame(overrides = {}) {
         combat: null,
         combatOrchestrator: { combatBlockTotal: 0, combatAttackTotal: 0 },
         hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn() },
-        particleSystem: { engine: { emit: vi.fn() } },
+        particleSystem: { victoryRainEffect: vi.fn() },
         scenarioManager: { getCurrentScenario: () => TUTORIAL_SCENARIO },
         stopGame: vi.fn(),
         showToast: vi.fn(),
@@ -155,7 +155,7 @@ describe('TutorialManager (guided tutorial)', () => {
     it('the last step completes: flag set, box gone, back to the scenario selection', () => {
         tm.start();
         tm.showStep(ids.length - 1);
-        expect(game.particleSystem.engine.emit).toHaveBeenCalled();
+        expect(game.particleSystem.victoryRainEffect).toHaveBeenCalled();
         nextBtn().click();
         expect(tm.isRunning()).toBe(false);
         expect(TutorialManager.hasCompleted()).toBe(true);

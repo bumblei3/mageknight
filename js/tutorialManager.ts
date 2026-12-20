@@ -245,24 +245,10 @@ export default class TutorialManager {
     }
 
     private showCompletionConfetti(): void {
-        if (!this.game.particleSystem) return;
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
-        for (let i = 0; i < 30; i++) {
-            const angle = (i / 30) * Math.PI * 2;
-            const velocity = 150 + Math.random() * 100;
-            this.game.particleSystem.engine.emit('confetti', {
-                x: centerX,
-                y: centerY,
-                count: 1,
-                color: ['#3b82f6', '#10b981', '#fbbf24', '#ef4444', '#8b5cf6'][i % 5],
-                velocity,
-                angle,
-                life: 2,
-                size: 8,
-                gravity: 200
-            });
-        }
+        // The page's particle system (UI overlay) has effects, no raw emit.
+        try {
+            this.game.particleSystem?.victoryRainEffect?.(window.innerWidth, window.innerHeight);
+        } catch { /* effects are optional */ }
     }
 
     private cardSelector(cardId: string): string | undefined {

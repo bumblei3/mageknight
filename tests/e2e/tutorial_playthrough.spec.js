@@ -12,6 +12,8 @@ test.describe('guided tutorial (real input)', () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
     test('two turns, one fight, then the scenario selection', async ({ page }) => {
+        const pageErrors = [];
+        page.on('pageerror', (e) => pageErrors.push(e.message));
         const gf = new GameFlow(page);
         await gf.ensureGameStarted();
 
@@ -102,5 +104,7 @@ test.describe('guided tutorial (real input)', () => {
         await expect(box).toHaveCount(0);
         await expect(page.locator('#scenario-selection-modal')).toHaveClass(/show/, { timeout: 8000 });
         expect(await page.evaluate(() => localStorage.getItem('mk_tutorial_completed'))).toBe('true');
+        // Nothing threw on the way (the last step's effect once did).
+        expect(pageErrors).toEqual([]);
     });
 });

@@ -601,9 +601,18 @@ export class MageKnightGame {
         this.render();
         logger.debug('Initial game state rendered.');
 
-        // Show interactive tutorial on first visit
-        if (!this.isTestEnvironment && !TutorialManager.hasCompleted()) {
-            setTimeout(() => this.tutorial.start(), 1500);
+        // The interactive tutorial starts with every new game until the
+        // player turns it off ("Nicht mehr zeigen"); T and the help page
+        // start it any time.
+        // Not over the scenario or hero choice: the start of the page runs a
+        // placeholder game behind the scenario modal, so the tutorial waits
+        // for the game that follows the choice.
+        if (!this.isTestEnvironment && !TutorialManager.isHidden()) {
+            this.setGameTimeout(() => {
+                if (typeof document !== 'undefined' &&
+                    document.querySelector('.modal.show, .modal.active')) return;
+                this.tutorial.start();
+            }, 1500);
         }
 
         this.addLog(t('game.welcome'), 'info');
@@ -616,11 +625,8 @@ export class MageKnightGame {
      */
     showTutorial(): void {
         if (this.tutorial) {
-            // An explicit start (T shortcut / help button) replays the
-            // tutorial even after completion — start() alone early-returns
-            // on the completed flag, which made T a dead key for returning
-            // players. (The help button path already reset before calling.)
-            try { TutorialManager.reset(); } catch { /* no storage available */ }
+            // An explicit start (T shortcut / help button) always plays it,
+            // also after "Nicht mehr zeigen".
             this.tutorial.start();
         }
     }

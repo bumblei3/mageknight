@@ -66,10 +66,11 @@ describe('TutorialManager - lifecycle', () => {
         expect(document.getElementById('tutorial-box')).toBeTruthy();
     });
 
-    it('start is a no-op when already completed', () => {
+    it('start plays it again after completion and after "never" (T, help)', () => {
         localStorage.setItem('mk_tutorial_completed', 'true');
+        localStorage.setItem('mk_tutorial_hidden', 'true');
         mgr.start();
-        expect(mgr.isActive).toBe(false);
+        expect(mgr.isActive).toBe(true);
     });
 
     it('nextStep is a no-op when not active', () => {
@@ -91,11 +92,22 @@ describe('TutorialManager - lifecycle', () => {
         expect(mgr.isActive).toBe(false);
     });
 
-    it('skip completes the tutorial', () => {
+    it('skip closes it for this game only', () => {
         mgr.start();
         mgr.skip();
         expect(mgr.isActive).toBe(false);
-        expect(TutorialManager.hasCompleted()).toBe(true);
+        expect(TutorialManager.hasCompleted()).toBe(false);
+        expect(TutorialManager.isHidden()).toBe(false);
+        expect(game.showToast).not.toHaveBeenCalled();
+    });
+
+    it('hideForGood closes it and turns off the automatic start', () => {
+        mgr.start();
+        mgr.hideForGood();
+        expect(mgr.isActive).toBe(false);
+        expect(TutorialManager.isHidden()).toBe(true);
+        TutorialManager.reset();
+        expect(TutorialManager.isHidden()).toBe(false);
     });
 
     it('complete sets localStorage and toasts', () => {

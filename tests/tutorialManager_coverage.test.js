@@ -71,10 +71,10 @@ describe('TutorialManager - New System', () => {
     });
 
     describe('start', () => {
-        it('should not start if already completed', () => {
+        it('should start again if already completed', () => {
             global.localStorage.setItem('mk_tutorial_completed', 'true');
             tutorialManager.start();
-            expect(tutorialManager.isActive).toBe(false);
+            expect(tutorialManager.isActive).toBe(true);
         });
 
         it('should start tutorial and create UI', () => {
@@ -142,12 +142,12 @@ describe('TutorialManager - New System', () => {
     });
 
     describe('skip', () => {
-        it('should complete tutorial', () => {
+        it('should close without completing', () => {
             tutorialManager.start();
             tutorialManager.skip();
             expect(tutorialManager.isActive).toBe(false);
-            expect(global.localStorage.getItem('mk_tutorial_completed')).toBe('true');
-            expect(mockGame.showToast).toHaveBeenCalledWith('Tutorial completed!', 'success');
+            expect(global.localStorage.getItem('mk_tutorial_completed')).toBeNull();
+            expect(mockGame.showToast).not.toHaveBeenCalled();
         });
     });
 

@@ -16,9 +16,9 @@ Zwei getrennte Systeme: das **Hilfe-Modal** (statische Referenz in `index.html`,
 
 - **11 Schritte** (`TutorialManager.steps` in `js/tutorialManager.ts`), u. a. Willkommen, Held & Stats, Handkarten, Bewegung (erreichbare Hexe werden über den Tutorial-Highlight-Kanal des Renderers markiert), Kampf und Ziel.
 - **Overlay**: Wird von `createTutorialUI()` dynamisch erzeugt (`#tutorial-overlay` mit `#tutorial-box`, Spotlight, Schritt-Anzeige) — es gibt **kein** statisches Tutorial-HTML in `index.html` und keine ID `tutorial-overlay-custom` (alter, nie existierender Selektor).
-- **Auto-Start**: Nur beim allerersten Start — `startNewGame` plant `tutorial.start()` nach 1,5 s, wenn `!isTestEnvironment && !TutorialManager.hasCompleted()`. Completion-Key im localStorage: **`mk_tutorial_completed`** (nicht `mageKnightTutorialCompleted`, das war ein falscher Key im E2E-Harness).
-- **Replay**: Bewusst jederzeit möglich — der Hilfe-Button **und** die Taste `T` (`game.showTutorial()`) resetten das Completed-Flag vor dem Start. (Früher war `T` nach Abschluss ein toter Key, weil `start()` bei gesetztem Flag sofort umkehrte und nur der Hilfe-Button resetete.)
-- **Navigation**: Zurück/Weiter/Skip-Buttons (`#tutorial-skip-btn`), Pfeiltasten links/rechts, `Enter` = weiter, `Esc` = überspringen (Skip markiert das Tutorial als abgeschlossen). Bei Abschluss/Skip wird `mk_tutorial_completed=true` gesetzt und das Overlay entfernt (`stop()`/`complete()`).
+- **Auto-Start**: Bei jedem neuen Spiel — `startNewGame` plant `tutorial.start()` nach 1,5 s, wenn `!isTestEnvironment && !TutorialManager.isHidden()`; ist dann noch ein Modal offen (Szenario-/Heldenwahl beim Seitenstart), startet es nicht, sondern mit dem Spiel nach der Wahl. Abschalten per „Nicht mehr zeigen“ (`#tutorial-never-btn`, localStorage **`mk_tutorial_hidden`**). `mk_tutorial_completed` wird nur noch beim Durchspielen gesetzt und steuert nichts mehr.
+- **Replay**: Jederzeit möglich — der Hilfe-Button **und** die Taste `T` (`game.showTutorial()`) starten es direkt, auch nach „Nicht mehr zeigen“ (das Abschalten bleibt dabei bestehen).
+- **Navigation**: Zurück/Weiter/Überspringen/„Nicht mehr zeigen“ (`#tutorial-skip-btn`, `#tutorial-never-btn`), Pfeiltasten links/rechts, `Enter` = weiter, `Esc` = überspringen. Überspringen schließt nur für dieses Spiel (`skip()` → `close()`), Durchspielen setzt `mk_tutorial_completed` mit Toast (`complete()`).
 
 ## Tooltips
 

@@ -331,3 +331,46 @@ export function drawEnemyToken(ctx: Ctx, x: number, y: number, radius: number, e
     if (enemy?.attack) badge(ctx, x + radius * 0.72, y + radius * 0.72, br, '#a83232', String(enemy.attack));
     ctx.restore();
 }
+
+
+/**
+ * The back of a map tile, for hexes not explored yet: a parchment-blue
+ * face with a compass-rose pattern and a large "?", clearly brighter than
+ * the dark table so the player sees where to explore.
+ */
+export function drawTileBack(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const g = ctx.createRadialGradient(x, y - size * 0.3, size * 0.1, x, y, size);
+    g.addColorStop(0, '#4f6d8f');
+    g.addColorStop(1, '#2c4260');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - size, y - size, size * 2, size * 2);
+
+    // Compass rose: thin rays and two rings.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(230, 214, 170, 0.28)';
+    ctx.lineWidth = Math.max(1, size * 0.02);
+    for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * size * 0.18, y + Math.sin(a) * size * 0.18);
+        ctx.lineTo(x + Math.cos(a) * size * 0.85, y + Math.sin(a) * size * 0.85);
+        ctx.stroke();
+    }
+    for (const r of [0.5, 0.72]) {
+        ctx.beginPath();
+        ctx.arc(x, y, size * r, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    ctx.restore();
+
+    // The "?" in parchment colour with a soft shadow.
+    ctx.save();
+    ctx.font = `bold ${Math.round(size * 0.62)}px Georgia, 'Times New Roman', serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillText('?', x + size * 0.03, y + size * 0.05);
+    ctx.fillStyle = '#efe3c2';
+    ctx.fillText('?', x, y);
+    ctx.restore();
+}

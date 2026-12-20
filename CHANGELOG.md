@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Plättchen-Rückseite.** Unerkundete Felder sind jetzt eine blaue Plättchen-Rückseite mit Kompassrose und großem „?“ statt fast schwarzer Felder.
 - **Gezeichnete Karten.** Die Handkarten zeigen statt eines Emojis ein gezeichnetes Symbol (Stiefel, Schwert, Schild, Sprechblase, Herz, Bogen, Turm, Tropfen) auf einem Bildfeld in der Kartenfarbe, mit Rahmen in Kartenfarbe auf warmem dunklem Grund – passend zur gezeichneten Karte. Inline-SVG, keine Bilddateien.
 - **Tutorial: Erkunden.** Neben dem Ork liegt ein verdecktes Plättchen aus drei Feldern („?“). Nach dem Sieg spielst du Swiftness (+2 Bewegung) und klickst auf ein leuchtendes „?“: Erkunden kostet 2 Bewegung und deckt das Plättchen auf. Wie im Brettspiel lässt sich das nicht rückgängig machen. Auf verdeckte Felder kann man nicht laufen. Das Tutorial hat jetzt 14 Schritte.
 
@@ -15,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
 
 ### Fixed
+- **„Nächster Zug!“ verschwindet beim Kampfbeginn**, statt über dem Kampf stehen zu bleiben.
 - **Neue Version kommt von selbst.** Nach einem Deploy zeigte die Seite aus dem Offline-Cache noch die alte Version, bis man sie ein zweites Mal neu lud. Jetzt übernimmt die neue Version offene Seiten sofort und die Seite lädt einmal selbst neu (nicht beim allerersten Besuch, nie öfter als einmal). Beim Zurückkehren in den Tab wird nach einer neuen Version gesucht.
 - **Der Hügel leuchtete nicht.** Das Tutorial setzte das Leuchten, zeichnete die Karte aber nicht neu, und die danach gezeichneten Nachbarfelder übermalten den dünnen blauen Rand. Jetzt liegt über dem Zielfeld ein pulsierender goldener Rand mit Schimmer, gezeichnet über allen Feldern, sofort sichtbar.
 - **Kampf-Vorschau beim Angriff:** Ein geblockter Gegner galt als „nicht angreifbar“, die Vorschau meldete deshalb bei genug Angriff „Noch nicht genug Angriff für einen Kill“. Blocken verhindert aber nur den Schaden; der Gegner wird jetzt als besiegbar angezeigt.

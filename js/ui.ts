@@ -92,6 +92,7 @@ export class UI {
 
     private _logAddedHandler: any;
     private _toastShowHandler: any;
+    private _combatClearToastsHandler: any;
     private _notificationHandler: any;
     private _statsHandler: any;
 
@@ -249,6 +250,9 @@ export class UI {
 
         eventBus.on(GAME_EVENTS.LOG_ADDED, this._logAddedHandler);
         eventBus.on(GAME_EVENTS.TOAST_SHOW, this._toastShowHandler);
+        // A fight takes the screen: old toasts ("Nächster Zug!") go away.
+        this._combatClearToastsHandler = () => this.notifications.clearToasts();
+        eventBus.on(GAME_EVENTS.COMBAT_STARTED, this._combatClearToastsHandler);
         eventBus.on(GAME_EVENTS.NOTIFICATION_SHOW, this._notificationHandler);
         eventBus.on(GAME_EVENTS.STAMP_STATS_UPDATED, this._statsHandler);
     }
@@ -256,6 +260,7 @@ export class UI {
     public destroy(): void {
         if (this._logAddedHandler) eventBus.off(GAME_EVENTS.LOG_ADDED, this._logAddedHandler);
         if (this._toastShowHandler) eventBus.off(GAME_EVENTS.TOAST_SHOW, this._toastShowHandler);
+        if (this._combatClearToastsHandler) eventBus.off(GAME_EVENTS.COMBAT_STARTED, this._combatClearToastsHandler);
         if (this._notificationHandler) eventBus.off(GAME_EVENTS.NOTIFICATION_SHOW, this._notificationHandler);
     }
 

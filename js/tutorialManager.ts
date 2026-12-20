@@ -5,7 +5,7 @@
  * done what they ask.
  */
 import { t } from './i18n/index';
-import { buildGuidedSteps, GuidedStep, TutorialFocus } from './tutorial/tutorialSteps';
+import { buildGuidedSteps, GuidedStep, TutorialFocus, StepEntry } from './tutorial/tutorialSteps';
 
 const POLL_MS = 300;
 
@@ -22,6 +22,7 @@ export default class TutorialManager {
     private boundOnKeyDown: ((e: KeyboardEvent) => void) | null = null;
     private pollTimer: ReturnType<typeof setInterval> | null = null;
     private focusKey = '';
+    private stepEntry: StepEntry = { hand: [] };
 
     constructor(game: any) {
         this.game = game;
@@ -144,6 +145,7 @@ export default class TutorialManager {
             this.showStep(stepIndex + 1);
             return;
         }
+        this.stepEntry = { hand: (this.game?.hero?.hand || []).map((c: any) => c.id) };
         this.renderStep(step);
         if (step.doneWhen) {
             this.pollTimer = setInterval(() => this.poll(), POLL_MS);
@@ -163,6 +165,23 @@ export default class TutorialManager {
             return;
         }
         this.applyFocus(step);
+        this.showOffTrack(step);
+    }
+
+    /** Off the planned path and stuck: say so and offer to undo. */
+    private showOffTrack(step: GuidedStep): void {
+        const box = document.getElementById('tutorial-offtrack');
+        if (!box) return;
+        let off = false;
+        try { off = !!step.offTrack?.(this.game, this.stepEntry); } catch { off = false; }
+        box.style.display = off ? 'block' : 'none';
+    }
+
+    /** The off-track box's button: undo the last move or card. */
+    undoLast(): void {
+        try { this.game?.actionManager?.undoLastAction?.(); } catch { /* nothing to undo */ }
+        const step = this.steps[this.currentStep];
+        if (step) this.showOffTrack(step);
     }
 
     private renderStep(step: GuidedStep): void {
@@ -184,6 +203,7 @@ export default class TutorialManager {
 
         this.focusKey = '';
         this.applyFocus(step);
+        this.showOffTrack(step);
         if (this.currentStep === 0) this.showWelcomeAnimation();
         if (this.currentStep === this.steps.length - 1) this.showCompletionConfetti();
 
@@ -306,6 +326,29 @@ export default class TutorialManager {
         shortcutHint.style.fontStyle = 'italic';
         shortcutHint.style.minHeight = '1.2em';
         this.tutorialBox.appendChild(shortcutHint);
+
+        // Off the planned path: a short note and an undo button
+        const offTrack = document.createElement('div');
+        offTrack.id = 'tutorial-offtrack';
+        offTrack.setAttribute('role', 'alert');
+        offTrack.style.display = 'none';
+        offTrack.style.marginTop = '10px';
+        offTrack.style.padding = '8px 10px';
+        offTrack.style.borderRadius = '8px';
+        offTrack.style.background = 'rgba(251, 191, 36, 0.12)';
+        offTrack.style.border = '1px solid rgba(251, 191, 36, 0.5)';
+        offTrack.style.fontSize = '0.9rem';
+        const offText = document.createElement('div');
+        offText.textContent = t('tutorial.offTrack.text');
+        offTrack.appendChild(offText);
+        const undoBtn = document.createElement('button');
+        undoBtn.id = 'tutorial-undo-btn';
+        undoBtn.textContent = t('tutorial.offTrack.undo');
+        this.styleButton(undoBtn, '#d97706');
+        undoBtn.style.marginTop = '8px';
+        undoBtn.onclick = () => this.undoLast();
+        offTrack.appendChild(undoBtn);
+        this.tutorialBox.appendChild(offTrack);
 
         // Button container
         const btnContainer = document.createElement('div');

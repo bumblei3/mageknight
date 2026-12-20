@@ -625,6 +625,10 @@ const de = {
             skip: 'Überspringen',
             start: 'Fertig'
         },
+        offTrack: {
+            text: 'Das war ein anderer Zug, so geht es nicht weiter. Mach ihn rückgängig und versuch es noch einmal.',
+            undo: '↩ Rückgängig'
+        },
         hint: {
             doIt: '👉 Mach es im Spiel, das Tutorial geht dann von selbst weiter.'
         },

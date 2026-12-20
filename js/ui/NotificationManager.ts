@@ -264,6 +264,11 @@ export class NotificationManager {
         }, 3000);
     }
 
+    /** Removes every toast at once (e.g. "Nächster Zug!" when a fight starts). */
+    public clearToasts(): void {
+        this.toastContainer?.querySelectorAll('.toast').forEach((el) => el.remove());
+    }
+
     /**
      * Clear log
      */

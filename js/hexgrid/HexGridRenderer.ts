@@ -5,7 +5,7 @@
 import { HexGridLogic, HexData } from './HexGridLogic';
 import { SITE_INFO } from '../sites';
 import { TERRAIN_VISUALS, TERRAIN_TYPES } from '../constants';
-import { TERRAIN_ART, hasTerrainArt, drawTerrainArt, drawHeroToken, drawEnemyToken } from './terrainArt';
+import { TERRAIN_ART, hasTerrainArt, drawTerrainArt, drawHeroToken, drawEnemyToken, drawTileBack } from './terrainArt';
 
 interface HexDrawOptions {
     fillColor?: string;
@@ -417,13 +417,13 @@ export class HexGridRenderer {
 
         // Fog of War
         if (!revealed) {
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-            this.ctx.fill();
-            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-            this.ctx.font = '20px Arial';
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-            this.ctx.fillText('?', pos.x, pos.y);
+            // The back of a map tile: a clearly visible unknown, not a black hole.
+            this.ctx.save();
+            this.traceHex(pos);
+            this.ctx.clip();
+            drawTileBack(this.ctx, pos.x, pos.y, this.hexSize);
+            this.ctx.restore();
+            this.traceHex(pos);
         }
 
         // Inner shadow

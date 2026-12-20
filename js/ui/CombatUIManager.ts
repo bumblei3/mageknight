@@ -1,7 +1,6 @@
 import { COMBAT_PHASES, ACTION_TYPES } from '../constants';
 import { UIElements } from '../ui';
 import { t } from '../i18n/index';
-import { createPhaseIndicator, updatePhaseIndicator, renderPhaseIndicator } from './components';
 
 export class CombatUIManager {
     private elements: UIElements;
@@ -60,45 +59,10 @@ export class CombatUIManager {
         const info = this.elements.combatInfo;
         if (!info) return;
 
-        // Use new PhaseIndicator component for phase display
-        const phaseContainer = document.createElement('div');
-        phaseContainer.id = 'combat-phase-container';
+        // The phase and its buttons live once, in the bottom action bar
+        // (stepper + "Block beenden" / "Angreifen"); this panel shows the
+        // totals and the enemies only.
         info.innerHTML = '';
-        info.appendChild(phaseContainer);
-
-        renderPhaseIndicator(phaseContainer, {
-            phase,
-            inCombat: true,
-            onPhaseChange: (targetPhase: string) => {
-                const combat = this.ui?.game?.combat;
-                if (!combat) return;
-
-                if (phase === COMBAT_PHASES.RANGED && targetPhase === COMBAT_PHASES.BLOCK) {
-                    combat.endRangedPhase();
-                } else if (phase === COMBAT_PHASES.BLOCK && targetPhase === COMBAT_PHASES.DAMAGE) {
-                    combat.endBlockPhase();
-                } else if (phase === COMBAT_PHASES.DAMAGE && targetPhase === COMBAT_PHASES.ATTACK) {
-                    combat.phase = COMBAT_PHASES.ATTACK;
-                    combat.attackPhase();
-                } else if (phase === COMBAT_PHASES.ATTACK && targetPhase === COMBAT_PHASES.NOT_IN_COMBAT) {
-                    // End combat
-                    const attackValue = this.ui?.game?.combatOrchestrator?.combatAttackTotal ?? 0;
-                    const attackElement = 'physical';
-                    combat.attackEnemies(attackValue, attackElement);
-                    combat.endCombat();
-                }
-            },
-            showActions: true,
-            labels: {
-                ranged: t('ui.phases.ranged'),
-                block: t('ui.phases.block'),
-                attack: t('ui.phases.attack'),
-                endCombat: t('combat.uiActions.endCombat'),
-                endRanged: t('combat.uiActions.endRanged'),
-                endBlock: t('combat.uiActions.endBlock'),
-                executeAttack: t('combat.uiActions.executeAttack')
-            }
-        });
 
         // Render enemies
         enemies.forEach((enemy) => {
@@ -219,7 +183,6 @@ export class CombatUIManager {
             if (woundsLine || defeatLine || assassinLine || efficiencyLine) {
                 html += `
                 <div class="combat-prediction" role="status" aria-live="polite">
-                    <div class="prediction-heading">${t('combat.ui.prediction') || 'Vorschau'}</div>
                     <div class="prediction-details">
                         ${woundsLine}
                         ${defeatLine}
@@ -387,10 +350,10 @@ export class CombatUIManager {
             `;
         }
 
-        const blockBadge =
-            phase === COMBAT_PHASES.BLOCK && !isBlocked
-                ? `<div class="block-badge">${t('combat.ui.needsBlock') || 'Benötigt'}: ${blockReq}</div>`
-                : '';
+        // The block need is already the "Block x/y" total above: no second
+        // "Benötigt" badge on the enemy (it also sat on the enemy's name).
+        const blockBadge = '';
+        void blockReq;
 
         const phaseNorm = String(phase || '').toLowerCase();
         const traitChip = (key: string, icon: string, active: boolean, shortLabel: string) => {

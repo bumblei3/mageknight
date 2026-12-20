@@ -68,9 +68,9 @@ test.describe('poison wound split (real combat)', () => {
             const phase = await page.evaluate(() => window.game.combat?.phase ?? null);
             if (phase === 'attack') break;
             if (phase === 'ranged') {
-                await page.locator('[data-action-id="combat-ranged"]').click();
+                await page.locator('#execute-attack-btn').click();
             } else if (phase === 'block') {
-                await page.locator('[data-action-id="combat-block-done"]').click();
+                await page.locator('#execute-attack-btn').click();
             } else if (phase === 'damage') {
                 await page.locator('#execute-attack-btn').click();
             }

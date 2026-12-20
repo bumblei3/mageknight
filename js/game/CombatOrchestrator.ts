@@ -681,10 +681,8 @@ export class CombatOrchestrator {
         // Skip empty ranged phase when player has no ranged/siege options
         if (this.shouldAutoSkipRangedPhase()) {
             const skipMsg = t('combat.autoSkipRanged') || 'Keine Fernkampf-Karten — Phase übersprungen';
+            // Log only: a toast here would stack on "Kampf gegen …!".
             this.game.addLog(skipMsg, 'info');
-            if (typeof this.game.showToast === 'function') {
-                this.game.showToast(skipMsg, 'info');
-            }
             const skipResult = this.game.combat.endRangedPhase();
             if (skipResult?.victory) {
                 if (this.game.ui) {

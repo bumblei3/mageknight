@@ -81,10 +81,10 @@ export class CombatPredictor {
      * Calculates the predicted outcome based on current actions
      * @param {any} combat - The combat instance
      * @param {number} currentAttack - Player's accumulated attack points
-     * @param {number} _currentBlock - Player's accumulated block points (not yet assigned)
+     * @param {number} currentBlock - Player's accumulated block points (not yet assigned)
      * @returns {CombatPrediction | null} Prediction details
      */
-    public static getPredictedOutcome(combat: any, currentAttack: number = 0, _currentBlock: number = 0): CombatPrediction | null {
+    public static getPredictedOutcome(combat: any, currentAttack: number = 0, currentBlock: number = 0): CombatPrediction | null {
         if (combat.phase === COMBAT_PHASES.COMPLETE) return null;
 
         const prediction: CombatPrediction = {
@@ -103,9 +103,22 @@ export class CombatPredictor {
             let predDamage = 0;
             let predIsPoison = false;
 
+            // Block points played but not assigned yet go to combat.enemy when
+            // the block phase ends (CombatOrchestrator.endBlockPhase): count
+            // that enemy as blocked if they are enough, as blockEnemy would.
+            let pendingBlocked: string | null = null;
+            const target = combat.enemy;
+            if (combat.phase === COMBAT_PHASES.BLOCK && currentBlock > 0 && target && !combat.blockedEnemies.has(target.id)) {
+                try {
+                    const units = combat.unitManager?.getBlockSources ? combat.unitManager.getBlockSources() : [];
+                    const r = combat.blockingEngine?.calculateBlock?.(target, currentBlock, units);
+                    if (r?.success && r.blocked) pendingBlocked = target.id;
+                } catch { /* a guess only: fall back to "not blocked" */ }
+            }
+
             combat.enemies.forEach((enemy: any) => {
                 // If it's already blocked, it contributes nothing
-                if (combat.blockedEnemies.has(enemy.id)) return;
+                if (combat.blockedEnemies.has(enemy.id) || enemy.id === pendingBlocked) return;
 
                 predDamage += enemy.getEffectiveAttack();
                 if (enemy.poison || (enemy.abilities && enemy.abilities.includes('poison'))) {

@@ -200,10 +200,10 @@ const en = {
         message: 'Combat against {count} enemies!',
         combatEnded: 'Combat ended',
         uiActions: {
-            endRanged: 'End Ranged -> Block',
-            endBlock: 'End Block -> Damage',
+            endRanged: 'End Ranged',
+            endBlock: 'End Block',
             acceptDamage: 'Accept Damage (Rest on Hero)',
-            executeAttack: 'Execute Attack',
+            executeAttack: 'Attack',
             endCombat: 'End Combat'
         },
         boss: {

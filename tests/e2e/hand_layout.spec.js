@@ -72,7 +72,8 @@ test.describe('hand layout stays reachable after playing cards', () => {
         // The pile is informational: its cards must actually be visible
         // (animateCardPlay hides the original for the clone flight and
         // must restore it — measured '0' on every played card before).
-        if (m.playedOpacities.includes('0')) {
+        // The tutorial hides the strip (css/tutorial.css): nothing to see then.
+        if (m.playAreaDisplay !== 'none' && m.playedOpacities.includes('0')) {
             out.push(`${label}: played card(s) invisible (opacity 0): ${m.playedOpacities.join(',')}`);
         }
         return out;

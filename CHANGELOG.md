@@ -8,9 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Aufgeräumte Oberfläche:**
+  - **Hand-Karten:** Sie zeigen nur noch Symbol, Name und Wirkung in Worten („+2 Bewegung“). „Empfohlen …“, „Stark … ✗“, „stark ✗“, Typ „Aktion“, der Symbolstreifen und das ↗-Eck sind weg; stark und seitlich stehen im Hover-Tooltip und im Karten-Fenster.
+  - **Karten-Fenster:** Der Titel ist auch bei weißen Karten lesbar. Seitlich gibt es nur noch Bewegung, Angriff und Block, und die Knöpfe heißen „Basis spielen“ und „Stark spielen (1 Mana)“.
+  - **Kampf:** Es gibt einen Knopf im Kampf-Panel („Block beenden“, „Angreifen“) statt zweier; das Panel zeigt keine zweite Phasenleiste mehr (deren Beschriftungen überlappten), kein doppeltes „Benötigt“ und keine Überschrift „Vorschau“. „Phase übersprungen“ steht nur noch im Protokoll statt als zweite Meldung. Auf niedrigen Bildschirmen (bis 820 px Höhe) machen Mana-Panel und Protokoll im Kampf dem Kampf-Panel Platz.
+  - **„Gespielt“-Streifen:** ausgeblendet.
 - **Kürzere Tutorial-Texte:** Jeder Schritt sagt nur noch kurz, warum, und was zu klicken ist. Den Hinweis „Mach es im Spiel …“ gibt es nur noch beim ersten Schritt zum Mitmachen. Der Blocken-Schritt nennt jetzt den echten Knopf („Block beenden“ statt „Blocken fertig“).
 
 ### Fixed
+- **Kampf-Vorschau:** Sie meldete Wunden, obwohl schon genug geblockt war: Gespielte, noch nicht zugewiesene Block-Punkte zählten nicht. Jetzt rechnet sie wie „Block beenden“.
 - **Das Tutorial-Fenster verdeckte das Spiel:** Es stand oben mittig über Kopfzeile, Karte und Kampf-Panel, und der Rest des Bildschirms wurde stark abgedunkelt. Jetzt sitzt es auf Desktop-Bildschirmen (ab 1100 × 600) kompakt in der linken Spalte, unter dem Bewegungs-Panel oder auf niedrigeren Bildschirmen darüber. Nichts wird mehr abgedunkelt; was zu klicken ist, leuchtet. Auf kleinen und mobilen Bildschirmen bleibt die bisherige Platzierung.
 - **Weniger auf dem Bildschirm:** Einheiten, Skills und Ansehen kommen im Tutorial nie vor und sind ausgeblendet (samt Skill-Leisten-Test). Solange das Tutorial-Fenster offen ist, spricht nur es: Hinweis-Streifen, Aktionsleisten-Hinweise, Phasen-Hinweis und Protokoll kommen erst beim freien Weiterspielen zurück.
 

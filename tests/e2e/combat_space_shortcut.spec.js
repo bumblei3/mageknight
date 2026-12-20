@@ -50,9 +50,10 @@ test.describe('Combat Space shortcut (real keyboard)', () => {
     test('Space in Block phase advances to Attack instead of end-turn warning', async ({ page }) => {
         await startBlockPhaseCombat(page);
 
-        // The advertised control is on screen with its Space shortcut.
-        await expect(page.locator('[data-action-id="combat-block-done"]')).toBeVisible();
-        await expect(page.locator('[data-action-id="combat-block-done"] kbd')).toHaveText('Space');
+        // The one phase control is on screen (combat panel); Space does the same.
+        await expect(page.locator('#execute-attack-btn')).toBeVisible();
+        await expect(page.locator('#execute-attack-btn')).toHaveText(/Block beenden|End Block/);
+        await expect(page.locator('#action-bar [data-action-id="combat-block-done"]')).toBeHidden();
 
         await page.keyboard.press('Space');
 

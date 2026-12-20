@@ -75,6 +75,18 @@ const movementLeft = (game: any) => mp(game) + (game?.hero?.hand || []).reduce((
     const move = Number(c?.basicEffect?.movement) || 0;
     return sum + Math.max(move, 1);
 }, 0);
+/** Attack the hand can still add: attack cards their value, others +1 sideways. */
+export const attackLeft = (game: any) => (game?.hero?.hand || []).reduce((sum: number, c: any) => {
+    if (c?.isWound?.() || c?.type === 'wound') return sum;
+    return sum + Math.max(Number(c?.basicEffect?.attack) || 0, 1);
+}, 0);
+/** The orc can no longer be beaten in this fight, whatever is played. */
+const cannotBeatOrc = (game: any) => {
+    if (!game?.combat || phase(game) !== 'attack') return false;
+    const have = game?.combatOrchestrator?.combatAttackTotal ?? 0;
+    const need = game?.combat?.enemy?.armor ?? 3;
+    return have + attackLeft(game) < need;
+};
 /** The orc can no longer be reached from the hills this turn. */
 const cannotReachOrc = (game: any) => !fighting(game) && at(game, TUTORIAL_HILLS) && movementLeft(game) < 2;
 
@@ -130,6 +142,9 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => turn(g) > 0 || fighting(g),
             focus: (g) => ({ selector: g?.movementMode ? '[data-action-id="move-confirm"]' : '#action-bar-end-turn' }),
+            // Determination, Rage and Tranquility are for the fight next turn:
+            // spending them now (e.g. sideways) leaves too little for it.
+            offTrack: (g, e) => !fighting(g) && playedOther(g, e, []),
         },
         {
             id: 'play_stamina',
@@ -174,7 +189,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'attack',
-            stuck: (g) => !g?.combat && !orcBeaten(g),
+            stuck: (g) => (!g?.combat && !orcBeaten(g)) || cannotBeatOrc(g),
             titleKey: 'tutorial.attack.title',
             textKey: 'tutorial.attack.text',
             tutorialBoxPosition: 'top',

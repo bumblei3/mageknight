@@ -400,3 +400,29 @@ describe('tutorial: the orc out of reach', () => {
         }
     });
 });
+
+describe('tutorial: spent fight cards and a fight that cannot be won', () => {
+    it('end_turn is off track when a card is played before ending the turn', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const s = buildGuidedSteps().find((x) => x.id === 'end_turn');
+        const entry = { hand: ['determination', 'rage', 'tranquility'] };
+        const g = (hand) => ({ hero: { hand: hand.map((id) => ({ id })) }, enemies: [{ type: 'orc' }], combat: null });
+        expect(s.offTrack(g(['determination', 'rage', 'tranquility']), entry)).toBe(false);
+        expect(s.offTrack(g(['determination', 'tranquility']), entry)).toBe(true);
+    });
+
+    it('attack is stuck when the hand can no longer reach the armor', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const s = buildGuidedSteps().find((x) => x.id === 'attack');
+        const g = (total, hand) => ({
+            hero: { hand: hand.map((a) => ({ basicEffect: { attack: a } })) },
+            enemies: [{ type: 'orc' }],
+            combat: { phase: 'attack', enemy: { armor: 3 } },
+            combatOrchestrator: { combatAttackTotal: total },
+        });
+        expect(s.stuck(g(2, []))).toBe(true);
+        expect(s.stuck(g(2, [0]))).toBe(false); // one sideways
+        expect(s.stuck(g(0, [2, 0]))).toBe(false); // Rage + sideways
+        expect(s.stuck(g(0, [0, 0]))).toBe(true);
+    });
+});

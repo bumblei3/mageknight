@@ -40,13 +40,13 @@ describe('outside a fight, an attack card is refused', () => {
 });
 
 describe('tutorial: ending the fight with too little attack', () => {
-    function setup(attackTotal, running = true) {
+    function setup(attackTotal, running = true, hand = [{ id: 'rage', basicEffect: { attack: 2 } }]) {
         const showToast = vi.fn();
         const game = {
             // isDefeated is a method on real enemies: it must not count as beaten.
             combat: { phase: 'attack', enemies: [{ armor: 3, isDefeated: () => false }], defeatedEnemies: [], enemy: { armor: 3, position: { q: 0, r: 0 } } },
             tutorial: { isRunning: () => running },
-            hero: { getPainWeaveBonus: () => 0 },
+            hero: { getPainWeaveBonus: () => 0, hand },
             actionManager: { clearHistory: vi.fn() },
             showToast,
             sound: { error: vi.fn() },
@@ -69,6 +69,13 @@ describe('tutorial: ending the fight with too little attack', () => {
     it('goes on when the attack is enough', () => {
         const { co, game, showToast } = setup(3);
         try { co.executeAttackAction(); } catch { /* the rest of the fight needs a full game */ }
+        expect(showToast).not.toHaveBeenCalledWith(expect.stringMatching(/von|of/), 'warning');
+        expect(game.actionManager.clearHistory).toHaveBeenCalled();
+    });
+
+    it('is not refused when the hand cannot make it any more (no dead end)', () => {
+        const { co, game, showToast } = setup(1, true, []);
+        try { co.executeAttackAction(); } catch { /* see above */ }
         expect(showToast).not.toHaveBeenCalledWith(expect.stringMatching(/von|of/), 'warning');
         expect(game.actionManager.clearHistory).toHaveBeenCalled();
     });

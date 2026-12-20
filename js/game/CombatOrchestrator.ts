@@ -3,6 +3,7 @@ import { eventBus } from '../eventBus';
 import { resolveCardChoice } from './cardChoiceFlow';
 import { GAME_EVENTS, COMBAT_PHASES } from '../constants';
 import { t } from '../i18n/index';
+import { attackLeft } from '../tutorial/tutorialSteps';
 import Enemy, { ENEMY_DEFINITIONS } from '../enemy';
 import { Card } from '../card';
 import { Unit } from '../unit';
@@ -500,7 +501,10 @@ export class CombatOrchestrator {
             const enemies: any[] = (this.game.combat.enemies || []).filter((e: any) => !beaten.includes(e));
             const need = enemies.reduce((sum, e) => sum + (e?.armor || 0), 0);
             const have = this.combatAttackTotal + (this.game.hero?.getPainWeaveBonus?.() || 0);
-            if (need > 0 && have < need && this.pendingDestroyEnemies <= 0) {
+            // Only while the hand can still make it: otherwise let the fight
+            // end (the tutorial then offers to start over), never a dead end.
+            const canStillReach = have + attackLeft(this.game) >= need;
+            if (need > 0 && have < need && canStillReach && this.pendingDestroyEnemies <= 0) {
                 this.game.sound?.error?.();
                 this.game.showToast(t('tutorial.attack.notEnough', { have, need }), 'warning');
                 return;

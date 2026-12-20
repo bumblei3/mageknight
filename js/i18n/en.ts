@@ -460,31 +460,31 @@ const en = {
     tutorial: {
         welcome: {
             title: 'Welcome to Mage Knight!',
-            text: 'In two turns you learn the essentials: playing cards, moving and fighting. Your goal: defeat the orc on the glowing hex at the top right.'
+            text: 'In two turns you learn to play cards, move and fight. Goal: defeat the orc at the top right.'
         },
         hand: {
             title: 'Your cards',
-            text: 'Your cards are everything you have: you move, block and attack with them. Green = move, red = attack, blue = block. At the end of a turn you draw back up to 5 cards.'
+            text: 'Cards let you move, block and attack. Green = move, red = attack, blue = block.'
         },
         playMarch: {
             title: 'Get movement',
-            text: 'Click March. It gives you 2 movement points (on the left, next to the footprints).'
+            text: 'Click March: +2 movement points.'
         },
         sideways: {
             title: 'The trick: play sideways',
-            text: 'The hills cost 3 movement points, you have 2. Any card can be played sideways for +1. Right-click Promise and choose +1 move.'
+            text: 'The hills cost 3, you have 2. Played sideways, any card gives +1: right-click Promise, then pick +1 movement.'
         },
         move: {
             title: 'Move',
-            text: 'Now you have 3 movement points. Click the glowing hills.'
+            text: 'Click the glowing hills.'
         },
         endTurn: {
             title: 'End the turn',
-            text: 'You are done for this turn. Click "End Turn" (or Space). Your remaining cards stay in your hand, you draw up to 5.'
+            text: 'Done for this turn. Click "End Turn", you draw back up to 5 cards.'
         },
         playStamina: {
             title: 'New turn',
-            text: 'You have two new cards. The orc stands right next to you on the plains (cost 2). Click Stamina for 2 movement points.'
+            text: 'The orc stands next to you on the plains (cost 2). Click Stamina: +2 movement points.'
         },
         enterFight: {
             title: 'To the orc',
@@ -492,23 +492,23 @@ const en = {
         },
         block: {
             title: 'Fight: block',
-            text: 'The orc attacks first: 2 damage. Click Determination (+2 block), then "Block done". Blocked damage gives you no wounds.'
+            text: 'The orc attacks for 2. Click Determination (+2 block), then "End Block".'
         },
         attack: {
             title: 'Fight: attack',
-            text: 'Your turn. The orc has armor 3: your attack must reach at least 3. Click Rage (+2), play another card sideways (right-click, +1 attack), then click "Attack".'
+            text: 'The orc has armor 3. Click Rage (+2), play a card sideways (+1 attack), then "Attack".'
         },
         won: {
             title: 'Victory!',
-            text: 'The orc is defeated and you gain fame (top). In the full game, enough fame makes you level up.'
+            text: 'Orc defeated! You gain fame for it (top).'
         },
         strong: {
             title: 'For later: strong effects',
-            text: 'Shift+click plays a card strong, e.g. March for 4 instead of 2 movement. It costs one mana of the card\'s color from the mana source at the top right.'
+            text: 'Shift+click plays a card strong (March: 4 instead of 2). It costs one mana of the card\'s colour from the source at the top right.'
         },
         complete: {
             title: 'Done!',
-            text: 'You know the basics now: playing cards, playing sideways, moving, blocking and attacking. You can keep playing on the map. Press T or ⋯ → "Restart tutorial" to begin again.'
+            text: 'You know the basics. Keep playing or press T to start over.'
         },
         btn: {
             next: 'Next',

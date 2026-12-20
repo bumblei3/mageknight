@@ -5,7 +5,8 @@ import type { TerrainType } from '../terrain';
  * The tutorial map: eight fixed hexes, all in sight. Turn 1: March plus one
  * card sideways onto the hills (cost 3). Turn 2: Stamina onto the orc's
  * plains, block its attack 2 with Determination, beat armor 3 with Rage plus
- * one card sideways. Hand and orc are set up in setupTutorialGame
+ * one card sideways, then explore the unknown tile beside it (2 movement,
+ * from Swiftness). Hand and orc are set up in setupTutorialGame
  * (js/tutorial/tutorialSetup.ts); the steps are in js/tutorial/tutorialSteps.ts.
  */
 export const TUTORIAL_HILLS = { q: 1, r: -1 };
@@ -23,3 +24,15 @@ export const TUTORIAL_MAP: MapHex[] = [
     { q: -1, r: 0, terrain: TERRAIN_TYPES.PLAINS },
     { q: 0, r: -1, terrain: TERRAIN_TYPES.FOREST }
 ];
+
+/**
+ * The unknown tile beside the orc: drawn as "?" until the hero explores it
+ * from the orc's hex (EXPLORE_COST movement), then all of it is revealed.
+ */
+export const TUTORIAL_UNKNOWN: MapHex[] = [
+    { q: 3, r: -3, terrain: TERRAIN_TYPES.FOREST },
+    { q: 3, r: -2, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 2, r: -3, terrain: TERRAIN_TYPES.HILLS }
+];
+
+export const EXPLORE_COST = 2;

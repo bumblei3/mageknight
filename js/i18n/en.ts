@@ -458,6 +458,11 @@ const en = {
         }
     },
     // Tutorial
+    explore: {
+        tooFar: 'You can only explore from a hex right next to it.',
+        needMove: 'Exploring costs {cost} movement.',
+        done: 'New land explored.'
+    },
     tutorial: {
         welcome: {
             title: 'Welcome to Mage Knight!',
@@ -502,6 +507,10 @@ const en = {
         won: {
             title: 'Victory!',
             text: 'Orc defeated! You gain fame for it (top).'
+        },
+        explore: {
+            title: 'Explore',
+            text: 'Next to the orc lies unknown land ("?"). Click Swiftness (+2 movement), then a glowing "?" hex: exploring costs 2 and reveals the tile.'
         },
         strong: {
             title: 'For later: strong effects',

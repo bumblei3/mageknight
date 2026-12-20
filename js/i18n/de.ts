@@ -567,6 +567,11 @@ const de = {
         }
     },
     // Tutorial
+    explore: {
+        tooFar: 'Erkunden geht nur von einem Feld direkt daneben.',
+        needMove: 'Erkunden kostet {cost} Bewegung.',
+        done: 'Neues Land erkundet.'
+    },
     tutorial: {
         welcome: {
             title: 'Willkommen bei Mage Knight!',
@@ -611,6 +616,10 @@ const de = {
         won: {
             title: 'Sieg!',
             text: 'Ork besiegt! Dafür gibt es Ruhm (oben).'
+        },
+        explore: {
+            title: 'Erkunden',
+            text: 'Neben dem Ork liegt unbekanntes Land („?“). Klicke auf Swiftness (+2 Bewegung), dann auf ein leuchtendes „?“-Feld: Erkunden kostet 2 und deckt das Plättchen auf.'
         },
         strong: {
             title: 'Für später: stark spielen',

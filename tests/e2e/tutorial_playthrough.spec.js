@@ -124,7 +124,19 @@ test.describe('guided tutorial (real input)', () => {
         await waitStep('won');
         expect(await page.evaluate(() => window.game.enemies.length)).toBe(0);
         expect(await page.evaluate(() => window.game.hero.wounds?.length ?? window.game.hero.wounds ?? 0)).toBeFalsy();
-        for (const id of ['won', 'strong', 'complete']) {
+        await page.locator('#tutorial-next-btn').click();
+
+        // Explore: Swiftness for 2 movement, then the glowing "?" beside the orc.
+        await waitStep('explore');
+        const hidden = () => page.evaluate(() => [[3, -3], [3, -2], [2, -3]]
+            .filter(([q, r]) => window.game.hexGrid.getHex(q, r).revealed === false).length);
+        expect(await hidden()).toBe(3);
+        await playBasic('Swiftness');
+        await expect.poll(() => page.evaluate(() => window.game.hero.movementPoints)).toBeGreaterThanOrEqual(2);
+        await clickHex(3, -3);
+        await expect.poll(hidden).toBe(0);
+        await waitStep('strong');
+        for (const id of ['strong', 'complete']) {
             await waitStep(id);
             await page.locator('#tutorial-next-btn').click();
         }

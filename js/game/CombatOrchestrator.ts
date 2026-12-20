@@ -493,6 +493,20 @@ export class CombatOrchestrator {
 
         if (this.game.combat.phase !== COMBAT_PHASES.ATTACK) return;
 
+        // Tutorial: with too little attack this button would end the fight and
+        // leave the orc standing. Say what is missing instead.
+        if ((this.game as any).tutorial?.isRunning?.()) {
+            const beaten: any[] = (this.game.combat as any).defeatedEnemies || [];
+            const enemies: any[] = (this.game.combat.enemies || []).filter((e: any) => !beaten.includes(e));
+            const need = enemies.reduce((sum, e) => sum + (e?.armor || 0), 0);
+            const have = this.combatAttackTotal + (this.game.hero?.getPainWeaveBonus?.() || 0);
+            if (need > 0 && have < need && this.pendingDestroyEnemies <= 0) {
+                this.game.sound?.error?.();
+                this.game.showToast(t('tutorial.attack.notEnough', { have, need }), 'warning');
+                return;
+            }
+        }
+
         if (this.game.actionManager) this.game.actionManager.clearHistory();
 
         const attackElement = this.getDominantAttackElement();

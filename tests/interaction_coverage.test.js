@@ -72,8 +72,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Card',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.manaInventory = { red: 1 }; // Can afford
@@ -92,8 +92,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Card',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.tempMana = ['red'];
@@ -118,8 +118,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Card',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.tempMana = ['red'];
@@ -144,8 +144,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Card',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.tempMana = ['red'];
@@ -182,8 +182,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Attack',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.tempMana = ['red'];
@@ -224,8 +224,8 @@ describe('InteractionController Coverage', () => {
             name: 'Strong Card',
             color: 'red',
             isWound: () => false,
-            basicEffect: { attack: 2 },
-            strongEffect: { attack: 5 }
+            basicEffect: { movement: 2 },
+            strongEffect: { movement: 5 }
         };
         game.hero.hand = [card];
         game.hero.tempMana = ['red'];

@@ -265,6 +265,7 @@ const de = {
     },
     // Cards
     cards: {
+        combatOnly: '{name} gibt Angriff oder Block – das zählt nur im Kampf. Spiel sie im Kampf (oder seitlich für +1 Bewegung).',
         wish: {
             title: 'Wunsch',
             pick: 'Wähle einen Effekt',
@@ -611,7 +612,8 @@ const de = {
         },
         attack: {
             title: 'Kampf: Angreifen',
-            text: 'Der Ork hat Rüstung 3. Klicke auf Rage (+2), spiele eine Karte seitlich (+1 Angriff), dann „Angreifen“.'
+            text: 'Der Ork hat Rüstung 3. Klicke auf Rage (+2), spiele eine Karte seitlich (+1 Angriff), dann „Angreifen“.',
+            notEnough: 'Noch zu wenig Angriff ({have} von {need}). Spiel erst Karten, sonst entkommt der Ork.'
         },
         won: {
             title: 'Sieg!',

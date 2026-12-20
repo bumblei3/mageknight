@@ -114,6 +114,12 @@ test.describe('guided tutorial (real input)', () => {
         await page.locator('#execute-attack-btn').click();
 
         await waitStep('attack');
+        // "Kampf beenden" with no attack would let the orc get away: refused.
+        await settle();
+        await page.locator('#execute-attack-btn').click();
+        await expect(page.locator('.toast-message', { hasText: /zu wenig Angriff|Not enough attack/ })).toBeVisible({ timeout: 5000 });
+        expect(await page.evaluate(() => window.game.combat?.phase)).toBe('attack');
+        expect(await page.evaluate(() => window.game.enemies.length)).toBe(1);
         await card('Rage').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(2);
         await expect(progress).toHaveText(/(Angriff|Attack): 2 (von|of) 3$/);

@@ -265,6 +265,7 @@ const en = {
     },
     // Cards
     cards: {
+        combatOnly: '{name} gives attack or block, which only counts in a fight. Play it in combat (or sideways for +1 movement).',
         wish: {
             title: 'Wish',
             pick: 'Choose one effect',
@@ -502,7 +503,8 @@ const en = {
         },
         attack: {
             title: 'Fight: attack',
-            text: 'The orc has armor 3. Click Rage (+2), play a card sideways (+1 attack), then "Attack".'
+            text: 'The orc has armor 3. Click Rage (+2), play a card sideways (+1 attack), then "Attack".',
+            notEnough: 'Not enough attack yet ({have} of {need}). Play cards first, or the orc gets away.'
         },
         won: {
             title: 'Victory!',

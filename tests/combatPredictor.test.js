@@ -202,3 +202,12 @@ describe('CombatPredictor: block points not assigned yet', () => {
         expect(CombatPredictor.getPredictedOutcome(combat, 0, 2).expectedWounds).toBe(0);
     });
 });
+
+describe('CombatPredictor: a blocked enemy can still be attacked', () => {
+    it('counts the blocked orc as defeatable once attack reaches its armor', () => {
+        const orc = enemy('orc', { name: 'Orc', armor: 3, attack: 2 });
+        const c = combat(COMBAT_PHASES.ATTACK, [orc], { blocked: ['orc'] });
+        expect(CombatPredictor.getPredictedOutcome(c, 2, 0).enemiesDefeated).toEqual([]);
+        expect(CombatPredictor.getPredictedOutcome(c, 3, 0).enemiesDefeated).toEqual(['Orc']);
+    });
+});

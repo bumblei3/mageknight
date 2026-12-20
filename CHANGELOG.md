@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
+
+### Fixed
+- **Kampf-Vorschau beim Angriff:** Ein geblockter Gegner galt als „nicht angreifbar“, die Vorschau meldete deshalb bei genug Angriff „Noch nicht genug Angriff für einen Kill“. Blocken verhindert aber nur den Schaden; der Gegner wird jetzt als besiegbar angezeigt.
+
 ### Security
 - **Desktop-Hülle:** Tauri 2.12.4 → 2.13.1. Damit kommen GTK 0.19 und glib 0.22 statt glib 0.18 (Sicherheitswarnung GHSA-wrw7-89jp-8q8g, unsauberer `VariantStrIter`). Mindest-Rust-Version 1.90 → 1.92, weil die neuen GTK-Pakete sie verlangen.
 

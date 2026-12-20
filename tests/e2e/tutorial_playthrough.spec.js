@@ -93,17 +93,22 @@ test.describe('guided tutorial (real input)', () => {
         await clickHex(2, -2);
         await waitStep('block');
         await expect.poll(() => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('block');
+        const progress = page.locator('#tutorial-progress');
+        await expect(progress).toHaveText(/Block: 0 (von|of) 2/);
 
         await card('Determination').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatBlockTotal)).toBe(2);
+        await expect(progress).toHaveText(/Block: 2 (von|of) 2 ✓/);
         await expect(page.locator('#execute-attack-btn')).toHaveText(/Block beenden|End Block/);
         await page.locator('#execute-attack-btn').click();
 
         await waitStep('attack');
         await card('Rage').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(2);
+        await expect(progress).toHaveText(/(Angriff|Attack): 2 (von|of) 3$/);
         await sideways('Tranquility', 'attack');
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(3);
+        await expect(progress).toHaveText(/(Angriff|Attack): 3 (von|of) 3 ✓/);
         await expect(page.locator('#execute-attack-btn')).toHaveText(/Angreifen|Attack/);
         await page.locator('#execute-attack-btn').click();
         const ended = await page.waitForFunction(() => window.game.combat === null, null, { timeout: 4000 })

@@ -227,6 +227,26 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(note()).toBe('none');
     });
 
+    it('counts block and attack live in the fight steps', () => {
+        tm.start();
+        const el = () => document.getElementById('tutorial-progress');
+        game.combat = { phase: 'block', enemy: { attack: 2, armor: 3 } };
+        game.combatOrchestrator = { combatBlockTotal: 0, combatAttackTotal: 0 };
+        tm.showStep(tm.steps.findIndex((s) => s.id === 'block'));
+        expect(el().style.display).toBe('block');
+        expect(el().textContent).toMatch(/0/);
+        expect(el().textContent).not.toContain('✓');
+        game.combatOrchestrator.combatBlockTotal = 2;
+        tick();
+        expect(el().textContent).toContain('✓');
+        game.combat.phase = 'attack';
+        game.combatOrchestrator.combatAttackTotal = 2;
+        tm.showStep(tm.steps.findIndex((s) => s.id === 'attack'));
+        expect(el().textContent).toMatch(/2.*3/);
+        tm.showStep(tm.steps.findIndex((s) => s.id === 'hand'));
+        expect(el().style.display).toBe('none');
+    });
+
     it('stop closes the box but keeps the game', () => {
         tm.start();
         tm.stop();

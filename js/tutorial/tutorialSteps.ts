@@ -27,6 +27,14 @@ export interface GuidedStep {
      * the box offers to undo. entry is the hand when the step began.
      */
     offTrack?: (game: any, entry: StepEntry) => boolean;
+    /** Live count shown under the text, e.g. block 1 of 2. */
+    progress?: (game: any) => StepProgress | null;
+}
+
+export interface StepProgress {
+    key: string;
+    have: number;
+    need: number;
 }
 
 export interface StepEntry {
@@ -139,6 +147,11 @@ export function buildGuidedSteps(): GuidedStep[] {
             },
             // Rage spent on blocking leaves too little for the attack.
             offTrack: (g, e) => phase(g) === 'block' && playedOther(g, e, ['determination']),
+            progress: (g) => phase(g) !== 'block' ? null : {
+                key: 'tutorial.progress.block',
+                have: g?.combatOrchestrator?.combatBlockTotal ?? 0,
+                need: g?.combat?.enemy?.attack ?? 2,
+            },
         },
         {
             id: 'attack',
@@ -155,6 +168,11 @@ export function buildGuidedSteps(): GuidedStep[] {
                     return spare ? { card: spare } : null;
                 }
                 return { selector: '#execute-attack-btn' };
+            },
+            progress: (g) => phase(g) !== 'attack' ? null : {
+                key: 'tutorial.progress.attack',
+                have: g?.combatOrchestrator?.combatAttackTotal ?? 0,
+                need: g?.combat?.enemy?.armor ?? 3,
             },
         },
         {

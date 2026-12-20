@@ -1,5 +1,5 @@
 // Bundle size budget gate. Fails when the main bundle (gzip) exceeds the limit.
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 

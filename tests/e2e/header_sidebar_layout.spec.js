@@ -40,7 +40,7 @@ test.describe('Header/sidebar layout at 1280x720', () => {
         const gf = new GameFlow(page);
         await page.evaluate(() => {
             const g = window.game;
-            const enemy = g.enemyAI.generateEnemy('plains', 1);
+            const enemy = g.entityManager.makeEnemy('orc');
             enemy.name = 'Layout Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 3; enemy.health = 4; enemy.attack = 2;
@@ -61,7 +61,7 @@ test.describe('Header/sidebar layout at 1280x720', () => {
         const gf = new GameFlow(page);
         await page.evaluate(() => {
             const g = window.game;
-            const enemy = g.enemyAI.generateEnemy('plains', 1);
+            const enemy = g.entityManager.makeEnemy('orc');
             enemy.name = 'Layout Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 3; enemy.health = 4; enemy.attack = 2;

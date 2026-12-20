@@ -17,7 +17,6 @@ function makeGame(overrides = {}) {
         render: vi.fn(),
         setGameTimeout: vi.fn((fn) => fn && fn()),
         hexGrid: null,
-        enemyAI: null,
         enemies: [],
         ...overrides,
     };

@@ -37,7 +37,6 @@ describe('PhaseManager Overlay', () => {
             setGameTimeout: vi.fn(), // Do not execute immediately
             addLog: vi.fn(),
             showToast: vi.fn(),
-            enemyAI: { updateEnemies: vi.fn().mockResolvedValue([]) },
             statisticsManager: { increment: vi.fn() },
             checkAndShowAchievements: vi.fn(),
             turnManager: { endTurn: vi.fn() },

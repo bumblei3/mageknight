@@ -24,7 +24,7 @@ test.describe('Combat start clears movement UI', () => {
         // mode with points to spend - then a REAL canvas click moves in.
         const target = await page.evaluate(() => {
             const game = window.game;
-            const enemy = game.enemyAI.generateEnemy('plains', 1);
+            const enemy = game.entityManager.makeEnemy('orc');
             enemy.name = 'Probe Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 1; enemy.health = 1; enemy.attack = 1;

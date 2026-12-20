@@ -5,7 +5,6 @@ import { ActionBarManager } from './ui/ActionBarManager';
 import { HexGrid } from './hexgrid';
 import Hero from './hero';
 import { ManaSource } from './mana';
-import { EnemyAI } from './enemyAI';
 import { UI } from './ui';
 import Terrain from './terrain';
 import TutorialManager from './tutorialManager';
@@ -66,7 +65,6 @@ export class MageKnightGame {
     public hero: Hero;
     public enemies: Enemy[];
     public manaSource: ManaSource;
-    public enemyAI: EnemyAI;
     public particleSystem: ParticleSystem;
     public mapManager: MapManager;
 
@@ -149,7 +147,6 @@ export class MageKnightGame {
         this.hero = new Hero('GOLDYX');
         this.enemies = [];
         this.manaSource = new ManaSource();
-        this.enemyAI = new EnemyAI(this);
         this.particleSystem = new ParticleSystem(this.canvas);
 
         this.mapManager = new MapManager(this);

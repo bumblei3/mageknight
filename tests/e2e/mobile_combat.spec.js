@@ -26,7 +26,7 @@ test.describe('mobile combat (390x844 touch, real taps)', () => {
                 [...(game.hero.deck || []), ...game.hero.hand].find((c) => c.name === 'Rage') ||
                 game.hero.hand[0];
             game.hero.hand = [rage];
-            const enemy = game.enemyAI.generateEnemy('plains', 1);
+            const enemy = game.entityManager.makeEnemy('orc');
             enemy.name = 'Mobile Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 0; enemy.health = 2; enemy.attack = 0;

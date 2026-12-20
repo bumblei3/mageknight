@@ -28,49 +28,10 @@ export class EntityManager {
     }
 
     /**
-     * Create initial enemies for the game board
+     * Creates a fresh enemy of the given type (used by tests and tools).
      */
-    createEnemies(): Enemy[] {
-        this.enemies = [];
-        const { hexGrid, terrain, enemyAI } = this.game;
-
-        if (!hexGrid || !terrain || !enemyAI) {
-            console.warn('Cannot create enemies: Dependencies not initialized');
-            return [];
-        }
-
-        // Generate enemies for all hexes that should have them
-        hexGrid.hexes.forEach((hex: any) => {
-            // Skip starting area (0,0) and adjacent
-            if (Math.abs(hex.q) <= 1 && Math.abs(hex.r) <= 1) return;
-
-            // Chance to spawn enemy based on terrain
-            let shouldSpawn = false;
-            const terrainName = terrain.getName(hex.terrain);
-
-            if (['ruins', 'keep', 'mage_tower', 'city'].includes(terrainName)) {
-                shouldSpawn = true;
-            } else if (Math.random() < 0.3 && terrainName !== 'water') {
-                shouldSpawn = true;
-            }
-
-            if (shouldSpawn) {
-                // Calculate level based on distance from center
-                const distance = Math.max(Math.abs(hex.q), Math.abs(hex.r), Math.abs(hex.q + hex.r));
-                const level = Math.max(1, Math.floor(distance / 2));
-
-                const enemy = enemyAI.generateEnemy(terrainName, level);
-                enemy.position = { q: hex.q, r: hex.r };
-                // Ensure unique ID
-                enemy.id = `enemy_${hex.q}_${hex.r}_${Date.now()}`;
-
-                this.enemies.push(enemy);
-            }
-        });
-
-        if (this.game) this.game.enemies = this.enemies; // Compatibility
-        console.log(`Spawned ${this.enemies.length} enemies.`);
-        return this.enemies;
+    makeEnemy(type: string = 'orc'): Enemy | null {
+        return createEnemy(type);
     }
 
     /**

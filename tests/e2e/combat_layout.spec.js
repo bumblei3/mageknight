@@ -25,7 +25,7 @@ test.describe('Combat layout at 1280x720', () => {
         // Setup: deterministic combat via real canvas move-in.
         await page.evaluate(() => {
             const game = window.game;
-            const enemy = game.enemyAI.generateEnemy('plains', 1);
+            const enemy = game.entityManager.makeEnemy('orc');
             enemy.name = 'Layout Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 3; enemy.health = 4; enemy.attack = 2;

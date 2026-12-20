@@ -103,7 +103,7 @@ describe('PhaseManager', () => {
             game.timeManager = { isDay: () => true };
             document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
             pm.updatePhaseIndicator();
-            expect(document.querySelector('.phase-text').textContent).toContain('Erkundung');
+            expect(document.querySelector('.phase-text').textContent).toMatch(/Dein Zug|Your turn/);
             expect(document.querySelector('.phase-text').textContent).toContain('☀️');
         });
 

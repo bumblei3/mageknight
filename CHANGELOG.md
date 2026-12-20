@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Tutorial: Hilfe bei falschen Zügen.** Wer im Tutorial etwas anderes tut als der Schritt verlangt und damit festsitzt (eine andere Karte gespielt, Promise für Einfluss statt seitlich, auf ein falsches Feld gelaufen, im Kampf Rage zum Blocken verbraucht), bekommt im Tutorial-Fenster einen kurzen Hinweis mit „↩ Rückgängig“. Nach dem Rückgängigmachen geht der Schritt normal weiter.
+
 ### Changed
 - **Aufgeräumte Oberfläche:**
   - **Hand-Karten:** Sie zeigen nur noch Symbol, Name und Wirkung in Worten („+2 Bewegung“). „Empfohlen …“, „Stark … ✗“, „stark ✗“, Typ „Aktion“, der Symbolstreifen und das ↗-Eck sind weg; stark und seitlich stehen im Hover-Tooltip und im Karten-Fenster.

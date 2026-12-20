@@ -21,7 +21,28 @@ export interface GuidedStep {
     tutorialBoxPosition?: 'top' | 'bottom' | 'center';
     doneWhen?: (game: any) => boolean;
     focus?: (game: any) => TutorialFocus | null;
+    /**
+     * The player did something else than the step asks and is stuck (a
+     * different card played, Promise played for influence, a wrong hex):
+     * the box offers to undo. entry is the hand when the step began.
+     */
+    offTrack?: (game: any, entry: StepEntry) => boolean;
 }
+
+export interface StepEntry {
+    hand: string[];
+}
+
+/** A card other than the allowed ones left the hand since the step began. */
+const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
+    const now = (game?.hero?.hand || []).map((c: any) => c.id);
+    const left = [...entry.hand];
+    for (const id of now) {
+        const i = left.indexOf(id);
+        if (i >= 0) left.splice(i, 1);
+    }
+    return left.some((id) => !allowed.includes(id));
+};
 
 const at = (game: any, p: { q: number; r: number }) =>
     game?.hero?.position?.q === p.q && game?.hero?.position?.r === p.r;
@@ -56,6 +77,8 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => mp(g) >= 2 || !at(g, { q: 0, r: 0 }) || turn(g) > 0 || fighting(g),
             focus: () => ({ card: 'march' }),
+            // Promise early is fine sideways (+1), not for its influence (0).
+            offTrack: (g, e) => playedOther(g, e, ['march', 'promise']) || (!inHand(g, 'promise') && mp(g) < 1),
         },
         {
             id: 'sideways',
@@ -64,6 +87,8 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => mp(g) >= 3 || !at(g, { q: 0, r: 0 }) || turn(g) > 0 || fighting(g),
             focus: (g) => ({ card: inHand(g, 'promise') ? 'promise' : undefined, hexes: [TUTORIAL_HILLS] }),
+            // Promise played for its influence (not sideways) leaves 2 points.
+            offTrack: (g, e) => playedOther(g, e, ['promise']) || (!inHand(g, 'promise') && mp(g) < 3),
         },
         {
             id: 'move',
@@ -72,6 +97,7 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => at(g, TUTORIAL_HILLS) || turn(g) > 0 || fighting(g),
             focus: () => ({ hexes: [TUTORIAL_HILLS] }),
+            offTrack: (g) => !at(g, { q: 0, r: 0 }) && !at(g, TUTORIAL_HILLS),
         },
         {
             id: 'end_turn',
@@ -88,6 +114,7 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => mp(g) >= 2 || fighting(g),
             focus: () => ({ card: 'stamina' }),
+            offTrack: (g, e) => playedOther(g, e, ['stamina', 'swiftness']),
         },
         {
             id: 'enter_fight',
@@ -96,6 +123,7 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => fighting(g),
             focus: () => ({ hexes: [TUTORIAL_ORC] }),
+            offTrack: (g) => !fighting(g) && !at(g, TUTORIAL_HILLS),
         },
         {
             id: 'block',
@@ -109,6 +137,8 @@ export function buildGuidedSteps(): GuidedStep[] {
                 if (blocked < 2 && inHand(g, 'determination')) return { card: 'determination' };
                 return { selector: '#execute-attack-btn' };
             },
+            // Rage spent on blocking leaves too little for the attack.
+            offTrack: (g, e) => phase(g) === 'block' && playedOther(g, e, ['determination']),
         },
         {
             id: 'attack',

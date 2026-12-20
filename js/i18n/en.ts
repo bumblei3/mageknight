@@ -516,6 +516,10 @@ const en = {
             skip: 'Skip',
             start: 'Done'
         },
+        offTrack: {
+            text: 'That was a different move, so you can\'t go on this way. Undo it and try again.',
+            undo: '↩ Undo'
+        },
         hint: {
             doIt: '👉 Do it in the game, the tutorial then moves on by itself.'
         },

@@ -197,6 +197,36 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(at('block')).toBe('');
     });
 
+    it('knows when the player is off the planned path', () => {
+        const step = (id) => tm.steps.find((s) => s.id === id);
+        const g = (hand, extra = {}) => ({ hero: { hand: hand.map((id) => ({ id })), movementPoints: 0, position: { q: 0, r: 0 }, ...extra } });
+        const entry = { hand: ['march', 'promise', 'determination', 'rage', 'tranquility'] };
+        // March step: March played is on track, Rage is not, Promise only sideways.
+        expect(step('play_march').offTrack(g(['promise', 'determination', 'rage', 'tranquility'], { movementPoints: 2 }), entry)).toBe(false);
+        expect(step('play_march').offTrack(g(['march', 'promise', 'determination', 'tranquility']), entry)).toBe(true);
+        expect(step('play_march').offTrack(g(['march', 'determination', 'rage', 'tranquility'], { movementPoints: 1 }), entry)).toBe(false);
+        expect(step('play_march').offTrack(g(['march', 'determination', 'rage', 'tranquility'], { movementPoints: 0 }), entry)).toBe(true);
+        // Move step: a hex other than start or hills.
+        expect(step('move').offTrack(g([], { position: { q: 0, r: 1 } }), entry)).toBe(true);
+        expect(step('move').offTrack(g([], { position: { q: 0, r: 0 } }), entry)).toBe(false);
+    });
+
+    it('shows the off-track note while off the path, hides it when back', () => {
+        tm.start();
+        const i = tm.steps.findIndex((s) => s.id === 'play_march');
+        game.hero.hand = ['march', 'promise', 'determination', 'rage', 'tranquility'].map((id) => ({ id }));
+        tm.showStep(i);
+        const note = () => document.getElementById('tutorial-offtrack').style.display;
+        expect(note()).toBe('none');
+        game.hero.hand = game.hero.hand.filter((c) => c.id !== 'rage');
+        tick();
+        expect(note()).toBe('block');
+        game.actionManager = { undoLastAction: vi.fn(() => { game.hero.hand.push({ id: 'rage' }); }) };
+        document.getElementById('tutorial-undo-btn').click();
+        expect(game.actionManager.undoLastAction).toHaveBeenCalled();
+        expect(note()).toBe('none');
+    });
+
     it('stop closes the box but keeps the game', () => {
         tm.start();
         tm.stop();

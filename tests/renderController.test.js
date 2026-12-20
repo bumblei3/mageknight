@@ -106,64 +106,6 @@ describe('RenderController', () => {
         });
     });
 
-    describe('renderAchievements', () => {
-        it('renders all achievements when category is all', () => {
-            document.body.innerHTML = '<div id="achievements-list"></div>';
-            rc.renderAchievements('all');
-            const list = document.getElementById('achievements-list');
-            expect(list.children.length).toBe(2);
-        });
-
-        it('filters by category', () => {
-            document.body.innerHTML = '<div id="achievements-list"></div>';
-            rc.renderAchievements('combat');
-            const list = document.getElementById('achievements-list');
-            expect(list.children.length).toBe(1);
-            expect(list.children[0].className).toContain('unlocked');
-        });
-
-        it('updates progress bar and text when present', () => {
-            document.body.innerHTML = `
-                <div id="achievements-list"></div>
-                <div id="achievements-progress-bar"></div>
-                <div id="achievements-progress-text"></div>`;
-            rc.renderAchievements('all');
-            const bar = document.getElementById('achievements-progress-bar');
-            const text = document.getElementById('achievements-progress-text');
-            expect(bar.style.width).toContain('12%');
-            expect(text.textContent).toBeTruthy();
-        });
-
-        it('is a no-op when list missing', () => {
-            document.body.innerHTML = '';
-            expect(() => rc.renderAchievements('all')).not.toThrow();
-        });
-    });
-
-    describe('renderStatistics', () => {
-        it('renders global stats', () => {
-            document.body.innerHTML = '<div id="statistics-grid"></div>';
-            rc.renderStatistics('global');
-            const grid = document.getElementById('statistics-grid');
-            expect(grid.children.length).toBeGreaterThan(0);
-        });
-
-        it('renders session stats using hero/game data', () => {
-            document.body.innerHTML = '<div id="statistics-grid"></div>';
-            game.hero.fame = 9;
-            game.hero.wounds = 2;
-            game.hero.units = [{}, {}];
-            rc.renderStatistics('session');
-            const grid = document.getElementById('statistics-grid');
-            expect(grid.children.length).toBe(5);
-        });
-
-        it('is a no-op when grid missing', () => {
-            document.body.innerHTML = '';
-            expect(() => rc.renderStatistics('global')).not.toThrow();
-        });
-    });
-
     describe('updatePhaseIndicator', () => {
         it('is a no-op without phase elements', () => {
             document.body.innerHTML = '';
@@ -204,63 +146,6 @@ describe('RenderController', () => {
             expect(game.ui.updateHeroStats).toHaveBeenCalledWith(game.hero);
             expect(game.ui.updateMovementPoints).toHaveBeenCalledWith(0);
             expect(game.ui.renderUnits).toHaveBeenCalledWith(game.hero.units);
-        });
-
-        it('enables explore button when can explore and has points', () => {
-            game.hero.movementPoints = 3;
-            rc.updateStats();
-            expect(game.ui.setButtonEnabled).toHaveBeenCalledWith(game.ui.elements.exploreBtn, true);
-        });
-
-        it('disables explore button when no points', () => {
-            game.hero.movementPoints = 0;
-            rc.updateStats();
-            expect(game.ui.setButtonEnabled).toHaveBeenCalledWith(game.ui.elements.exploreBtn, false);
-        });
-
-        it('shows visit button when on a site', () => {
-            document.body.innerHTML = '<button id="visit-btn"></button>';
-            game.hexGrid.getHex = () => ({ site: { getName: () => 'Mine' } });
-            rc.updateStats();
-            const btn = document.getElementById('visit-btn');
-            expect(game.ui.setButtonEnabled).toHaveBeenCalledWith(btn, true);
-            expect(btn.style.display).toBe('inline-block');
-            expect(btn.textContent).toContain('Mine');
-        });
-
-        it('disables explore and visit while in combat', () => {
-            document.body.innerHTML = '<button id="visit-btn"></button>';
-            game.combat = { phase: 'block' };
-            game.hero.movementPoints = 5;
-            game.hexGrid.getHex = () => ({ site: { getName: () => 'Mine' } });
-            rc.updateStats();
-            // explore disabled due to combat
-            expect(game.ui.setButtonEnabled).toHaveBeenCalledWith(game.ui.elements.exploreBtn, false);
-            const btn = document.getElementById('visit-btn');
-            // visit disabled due to combat (even though site present)
-            expect(game.ui.setButtonEnabled).toHaveBeenCalledWith(btn, false);
-        });
-
-        it('hides visit button when no site present', () => {
-            document.body.innerHTML = '<button id="visit-btn"></button>';
-            game.hexGrid.getHex = () => ({ site: null });
-            rc.updateStats();
-            const btn = document.getElementById('visit-btn');
-            expect(btn.style.display).toBe('none');
-        });
-    });
-
-    describe('_getExploreTitle', () => {
-        it('returns explore message when able', () => {
-            expect(rc['_getExploreTitle'](true, true)).toContain('Erkunden');
-        });
-
-        it('returns no-unknown-terrain message when cannot explore', () => {
-            expect(rc['_getExploreTitle'](false, true)).toContain('angrenzend');
-        });
-
-        it('returns not-enough-points message when no points', () => {
-            expect(rc['_getExploreTitle'](true, false)).toContain('Bewegungspunkte');
         });
     });
 });

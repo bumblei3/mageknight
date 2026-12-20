@@ -17,30 +17,14 @@ test.describe('Turn cycle advances (real UI)', () => {
         await gameFlow.ensureGameStarted();
     });
 
-    test('six end turns advance to round 2 night and Volkare marches', async ({ page }) => {
+    test('six end turns advance to round 2 night', async ({ page }) => {
         const pageErrors = [];
         page.on('pageerror', (e) => pageErrors.push(e.message));
 
-        // Setup: reveal the hex west of Volkare's spawn so his greedy step
-        // toward the portal has somewhere to go.
-        const before = await page.evaluate(() => {
-            const g = window.game;
-            // Clone an existing hex into (-2,0) so Volkare's greedy step
-            // toward the portal has a revealed hex to move onto.
-            const src = g.hexGrid.getHex(-1, 0);
-            if (src) {
-                g.hexGrid.hexes.set(g.hexGrid.getHexKey(-2, 0), { ...src, q: -2, r: 0, terrain: 'plains', revealed: true });
-            }
-            const hex = g.hexGrid.getHex(-2, 0);
-            if (hex) hex.revealed = true;
-            return {
-                round: g.timeManager.round,
-                isDay: g.timeManager.isDay(),
-                turn: g.turnManager.turnNumber,
-                volkare: g.volkare ? { ...g.volkare.position } : null,
-                westHex: !!hex,
-            };
-        });
+        const before = await page.evaluate(() => ({
+            round: window.game.timeManager.round,
+            turn: window.game.turnManager.turnNumber,
+        }));
         expect(before.round).toBe(1);
 
         for (let i = 0; i < 6; i++) {
@@ -52,7 +36,6 @@ test.describe('Turn cycle advances (real UI)', () => {
             round: window.game.timeManager.round,
             isNight: window.game.timeManager.isNight(),
             turn: window.game.turnManager.turnNumber,
-            volkare: window.game.volkare ? { ...window.game.volkare.position } : null,
             handSize: window.game.hero.hand.length,
             logTail: document.querySelector('#game-log')?.innerText.slice(-300),
         }));
@@ -61,9 +44,6 @@ test.describe('Turn cycle advances (real UI)', () => {
         expect(after.turn).toBeGreaterThanOrEqual(6);
         expect(after.round).toBe(2);
         expect(after.isNight).toBe(true);
-        // Volkare took his round step west->east toward the portal.
-        expect(after.volkare).not.toEqual(before.volkare);
-        expect(after.logTail).toContain('Volkare marches');
         expect(after.logTail).not.toContain('not a function');
         expect(pageErrors).toEqual([]);
     });

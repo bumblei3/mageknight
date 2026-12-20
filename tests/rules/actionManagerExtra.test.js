@@ -161,66 +161,6 @@ describe('ActionManager Extra — movement mode guards', () => {
     });
 });
 
-describe('ActionManager Extra — explore side-effects', () => {
-    let game;
-    let am;
-
-    beforeEach(() => {
-        game = makeMockGame({
-            statisticsManager: { increment: vi.fn() },
-            particleSystem: {
-                discoveryEffect: vi.fn(),
-                triggerShake: vi.fn(),
-                freeze: vi.fn()
-            },
-            haptics: vi.fn(),
-            ui: { showEventModal: vi.fn() }
-        });
-        am = new ActionManager(game);
-    });
-
-    it('explore fires particles, haptics, stats increment, and event modal on success', () => {
-        game.mapManager.explore = () => ({ success: true, event: { title: 'Storm' } });
-        game.hexGrid.exploreAdjacent = () => [{ q: 1, r: 0 }];
-        am.explore();
-        expect(game.statisticsManager.increment).toHaveBeenCalledWith('tilesExplored', 8); // 7 + 1
-        expect(game.particleSystem.discoveryEffect).toHaveBeenCalled();
-        expect(game.particleSystem.triggerShake).toHaveBeenCalledWith(4, 0.4);
-        expect(game.particleSystem.freeze).toHaveBeenCalledWith(0.05);
-        expect(game.haptics).toHaveBeenCalledWith(30);
-        expect(game.ui.showEventModal).toHaveBeenCalledWith({ title: 'Storm' });
-    });
-
-    it('explore toasts info when there is nothing to discover', () => {
-        game.mapManager.explore = () => ({ success: false });
-        game.hexGrid.exploreAdjacent = () => [];
-        am.explore();
-        expect(game.showToast).toHaveBeenCalledWith('Hier gibt es nichts mehr zu entdecken.', 'info');
-        expect(game.entityManager.createEnemies).not.toHaveBeenCalled();
-    });
-
-    it('explore spawns tile enemies without rebuilding the board', () => {
-        game.entityManager.spawnTileEnemies = vi.fn();
-        game.mapManager.explore = () => ({
-            success: true,
-            siteName: 'Mine',
-            enemies: [{ type: 'orc', q: 2, r: 0 }]
-        });
-        game.hexGrid.exploreAdjacent = () => [];
-        am.explore();
-        expect(game.entityManager.spawnTileEnemies).toHaveBeenCalledWith([{ type: 'orc', q: 2, r: 0 }]);
-        expect(game.entityManager.createEnemies).not.toHaveBeenCalled();
-        expect(game.addLog).toHaveBeenCalledWith('Neues Gebiet entdeckt: Mine!', 'discovery');
-    });
-
-    it('explore skips event modal when no event is returned', () => {
-        game.mapManager.explore = () => ({ success: true });
-        game.hexGrid.exploreAdjacent = () => [];
-        am.explore();
-        expect(game.ui.showEventModal).not.toHaveBeenCalled();
-    });
-});
-
 describe('ActionManager Extra — combat card play + visitSite', () => {
     let game;
     let am;
@@ -249,26 +189,5 @@ describe('ActionManager Extra — combat card play + visitSite', () => {
         const result = am.playCardSideways(0, 'fire');
         expect(result).toBeNull();
         expect(am.history.length).toBe(before);
-    });
-
-    it('visitSite is a no-op during combat', () => {
-        game.combat = { loadState: vi.fn() };
-        am.visitSite();
-        expect(game.siteManager.visitSite).not.toHaveBeenCalled();
-    });
-
-    it('visitSite returns early when there is no site at the position', () => {
-        game.hexGrid.getHex = () => ({ terrain: 'plains' }); // no .site
-        am.visitSite();
-        expect(game.siteManager.visitSite).not.toHaveBeenCalled();
-    });
-
-    it('visitSite shows modal via ui when a site is present', () => {
-        const site = { getName: () => 'Mine' };
-        game.hexGrid.getHex = () => ({ terrain: 'plains', site });
-        game.ui = { showSiteModal: vi.fn() };
-        am.visitSite();
-        expect(game.siteManager.visitSite).toHaveBeenCalled();
-        expect(game.ui.showSiteModal).toHaveBeenCalled();
     });
 });

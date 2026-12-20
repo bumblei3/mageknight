@@ -31,20 +31,6 @@ export interface EnemyData {
     [key: string]: unknown;
 }
 
-const CONQUERABLE_SITE_TYPES = new Set([
-    'dungeon',
-    'ruin',
-    'ruins',
-    'tomb',
-    'labyrinth',
-    'spawning_grounds',
-    'keep',
-    'mage_tower',
-    'mine',
-    'den',
-    'magic_glade',
-]);
-
 export class CombatOrchestrator {
     private game: any; // TODO: Replace with proper Game interface
     public combatAttackTotal: number;
@@ -64,10 +50,6 @@ export class CombatOrchestrator {
     public pendingFireAttacks: number[];
     /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
     public pendingFameGained: number = 0;
-    /** Site under the hero when this fight started. Null when the hex has nothing to conquer. */
-    private combatSite: any = null;
-    /** True after initiateCombat looked at the hero hex, so a stale currentSite is ignored. */
-    private combatSiteKnown = false;
 
     constructor(game: any) {
         this.game = game;
@@ -633,8 +615,6 @@ export class CombatOrchestrator {
 
         if (this.game.gameState !== 'playing' && !this.game.isTestEnvironment) return;
 
-        this.rememberSiteUnderHero();
-
         const processedEnemies = enemies.map((raw: any) => {
             const enemy = this.asCombatEnemy(raw);
             if (enemy.summoner) {
@@ -844,78 +824,12 @@ export class CombatOrchestrator {
             this.game.addLog(t('combat.victoryOver', { enemy: enemy.name }), 'success');
             this.game.entityManager.removeEnemy(enemy);
 
-            // enemiesDefeated is tracked solely from the COMBAT_ENDED event
-            // below (StatisticsManager.trackEnemyDefeated, incl. dragon
-            // subtype) — a direct increment here double-counted every kill.
-
             if (fameGained > 0) {
                 this.game.addLog(t('combat.fameReward', { amount: fameGained }), 'info');
             }
-
-            const currentSite = this.siteForThisFight();
-            if (currentSite && !currentSite.conquered) {
-                if (currentSite.type === 'dungeon' || currentSite.type === 'ruin' || currentSite.type === 'ruins') {
-                    currentSite.conquered = true;
-                    const logKey = currentSite.type === 'dungeon' ? 'combat.dungeonCleared' : 'combat.ruinCleared';
-                    this.game.addLog(t(logKey), 'success');
-
-                    if (this.game.rewardManager) {
-                        this.game.rewardManager.showArtifactChoice();
-                    }
-                } else if (currentSite.type === 'tomb') {
-                    currentSite.conquered = true;
-                    this.game.addLog(t('combat.tombCleared'), 'success');
-                    if (this.game.rewardManager) {
-                        this.game.rewardManager.showSpellChoice();
-                    }
-                } else if (currentSite.type === 'labyrinth') {
-                    currentSite.conquered = true;
-                    this.game.addLog(t('combat.labyrinthCleared'), 'success');
-                    if (this.game.rewardManager) {
-                        this.game.rewardManager.showArtifactChoice();
-                    }
-                } else if (currentSite.type === 'spawning_grounds') {
-                    currentSite.conquered = true;
-                    this.game.addLog(t('combat.spawningCleared'), 'success');
-
-                    const healed = this.game.hero.healWound(false);
-                    if (healed && this.game.hexGrid && this.game.particleSystem) {
-                        this.game.addLog('Die reinigende Energie heilt eine Wunde!', 'success');
-                        const heroPixel = this.game.hexGrid.axialToPixel(this.game.hero.position.q, this.game.hero.position.r);
-                        this.game.particleSystem.buffEffect(heroPixel.x, heroPixel.y, 'green');
-                    }
-                } else if (currentSite.type === 'den' || currentSite.type === 'magic_glade') {
-                    currentSite.conquered = true;
-                    const siteName = typeof currentSite.getName === 'function' ? currentSite.getName() : (currentSite.name || currentSite.type);
-                    this.game.addLog(t('combat.siteConquered', { site: siteName }), 'success');
-                } else if (currentSite.type === 'keep' || currentSite.type === 'mage_tower' || currentSite.type === 'mine') {
-                    currentSite.conquered = true;
-                    this.game.addLog(t('combat.siteConquered', { site: currentSite.getName() }), 'success');
-                    if (this.game.statisticsManager) {
-                        this.game.statisticsManager.increment('sitesConquered');
-                    }
-
-                    if (this.game.scenarioManager) {
-                        const win = this.game.scenarioManager.checkVictory();
-                        if (win && win.victory) {
-                            setTimeout(() => {
-                                this.game.showNotification('🎉 ' + win.message, 'success');
-                                this.game.addLog(win.message, 'success');
-                                const totalEnemies = this.game.statisticsManager?.get?.('enemiesDefeated') ?? 0;
-                                const totalSites = this.game.statisticsManager?.get?.('sitesConquered') ?? 0;
-                                this.game.ui?.showGameOverVictory(win.message, { totalEnemies, totalSites });
-                            }, 1000);
-                        }
-                    }
-                }
-            }
         } else if ((result.defeat || heroDefeated) && enemy) {
+            // No game over in the tutorial: say so, T / "Tutorial neu starten" begins again.
             this.game.addLog(t('combat.defeatAgainst', { enemy: enemy.name }), 'error');
-            // Show defeat overlay with combat summary
-            const currentSite = this.siteForThisFight();
-            const siteName = currentSite?.getName?.() ?? 'Unbekannt';
-            const defeatMsg = `${t('combat.defeatAgainst', { enemy: enemy.name })} — Dein Held fiel auf ${siteName}.`;
-            this.game.ui?.showGameOverDefeat(enemy.name, defeatMsg);
         } else if (enemy) {
             this.game.addLog(t('combat.retreatFrom', { enemy: enemy.name }), 'info');
         }
@@ -926,46 +840,12 @@ export class CombatOrchestrator {
         this.game.updateStats();
         this.game.updatePhaseIndicator();
         this.game.render();
-        // Emit BEFORE the achievement check: StatisticsManager counts the
-        // kill/combat from this event, and checkAndShowAchievements reads
-        // those stats below (previously onCombatEnd incremented
-        // enemiesDefeated directly to make the stat current in time —
-        // which double-counted against the event listener).
         eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: effectiveVictory, enemy: enemy });
-
-        if (this.game.checkAndShowAchievements) {
-            this.game.checkAndShowAchievements();
-        }
-
-        this.combatSite = null;
-        this.combatSiteKnown = false;
 
         // Call site-specific callback if provided
         if (siteCallback) {
             siteCallback();
         }
-    }
-
-    /**
-     * Remember the unconquered site on the hero's hex. Village, monastery, and city are ignored.
-     * The snapshot is cleared when the fight ends.
-     */
-    private rememberSiteUnderHero(): void {
-        this.combatSite = null;
-        this.combatSiteKnown = true;
-        const pos = this.game.hero?.position;
-        if (!pos || typeof this.game.hexGrid?.getHex !== 'function') return;
-        const site = this.game.hexGrid.getHex(pos.q, pos.r)?.site;
-        if (!site || site.conquered || !CONQUERABLE_SITE_TYPES.has(site.type)) return;
-        this.combatSite = site;
-    }
-
-    /**
-     * Site captured at fight start. Direct onCombatEnd calls still honor siteManager.currentSite.
-     */
-    private siteForThisFight(): any {
-        if (this.combatSiteKnown) return this.combatSite;
-        return this.game.siteManager ? this.game.siteManager.currentSite : null;
     }
 
     executeRangedAttack(enemy: Enemy): void {

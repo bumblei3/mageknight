@@ -1269,3 +1269,53 @@ input:checked+.slider:before {
     gap: 1rem;
     justify-content: center;
 }
+/* Help modal tabs (same look as the settings tabs; only the active tab shows) */
+.help-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border-default);
+    padding-bottom: var(--space-1);
+}
+
+.help-tab {
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    padding: var(--space-1) var(--space-4);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-fast);
+    border-radius: var(--radius-sm);
+}
+
+.help-tab:hover {
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.help-tab.active {
+    color: var(--color-purple-400);
+    background: rgba(168, 85, 247, 0.1);
+    font-weight: bold;
+}
+
+.help-tab-content {
+    display: none;
+}
+
+.help-tab-content.active {
+    display: block;
+    animation: fadeIn var(--transition-base);
+}
+
+.help-tab-content h3 {
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.help-tab-content ul,
+.help-tab-content ol {
+    padding-left: var(--space-6, 1.5rem);
+    margin-bottom: var(--space-2);
+}

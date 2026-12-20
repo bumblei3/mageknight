@@ -4,14 +4,13 @@ import { GameFlow } from './utils/GameFlow.js';
 /**
  * The guided tutorial played through with real input only: help button ->
  * "Tutorial starten" -> every step done with card clicks, right-click
- * sideways, canvas clicks and action-bar buttons, until the scenario
- * selection opens. Each action step must move on by itself.
+ * sideways, canvas clicks and action-bar buttons, to the end; T starts over. Each action step must move on by itself.
  */
 test.describe('guided tutorial (real input)', () => {
     test.setTimeout(120000);
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test('two turns, one fight, then the scenario selection', async ({ page }) => {
+    test('two turns, one fight, then T starts over', async ({ page }) => {
         const pageErrors = [];
         page.on('pageerror', (e) => pageErrors.push(e.message));
         const gf = new GameFlow(page);
@@ -45,7 +44,6 @@ test.describe('guided tutorial (real input)', () => {
         await page.locator('#help-btn').click();
         await page.locator('#help-start-tutorial').click();
         await expect(box).toBeVisible({ timeout: 10000 });
-        expect(await page.evaluate(() => window.game.scenarioManager.getCurrentScenario().id)).toBe('tutorial');
         expect(await page.evaluate(() => window.game.hero.hand.map((c) => c.id)))
             .toEqual(['march', 'promise', 'determination', 'rage', 'tranquility']);
         expect(await page.evaluate(() => window.game.enemies.map((e) => [e.type, e.position.q, e.position.r])))
@@ -96,14 +94,20 @@ test.describe('guided tutorial (real input)', () => {
         await waitStep('won');
         expect(await page.evaluate(() => window.game.enemies.length)).toBe(0);
         expect(await page.evaluate(() => window.game.hero.wounds?.length ?? window.game.hero.wounds ?? 0)).toBeFalsy();
-        for (const id of ['won', 'strong', 'explore', 'complete']) {
+        for (const id of ['won', 'strong', 'complete']) {
             await waitStep(id);
             await page.locator('#tutorial-next-btn').click();
         }
 
+        // Done: the box closes, the board stays playable, T starts over.
         await expect(box).toHaveCount(0);
-        await expect(page.locator('#scenario-selection-modal')).toHaveClass(/show/, { timeout: 8000 });
         expect(await page.evaluate(() => localStorage.getItem('mk_tutorial_completed'))).toBe('true');
+        expect(await page.evaluate(() => window.game.gameState)).toBe('playing');
+        await page.keyboard.press('t');
+        await expect(box).toBeVisible({ timeout: 5000 });
+        await expect.poll(step).toBe('welcome');
+        expect(await page.evaluate(() => window.game.enemies.map((e) => e.type))).toEqual(['orc']);
+        expect(await page.evaluate(() => window.game.hero.position)).toEqual({ q: 0, r: 0 });
         // Nothing threw on the way (the last step's effect once did).
         expect(pageErrors).toEqual([]);
     });

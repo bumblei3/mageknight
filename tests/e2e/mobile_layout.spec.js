@@ -43,7 +43,7 @@ test.describe('mobile layout (390x844 touch, real taps)', () => {
         expect(moreHit).toBe(true);
 
         await page.locator('#header-more-btn').tap();
-        await expect(page.locator('#toggle-3d-btn')).toBeVisible({ timeout: 5000 });
+        await expect(page.locator('#language-btn')).toBeVisible({ timeout: 5000 });
         await page.keyboard.press('Escape');
 
         // Board center is not covered by either sidebar drawer.

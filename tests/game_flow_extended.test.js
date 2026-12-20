@@ -93,22 +93,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
             const formatted = ui.formatEffect(effect);
             expect(formatted.includes('❤️')).toBe(true);
         });
-
-        it('should handle level up modal choices', () => {
-            const choices = {
-                skills: [{ name: 'Strategy', icon: '🧠', description: 'Draw' }],
-                cards: [{
-                    name: 'Stamina', color: 'blue', isWound: () => false,
-                    basicEffect: { movement: 2 }, strongEffect: { movement: 4 }
-                }]
-            };
-            const onConfirm = createSpy();
-            ui.showLevelUpModal(2, choices, onConfirm);
-            ui.elements.skillChoices.querySelector('.skill-choice').click();
-            ui.elements.cardChoices.querySelector('.card-choice').click();
-            ui.elements.confirmLevelUpBtn.click();
-            expect(onConfirm.called).toBe(true);
-        });
     });
 
     describe('TouchController Gaps', () => {

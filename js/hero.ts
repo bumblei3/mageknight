@@ -9,7 +9,7 @@ import { createUnit, UNIT_INFO } from './unit';
 import { HeroSkills } from './hero/HeroSkills';
 import { store, ACTIONS } from './store';
 
-/** Wish spell values — see rules.md, section 7. */
+/** Wish spell values. */
 export const WISH_HEAL = 5;
 export const WISH_ATTACK = 5;
 

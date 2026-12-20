@@ -81,17 +81,4 @@ describe('Game Reset', () => {
         expect(game.hero).not.toBe(originalHero);
         expect(game.mapManager).not.toBe(originalMapManager);
     });
-
-    it('should not reset if confirm is cancelled', () => {
-        // global.confirm = () => false; // No longer used
-        game.turnNumber = 5;
-
-        game.reset();
-
-        // Simulate cancel
-        const cancelBtn = document.getElementById('cancel-reset-btn');
-        if (cancelBtn) cancelBtn.click();
-
-        expect(game.turnNumber).toBe(5);
-    });
 });

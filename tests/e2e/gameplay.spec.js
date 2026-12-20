@@ -152,53 +152,6 @@ test.describe('Gameplay Flow', () => {
             await expect(cardElements).toHaveCount(5);
         });
 
-        await test.step('Explore Map', async () => {
-            // Press Escape multiple times to close any open overlays
-            await page.keyboard.press('Escape');
-            await page.waitForTimeout(300);
-            await page.keyboard.press('Escape');
-            await page.waitForTimeout(300);
-            
-            // Also click somewhere safe to blur any hovered card
-            await page.locator('.hud-top-bar').click({ force: true });
-            await page.waitForTimeout(300);
-
-            // Teleport to edge and give points
-            await page.evaluate(() => {
-                // Force a missing neighbor to allow exploration at 0,0
-                // Default 0,0 has all neighbors. Let's delete (1,0)
-                const key = window.game.hexGrid.getHexKey(1, 0);
-                window.game.hexGrid.hexes.delete(key);
-
-                window.game.hero.movementPoints = 10;
-                window.game.hero.position = { q: 0, r: 0 }; // Ensure at center
-                window.game.updateStats(); // FORCE UI UPDATE
-
-                // Debugging
-                const canExplore = window.game.mapManager.canExplore(0, 0);
-                console.log('Can Explore (0,0):', canExplore);
-            });
-
-            const exploreBtn = page.locator('#explore-btn');
-            // The explore button lives inside the contextual action panel, which
-            // is display:none until shown. Reveal it the same way the app does.
-            await page.evaluate(() => {
-                const panel = document.querySelector('.action-panel--contextual');
-                if (panel) panel.classList.add('is-visible');
-            });
-            await expect(exploreBtn).toBeVisible();
-            await expect(exploreBtn).toBeEnabled();
-
-            // Click explore (via DOM click: the action panel layer overlaps the
-            // button's hit-test point, so a Playwright force-click would miss it)
-            await page.evaluate(() => document.getElementById('explore-btn')?.click());
-
-            // logic might fail if no adjacent unknown.
-            // So we should verify we get EITHER "Neues Gebiet" OR "Nichts zu entdecken"
-            const gameLog = page.locator('#game-log');
-            await expect(gameLog).toContainText(/Neues Gebiet|Nichts mehr zu entdecken|Bewegungspunkte/, { timeout: 15000 });
-        });
-
         await test.step('Day/Night Transition Overlay', async () => {
             // Force End of Round to trigger Night
             await page.evaluate(() => {

@@ -79,21 +79,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             expect(game.combatRangedTotal).toBe(0); // Should be reset
         });
 
-        it('should handle level up selection for skills and cards', () => {
-            game.triggerLevelUp(2);
-            // Modal should be shown. We mock the selection callback in triggerLevelUp's mock if we want, 
-            // but here we want to test the REAL handleLevelUpSelection.
-
-            const mockSelection = {
-                skill: { name: 'Super Strength' },
-                card: { name: 'Ancient Knowledge' }
-            };
-
-            game.handleLevelUpSelection(mockSelection);
-            expect(game.hero.skills[game.hero.skills.length - 1].name).toBe('Super Strength');
-            expect(game.hero.hand[game.hero.hand.length - 1].name).toBe('Ancient Knowledge');
-        });
-
         it('should handle mouse move for tooltips on hexes', () => {
             const mockEvent = {
                 clientX: 100,
@@ -197,128 +182,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             const res2 = game.hero.learnAdvancedAction(action, 2);
             expect(res2.success).toBe(true);
             expect(game.hero.discard[game.hero.discard.length - 1].name).toBe('Diplomacy');
-        });
-    });
-
-    describe('UI Interaction & Modals', () => {
-        it('should cover statistics modal tabs and close logic', () => {
-            // Clear body to remove auto-created fallback elements from beforeEach
-            document.body.innerHTML = '';
-
-            // Setup Modal manually since innerHTML doesn't parse children in mock
-            const statsModal = document.createElement('div');
-            statsModal.id = 'statistics-modal';
-
-            const closeBtn = document.createElement('button');
-            closeBtn.id = 'statistics-close';
-            statsModal.appendChild(closeBtn);
-
-            const tab1 = document.createElement('button');
-            tab1.className = 'tab-btn active';
-            tab1.dataset.category = 'global';
-            statsModal.appendChild(tab1);
-
-            const tab2 = document.createElement('button');
-            tab2.className = 'tab-btn';
-            tab2.dataset.category = 'sessions';
-            statsModal.appendChild(tab2);
-
-            const statsBtn = document.createElement('button');
-            statsBtn.id = 'statistics-btn';
-
-            const statsGrid = document.createElement('div');
-            statsGrid.id = 'statistics-grid';
-
-            document.body.appendChild(statsModal);
-            document.body.appendChild(statsBtn);
-            document.body.appendChild(statsGrid);
-
-            // Re-setup listeners
-            game.inputController.setup();
-
-            statsBtn.click();
-            expect(statsModal.classList.contains('active')).toBe(true);
-
-            const tabs = statsModal.querySelectorAll('.tab-btn');
-            tabs[1].click(); // Switch to sessions
-            expect(tabs[1].classList.contains('active')).toBe(true);
-
-            closeBtn.click();
-            expect(statsModal.classList.contains('active')).toBe(false);
-        });
-
-        it('should handle outside clicks to close modals', () => {
-            document.body.innerHTML = '';
-
-            const modal = document.createElement('div');
-            modal.id = 'achievements-modal';
-            modal.classList.add('active');
-            document.body.appendChild(modal);
-
-            // Re-run setup to bind window click listener
-            game.inputController.setup();
-
-            // Dispatch manual click on the MODAL itself (the backdrop)
-            const event = { type: 'click', target: modal };
-            window.dispatchEvent(event);
-
-            expect(modal.classList.contains('active')).toBe(false);
-        });
-
-        it('should cover achievements modal tabs', () => {
-            document.body.innerHTML = '';
-
-            const modal = document.createElement('div');
-            modal.id = 'achievements-modal';
-
-            const btn = document.createElement('button');
-            btn.id = 'achievements-btn';
-
-            const close = document.createElement('button');
-            close.id = 'achievements-close';
-            modal.appendChild(close);
-
-            const list = document.createElement('div');
-            list.id = 'achievements-list';
-            modal.appendChild(list);
-
-            const progress = document.createElement('div');
-            progress.id = 'achievements-progress-bar';
-            modal.appendChild(progress);
-
-            const progressText = document.createElement('div');
-            progressText.id = 'achievements-progress-text';
-            modal.appendChild(progressText);
-
-            const tab1 = document.createElement('button');
-            tab1.className = 'tab-btn active';
-            tab1.dataset.category = 'all';
-            modal.appendChild(tab1);
-
-            const tab2 = document.createElement('button');
-            tab2.className = 'tab-btn';
-            tab2.dataset.category = 'combat';
-            modal.appendChild(tab2);
-
-            document.body.appendChild(modal);
-            document.body.appendChild(btn);
-
-            // Ensure achievement manager has data container
-            if (!game.achievementManager.achievements) {
-                game.achievementManager.achievements = {};
-            }
-
-            game.inputController.setup();
-
-            // Retrieve the button that the game actually found (handles fallback case)
-            const targetBtn = document.getElementById('achievements-btn');
-
-            targetBtn.click();
-            expect(modal.classList.contains('active')).toBe(true);
-
-            const tabs = modal.querySelectorAll('.tab-btn');
-            tabs[1].click(); // combat category
-            expect(tabs[1].classList.contains('active')).toBe(true);
         });
     });
 
@@ -432,45 +295,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             // 4. Revealed but no info (covers else block)
             game.hexGrid.getHex = () => ({ revealed: true }); // No site, no terrain
             game.interactionController.handleCanvasMouseMove(mockEvent);
-        });
-
-        it('should handle sound toggle and achievements close', () => {
-            document.body.innerHTML = '';
-
-            // Create required elements
-            const soundBtn = document.createElement('button');
-            soundBtn.id = 'sound-toggle-btn';
-            document.body.appendChild(soundBtn);
-
-            const modal = document.createElement('div');
-            modal.id = 'achievements-modal';
-            modal.classList.add('active');
-            const closeBtn = document.createElement('button');
-            closeBtn.id = 'achievements-close';
-            document.body.appendChild(modal);
-            document.body.appendChild(closeBtn);
-
-            game.inputController.setup();
-
-            // Manually mock sound manager to avoid environment issues and ensure predictable state
-            game.sound = {
-                enabled: false,
-                toggle: () => false
-            };
-
-            // Test Sound Toggle (SoundManager is disabled, so expect it to stay false)
-            const initialSound = game.sound.enabled; // false
-            const toggleBtn = document.getElementById('sound-toggle-btn');
-            toggleBtn.click();
-
-            // Since SoundManager.toggle() returns false and does not change state (dummy implementation)
-            expect(game.sound.enabled).toBe(false);
-            expect(toggleBtn.textContent).toContain('🔇'); // Assuming game.js sets specific icon for disabled
-
-            // Test Achievements Close
-            const targetClose = document.getElementById('achievements-close');
-            targetClose.click();
-            expect(modal.classList.contains('active')).toBe(false);
         });
 
         it('should create sound button if missing', () => {

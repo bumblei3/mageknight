@@ -71,9 +71,9 @@ describe('ShortcutManager', () => {
         });
 
         it('should resolve updated keys', () => {
-            shortcutManager.updateBinding('EXPLORE', 'x');
-            expect(shortcutManager.getAction({ key: 'x' })).toBe('EXPLORE');
-            expect(shortcutManager.getAction({ key: 'e' })).toBeNull();
+            shortcutManager.updateBinding('REST', 'x');
+            expect(shortcutManager.getAction({ key: 'x' })).toBe('REST');
+            expect(shortcutManager.getAction({ key: 'r' })).toBeNull();
         });
     });
 

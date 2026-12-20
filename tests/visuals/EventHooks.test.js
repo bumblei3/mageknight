@@ -5,7 +5,6 @@ import { eventBus } from '../../js/eventBus.js';
 
 // Mock dependencies
 vi.mock('../../js/particles.js');
-vi.mock('../../js/particles/WeatherSystem.js');
 
 describe('Visual Event Hooks', () => {
     let game;

@@ -186,7 +186,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
 
         const endTurnSpy = vi.spyOn(game.turnManager, 'endTurn').mockImplementation(() => { });
         const restSpy = vi.spyOn(game.phaseManager, 'rest').mockImplementation(() => { });
-        const exploreSpy = vi.spyOn(game.actionManager, 'explore').mockImplementation(() => { });
         const showTutorialSpy = vi.spyOn(game, 'showTutorial').mockImplementation(() => { });
 
         // Mock sound explicitly for this test to prevent unhandled errors
@@ -233,8 +232,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
         expect(restSpy).toHaveBeenCalled();
 
         // Trigger E
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
-        expect(exploreSpy).toHaveBeenCalled();
 
         // Trigger T
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 't' }));
@@ -327,42 +324,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
 
         expect(game.combatBlockTotal).toBe(3);
         expect(game.particleSystem.playCardEffect).toHaveBeenCalled();
-    });
-
-    test('should render achievements with unlocked state', () => {
-        const list = document.createElement('div');
-        list.id = 'achievements-list';
-        document.body.appendChild(list);
-
-        const progressBar = document.createElement('div');
-        progressBar.id = 'achievements-progress-bar';
-        document.body.appendChild(progressBar);
-
-        const progressText = document.createElement('div');
-        progressText.id = 'achievements-progress-text';
-        document.body.appendChild(progressText);
-
-        // Mock an unlocked achievement
-        const achId = 'first_blood';
-        game.achievementManager.unlock(achId);
-
-        game.renderController.renderAchievements('all');
-
-        const achCard = list.querySelector('.achievement-card.unlocked');
-        expect(achCard).toBeDefined();
-        // Check for date string (Disabled due to Set limits)
-        // expect(achCard.innerHTML).toContain('Freigeschaltet');
-    });
-
-    test('should render session statistics', () => {
-        const grid = document.createElement('div');
-        grid.id = 'statistics-grid';
-        document.body.appendChild(grid);
-
-        game.renderController.renderStatistics('current');
-
-        expect(grid.innerHTML).toContain('Runde');
-        expect(grid.innerHTML).toContain('Ruhm');
     });
 
     test('should handle canvas mouse move for various hex contents', () => {

@@ -63,14 +63,6 @@ describe('UI Robustness', () => {
         }
     });
 
-    it('should handle showLevelUpModal missing elements gracefully', () => {
-        // Remove critical modal elements
-        ui.elements.levelUpModal = null;
-
-        // Should not throw
-        expect(() => ui.showLevelUpModal(2, { skills: [], cards: [] }, () => { })).not.toThrow();
-    });
-
     it('should handle multiple rapid notifications without overlapping', () => {
         // This tests logic if toast container handles multiple appends
         ui.showNotification('Message 1', 'info');

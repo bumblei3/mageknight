@@ -38,6 +38,9 @@ export default class TutorialManager {
 
     start(): void {
         if (this.isActive) return;
+        // The game starts the tutorial on a delay; a page (or test
+        // environment) torn down meanwhile has no document left.
+        if (typeof document === 'undefined') return;
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;

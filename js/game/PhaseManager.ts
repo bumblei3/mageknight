@@ -134,10 +134,11 @@ export class PhaseManager {
 
         if (this.game.combat) {
             const phaseNames: Record<string, string> = {
-                'ranged': 'Fernkampf-Phase',
-                'block': 'Block-Phase',
+                // Short, like "Dein Zug": what you do now.
+                'ranged': t('ui.phases.ranged') || 'Fernkampf',
+                'block': t('ui.phases.block') || 'Blocken',
                 'damage': 'Schadens-Phase',
-                'attack': 'Angriffs-Phase',
+                'attack': t('ui.phases.attack') || 'Angreifen',
                 'complete': 'Kampf Ende'
             };
 

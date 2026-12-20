@@ -283,6 +283,9 @@ export class ActionManager {
         this.game.movementMode = false;
         if (this.game.hexGrid) {
             this.game.hexGrid.clearSelection();
+            // Reachable hexes and their cost badges belong to movement mode;
+            // left on, they showed "2" on the map all through a fight.
+            this.game.hexGrid.clearHighlights?.();
         }
         this.game.updatePhaseIndicator();
         // ActionBarManager subscribes to this; without the emit its movement
@@ -392,12 +395,8 @@ export class ActionManager {
         const enemy = this.game.enemies.find((e: any) => !e.isDefeated() && e.position.q === q && e.position.r === r);
         if (enemy) {
             this.clearHistory(); // Combat started, cannot undo movement
-            if (typeof this.game.showToast === 'function') {
-                this.game.showToast(
-                    t('ui.coach.combatStarts', { enemy: enemy.name }) || `Kampf gegen ${enemy.name}!`,
-                    'warning'
-                );
-            }
+            // No toast: the combat panel and the tutorial box already say
+            // it, and the toast covered the map above the fight.
             this.game.combatOrchestrator.initiateCombat(enemy);
             this.exitMovementMode();
             this.game.render();

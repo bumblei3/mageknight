@@ -278,3 +278,8 @@ body.tutorial-running .log-panel {
     flex-shrink: 0;
     min-width: 210px;
 }
+
+/* The combat phase strip repeats the header and the tutorial box. */
+#combat-phase-stepper {
+    display: none !important;
+}

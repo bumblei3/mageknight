@@ -210,20 +210,25 @@ export class HexGridRenderer {
             this.drawPathPreview(this.heroPosition, this.pathPreview);
         }
 
+        // Hero and enemy on one hex (a fight): draw them apart, the enemy up
+        // right and the hero down left, so neither hides the other.
+        const heroPos = hero ? (hero.displayPosition || hero.position) : null;
+        const shared = (p: any) => !!heroPos && !!p && p.q === heroPos.q && p.r === heroPos.r;
+        const apart = this.hexSize * 0.32;
+
         // Draw enemies
         enemies.forEach(enemy => {
             if (enemy.position) {
-                this.drawEnemy(enemy.position.q, enemy.position.r, enemy);
+                const dx = shared(enemy.position) ? apart : 0;
+                this.drawEnemy(enemy.position.q, enemy.position.r, enemy, dx, -dx);
             }
         });
 
         // Draw hero
-        if (hero) {
-            const pos = hero.displayPosition || hero.position;
-            if (pos) {
-                const pixel = this.axialToPixel(pos.q, pos.r);
-                this.drawHeroAt(pixel.x, pixel.y);
-            }
+        if (heroPos) {
+            const pixel = this.axialToPixel(heroPos.q, heroPos.r);
+            const dx = enemies.some((e) => e.position && shared(e.position)) ? apart : 0;
+            this.drawHeroAt(pixel.x - dx, pixel.y + dx);
         }
     }
 
@@ -499,8 +504,9 @@ export class HexGridRenderer {
 
     // ========== Entity Rendering ==========
 
-    drawEnemy(q: number, r: number, enemy: any) {
-        const pos = this.axialToPixel(q, r);
+    drawEnemy(q: number, r: number, enemy: any, dx: number = 0, dy: number = 0) {
+        const at = this.axialToPixel(q, r);
+        const pos = { x: at.x + dx, y: at.y + dy };
         const s = this.iconScale;
         const radius = 18 * s;
 

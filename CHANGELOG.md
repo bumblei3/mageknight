@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Desktop-Hülle:** Tauri 2.12.4 → 2.13.1. Damit kommen GTK 0.19 und glib 0.22 statt glib 0.18 (Sicherheitswarnung GHSA-wrw7-89jp-8q8g, unsauberer `VariantStrIter`). Mindest-Rust-Version 1.90 → 1.92, weil die neuen GTK-Pakete sie verlangen.
+
 ### Changed
 - **Helden-Bereich beschriftet.** Statt drei Zahlen mit kleinen Symbolen steht dort „Rüstung 2 · Handlimit 5 · Wunden 0“ untereinander; die leere Kopfzeile „Held _“ ist weg. Unter dem Helden steht „Bewegung“ statt „MP“.
 - **Mana-Anzeige.** Überschrift „Mana-Quelle“; der Block „Gesammelt: Kein Mana“ erscheint erst, wenn du Mana gesammelt hast.

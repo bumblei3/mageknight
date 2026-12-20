@@ -169,3 +169,31 @@
     pointer-events: none;
     filter: grayscale(1);
 }
+/* Docked in the left column (desktop): compact, so it fits between the
+   movement panel and the played cards. Inline styles come from JS. */
+#tutorial-box.tutorial-box--docked {
+    padding: 14px 16px !important;
+}
+
+#tutorial-box.tutorial-box--docked #tutorial-title {
+    font-size: 1.05rem !important;
+    margin-bottom: 8px !important;
+}
+
+#tutorial-box.tutorial-box--docked #tutorial-content {
+    font-size: 0.92rem !important;
+    line-height: 1.45 !important;
+}
+
+#tutorial-box.tutorial-box--docked button {
+    padding: 7px 12px !important;
+    font-size: 0.85rem !important;
+}
+
+#tutorial-box.tutorial-box--docked #tutorial-shortcut-hint {
+    margin-top: 6px !important;
+}
+
+#tutorial-box.tutorial-box--docked #tutorial-step-indicator {
+    margin-top: 8px !important;
+}

@@ -50,6 +50,18 @@ test.describe('guided tutorial (real input)', () => {
             .toEqual([['orc', 2, -2]]);
 
         await waitStep('welcome');
+        // The box stays out of the way: docked left, not over the hero, the
+        // orc or the hand, and the rest of the screen is not dimmed.
+        const boxRect = await box.boundingBox();
+        expect(boxRect.x).toBeLessThan(40);
+        for (const [q, r] of [[0, 0], [2, -2]]) {
+            const p = await gf.getHexScreenPos(q, r);
+            const inside = p.x >= boxRect.x && p.x <= boxRect.x + boxRect.width && p.y >= boxRect.y && p.y <= boxRect.y + boxRect.height;
+            expect(inside, `hex ${q},${r} under the tutorial box`).toBe(false);
+        }
+        const handRect = await card('March').boundingBox();
+        expect(boxRect.y + boxRect.height <= handRect.y || boxRect.x + boxRect.width <= handRect.x).toBe(true);
+        expect(await page.evaluate(() => getComputedStyle(document.getElementById('tutorial-spotlight')).boxShadow)).not.toContain('9999px');
         await page.locator('#tutorial-next-btn').click();
         await waitStep('hand');
         await page.locator('#tutorial-next-btn').click();

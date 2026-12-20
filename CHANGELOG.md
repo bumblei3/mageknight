@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Das Tutorial-Fenster verdeckte das Spiel:** Es stand oben mittig über Kopfzeile, Karte und Kampf-Panel, und der Rest des Bildschirms wurde stark abgedunkelt. Jetzt sitzt es auf Desktop-Bildschirmen (ab 1100 × 600) kompakt in der linken Spalte, unter dem Bewegungs-Panel oder auf niedrigeren Bildschirmen darüber. Nichts wird mehr abgedunkelt; was zu klicken ist, leuchtet. Auf kleinen und mobilen Bildschirmen bleibt die bisherige Platzierung.
+
 ### Removed
 - **Das Projekt ist jetzt nur noch das Tutorial:** Jeder Seitenaufruf startet das geführte Tutorial-Spiel (feste Karte, Goldyx, ein Ork); „Überspringen“ und „Fertig“ schließen nur das Fenster, man spielt auf der Karte frei weiter, und `T` bzw. ⋯ → „Tutorial neu starten“ beginnt von vorn. Entfernt wurde alles, was das Tutorial nicht braucht: Szenario- und Heldenwahl samt den 7 Szenarien und den Helden Norowas, Arythea und Tovak; Erkunden, Orte (Dörfer, Städte, Klöster, Magiertürme, Minen, Burgen, Verliese …) und ihre Belohnungen; Speichern/Laden/Autosave samt IndexedDB-Sync; Stufenaufstiege und Skills; Erfolge und Statistik; Volkare; Weltereignisse; Wetter; Debug-Panel; 3D-Ansicht samt Three.js; Sieg-/Niederlage-Bildschirme; Artefakt-Slot. Dazu ihre Bilder, nicht mehr benutzte Übersetzungstexte (132 Schlüssel), die visuelle Regression (Vorlagen zeigten nur Szenario-/Heldenwahl), `pixelmatch`/`pngjs` und die Planungsdokumente zum vollen Spiel (`AAA_ROADMAP.md`, `CONTENT_GAP_REPORT.md`, `GRAPHICS_UPGRADE.md`, `UI_IMPROVEMENTS.md`, `docs/UX_REDESIGN_PLAN.md`, `rules.md`). README, `HELP_SYSTEM.md` und die Hilfe im Spiel beschreiben das Tutorial. Tests der entfernten Teile sind mit ihnen gegangen; Coverage bleibt über dem 80-%-Gate.
 

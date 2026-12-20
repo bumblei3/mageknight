@@ -39,6 +39,9 @@ export default class TutorialManager {
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;
+        // While the box is open it is the one voice: css/tutorial.css hides
+        // the coach strip, the action-bar hints and the log.
+        document.body.classList.add('tutorial-running');
         this.bindKeyboardShortcuts();
         this.showStep(0);
     }
@@ -76,6 +79,7 @@ export default class TutorialManager {
 
     private close(): void {
         this.isActive = false;
+        document.body.classList.remove('tutorial-running');
         this.stopPolling();
         this.clearHighlight();
         this.unbindKeyboardShortcuts();
@@ -215,8 +219,8 @@ export default class TutorialManager {
                 style.id = 'tutorial-animations';
                 style.textContent = `
                     @keyframes tutorial-pop-in {
-                        from { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
-                        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+                        from { opacity: 0; translate: 0 20px; }
+                        to { opacity: 1; translate: 0 0; }
                     }
                     @keyframes tutorial-pulse {
                         0%, 100% { box-shadow: 0 0 0 4px #3b82f6, 0 0 0 8px rgba(59, 130, 246, 0.3); }
@@ -350,7 +354,8 @@ export default class TutorialManager {
         this.spotlight.style.display = 'none';
         this.spotlight.style.pointerEvents = 'none';
         this.spotlight.style.zIndex = '9998';
-        this.spotlight.style.boxShadow = '0 0 0 9999px rgba(0, 0, 0, 0.7)';
+        // A glow around the focus only: the rest of the screen stays readable.
+        this.spotlight.style.boxShadow = '0 0 0 3px #fbbf24, 0 0 24px 4px rgba(251, 191, 36, 0.55)';
         this.spotlight.style.borderRadius = '8px';
         this.spotlight.style.transition = 'all 0.3s ease';
         document.body.appendChild(this.spotlight);
@@ -423,7 +428,13 @@ export default class TutorialManager {
         if (!this.tutorialBox) return;
         this.tutorialBox.style.top = '';
         this.tutorialBox.style.bottom = '';
+        this.tutorialBox.style.left = '50%';
+        this.tutorialBox.style.maxWidth = '420px';
+        this.tutorialBox.style.maxHeight = '';
+        this.tutorialBox.style.overflowY = '';
         this.tutorialBox.style.transform = 'translateX(-50%)';
+        this.tutorialBox.classList.remove('tutorial-box--docked');
+        if (this.dockBox()) return;
 
         if (position === 'top') {
             this.tutorialBox.style.top = '20px';
@@ -433,6 +444,48 @@ export default class TutorialManager {
             this.tutorialBox.style.top = '50%';
             this.tutorialBox.style.transform = 'translate(-50%, -50%)';
         }
+    }
+
+    /**
+     * On a desktop-sized screen the box sits in the left column: below the
+     * hero and movement panels where there is room, else over them (lower
+     * screens). The header, the map, the hand and the combat panel stay
+     * visible. Returns false on small or mobile screens, which keeps the
+     * top/bottom/center placement.
+     */
+    private dockBox(): boolean {
+        if (typeof window === 'undefined' || window.innerWidth < 1100 || window.innerHeight < 600) return false;
+        const box = this.tutorialBox;
+        const rectOf = (sel: string) => {
+            const r = document.querySelector(sel)?.getBoundingClientRect();
+            return r && r.height > 0 ? r : null;
+        };
+        const below = rectOf('.movement-panel');
+        const column = rectOf('.hud-left');
+        if (!below || !column) return false;
+        const roomFrom = (top: number) => {
+            let bottom = window.innerHeight;
+            for (const sel of ['#action-bar', '#played-cards']) {
+                const r = rectOf(sel);
+                if (r && r.top > top) bottom = Math.min(bottom, r.top);
+            }
+            return bottom - 12 - top;
+        };
+        let top = below.bottom + 12;
+        let room = roomFrom(top);
+        if (room < 220) {
+            top = column.top + 8;
+            room = roomFrom(top);
+        }
+        if (room < 220) return false;
+        box.classList.add('tutorial-box--docked');
+        box.style.left = '12px';
+        box.style.top = `${top}px`;
+        box.style.transform = 'none';
+        box.style.maxWidth = '360px';
+        box.style.maxHeight = `${room}px`;
+        box.style.overflowY = 'auto';
+        return true;
     }
 
     static reset(): void {

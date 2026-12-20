@@ -1,5 +1,7 @@
 import { logger } from './logger';
 import { resolveCardChoice } from './game/cardChoiceFlow';
+import { isCombatOnlyEffect } from './card/combatOnly';
+import { t } from './i18n/index';
 import { MageKnightGame } from './game';
 import { HexData } from './hexgrid/HexGridLogic';
 import { Card } from './card/CardFactory';
@@ -295,6 +297,14 @@ export class InteractionController {
         logger.info(`Finalizing card play: ${card.name} (${useStrong ? 'Strong' : 'Basic'})`);
         if (this.game.combat) {
             this.game.combatOrchestrator.playCardInCombat(index, card, useStrong);
+            return;
+        }
+
+        // Attack and block only count in a fight: do not let the card go to waste.
+        const effect = useStrong ? card.strongEffect : card.basicEffect;
+        if (isCombatOnlyEffect(effect as any)) {
+            this.game.sound?.error?.();
+            this.game.showToast(t('cards.combatOnly', { name: card.name }), 'warning');
             return;
         }
 

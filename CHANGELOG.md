@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
 
 ### Fixed
+- **Der Ork entkommt nicht mehr aus Versehen.** Im Tutorial beendete „Kampf beenden“ mit zu wenig Angriff den Kampf, der Ork blieb stehen und das Tutorial kam nicht weiter. Jetzt sagt das Spiel „Noch zu wenig Angriff (0 von 3)“ und der Kampf läuft weiter.
+- **Kampfkarten außerhalb des Kampfs.** Rage, Determination und andere reine Angriffs-/Blockkarten ließen sich außerhalb eines Kampfs spielen; die Punkte verfielen. Jetzt wird das abgelehnt (seitlich spielen geht weiter).
 - **Neue Version kommt von selbst.** Nach einem Deploy zeigte die Seite aus dem Offline-Cache noch die alte Version, bis man sie ein zweites Mal neu lud. Jetzt übernimmt die neue Version offene Seiten sofort und die Seite lädt einmal selbst neu (nicht beim allerersten Besuch, nie öfter als einmal). Beim Zurückkehren in den Tab wird nach einer neuen Version gesucht.
 - **Der Hügel leuchtete nicht.** Das Tutorial setzte das Leuchten, zeichnete die Karte aber nicht neu, und die danach gezeichneten Nachbarfelder übermalten den dünnen blauen Rand. Jetzt liegt über dem Zielfeld ein pulsierender goldener Rand mit Schimmer, gezeichnet über allen Feldern, sofort sichtbar.
 - **Kampf-Vorschau beim Angriff:** Ein geblockter Gegner galt als „nicht angreifbar“, die Vorschau meldete deshalb bei genug Angriff „Noch nicht genug Angriff für einen Kill“. Blocken verhindert aber nur den Schaden; der Gegner wird jetzt als besiegbar angezeigt.

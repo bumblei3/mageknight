@@ -375,6 +375,9 @@ export class UndoManager {
             this.redoButton.setAttribute('aria-label', 'Wiederholen');
             this.redoButton.setAttribute('title', 'Wiederholen (Ctrl+Y / Ctrl+Shift+Z)');
             this.redoButton.disabled = true;
+            // Same look as the static undo button beside it (not a tiny ghost arrow).
+            this.redoButton.className = 'btn-icon';
+            this.redoButton.innerHTML = '<svg class="hud-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" /></svg>';
 
             const group = document.createElement('div');
             group.className = 'mk-btn-group undo-redo-group';

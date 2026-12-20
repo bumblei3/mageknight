@@ -1,3 +1,4 @@
+import { t } from '../i18n/index';
 import { eventBus } from '../eventBus';
 import { GAME_EVENTS, TimeOfDay } from '../constants';
 import { store, ACTIONS } from '../store';
@@ -164,7 +165,7 @@ export class PhaseManager {
         } else {
             const isDay = this.game.timeManager && this.game.timeManager.isDay();
             const timeIcon = isDay ? '☀️' : '🌙';
-            phaseText.textContent = `Erkundung(${timeIcon})`;
+            phaseText.textContent = `${t('ui.phases.exploration') || 'Dein Zug'} ${timeIcon}`;
             phaseHint.textContent = '🎴 Spiele Karten oder bewege dich (1-5)';
         }
 

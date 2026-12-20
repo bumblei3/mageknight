@@ -590,12 +590,13 @@ const en = {
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',
+            never: 'Don\'t show again',
             start: 'Let\'s go!'
         },
         hint: {
             move: '💡 Click a highlighted hex to move (or Arrow keys + Space)',
-            endTurn: '💡 Press "End Turn" (or E key) when done',
-            playCard: '💡 Left-click a card to play, right-click for strong effect',
+            endTurn: '💡 Press "End Turn" (or Space) when done',
+            playCard: '💡 Left-click plays a card, Shift+click strong (with mana), right-click sideways (+1)',
             block: '💡 Select block cards, click enemy, then "End Turn"',
             wait: '⏳ Waiting for event...'
         },

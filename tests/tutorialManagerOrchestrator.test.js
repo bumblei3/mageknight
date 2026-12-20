@@ -14,7 +14,7 @@ function makeGame(overrides = {}) {
 }
 
 function clearTutorialStorage() {
-    try { localStorage.removeItem('mk_tutorial_completed'); } catch {}
+    try { localStorage.removeItem('mk_tutorial_completed'); localStorage.removeItem('mk_tutorial_hidden'); } catch {}
 }
 
 describe('TutorialManager', () => {
@@ -61,11 +61,19 @@ describe('TutorialManager', () => {
     });
 
     describe('start', () => {
-        it('does not start when already completed', () => {
+        it('starts again after completion', () => {
             localStorage.setItem('mk_tutorial_completed', 'true');
             const tm = new TutorialManager(game);
             tm.start();
+            expect(tm.isActive).toBe(true);
+        });
+
+        it('has a "never" button that turns off the automatic start', () => {
+            const tm = new TutorialManager(game);
+            tm.start();
+            document.getElementById('tutorial-never-btn').click();
             expect(tm.isActive).toBe(false);
+            expect(TutorialManager.isHidden()).toBe(true);
         });
 
         it('creates UI, activates, and shows first step', () => {
@@ -158,12 +166,13 @@ describe('TutorialManager', () => {
             expect(() => tm.prevStep()).not.toThrow();
         });
 
-        it('skip completes the tutorial', () => {
+        it('skip closes the tutorial without marking it done', () => {
             const tm = new TutorialManager(game);
             tm.start();
             tm.skip();
             expect(tm.isActive).toBe(false);
-            expect(TutorialManager.hasCompleted()).toBe(true);
+            expect(TutorialManager.hasCompleted()).toBe(false);
+            expect(TutorialManager.isHidden()).toBe(false);
         });
     });
 

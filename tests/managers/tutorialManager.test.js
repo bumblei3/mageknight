@@ -61,11 +61,11 @@ describe('TutorialManager', () => {
         expect(TutorialManager.hasCompleted()).toBe(true);
     });
 
-    it('should skip tutorial', () => {
+    it('should skip tutorial for this game only', () => {
         tutorial.start();
         tutorial.skip();
         expect(tutorial.isActive).toBe(false);
-        expect(TutorialManager.hasCompleted()).toBe(true);
+        expect(TutorialManager.isHidden()).toBe(false);
     });
 
     it('should handle step bounds', () => {

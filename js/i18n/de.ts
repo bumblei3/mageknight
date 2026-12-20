@@ -623,12 +623,13 @@ const de = {
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',
+            never: 'Nicht mehr zeigen',
             start: 'Los geht\'s!'
         },
         hint: {
             move: '💡 Klicke auf ein leuchtendes Feld, um dich zu bewegen (oder Pfeiltasten + Leertaste)',
-            endTurn: '💡 Drücke "Zug beenden" (oder Taste E), wenn du fertig bist',
-            playCard: '💡 Linksklick auf eine Karte zum Spielen, Rechtsklick für starken Effekt',
+            endTurn: '💡 Drücke "Zug beenden" (oder Leertaste), wenn du fertig bist',
+            playCard: '💡 Linksklick spielt eine Karte, Shift+Klick stark (mit Mana), Rechtsklick seitlich (+1)',
             block: '💡 Wähle Blockkarten, klicke auf den Feind, dann "Zug beenden"',
             wait: '⏳ Warte auf Ereignis...'
         },

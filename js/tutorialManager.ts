@@ -5,6 +5,9 @@ import { t } from './i18n/index';
 import { COMBAT_PHASES, GAME_EVENTS } from './constants';
 import { eventBus } from './eventBus';
 
+// Set by "Nicht mehr zeigen"; until then the tutorial starts with every new game.
+const HIDDEN_KEY = 'mk_tutorial_hidden';
+
 interface TutorialStep {
     id: string;
     titleKey: string;
@@ -203,13 +206,19 @@ export default class TutorialManager {
         this.showStep(this.currentStep - 1);
     }
 
+    /** Closes the tutorial for this game only; it comes back with the next one. */
     skip(): void {
-        this.complete();
+        this.close();
+    }
+
+    /** Closes it and stops it from starting by itself ("Nicht mehr zeigen"). */
+    hideForGood(): void {
+        try { localStorage.setItem(HIDDEN_KEY, 'true'); } catch { /* no storage available */ }
+        this.close();
     }
 
     start(): void {
-        if (TutorialManager.hasCompleted()) return;
-
+        if (this.isActive) return;
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;
@@ -376,9 +385,16 @@ export default class TutorialManager {
     }
 
     complete(): void {
+        try { localStorage.setItem('mk_tutorial_completed', 'true'); } catch { /* no storage available */ }
+        this.close();
+        if (this.game.showToast) {
+            this.game.showToast(t('tutorial.completed'), 'success');
+        }
+    }
+
+    private close(): void {
         this.isActive = false;
         this.isWaitingForAction = false;
-        localStorage.setItem('mk_tutorial_completed', 'true');
         this.clearHighlight();
         this.unbindKeyboardShortcuts();
         if (this.overlay && this.overlay.parentNode) {
@@ -386,9 +402,6 @@ export default class TutorialManager {
         }
         if (this.spotlight && this.spotlight.parentNode) {
             this.spotlight.parentNode.removeChild(this.spotlight);
-        }
-        if (this.game.showToast) {
-            this.game.showToast(t('tutorial.completed'), 'success');
         }
     }
 
@@ -480,9 +493,16 @@ export default class TutorialManager {
         skipBtn.onclick = () => this.skip();
         this.styleButton(skipBtn, '#ef4444');
 
+        const neverBtn = document.createElement('button');
+        neverBtn.innerText = t('tutorial.btn.never');
+        neverBtn.id = 'tutorial-never-btn';
+        neverBtn.onclick = () => this.hideForGood();
+        this.styleButton(neverBtn, '#374151');
+
         btnContainer.appendChild(prevBtn);
         btnContainer.appendChild(nextBtn);
         btnContainer.appendChild(skipBtn);
+        btnContainer.appendChild(neverBtn);
         this.tutorialBox.appendChild(btnContainer);
 
         // Step indicator
@@ -588,6 +608,13 @@ export default class TutorialManager {
 
     static reset(): void {
         localStorage.removeItem('mk_tutorial_completed');
+        localStorage.removeItem(HIDDEN_KEY);
+    }
+
+    /** True once the player chose "Nicht mehr zeigen": no automatic start then. */
+    static isHidden(): boolean {
+        if (typeof localStorage === 'undefined') return false;
+        return localStorage.getItem(HIDDEN_KEY) === 'true';
     }
 
     static hasCompleted(): boolean {

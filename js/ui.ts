@@ -1,5 +1,4 @@
 import { TooltipManager } from './ui/TooltipManager';
-import TutorialManager from './tutorialManager';
 import i18n from './i18n/index';
 const { t } = i18n as any;
 import { NotificationManager } from './ui/NotificationManager';
@@ -812,7 +811,6 @@ export class UI {
         if (tutorialBtn) {
             tutorialBtn.addEventListener('click', () => {
                 helpModal.classList.remove('active');
-                TutorialManager.reset();
                 if (this.game) this.game.showTutorial();
             }, { signal });
         }

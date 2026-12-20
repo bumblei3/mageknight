@@ -569,6 +569,7 @@ const de = {
     },
     // Tutorial
     move: {
+        needMovementShort: 'Dorthin brauchst du {cost} Bewegung.',
         needMovement: 'Dorthin brauchst du {cost} Bewegung. Spiel erst eine Bewegungskarte oder eine Karte seitlich (+1).'
     },
     explore: {

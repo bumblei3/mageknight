@@ -1,7 +1,7 @@
 import { logger } from './logger';
 import { resolveCardChoice } from './game/cardChoiceFlow';
 import { isCombatOnlyEffect } from './card/combatOnly';
-import { tutorialBlocksCard } from './tutorial/cardLock';
+import { tutorialBlocksCard, tutorialLockMessage } from './tutorial/cardLock';
 import { t } from './i18n/index';
 import { MageKnightGame } from './game';
 import { HexData } from './hexgrid/HexGridLogic';
@@ -91,7 +91,10 @@ export class InteractionController {
         const isDay = !this.game.timeManager?.isNight?.();
         const cost = this.game.hexGrid.getMovementCost(q, r, !isDay, false);
         if (!(cost > 0) || cost >= 999) return;
-        this.game.showToast?.(t('move.needMovement', { cost }), 'info');
+        // In the guided tutorial say what is due now, not "play any card".
+        const due = tutorialLockMessage(this.game);
+        const text = due ? `${t('move.needMovementShort', { cost })} ${due}` : t('move.needMovement', { cost });
+        this.game.showToast?.(text, 'info');
     }
 
     handleMouseMove(e: MouseEvent): void {

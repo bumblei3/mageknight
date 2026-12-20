@@ -49,6 +49,7 @@ export function tutorialLockMessage(game: any): string {
     if (play) return t('tutorial.lock.play', { name: play });
     const side = allow.sideways.includes('*') ? null : nameOf(allow.sideways);
     if (side) return t('tutorial.lock.sideways', { name: side });
+    if (allow.sideways.includes('*')) return '';
     return t('tutorial.lock.none');
 }
 

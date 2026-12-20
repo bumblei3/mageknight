@@ -460,6 +460,7 @@ const en = {
     },
     // Tutorial
     move: {
+        needMovementShort: 'You need {cost} movement to go there.',
         needMovement: 'You need {cost} movement to go there. Play a movement card first, or a card sideways (+1).'
     },
     explore: {

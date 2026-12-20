@@ -63,3 +63,23 @@ describe('tutorial card lock', () => {
         expect(tutorialBlocksCard(g, card('determination'), 'play')).toBe(false);
     });
 });
+
+describe('movement hint during the tutorial', () => {
+    it('names what is due instead of "play any card"', async () => {
+        const { InteractionController } = await import('../js/interactionController.js');
+        const g = gameIn('end_turn');
+        Object.assign(g, {
+            combat: null, movementMode: false,
+            hero: { position: { q: 1, r: -1 }, hand: [] },
+            timeManager: { isNight: () => false },
+            hexGrid: { distance: () => 1, getMovementCost: () => 2 },
+        });
+        const ic = Object.create(InteractionController.prototype);
+        ic.game = g;
+        ic.explainNoMovement(2, -2);
+        const text = g.showToast.mock.calls[0][0];
+        expect(text).toMatch(/2/);
+        expect(text).not.toMatch(/seitlich \(\+1\)|sideways \(\+1\)/);
+        expect(text).toMatch(/Kasten|box/);
+    });
+});

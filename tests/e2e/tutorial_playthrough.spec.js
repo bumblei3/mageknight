@@ -50,6 +50,23 @@ test.describe('guided tutorial (real input)', () => {
             .toEqual([['orc', 2, -2]]);
 
         await waitStep('welcome');
+        // The box stays out of the way: docked left, not over the hero, the
+        // orc or the hand, and the rest of the screen is not dimmed.
+        const boxRect = await box.boundingBox();
+        expect(boxRect.x).toBeLessThan(40);
+        for (const [q, r] of [[0, 0], [2, -2]]) {
+            const p = await gf.getHexScreenPos(q, r);
+            const inside = p.x >= boxRect.x && p.x <= boxRect.x + boxRect.width && p.y >= boxRect.y && p.y <= boxRect.y + boxRect.height;
+            expect(inside, `hex ${q},${r} under the tutorial box`).toBe(false);
+        }
+        const handRect = await card('March').boundingBox();
+        expect(boxRect.y + boxRect.height <= handRect.y || boxRect.x + boxRect.width <= handRect.x).toBe(true);
+        expect(await page.evaluate(() => getComputedStyle(document.getElementById('tutorial-spotlight')).boxShadow)).not.toContain('9999px');
+        // One voice: the other hints and the log wait until the box closes;
+        // panels the tutorial never uses are not shown at all.
+        for (const sel of ['#coach-strip', '#action-bar-hint', '#phase-hint', '.log-panel', '.units-panel', '#skill-list', '#reputation-value']) {
+            await expect(page.locator(sel), sel).toBeHidden();
+        }
         await page.locator('#tutorial-next-btn').click();
         await waitStep('hand');
         await page.locator('#tutorial-next-btn').click();
@@ -103,6 +120,9 @@ test.describe('guided tutorial (real input)', () => {
         await expect(box).toHaveCount(0);
         expect(await page.evaluate(() => localStorage.getItem('mk_tutorial_completed'))).toBe('true');
         expect(await page.evaluate(() => window.game.gameState)).toBe('playing');
+        // Free play: the log and the hints are back.
+        await expect(page.locator('.log-panel')).toBeVisible();
+        await expect(page.locator('#coach-strip')).toBeVisible();
         await page.keyboard.press('t');
         await expect(box).toBeVisible({ timeout: 5000 });
         await expect.poll(step).toBe('welcome');

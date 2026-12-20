@@ -176,6 +176,17 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(TutorialManager.hasCompleted()).toBe(false);
     });
 
+    it('marks the page while the box is open (other hints hide), unmarks on close', () => {
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+        tm.start();
+        expect(document.body.classList.contains('tutorial-running')).toBe(true);
+        tm.skip();
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+        tm.start();
+        tm.stop();
+        expect(document.body.classList.contains('tutorial-running')).toBe(false);
+    });
+
     it('stop closes the box but keeps the game', () => {
         tm.start();
         tm.stop();

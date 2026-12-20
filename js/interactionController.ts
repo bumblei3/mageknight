@@ -1,6 +1,7 @@
 import { logger } from './logger';
 import { resolveCardChoice } from './game/cardChoiceFlow';
 import { isCombatOnlyEffect } from './card/combatOnly';
+import { tutorialBlocksCard } from './tutorial/cardLock';
 import { t } from './i18n/index';
 import { MageKnightGame } from './game';
 import { HexData } from './hexgrid/HexGridLogic';
@@ -271,6 +272,9 @@ export class InteractionController {
             this.game.addLog('Verletzungen können nicht gespielt werden.', 'warning');
             return;
         }
+
+        // Guided tutorial: only the card the step asks for.
+        if (tutorialBlocksCard(this.game, card, 'play')) return;
 
         // --- MANA AMPLIFICATION CHECK ---
         const isNight = this.game.timeManager.isNight();

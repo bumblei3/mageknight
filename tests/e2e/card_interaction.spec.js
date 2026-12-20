@@ -12,6 +12,8 @@ test.describe('Card Interaction Flow', () => {
         await page.evaluate(() => {
             console.log('Setting up test state...');
             const Game = window.game;
+            // Free play: the guided tutorial would lock all but its own card.
+            Game.tutorial?.stop?.();
             // Ensure we have a clean state without enemies nearby for interaction tests
             Game.mapManager.hexGrid.setHex(0, 0, { terrain: 'plains' });
             Game.hero.reset();

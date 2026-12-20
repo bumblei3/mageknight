@@ -540,6 +540,12 @@ const en = {
             text: 'That was a different move, so you can\'t go on this way. Undo it and try again.',
             undo: '↩ Undo'
         },
+        lock: {
+            readFirst: 'Read the box on the left first and click "Next".',
+            play: 'Now it is {name}\'s turn.',
+            sideways: 'Now play {name} sideways: right-click the card.',
+            none: 'No card right now – do what the box on the left says.'
+        },
         stuck: {
             text: 'You can\'t go on from here. Just start the tutorial again.',
             restart: '⟲ Restart tutorial'

@@ -303,3 +303,13 @@ body.tutorial-running .log-panel {
 @media (prefers-reduced-motion: reduce) {
     #tutorial-offtrack.mk-attention { animation: none; }
 }
+
+/* Guided steps: cards the step does not use are dimmed (a click says what is due). */
+#hand-cards .mk-card.mk-card--locked {
+    /* !important: the cards' deal-in animation would otherwise keep opacity 1 */
+    opacity: 0.4 !important;
+    filter: grayscale(0.8);
+}
+#hand-cards .mk-card.mk-card--locked:hover {
+    transform: none;
+}

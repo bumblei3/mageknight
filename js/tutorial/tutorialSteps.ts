@@ -6,6 +6,7 @@
  * what to light up right now (a hand card by id, a DOM selector, map hexes)
  * and is asked again on every poll, so it can follow the player's progress.
  */
+import type { CardAllow } from './cardLock';
 import { TUTORIAL_HILLS, TUTORIAL_ORC, TUTORIAL_UNKNOWN, EXPLORE_COST } from '../scenarios/Tutorial';
 
 export interface TutorialFocus {
@@ -34,6 +35,8 @@ export interface GuidedStep {
      * ended and the orc still stands): the box offers to start over.
      */
     stuck?: (game: any) => boolean;
+    /** Cards the step lets the player use; none given = every card is free. */
+    allow?: CardAllow;
 }
 
 export interface StepProgress {
@@ -94,6 +97,7 @@ export function buildGuidedSteps(): GuidedStep[] {
     return [
         {
             id: 'welcome',
+            allow: { cards: [], sideways: [], readFirst: true },
             titleKey: 'tutorial.welcome.title',
             textKey: 'tutorial.welcome.text',
             tutorialBoxPosition: 'top',
@@ -101,6 +105,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'hand',
+            allow: { cards: [], sideways: [], readFirst: true },
             titleKey: 'tutorial.hand.title',
             textKey: 'tutorial.hand.text',
             tutorialBoxPosition: 'top',
@@ -108,6 +113,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'play_march',
+            allow: { cards: ['march'], sideways: [] },
             titleKey: 'tutorial.playMarch.title',
             textKey: 'tutorial.playMarch.text',
             tutorialBoxPosition: 'top',
@@ -118,6 +124,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'sideways',
+            allow: { cards: [], sideways: ['promise'] },
             titleKey: 'tutorial.sideways.title',
             textKey: 'tutorial.sideways.text',
             tutorialBoxPosition: 'top',
@@ -128,6 +135,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'move',
+            allow: { cards: [], sideways: [] },
             titleKey: 'tutorial.move.title',
             textKey: 'tutorial.move.text',
             tutorialBoxPosition: 'top',
@@ -137,6 +145,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'end_turn',
+            allow: { cards: [], sideways: [] },
             titleKey: 'tutorial.endTurn.title',
             textKey: 'tutorial.endTurn.text',
             tutorialBoxPosition: 'top',
@@ -148,6 +157,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'play_stamina',
+            allow: { cards: ['stamina', 'swiftness'], sideways: [] },
             stuck: cannotReachOrc,
             titleKey: 'tutorial.playStamina.title',
             textKey: 'tutorial.playStamina.text',
@@ -158,6 +168,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'enter_fight',
+            allow: { cards: [], sideways: [] },
             stuck: cannotReachOrc,
             titleKey: 'tutorial.enterFight.title',
             textKey: 'tutorial.enterFight.text',
@@ -168,6 +179,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'block',
+            allow: { cards: ['determination'], sideways: [] },
             stuck: (g) => !g?.combat && !orcBeaten(g),
             titleKey: 'tutorial.block.title',
             textKey: 'tutorial.block.text',
@@ -189,6 +201,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'attack',
+            allow: { cards: ['rage'], sideways: ['tranquility', 'swiftness', 'determination', 'stamina', 'march', 'promise'] },
             stuck: (g) => (!g?.combat && !orcBeaten(g)) || cannotBeatOrc(g),
             titleKey: 'tutorial.attack.title',
             textKey: 'tutorial.attack.text',
@@ -212,12 +225,14 @@ export function buildGuidedSteps(): GuidedStep[] {
         },
         {
             id: 'won',
+            allow: { cards: [], sideways: [] },
             titleKey: 'tutorial.won.title',
             textKey: 'tutorial.won.text',
             tutorialBoxPosition: 'center',
         },
         {
             id: 'explore',
+            allow: { cards: ['swiftness', 'stamina', 'march'], sideways: ['*'] },
             titleKey: 'tutorial.explore.title',
             textKey: 'tutorial.explore.text',
             tutorialBoxPosition: 'top',

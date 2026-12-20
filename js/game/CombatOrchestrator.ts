@@ -4,6 +4,7 @@ import { resolveCardChoice } from './cardChoiceFlow';
 import { GAME_EVENTS, COMBAT_PHASES } from '../constants';
 import { t } from '../i18n/index';
 import { attackLeft } from '../tutorial/tutorialSteps';
+import { tutorialBlocksCard } from '../tutorial/cardLock';
 import Enemy, { ENEMY_DEFINITIONS } from '../enemy';
 import { Card } from '../card';
 import { Unit } from '../unit';
@@ -279,6 +280,7 @@ export class CombatOrchestrator {
         if (!this.game.combat) return null;
         const card = this.game.hero?.hand?.[index];
         if (!card || (typeof card.isWound === 'function' ? card.isWound() : card.isWound)) return null;
+        if (tutorialBlocksCard(this.game, card, 'sideways')) return null;
 
         const phase = this.game.combat.phase;
         const expected =

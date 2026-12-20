@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
 
 ### Fixed
+- **Der Hügel leuchtete nicht.** Das Tutorial setzte das Leuchten, zeichnete die Karte aber nicht neu, und die danach gezeichneten Nachbarfelder übermalten den dünnen blauen Rand. Jetzt liegt über dem Zielfeld ein pulsierender goldener Rand mit Schimmer, gezeichnet über allen Feldern, sofort sichtbar.
 - **Kampf-Vorschau beim Angriff:** Ein geblockter Gegner galt als „nicht angreifbar“, die Vorschau meldete deshalb bei genug Angriff „Noch nicht genug Angriff für einen Kill“. Blocken verhindert aber nur den Schaden; der Gegner wird jetzt als besiegbar angezeigt.
 
 ### Changed

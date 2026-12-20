@@ -18,7 +18,7 @@ function fakeGame(overrides = {}) {
         enemies: [{ type: 'orc', position: { ...TUTORIAL_ORC } }],
         combat: null,
         combatOrchestrator: { combatBlockTotal: 0, combatAttackTotal: 0 },
-        hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn() },
+        hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn(), render: vi.fn() },
         particleSystem: { victoryRainEffect: vi.fn() },
         stopGame: vi.fn(),
         showToast: vi.fn(),
@@ -68,6 +68,8 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(document.querySelectorAll('#tutorial-box').length).toBe(1);
         expect(shown()).toBeTruthy();
         expect(game.hexGrid.setTutorialHexes).toHaveBeenCalledWith([TUTORIAL_ORC]);
+        // Drawn at once, not only on the next unrelated redraw.
+        expect(game.hexGrid.render).toHaveBeenCalled();
     });
 
     it('info steps page with Weiter / Enter / arrows', () => {

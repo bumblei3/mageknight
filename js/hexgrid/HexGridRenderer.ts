@@ -160,7 +160,6 @@ export class HexGridRenderer {
         for (const [key, hexData] of this.logic.hexes) {
             const isHighlighted = this.highlightedHexes.has(key);
             const isDanger = this.dangerHexes.has(key);
-            const isTutorial = this.tutorialHexes.has(key);
             const isSelected = this.selectedHex &&
                 this.selectedHex.q === hexData.q &&
                 this.selectedHex.r === hexData.r;
@@ -170,7 +169,6 @@ export class HexGridRenderer {
             this.drawHex(hexData.q, hexData.r, {
                 fillColor,
                 highlight: isHighlighted || (isSelected || false),
-                tutorial: isTutorial,
                 revealed: hexData.revealed,
                 terrain: hexData.terrain,
                 danger: isDanger
@@ -199,6 +197,13 @@ export class HexGridRenderer {
                 this.drawHexText(hexData.q, hexData.r, `${hexData.q},${hexData.r}`, { fontSize: 10 });
             }
         }
+
+        // Tutorial target glow on top of all hexes, so neighbours drawn
+        // later cannot paint over it.
+        this.tutorialHexes.forEach((key) => {
+            const hex = this.logic.hexes.get(key);
+            if (hex) this.drawTutorialGlow(hex.q, hex.r);
+        });
 
         // Draw path preview under entities
         if (this.pathPreview.length > 0 && this.heroPosition) {
@@ -334,7 +339,6 @@ export class HexGridRenderer {
             strokeColor = '#374151',
             lineWidth = 2,
             highlight = false,
-            tutorial = false,
             revealed = true,
             terrain = null,
             danger = false
@@ -443,18 +447,29 @@ export class HexGridRenderer {
             this.ctx.globalAlpha = 1.0;
         }
 
-        // Tutorial pulse outline (blue, animated via animationFrame)
-        if (tutorial) {
-            const pulse = 0.55 + 0.45 * Math.sin(this.animationFrame * 0.15);
-            this.ctx.save();
-            this.ctx.shadowColor = '#3b82f6';
-            this.ctx.shadowBlur = 18 * pulse;
-            this.ctx.strokeStyle = `rgba(59, 130, 246, ${0.55 + 0.45 * pulse})`;
-            this.ctx.lineWidth = 4;
-            this.ctx.stroke();
-            this.ctx.restore();
-            this.ctx.globalAlpha = 1.0;
+    }
+
+    /** Pulsing gold glow and tint for the hex the tutorial points at. */
+    drawTutorialGlow(q: number, r: number) {
+        const pos = this.axialToPixel(q, r);
+        const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+        this.ctx.save();
+        this.ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i;
+            const x = pos.x + this.hexSize * Math.cos(angle);
+            const y = pos.y + this.hexSize * Math.sin(angle);
+            if (i === 0) this.ctx.moveTo(x, y); else this.ctx.lineTo(x, y);
         }
+        this.ctx.closePath();
+        this.ctx.fillStyle = `rgba(251, 191, 36, ${0.12 + 0.18 * pulse})`;
+        this.ctx.fill();
+        this.ctx.shadowColor = '#fbbf24';
+        this.ctx.shadowBlur = 12 + 18 * pulse;
+        this.ctx.strokeStyle = `rgba(253, 224, 71, ${0.75 + 0.25 * pulse})`;
+        this.ctx.lineWidth = Math.max(4, this.hexSize * 0.08);
+        this.ctx.stroke();
+        this.ctx.restore();
     }
 
     drawHexText(q: number, r: number, text: string, options: any = {}) {

@@ -577,62 +577,71 @@ const de = {
     tutorial: {
         welcome: {
             title: 'Willkommen bei Mage Knight!',
-            text: 'In diesem Tutorial lernst du die Grundlagen. Klicke auf "Weiter", um loszulegen.'
+            text: 'Hier lernst du in zwei Zügen das Wichtigste: Karten spielen, laufen und kämpfen. Dein Ziel: Besiege den Ork auf dem leuchtenden Feld oben rechts.'
         },
-        heroStats: {
-            title: 'Dein Held',
-            text: 'Hier siehst du deinen Namen, Ruhm, Rüstung, Bewegungspunkte und Handlimit. Ruhm bringt dich im Level nach oben.'
+        hand: {
+            title: 'Deine Karten',
+            text: 'Deine Karten sind alles, was du hast: Mit ihnen läufst, blockst und greifst du an. Grün = Bewegung, Rot = Angriff, Blau = Block. Am Ende des Zuges ziehst du wieder auf 5 Karten auf.'
         },
-        handCards: {
-            title: 'Deine Hand',
-            text: 'Deine Aktionskarten. Linksklick zum Spielen, Rechtsklick für starke Effekte (+1). Wunden blockieren Karten-Slots.'
+        playMarch: {
+            title: 'Bewegung holen',
+            text: 'Klicke auf March. Die Karte gibt dir 2 Bewegungspunkte (links bei den Fußspuren).'
         },
-        manaSource: {
-            title: 'Mana-Quelle',
-            text: 'Würfle zu Beginn deines Zuges Mana. Tagsüber: Rot, Blau, Grün, Weiß, Gold. Nachts: Schwarz statt Gold. Gold = Joker!'
+        sideways: {
+            title: 'Der Trick: seitlich spielen',
+            text: 'Der Hügel kostet 3 Bewegungspunkte, du hast 2. Jede Karte kann seitlich gespielt werden und gibt dann +1. Rechtsklick auf Promise und wähle +1 Bewegung.'
         },
-        movement: {
-            title: 'Bewegung',
-            text: 'Klicke auf ein leuchtendes Feld, um dich zu bewegen. Kosten hängen vom Gelände ab (Ebenen=2, Wald=3, Berge=5).'
+        move: {
+            title: 'Laufen',
+            text: 'Jetzt hast du 3 Bewegungspunkte. Klicke auf den leuchtenden Hügel.'
         },
         endTurn: {
             title: 'Zug beenden',
-            text: 'Wenn du fertig bist, klicke "Zug beenden". Nicht genutzte Bewegung/Einfluss verfallen. Dann ist der Gegner dran.'
+            text: 'Für diesen Zug bist du fertig. Klicke auf „Zug beenden“ (oder Leertaste). Deine übrigen Karten bleiben auf der Hand, du ziehst bis 5 nach.'
         },
-        combatIntro: {
-            title: 'Kampf!',
-            text: 'Du bist in einen Kampf verwickelt. Der Kampf hat Phasen: Fernkampf → Blocken → Schaden → Angriff.'
+        playStamina: {
+            title: 'Neuer Zug',
+            text: 'Du hast zwei neue Karten. Der Ork steht direkt neben dir auf der Ebene (kostet 2). Klicke auf Stamina für 2 Bewegungspunkte.'
         },
-        rangedPhase: {
-            title: 'Fernkampf-Phase',
-            text: 'Spiele Angriffs-/Belagerungskarten, um Feinde vor dem Blocken zu schwächen. Viele Feinde sind gegen Fernkampf immun (Befestigt).'
+        enterFight: {
+            title: 'Zum Ork',
+            text: 'Klicke auf das Feld des Orks. Wer ein Feld mit einem Feind betritt, kämpft gegen ihn.'
         },
-        blockPhase: {
-            title: 'Block-Phase',
-            text: 'Blocke Feind-Angriffe mit Blockkarten. Element beachten: Feuer blockt man mit Eis, Eis mit Feuer. "Zug beenden" → Block-Phase.'
+        block: {
+            title: 'Kampf: Blocken',
+            text: 'Zuerst greift der Ork an: 2 Schaden. Klicke auf Determination (+2 Block), dann auf „Blocken fertig“. Geblockter Schaden macht dir keine Wunden.'
         },
-        attackPhase: {
-            title: 'Angriffs-Phase',
-            text: 'Jetzt greifst du an! Spiele Angriffskarten, um Feinde zu besiegen. "Zug beenden" führt den Angriff aus.'
+        attack: {
+            title: 'Kampf: Angreifen',
+            text: 'Jetzt du. Der Ork hat Rüstung 3: Dein Angriff muss mindestens 3 erreichen. Klicke auf Rage (+2), spiele eine weitere Karte seitlich (Rechtsklick, +1 Angriff) und klicke dann auf „Angreifen“.'
+        },
+        won: {
+            title: 'Sieg!',
+            text: 'Der Ork ist besiegt. Dafür bekommst du Ruhm (oben). Mit genug Ruhm steigst du im Level auf und bekommst neue Fähigkeiten und Karten.'
+        },
+        strong: {
+            title: 'Für später: stark spielen',
+            text: 'Shift+Klick spielt eine Karte stark, zum Beispiel March mit 4 statt 2 Bewegung. Das kostet ein Mana in der Farbe der Karte aus der Mana-Quelle rechts oben.'
+        },
+        explore: {
+            title: 'Für später: erkunden',
+            text: 'In echten Szenarien liegt am Rand unbekanntes Land. Mit „Erkunden“ (Taste E) deckst du neue Felder auf: Dörfer, Minen, Burgen und Feinde. Dort findest du die Ziele des Szenarios.'
         },
         complete: {
-            title: 'Tutorial abgeschlossen!',
-            text: 'Du kennst jetzt die Grundlagen. Viel Erfolg bei der Eroberung von Mage Knight!'
+            title: 'Bereit!',
+            text: 'Du kennst jetzt die Grundlagen. Als Nächstes wählst du ein Szenario, „Mining Expedition“ ist ein guter Anfang. Das Tutorial findest du jederzeit wieder mit Taste T.'
         },
         btn: {
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',
             never: 'Nicht mehr zeigen',
-            start: 'Los geht\'s!'
+            start: 'Zur Szenario-Auswahl'
         },
         hint: {
-            move: '💡 Klicke auf ein leuchtendes Feld, um dich zu bewegen (oder Pfeiltasten + Leertaste)',
-            endTurn: '💡 Drücke "Zug beenden" (oder Leertaste), wenn du fertig bist',
-            playCard: '💡 Linksklick spielt eine Karte, Shift+Klick stark (mit Mana), Rechtsklick seitlich (+1)',
-            block: '💡 Wähle Blockkarten, klicke auf den Feind, dann "Zug beenden"',
-            wait: '⏳ Warte auf Ereignis...'
+            doIt: '👉 Mach es im Spiel, das Tutorial geht dann von selbst weiter.'
         },
+        confirmLeave: 'Tutorial starten? Das laufende Spiel wird beendet (der letzte Autosave bleibt erhalten).',
         completed: 'Tutorial abgeschlossen!'
     }
 };

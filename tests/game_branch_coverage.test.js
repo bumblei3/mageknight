@@ -244,11 +244,12 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
     });
 
     describe('Tutorial', () => {
-        it('showTutorial calls tutorial.start', () => {
-            const mockTutorial = { start: vi.fn() };
-            game.tutorial = mockTutorial;
+        it('showTutorial starts the tutorial scenario', () => {
+            vi.spyOn(window, 'confirm').mockReturnValue(true);
+            const newGameSpy = vi.spyOn(game, 'startNewGame').mockImplementation(() => {});
             game.showTutorial();
-            expect(mockTutorial.start).toHaveBeenCalled();
+            expect(newGameSpy).toHaveBeenCalledWith('tutorial', 'goldyx');
+            newGameSpy.mockRestore();
         });
     });
 

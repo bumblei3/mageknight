@@ -27,8 +27,8 @@ test.describe('new game restart loop (real UI)', () => {
         await page.locator('#new-game-btn').click();
         await expect(page.locator('#scenario-selection-modal')).toBeVisible({ timeout: 5000 });
         const scenarioId = await page.evaluate((idx) =>
-            document.querySelectorAll('.scenario-card')[idx]?.dataset.scenario, scenarioIndex);
-        await page.locator('.scenario-card').nth(scenarioIndex).click();
+            document.querySelectorAll('.scenario-card:not([data-scenario="tutorial"])')[idx]?.dataset.scenario, scenarioIndex);
+        await page.locator('.scenario-card:not([data-scenario="tutorial"])').nth(scenarioIndex).click();
         await expect(page.locator('#hero-selection-modal')).toBeVisible({ timeout: 5000 });
         await page.locator('#hero-selection-modal .select-hero-btn').first().click();
         await expect.poll(async () => page.evaluate(() => window.game.gameState), { timeout: 8000 }).toBe('playing');

@@ -152,7 +152,7 @@ Das Spiel ist modular aufgebaut:
 - `js/ui.ts` (+ `js/ui/`) - UI-Rendering, Modals und Interaktion
 - `js/particles.ts` - Partikelsystem
 - `js/hero/HeroSkills.ts` - Fähigkeiten-System
-- `js/tutorialManager.ts` - Interaktives Tutorial (11 Schritte, via Hilfe-Button oder Taste `T` startbar)
+- `js/tutorialManager.ts`, `js/tutorial/`, `js/scenarios/Tutorial.ts` - Geführtes Tutorial-Szenario (zwei Züge, ein Kampf; startet beim ersten Besuch, sonst Taste `T` oder Hilfe-Button)
 - `js/combat/CombatPredictor.ts` - Kampf-Vorhersage-System
 - `js/combat/CombatUnitManager.ts` - Elementare Unit-Angriffe/Blöcke
 - `js/game/CombatOrchestrator.ts` - Combat UI Orchestrierung

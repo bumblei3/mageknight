@@ -2,6 +2,7 @@ import { SITE_TYPES } from '../sites';
 import { TERRAIN_TYPES, TerrainType } from '../constants';
 import { logger } from '../logger';
 import { MINING_EXPEDITION } from '../scenarios/MiningExpedition';
+import { TUTORIAL_SCENARIO } from '../scenarios/Tutorial';
 import { SitePlacement } from '../mapManager';
 
 /**
@@ -24,8 +25,15 @@ export interface Scenario {
     name: string;
     description: string;
     victoryConditions: VictoryConditions;
+    // The guided tutorial (js/tutorial/tutorialScenario.ts): fixed map,
+    // hand and enemy, no Volkare, played with the tutorial steps.
+    tutorial?: boolean;
+    // Card image (assets/scenarios/<image>_medium.webp); default: the id.
+    image?: string;
     mapConfig: {
         startTile: TerrainType[];
+        // Hexes laid exactly as given (all revealed) instead of the start tile.
+        fixedHexes?: { q: number; r: number; terrain: TerrainType }[];
         deckDistribution?: string;
         deck?: TerrainType[][];
         sitePlacements?: SitePlacement[];
@@ -45,6 +53,7 @@ export class ScenarioManager {
         this.currentScenario = 'mines_freedom'; // Default
 
         this.scenarios = {
+            'tutorial': TUTORIAL_SCENARIO,
             'mines_freedom': {
                 id: 'mines_freedom',
                 name: 'Freiheit für die Minen',
@@ -245,6 +254,11 @@ export class ScenarioManager {
         return null;
     }
 
+    /** A scenario by id (null if unknown), without loading it. */
+    getScenario(scenarioId: string): Scenario | null {
+        return this.scenarios[scenarioId] || null;
+    }
+
     /**
      * Gets the currently active scenario.
      */
@@ -421,7 +435,9 @@ export class ScenarioManager {
      */
     getObjectivesTextForScenario(scenario: Scenario): string {
         if (!scenario) return '';
-        if (scenario.id === 'mines_freedom') {
+        if (scenario.tutorial) {
+            return 'Ziel: Besiege den Ork. Das Tutorial zeigt dir jeden Schritt.';
+        } else if (scenario.id === 'mines_freedom') {
             return 'Ziele: 2 Minen befreien, 1 Festung erobern.';
         } else if (scenario.id === 'druid_nights') {
             return 'Ziele: Zerstöre 2 Brutstätten bevor die Zeit abläuft.';

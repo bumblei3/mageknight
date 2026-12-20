@@ -47,7 +47,7 @@ export class GameFlow {
             // Wait up to 5s for the modal to appear
             await scenarioModal.waitFor({ state: 'visible', timeout: 5000 });
             console.log('GameFlow: Selecting scenario...');
-            await this.page.locator('.scenario-card').first().click();
+            await this.page.locator('.scenario-card:not([data-scenario="tutorial"])').first().click();
             await scenarioModal.waitFor({ state: 'hidden', timeout: 5000 });
         } catch (e) {
             console.log('GameFlow: Scenario modal not found or already closed.');

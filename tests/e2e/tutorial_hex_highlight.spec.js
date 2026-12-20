@@ -2,59 +2,48 @@ import { test, expect } from '@playwright/test';
 import { GameFlow } from './utils/GameFlow.js';
 
 /**
- * Tutorial movement step must highlight reachable hexes on the canvas.
- *
- * `TutorialManager.highlightReachableHexes` called
- * `hexGrid.getHexElement?.(q, r)` — no such method exists (the hex grid is
- * canvas-rendered, there are no per-hex DOM elements), so the highlight
- * silently never happened. HexGridRenderer now has a dedicated tutorial
- * channel (setTutorialHexes/clearTutorialHexes) drawn as a pulsing blue
- * outline, independent from the gameplay movement highlights.
- *
- * Setup puts the hero in movement mode (reachable hexes computed), then
- * every asserted transition is driven by real clicks: help → start
- * tutorial → next ×4 to the movement step → next away from it.
+ * The tutorial lights up hexes on its own channel of the canvas renderer
+ * (setTutorialHexes/clearTutorialHexes, a pulsing blue outline), apart from
+ * the gameplay movement highlights. In the "move" step only the target hills
+ * glow on that channel while movement mode shows every reachable hex; once
+ * the hero stands on the hills the tutorial channel is empty again.
+ * Everything is driven by real clicks.
  */
-test.describe('tutorial reachable-hex highlight (real UI)', () => {
+test.describe('tutorial hex highlight (real UI)', () => {
     test.setTimeout(120000);
-    test.use({ viewport: { width: 1280, height: 720 } });
+    test.use({ viewport: { width: 1440, height: 900 } });
 
-    test.beforeEach(async ({ page }) => {
-        const gameFlow = new GameFlow(page);
-        await gameFlow.ensureGameStarted();
-    });
-
-    test('movement step highlights reachable hexes; leaving the step clears only tutorial channel', async ({ page }) => {
-        await page.evaluate(() => {
-            const g = window.game;
-            g.hero.movementPoints = 6;
-            g.enterMovementMode();
-            g.render();
-        });
-        const reachable = await page.evaluate(() => window.game.reachableHexes?.length ?? 0);
-        expect(reachable).toBeGreaterThan(0);
+    test('move step lights the hills only; reaching them clears the tutorial channel', async ({ page }) => {
+        const gf = new GameFlow(page);
+        await gf.ensureGameStarted();
+        const step = () => page.evaluate(() => window.game.tutorial.steps[window.game.tutorial.currentStep]?.id);
+        const tutorialHexes = () => page.evaluate(() => [...window.game.hexGrid.renderer.tutorialHexes]);
+        const card = (name) => page.locator('#hand-cards .mk-card[data-index]', { hasText: name }).first();
 
         await page.locator('#help-btn').click();
         await page.locator('#help-start-tutorial').click();
-        await expect(page.locator('#tutorial-next-btn')).toBeVisible({ timeout: 5000 });
-
-        // welcome -> hero_stats -> hand_cards -> mana_source -> movement
-        for (let i = 0; i < 4; i++) {
-            await page.locator('#tutorial-next-btn').click();
-        }
-
-        await expect.poll(async () => page.evaluate(() => window.game.tutorial?.currentStep), { timeout: 5000 }).toBe(4);
-
-        const highlighted = await page.evaluate(() => window.game.hexGrid.renderer.tutorialHexes.size);
-        expect(highlighted).toBeGreaterThan(0);
-
-        // Leaving the movement step clears the tutorial channel but keeps
-        // the gameplay movement highlights (still in movement mode).
+        await expect(page.locator('#tutorial-next-btn')).toBeVisible({ timeout: 10000 });
+        // The welcome step points at the orc.
+        await expect.poll(tutorialHexes).toEqual(['2,-2']);
         await page.locator('#tutorial-next-btn').click();
-        await expect.poll(async () => page.evaluate(() => window.game.hexGrid.renderer.tutorialHexes.size), { timeout: 5000 }).toBe(0);
-        const gameplay = await page.evaluate(() => window.game.hexGrid.renderer.highlightedHexes.size);
-        expect(gameplay).toBe(reachable);
+        await page.locator('#tutorial-next-btn').click();
 
-        await page.keyboard.press('Escape');
+        await expect.poll(step).toBe('play_march');
+        await page.waitForTimeout(500);
+        await card('March').click();
+        await expect.poll(step).toBe('sideways');
+        await page.waitForTimeout(500);
+        await card('Promise').click({ button: 'right' });
+        await page.locator('.mk-card-preview [data-action="play-sideways"][data-effect="movement"]').click();
+
+        await expect.poll(step).toBe('move');
+        await expect.poll(tutorialHexes).toEqual(['1,-1']);
+        const gameplay = await page.evaluate(() => window.game.hexGrid.renderer.highlightedHexes.size);
+        expect(gameplay).toBeGreaterThan(1);
+
+        const pos = await gf.getHexScreenPos(1, -1);
+        await page.mouse.click(pos.x, pos.y);
+        await expect.poll(step).toBe('end_turn');
+        await expect.poll(tutorialHexes).toEqual([]);
     });
 });

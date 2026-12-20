@@ -94,7 +94,16 @@ export class MapManager {
             this.tilesDeck = buildScenarioDeck(scenarioData.mapConfig, seed);
         }
 
-        if (scenarioData && scenarioData.mapConfig && scenarioData.mapConfig.startTile) {
+        if (scenarioData?.mapConfig?.fixedHexes?.length) {
+            // A hand-made map (the tutorial): exactly these hexes, all in
+            // sight, no starting village.
+            for (const h of scenarioData.mapConfig.fixedHexes) {
+                this.hexGrid.setHex(h.q, h.r, { terrain: h.terrain });
+                const hex = this.hexGrid.getHex(h.q, h.r);
+                if (hex) hex.revealed = true;
+            }
+            return;
+        } else if (scenarioData && scenarioData.mapConfig && scenarioData.mapConfig.startTile) {
             this.createMapFromStartTile(scenarioData.mapConfig.startTile);
             this.placeStartingHaven();
         } else if (scenarioData && scenarioData.hexes) {

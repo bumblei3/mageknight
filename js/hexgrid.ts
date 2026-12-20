@@ -25,6 +25,38 @@ export class HexGrid {
 
     get hexSize() { return this.logic.hexSize; }
 
+    /** Sets the hex size for logic and renderer alike (both map pixels). */
+    setHexSize(size: number): void {
+        this.logic.hexSize = size;
+        if (this.renderer) this.renderer.hexSize = size;
+    }
+
+    /**
+     * Picks the hex size so the map fills the free area around the canvas
+     * centre (the map is drawn centred there). reserve: what the HUD covers
+     * on each side, in canvas pixels. Clamped to [min, max].
+     */
+    fitToMap(reserve: { left: number; right: number; top: number; bottom: number }, min = 40, max = 90): number {
+        const w = this.canvas?.width || 0;
+        const h = this.canvas?.height || 0;
+        const hexes = [...(this.logic.hexes?.keys?.() || [])].map((k) => k.split(',').map(Number));
+        if (!w || !h || hexes.length === 0) return this.hexSize;
+        // Map extent at size 1, measured from the centre (corner radius 1,
+        // half height sqrt(3)/2 per hex).
+        let halfX = 0;
+        let halfY = 0;
+        for (const [q, r] of hexes) {
+            halfX = Math.max(halfX, Math.abs(1.5 * q) + 1);
+            halfY = Math.max(halfY, Math.abs((Math.sqrt(3) / 2) * q + Math.sqrt(3) * r) + Math.sqrt(3) / 2);
+        }
+        const roomX = Math.min(w / 2 - reserve.left, w / 2 - reserve.right);
+        const roomY = Math.min(h / 2 - reserve.top, h / 2 - reserve.bottom);
+        const size = Math.floor(Math.min(roomX / halfX, roomY / halfY));
+        const fitted = Math.max(min, Math.min(max, Number.isFinite(size) ? size : min));
+        this.setHexSize(fitted);
+        return fitted;
+    }
+
     // Proxy methods to Logic
     axialToPixelOffset(q: number, r: number) { return this.logic.axialToPixelOffset(q, r); }
     pixelOffsetToAxial(x: number, y: number) { return this.logic.pixelOffsetToAxial(x, y); }

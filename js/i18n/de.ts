@@ -108,7 +108,7 @@ const de = {
             block: 'Blockkarten sind hervorgehoben · dann „Block beenden“'
         },
         phases: {
-            exploration: 'Erkundung',
+            exploration: 'Dein Zug',
             combat: 'Kampf',
             ranged: 'Fernkampf',
             block: 'Block-Phase',

@@ -114,9 +114,13 @@ test.describe('guided tutorial (real input)', () => {
         await page.locator('#execute-attack-btn').click();
 
         await waitStep('attack');
-        // "Kampf beenden" with no attack would let the orc get away: refused.
+        // "Kampf beenden" with no attack would let the orc get away: the
+        // button says what is missing, and a click is refused.
         await settle();
-        await page.locator('#execute-attack-btn').click();
+        await expect(page.locator('#execute-attack-btn')).toHaveText(/^(Angreifen \(0 von 3\)|Attack \(0 of 3\))$/);
+        await expect(page.locator('#execute-attack-btn')).toHaveClass(/is-waiting/);
+        // aria-disabled, but a player can still click it: force, as a person would.
+        await page.locator('#execute-attack-btn').click({ force: true });
         await expect(page.locator('.toast-message', { hasText: /zu wenig Angriff|Not enough attack/ })).toBeVisible({ timeout: 5000 });
         expect(await page.evaluate(() => window.game.combat?.phase)).toBe('attack');
         expect(await page.evaluate(() => window.game.enemies.length)).toBe(1);

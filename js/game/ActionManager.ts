@@ -123,6 +123,11 @@ export class ActionManager {
         this.updateUndoUI();
     }
 
+    /** Whether there is a move or card to take back. */
+    canUndo(): boolean {
+        return this.history.length > 0;
+    }
+
     /**
      * Restores the last checkpoint.
      */
@@ -478,6 +483,9 @@ export class ActionManager {
         const result = this.game.hero.playCardSideways(index, effectType);
         if (result) {
             eventBus.emit(GAME_EVENTS.CARD_PLAYED, { sideways: true });
+            // Sideways for movement (also from the right-click window) must
+            // let the hero walk, as a movement card does.
+            if (result.effect?.movement > 0) this.enterMovementMode();
             return result;
         } else {
             this.history.pop();

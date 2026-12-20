@@ -568,6 +568,9 @@ const de = {
         }
     },
     // Tutorial
+    move: {
+        needMovement: 'Dorthin brauchst du {cost} Bewegung. Spiel erst eine Bewegungskarte oder eine Karte seitlich (+1).'
+    },
     explore: {
         tooFar: 'Erkunden geht nur von einem Feld direkt daneben.',
         needMove: 'Erkunden kostet {cost} Bewegung.',
@@ -613,7 +616,8 @@ const de = {
         attack: {
             title: 'Kampf: Angreifen',
             text: 'Der Ork hat Rüstung 3. Klicke auf Rage (+2), spiele eine Karte seitlich (+1 Angriff), dann „Angreifen“.',
-            notEnough: 'Noch zu wenig Angriff ({have} von {need}). Spiel erst Karten, sonst entkommt der Ork.'
+            notEnough: 'Noch zu wenig Angriff ({have} von {need}). Spiel erst Karten, sonst entkommt der Ork.',
+            button: 'Angreifen ({have} von {need})'
         },
         won: {
             title: 'Sieg!',
@@ -644,6 +648,10 @@ const de = {
         offTrack: {
             text: 'Das war ein anderer Zug, so geht es nicht weiter. Mach ihn rückgängig und versuch es noch einmal.',
             undo: '↩ Rückgängig'
+        },
+        stuck: {
+            text: 'Hier kommst du nicht mehr weiter. Fang das Tutorial einfach noch einmal an.',
+            restart: '⟲ Tutorial neu starten'
         },
         hint: {
             doIt: '👉 Mach es im Spiel, das Tutorial geht dann von selbst weiter.'

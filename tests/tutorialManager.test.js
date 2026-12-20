@@ -229,6 +229,42 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(note()).toBe('none');
     });
 
+    it('offers to start over when the fight ended and the orc still stands', () => {
+        tm.start();
+        game.showTutorial = vi.fn();
+        game.enemies = [{ type: 'orc' }];
+        game.combat = { phase: 'attack', enemy: { attack: 2, armor: 3 } };
+        game.combatOrchestrator = { combatBlockTotal: 0, combatAttackTotal: 0 };
+        tm.showStep(tm.steps.findIndex((s) => s.id === 'attack'));
+        const box = () => document.getElementById('tutorial-offtrack');
+        const restart = () => document.getElementById('tutorial-restart-btn');
+        expect(box().style.display).toBe('none');
+        game.combat = null; // retreat: the orc got away
+        tick();
+        expect(box().style.display).toBe('block');
+        expect(restart().style.display).toBe('inline-block');
+        expect(document.getElementById('tutorial-undo-btn').style.display).toBe('none');
+        expect(document.getElementById('tutorial-offtrack-text').textContent).toMatch(/neu|again/i);
+        restart().click();
+        expect(game.showTutorial).toHaveBeenCalled();
+    });
+
+    it('offers to start over when off the path and nothing is left to undo', () => {
+        tm.start();
+        const i = tm.steps.findIndex((s) => s.id === 'play_march');
+        game.hero.hand = ['march', 'promise', 'determination', 'rage', 'tranquility'].map((id) => ({ id }));
+        tm.showStep(i);
+        game.hero.hand = game.hero.hand.filter((c) => c.id !== 'rage');
+        game.actionManager = { canUndo: () => true, undoLastAction: vi.fn() };
+        tick();
+        expect(document.getElementById('tutorial-undo-btn').style.display).toBe('inline-block');
+        expect(document.getElementById('tutorial-restart-btn').style.display).toBe('none');
+        game.actionManager.canUndo = () => false;
+        tick();
+        expect(document.getElementById('tutorial-undo-btn').style.display).toBe('none');
+        expect(document.getElementById('tutorial-restart-btn').style.display).toBe('inline-block');
+    });
+
     it('counts block and attack live in the fight steps', () => {
         tm.start();
         const el = () => document.getElementById('tutorial-progress');
@@ -342,5 +378,51 @@ describe('tutorial scenario setup', () => {
         const all = [...game.hero.hand, ...game.hero.deck].map((c) => c.id).sort();
         expect(all).toEqual(['concentration', 'determination', 'march', 'promise', 'rage', 'stamina', 'swiftness', 'threaten', 'tranquility'].sort());
         expect(game.hero.discard).toEqual([]);
+    });
+});
+
+describe('tutorial: the orc out of reach', () => {
+    it('play_stamina and enter_fight are stuck at the hills with less than 2 movement left', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const steps = buildGuidedSteps();
+        const g = (hand, mpts = 0) => ({
+            hero: { position: { q: 1, r: -1 }, movementPoints: mpts, hand: hand.map((id) => ({ id, basicEffect: id === 'stamina' ? { movement: 2 } : {} })) },
+            enemies: [{ type: 'orc' }],
+            combat: null,
+        });
+        for (const id of ['play_stamina', 'enter_fight']) {
+            const s = steps.find((x) => x.id === id);
+            expect(s.stuck(g([]))).toBe(true);
+            expect(s.stuck(g(['rage']))).toBe(true);
+            expect(s.stuck(g(['rage', 'promise']))).toBe(false); // two sideways
+            expect(s.stuck(g(['stamina']))).toBe(false);
+            expect(s.stuck(g([], 2))).toBe(false);
+        }
+    });
+});
+
+describe('tutorial: spent fight cards and a fight that cannot be won', () => {
+    it('end_turn is off track when a card is played before ending the turn', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const s = buildGuidedSteps().find((x) => x.id === 'end_turn');
+        const entry = { hand: ['determination', 'rage', 'tranquility'] };
+        const g = (hand) => ({ hero: { hand: hand.map((id) => ({ id })) }, enemies: [{ type: 'orc' }], combat: null });
+        expect(s.offTrack(g(['determination', 'rage', 'tranquility']), entry)).toBe(false);
+        expect(s.offTrack(g(['determination', 'tranquility']), entry)).toBe(true);
+    });
+
+    it('attack is stuck when the hand can no longer reach the armor', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const s = buildGuidedSteps().find((x) => x.id === 'attack');
+        const g = (total, hand) => ({
+            hero: { hand: hand.map((a) => ({ basicEffect: { attack: a } })) },
+            enemies: [{ type: 'orc' }],
+            combat: { phase: 'attack', enemy: { armor: 3 } },
+            combatOrchestrator: { combatAttackTotal: total },
+        });
+        expect(s.stuck(g(2, []))).toBe(true);
+        expect(s.stuck(g(2, [0]))).toBe(false); // one sideways
+        expect(s.stuck(g(0, [2, 0]))).toBe(false); // Rage + sideways
+        expect(s.stuck(g(0, [0, 0]))).toBe(true);
     });
 });

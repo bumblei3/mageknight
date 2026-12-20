@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Kampfkarten für Zug 2 bleiben.** Wer im Schritt „Zug beenden“ noch Karten spielt (z. B. seitlich), bekommt den Rückgängig-Hinweis: Determination, Rage und Tranquility werden im Kampf gebraucht. Reicht die Hand im Kampf nicht mehr für den Ork, gibt es keine Sackgasse: „Kampf beenden“ geht dann, und das Tutorial bietet den Neustart an.
+- **Tutorial merkt, wenn der Ork unerreichbar ist** (am Hügel weniger als 2 Bewegung übrig, auch mit allen Handkarten) und bietet den Neustart an. Der Hinweis „anderer Zug / Rückgängig“ pulsiert beim Erscheinen, damit man ihn nicht übersieht.
+- **Tutorial neu starten, wenn nichts mehr geht.** Kommt das Tutorial nicht mehr weiter (der Kampf ist vorbei und der Ork steht noch, oder es gibt nichts mehr rückgängig zu machen), zeigt der Kasten „Hier kommst du nicht mehr weiter“ mit „⟲ Tutorial neu starten“.
+- **Ehrlicher Angriffs-Knopf.** Im Tutorial heißt der Knopf in der Angriffsphase „Angreifen (0 von 3)“ und ist ausgegraut, bis der Angriff reicht, statt „Kampf beenden“.
 - **Plättchen-Rückseite.** Unerkundete Felder sind jetzt eine blaue Plättchen-Rückseite mit Kompassrose und großem „?“ statt fast schwarzer Felder.
 - **Gezeichnete Karten.** Die Handkarten zeigen statt eines Emojis ein gezeichnetes Symbol (Stiefel, Schwert, Schild, Sprechblase, Herz, Bogen, Turm, Tropfen) auf einem Bildfeld in der Kartenfarbe, mit Rahmen in Kartenfarbe auf warmem dunklem Grund – passend zur gezeichneten Karte. Inline-SVG, keine Bilddateien.
 - **Tutorial: Erkunden.** Neben dem Ork liegt ein verdecktes Plättchen aus drei Feldern („?“). Nach dem Sieg spielst du Swiftness (+2 Bewegung) und klickst auf ein leuchtendes „?“: Erkunden kostet 2 Bewegung und deckt das Plättchen auf. Wie im Brettspiel lässt sich das nicht rückgängig machen. Auf verdeckte Felder kann man nicht laufen. Das Tutorial hat jetzt 14 Schritte.
@@ -16,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
 
 ### Fixed
+- **Seitlich für Bewegung lässt laufen.** Seitlich spielen über das Rechtsklick-Fenster gab +1 Bewegung, schaltete aber den Bewegungsmodus nicht ein: Klicks auf Felder taten nichts, wenn vorher keine Bewegungskarte gespielt war.
+- **Klick ohne Bewegung erklärt sich.** Ein Klick auf ein Nachbarfeld ohne Bewegungspunkte tat nichts; jetzt sagt das Spiel „Dorthin brauchst du 3 Bewegung …“.
 - **Der Ork entkommt nicht mehr aus Versehen.** Im Tutorial beendete „Kampf beenden“ mit zu wenig Angriff den Kampf, der Ork blieb stehen und das Tutorial kam nicht weiter. Jetzt sagt das Spiel „Noch zu wenig Angriff (0 von 3)“ und der Kampf läuft weiter.
 - **Kampfkarten außerhalb des Kampfs.** Rage, Determination und andere reine Angriffs-/Blockkarten ließen sich außerhalb eines Kampfs spielen; die Punkte verfielen. Jetzt wird das abgelehnt (seitlich spielen geht weiter).
 - **„Nächster Zug!“ verschwindet beim Kampfbeginn**, statt über dem Kampf stehen zu bleiben.

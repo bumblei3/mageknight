@@ -40,13 +40,13 @@ describe('outside a fight, an attack card is refused', () => {
 });
 
 describe('tutorial: ending the fight with too little attack', () => {
-    function setup(attackTotal, running = true) {
+    function setup(attackTotal, running = true, hand = [{ id: 'rage', basicEffect: { attack: 2 } }]) {
         const showToast = vi.fn();
         const game = {
             // isDefeated is a method on real enemies: it must not count as beaten.
             combat: { phase: 'attack', enemies: [{ armor: 3, isDefeated: () => false }], defeatedEnemies: [], enemy: { armor: 3, position: { q: 0, r: 0 } } },
             tutorial: { isRunning: () => running },
-            hero: { getPainWeaveBonus: () => 0 },
+            hero: { getPainWeaveBonus: () => 0, hand },
             actionManager: { clearHistory: vi.fn() },
             showToast,
             sound: { error: vi.fn() },
@@ -73,9 +73,45 @@ describe('tutorial: ending the fight with too little attack', () => {
         expect(game.actionManager.clearHistory).toHaveBeenCalled();
     });
 
+    it('is not refused when the hand cannot make it any more (no dead end)', () => {
+        const { co, game, showToast } = setup(1, true, []);
+        try { co.executeAttackAction(); } catch { /* see above */ }
+        expect(showToast).not.toHaveBeenCalledWith(expect.stringMatching(/von|of/), 'warning');
+        expect(game.actionManager.clearHistory).toHaveBeenCalled();
+    });
+
     it('is not refused outside the tutorial', () => {
         const { co, game } = setup(0, false);
         try { co.executeAttackAction(); } catch { /* see above */ }
         expect(game.actionManager.clearHistory).toHaveBeenCalled();
+    });
+});
+
+describe('a neighbour clicked without movement', () => {
+    function setup({ movementMode = false, combat = null, distance = 1, cost = 3 } = {}) {
+        const showToast = vi.fn();
+        const game = {
+            movementMode, combat,
+            hero: { position: { q: 0, r: 0 } },
+            timeManager: { isNight: () => false },
+            hexGrid: { distance: () => distance, getMovementCost: () => cost },
+            showToast,
+        };
+        const ic = Object.create(InteractionController.prototype);
+        ic.game = game;
+        return { ic, showToast };
+    }
+    it('says how much movement is needed', () => {
+        const { ic, showToast } = setup();
+        ic.explainNoMovement(1, -1);
+        expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/3/), 'info');
+    });
+    it('stays quiet for far hexes and impassable ones', () => {
+        const far = setup({ distance: 2 });
+        far.ic.explainNoMovement(2, -2);
+        expect(far.showToast).not.toHaveBeenCalled();
+        const wall = setup({ cost: 999 });
+        wall.ic.explainNoMovement(1, -1);
+        expect(wall.showToast).not.toHaveBeenCalled();
     });
 });

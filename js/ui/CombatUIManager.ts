@@ -200,6 +200,8 @@ export class CombatUIManager {
         const executeAttackBtn = document.getElementById('execute-attack-btn');
         if (executeAttackBtn) {
             let text = '';
+            executeAttackBtn.classList?.remove?.('is-waiting');
+            executeAttackBtn.removeAttribute?.('aria-disabled');
             if (phase === COMBAT_PHASES.RANGED) {
                 text = t('combat.uiActions.endRanged');
                 executeAttackBtn.style.display = 'block';
@@ -216,7 +218,18 @@ export class CombatUIManager {
                 const totalArmor = enemies.reduce((sum: number, e: any) => sum + (e.armor || 0), 0);
                 const canDefeat = attackTotal >= totalArmor && totalArmor > 0;
 
-                text = canDefeat ? t('combat.uiActions.executeAttack') : t('combat.uiActions.endCombat');
+                // Tutorial: say what is missing instead of offering to end the
+                // fight (which would let the orc get away).
+                const tutorialWaits = !canDefeat && !!this.ui?.game?.tutorial?.isRunning?.();
+                text = canDefeat
+                    ? t('combat.uiActions.executeAttack')
+                    : tutorialWaits
+                        ? t('tutorial.attack.button', { have: attackTotal, need: totalArmor })
+                        : t('combat.uiActions.endCombat');
+                if (tutorialWaits) {
+                    executeAttackBtn.classList?.add?.('is-waiting');
+                    executeAttackBtn.setAttribute?.('aria-disabled', 'true');
+                }
                 executeAttackBtn.style.display = 'block';
                 executeAttackBtn.classList.remove('damage-phase-btn');
             } else {

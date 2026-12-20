@@ -108,7 +108,7 @@ const en = {
             block: 'Block cards are highlighted · then "End Block"'
         },
         phases: {
-            exploration: 'Exploration',
+            exploration: 'Your turn',
             combat: 'Combat',
             ranged: 'Ranged',
             block: 'Block-Phase',

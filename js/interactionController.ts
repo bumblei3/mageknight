@@ -189,7 +189,6 @@ export class InteractionController {
         const heroPos = this.game.hero.position;
         const mp = this.game.hero.movementPoints ?? 0;
         const isDay = this.game.timeManager?.isDay?.() ?? true;
-        const hasFlight = !!this.game.hero.hasSkill?.('flight');
 
         // Prefer annotated reachable list (includes danger), fallback to path search
         type ReachHex = { q: number; r: number; cost?: number; danger?: boolean };
@@ -197,7 +196,7 @@ export class InteractionController {
         const hit: ReachHex | undefined = reachable.find((h) => h.q === axial.q && h.r === axial.r);
 
         const pathResult =
-            this.game.hexGrid.getPathWithinMovement?.(heroPos, axial, mp, isDay, hasFlight) || null;
+            this.game.hexGrid.getPathWithinMovement?.(heroPos, axial, mp, isDay, false) || null;
 
         if (!pathResult && !hit) {
             clearPreview();
@@ -209,7 +208,7 @@ export class InteractionController {
             pathResult?.cost ??
             (typeof hit?.cost === 'number'
                 ? hit.cost
-                : this.game.hexGrid.getMovementCost(axial.q, axial.r, !isDay, hasFlight));
+                : this.game.hexGrid.getMovementCost(axial.q, axial.r, !isDay, false));
 
         this.game.hexGrid.setPathPreview?.(path, cost);
 

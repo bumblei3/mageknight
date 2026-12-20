@@ -87,7 +87,6 @@ describe('SoundManager', () => {
             expect(typeof sm.hover).toBe('function');
             expect(typeof sm.combatStart).toBe('function');
             expect(typeof sm.heal).toBe('function');
-            expect(typeof sm.skillUse).toBe('function');
         });
 
         it('should not throw when calling effects without audio context', () => {

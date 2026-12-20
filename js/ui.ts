@@ -9,7 +9,6 @@ import { HandRenderer } from './ui/HandRenderer';
 import { ManaRenderer } from './ui/ManaRenderer';
 import { UnitRenderer } from './ui/UnitRenderer';
 import { StatsRenderer } from './ui/StatsRenderer';
-import { SkillRenderer } from './ui/SkillRenderer';
 import { store, ACTIONS } from './store';
 import { eventBus } from './eventBus';
 import { GAME_EVENTS } from './constants';
@@ -43,7 +42,6 @@ export interface UIElements {
     heroHandLimit: HTMLElement | null;
     heroWounds: HTMLElement | null;
     movementPoints: HTMLElement | null;
-    skillList: HTMLElement | null;
     endTurnBtn: HTMLElement | null;
     restBtn: HTMLElement | null;
     newGameBtn: HTMLElement | null;
@@ -84,7 +82,6 @@ export class UI {
     public manaRenderer: any;
     public unitRenderer: any;
     public handRenderer: any;
-    public skillRenderer: any;
     public settingsModal: any = null;
     public shortcutsModal: any = null;
     public floatingText: any;
@@ -111,7 +108,6 @@ export class UI {
         this.manaRenderer = new ManaRenderer(this.elements, this.tooltipManager, this);
         this.unitRenderer = new UnitRenderer(this.elements, this);
         this.handRenderer = new HandRenderer(this.elements, this.tooltipManager, this);
-        this.skillRenderer = new SkillRenderer(this);
 
         // Visual effects
         const gameBoard = document.querySelector('#game-board');
@@ -196,9 +192,6 @@ export class UI {
     public setGame(game: any): void {
         this.game = game;
         this.combatUI.game = game;
-        if (this.elements.skillList) {
-            this.skillRenderer.setContainer(this.elements.skillList);
-        }
 
         if (this.settingsModal && typeof this.settingsModal.applySettings === 'function') {
             this.settingsModal.applySettings(this.settingsModal.settings);
@@ -318,7 +311,6 @@ export class UI {
             heroHandLimit: document.getElementById('hero-handlimit'),
             heroWounds: document.getElementById('hero-wounds'),
             movementPoints: document.getElementById('movement-points'),
-            skillList: document.getElementById('skill-list'),
             endTurnBtn: document.getElementById('end-turn-btn'),
             restBtn: document.getElementById('rest-btn'),
             newGameBtn: document.getElementById('new-game-btn'),
@@ -491,9 +483,6 @@ export class UI {
 
     public updateHeroStats(hero: any): void {
         this.statsRenderer.updateHeroStats(hero);
-        if (this.skillRenderer) {
-            this.skillRenderer.render(hero);
-        }
     }
 
     public updateMovementPoints(points: number): void {

@@ -277,13 +277,6 @@ export class SoundManager {
     heal(): void {
         this.playChord([523, 659, 784], 0.25, 'sine');
     }
-
-    /** Skill activation */
-    skillUse(): void {
-        this.playTone(700, 0.1, 'sine');
-        setTimeout(() => this.playTone(900, 0.15, 'sine'), 50);
-        setTimeout(() => this.playTone(1100, 0.2, 'sine'), 100);
-    }
 }
 
 export default SoundManager;

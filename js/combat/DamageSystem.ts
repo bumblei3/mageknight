@@ -49,9 +49,7 @@ export class DamageSystem {
             },
             'physical'
         );
-        const effectiveArmor = Math.max(1, hero.getArmorAgainst
-            ? hero.getArmorAgainst(worstAttackType)
-            : (hero.armor || 1));
+        const effectiveArmor = Math.max(1, hero.armor || 1);
         let baseWounds = Math.ceil(totalDamage / effectiveArmor);
         if (isNaN(baseWounds)) baseWounds = 0;
 

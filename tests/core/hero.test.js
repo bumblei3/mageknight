@@ -269,14 +269,6 @@ describe('Hero', () => {
         expect(hero.units.length).toBe(1);
     });
 
-    it('should validate skills acquisition', () => {
-        const hero = new HeroBuilder().build();
-        const skill = { id: 'test', name: 'Test Skill' };
-        hero.addSkill(skill);
-        expect(hero.skills.length).toBe(1);
-        expect(hero.skills[0].name).toBe('Test Skill');
-    });
-
     it('should learn spells and advanced actions', () => {
         const hero = new HeroBuilder().withStats({ influencePoints: 10 }).build();
         const spell = { name: 'Fireball', type: 'spell' };

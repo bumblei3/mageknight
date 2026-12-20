@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Keine Emoji-Reste neben gezeichneter Grafik.** Im Kampf-Fenster steht der Ork als derselbe gezeichnete Marker wie auf der Karte (statt 👹), Rüstung und Angriff mit Schild- und Schwert-Symbol; die Mana-Würfel zeigen einen gezeichneten Kristall (statt 🔥💧⭐💀); bei „Bewegung“ und „+1 Bewegung“ steht der Stiefel der Karten.
 
 ### Removed
+- **Helden-Fähigkeiten entfernt** (`HeroSkills`, `SkillRenderer`, `useActiveSkill` und die Fähigkeits-Effekte in Held, Kampf, Bewegung und Gelände wie Flug, Schmerzgewebe, Bollwerk; rund 770 Zeilen samt Tests und den Stilen der Fähigkeiten-Liste und des alten Level-Up-Fensters). Im Tutorial lernt der Held keine Fähigkeit; die Liste war ausgeblendet.
 - **Gegner-KI entfernt** (`enemyAI.ts`, `ai/aiPersonalities.ts`, `workers/aiWorker.js` und ihre Tests, rund 3.200 Zeilen). Das Tutorial nutzt sie nie: Der Ork bewegt sich nicht, und Gegner kommen fest aus dem Tutorial-Aufbau. Der Worker startet nicht mehr bei jedem Laden, das Bundle ist 22 KB kleiner. `npm run lint` prüft jetzt die Konfig- und Skript-Dateien; vorher prüfte es nur den Worker (TypeScript prüft `tsc`).
 - **Aufgeräumt:** alter handgeschriebener `sw.js` und doppeltes `manifest.json` (Vite erzeugt beides), doppelte Ordner `icons/` und `assets/`, leere Platzhalter-Bilder, ungenutzte Porträt-Varianten (852 KB PNG). Logo und App-Icons sind echte, kleine PNGs (Favicon 425 KB → 5 KB). Tauri-Version auf 2.0.0.
 

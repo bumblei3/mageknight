@@ -44,22 +44,6 @@ describe('Hero Edge Cases', () => {
         // Command tokens start at 2. Level 3 gives +1. Level 2 gives skill/card.
     });
 
-    it('should not allow learning simplified skills beyond limit', () => {
-        // Mock addSkill
-        hero.skills = ['s1'];
-        const skill = { id: 's2', name: 'New Skill' };
-
-        hero.addSkill(skill);
-        expect(hero.skills.length).toBe(2);
-        expect(hero.skills[1]).toEqual(skill);
-
-        // Check duplicates?
-        hero.addSkill(skill); // Adding same skill again
-        // Implementation might or might not check duplicates.
-        // Ideally it should prevent or handle gracefully.
-        expect(hero.skills.length).toBe(3); // Current implementation relies on UI to filter?
-    });
-
     it('should handle hand limit overflow during gainCardToHand', () => {
         hero.handLimit = 5;
         // Fill hand

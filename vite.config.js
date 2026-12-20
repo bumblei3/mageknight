@@ -30,7 +30,12 @@ export default defineConfig({
     plugins: [
         VitePWA({
             registerType: 'autoUpdate',
+            // Registered in js/swUpdate.ts, which also reloads once after an update.
+            injectRegister: false,
             workbox: {
+                // A new version takes over open pages at once (see js/swUpdate.ts).
+                skipWaiting: true,
+                clientsClaim: true,
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
             },
             manifest: {

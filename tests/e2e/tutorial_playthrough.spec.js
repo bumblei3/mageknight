@@ -90,6 +90,9 @@ test.describe('guided tutorial (real input)', () => {
             .toEqual(['determination', 'rage', 'stamina', 'swiftness', 'tranquility']);
         await playBasic('Stamina');
         await waitStep('enter_fight');
+        // A fresh "Nächster Zug!" toast must go away when the fight starts.
+        await page.evaluate(() => window.game.showToast('Nächster Zug!', 'success'));
+        await expect(page.locator('.toast-message', { hasText: /Nächster Zug|Next turn/ })).toHaveCount(1);
         await clickHex(2, -2);
         await waitStep('block');
         await expect.poll(() => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('block');
@@ -99,6 +102,8 @@ test.describe('guided tutorial (real input)', () => {
         // no "Kampf gegen Ork!" toast, no phase strip, hero and orc apart.
         expect(await page.evaluate(() => window.game.hexGrid.renderer.hexCosts.size)).toBe(0);
         await expect(page.locator('.toast-message', { hasText: /Kampf gegen|Combat vs/ })).toHaveCount(0);
+        // Checked at once: a waiting assertion would pass once the toast times out.
+        expect(await page.locator('.toast-message', { hasText: /Nächster Zug|Next turn/ }).count()).toBe(0);
         await expect(page.locator('#combat-phase-stepper')).toBeHidden();
         await expect(page.locator('#phase-indicator .phase-text')).toHaveText(/^(Blocken|Block)$/);
 

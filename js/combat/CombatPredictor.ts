@@ -182,10 +182,8 @@ export class CombatPredictor {
             // For prediction: show which enemies can be defeated
             const targetableEnemies = combat.enemies.filter((e: any) => !combat.defeatedEnemies.includes(e));
 
+            // Blocked enemies stay targets: a block only stops their damage.
             targetableEnemies.forEach((enemy: any) => {
-                // Skip already blocked enemies
-                if (combat.blockedEnemies.has(enemy.id)) return;
-
                 let canDefeat = false;
                 
                 // Check each element of our attack against enemy

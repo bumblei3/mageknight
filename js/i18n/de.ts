@@ -626,6 +626,10 @@ const de = {
             skip: 'Überspringen',
             start: 'Fertig'
         },
+        progress: {
+            block: 'Block: {have} von {need}',
+            attack: 'Angriff: {have} von {need}'
+        },
         offTrack: {
             text: 'Das war ein anderer Zug, so geht es nicht weiter. Mach ihn rückgängig und versuch es noch einmal.',
             undo: '↩ Rückgängig'

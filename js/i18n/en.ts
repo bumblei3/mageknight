@@ -517,6 +517,10 @@ const en = {
             skip: 'Skip',
             start: 'Done'
         },
+        progress: {
+            block: 'Block: {have} of {need}',
+            attack: 'Attack: {have} of {need}'
+        },
         offTrack: {
             text: 'That was a different move, so you can\'t go on this way. Undo it and try again.',
             undo: '↩ Undo'

@@ -6,6 +6,7 @@ import { eventBus } from '../eventBus';
 import { GAME_EVENTS } from '../constants';
 import { logger } from '../logger';
 import { t } from '../i18n/index';
+import { EXPLORE_COST } from '../scenarios/Tutorial';
 
 export interface Checkpoint {
     hero: any;
@@ -279,6 +280,38 @@ export class ActionManager {
     /**
      * Exits movement mode
      */
+    /**
+     * Explore: from a hex next to a hidden one, pay EXPLORE_COST movement and
+     * reveal the hidden tile. Like in the board game it cannot be undone
+     * (new information is on the table), so the undo history is cleared.
+     */
+    explore(q: number, r: number): boolean {
+        const g = this.game;
+        if (!g.hero || !g.hexGrid || g.combat || g.gameState !== 'playing') return false;
+        const hex = g.hexGrid.getHex(q, r);
+        if (!hex || hex.revealed !== false) return false;
+        const pos = g.hero.position;
+        if (g.hexGrid.distance(pos.q, pos.r, q, r) !== 1) {
+            g.showToast?.(t('explore.tooFar'), 'info');
+            return false;
+        }
+        if ((g.hero.movementPoints ?? 0) < EXPLORE_COST) {
+            g.showToast?.(t('explore.needMove', { cost: EXPLORE_COST }), 'info');
+            return false;
+        }
+        g.hero.movementPoints -= EXPLORE_COST;
+        for (const h of g.hexGrid.hexes.values()) {
+            if (h.revealed === false) h.revealed = true;
+        }
+        this.clearHistory();
+        try { g.sound?.explore?.(); } catch { /* no audio */ }
+        g.addLog?.(t('explore.done'), 'info');
+        g.fitMap?.();
+        if (g.movementMode) this.calculateReachableHexes();
+        g.render();
+        return true;
+    }
+
     exitMovementMode(): void {
         this.game.movementMode = false;
         if (this.game.hexGrid) {

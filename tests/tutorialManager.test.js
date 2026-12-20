@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import TutorialManager from '../js/tutorialManager.js';
 import { buildGuidedSteps } from '../js/tutorial/tutorialSteps.js';
 import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
-import { TUTORIAL_HILLS, TUTORIAL_ORC } from '../js/scenarios/Tutorial.js';
+import { TUTORIAL_HILLS, TUTORIAL_ORC, TUTORIAL_UNKNOWN } from '../js/scenarios/Tutorial.js';
 import { MageKnightGame } from '../js/game.js';
 import { eventBus } from '../js/eventBus.js';
 import { store } from '../js/store.js';
@@ -57,7 +57,7 @@ describe('TutorialManager (guided tutorial)', () => {
 
     it('has the guided steps in order', () => {
         expect(ids).toEqual(['welcome', 'hand', 'play_march', 'sideways', 'move', 'end_turn',
-            'play_stamina', 'enter_fight', 'block', 'attack', 'won', 'strong', 'complete']);
+            'play_stamina', 'enter_fight', 'block', 'attack', 'won', 'explore', 'strong', 'complete']);
     });
 
     it('start shows the welcome step; start twice keeps one box', () => {
@@ -289,6 +289,49 @@ describe('tutorial scenario setup', () => {
         expect(game.enemies.map((e) => [e.type, e.position.q, e.position.r])).toEqual([['orc', TUTORIAL_ORC.q, TUTORIAL_ORC.r]]);
         expect(game.hexGrid.getHex(TUTORIAL_HILLS.q, TUTORIAL_HILLS.r).terrain).toBe('hills');
         expect(game.volkare?.isActive).toBeFalsy();
+    });
+
+    it('explore: hidden tile, 2 movement from next to it, no walking onto it', () => {
+        const game = makeGame();
+        vi.useFakeTimers();
+        game.startNewGame();
+        vi.useRealTimers();
+        const hidden = () => TUTORIAL_UNKNOWN.filter(({ q, r }) => game.hexGrid.getHex(q, r).revealed === false).length;
+        const [first] = TUTORIAL_UNKNOWN;
+        expect(hidden()).toBe(3);
+        // Hidden hexes cannot be walked onto.
+        expect(game.hexGrid.getMovementCost(first.q, first.r)).toBe(999);
+        // Too far from the start hex.
+        game.hero.movementPoints = 5;
+        expect(game.explore(first.q, first.r)).toBe(false);
+        expect(hidden()).toBe(3);
+        // Next to it but too little movement.
+        game.hero.position = { ...TUTORIAL_ORC };
+        game.enemies = [];
+        game.hero.movementPoints = 1;
+        expect(game.explore(first.q, first.r)).toBe(false);
+        expect(hidden()).toBe(3);
+        // Next to it with 2: the whole tile is revealed, 2 paid.
+        game.hero.movementPoints = 2;
+        expect(game.explore(first.q, first.r)).toBe(true);
+        expect(hidden()).toBe(0);
+        expect(game.hero.movementPoints).toBe(0);
+        expect(game.hexGrid.getMovementCost(first.q, first.r)).toBeLessThan(999);
+        // Nothing left to explore.
+        expect(game.explore(first.q, first.r)).toBe(false);
+    });
+
+    it('the explore step is done once the tile is revealed, off track without movement', () => {
+        const step = buildGuidedSteps().find((s) => s.id === 'explore');
+        const hexes = new Map(TUTORIAL_UNKNOWN.map(({ q, r }) => [`${q},${r}`, { revealed: false }]));
+        const g = (mp, hand) => ({ hero: { movementPoints: mp, hand: hand.map((id) => ({ id })), position: { ...TUTORIAL_ORC } }, hexGrid: { getHex: (q, r) => hexes.get(`${q},${r}`) } });
+        expect(step.doneWhen(g(0, ['swiftness']))).toBe(false);
+        expect(step.focus(g(0, ['swiftness'])).card).toBe('swiftness');
+        expect(step.focus(g(2, [])).hexes).toHaveLength(3);
+        expect(step.offTrack(g(0, ['swiftness']), { hand: [] })).toBe(false);
+        expect(step.offTrack(g(0, []), { hand: [] })).toBe(true);
+        hexes.forEach((h) => { h.revealed = true; });
+        expect(step.doneWhen(g(0, []))).toBe(true);
     });
 
     it('setupTutorialGame keeps every card of the deck', () => {

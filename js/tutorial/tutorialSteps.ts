@@ -6,7 +6,7 @@
  * what to light up right now (a hand card by id, a DOM selector, map hexes)
  * and is asked again on every poll, so it can follow the player's progress.
  */
-import { TUTORIAL_HILLS, TUTORIAL_ORC } from '../scenarios/Tutorial';
+import { TUTORIAL_HILLS, TUTORIAL_ORC, TUTORIAL_UNKNOWN, EXPLORE_COST } from '../scenarios/Tutorial';
 
 export interface TutorialFocus {
     card?: string;              // hand card id
@@ -42,6 +42,9 @@ export interface StepEntry {
 }
 
 /** A card other than the allowed ones left the hand since the step began. */
+/** The unknown tile is revealed. */
+const explored = (game: any) => TUTORIAL_UNKNOWN.every(({ q, r }) => game?.hexGrid?.getHex?.(q, r)?.revealed !== false);
+
 const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
     const now = (game?.hero?.hand || []).map((c: any) => c.id);
     const left = [...entry.hand];
@@ -180,6 +183,19 @@ export function buildGuidedSteps(): GuidedStep[] {
             titleKey: 'tutorial.won.title',
             textKey: 'tutorial.won.text',
             tutorialBoxPosition: 'center',
+        },
+        {
+            id: 'explore',
+            titleKey: 'tutorial.explore.title',
+            textKey: 'tutorial.explore.text',
+            tutorialBoxPosition: 'top',
+            doneWhen: (g) => explored(g),
+            focus: (g) => ({
+                card: mp(g) < EXPLORE_COST && inHand(g, 'swiftness') ? 'swiftness' : undefined,
+                hexes: TUTORIAL_UNKNOWN.map(({ q, r }) => ({ q, r })),
+            }),
+            // Swiftness spent elsewhere (walked off): no way to pay for it.
+            offTrack: (g) => !explored(g) && mp(g) < EXPLORE_COST && !inHand(g, 'swiftness'),
         },
         {
             id: 'strong',

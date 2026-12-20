@@ -64,6 +64,12 @@ export class InteractionController {
             return;
         }
 
+        // A hidden hex: explore it (from next to it, for movement).
+        if (this.game.hexGrid.getHex(hex.q, hex.r)?.revealed === false) {
+            this.game.explore?.(hex.q, hex.r);
+            return;
+        }
+
         // Always show selection feedback
         this.selectHex(hex.q, hex.r);
 

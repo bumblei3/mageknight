@@ -126,6 +126,8 @@ export class HexGridLogic {
 
         const hex = this.getHex(q, r);
         if (!hex) return 999;
+        // A hidden hex is explored from next to it, never walked onto.
+        if (hex.revealed === false) return 999;
 
         if (this.terrainSystem && hex.terrain) {
             // City override: Movement cost is always 2 regardless of terrain

@@ -449,6 +449,7 @@ export class MageKnightGame {
      * Enables movement mode for the hero.
      */
     enterMovementMode(): void { this.actionManager.enterMovementMode(); }
+    explore(q: number, r: number): boolean { return this.actionManager.explore(q, r); }
     /**
      * Disables movement mode.
      */

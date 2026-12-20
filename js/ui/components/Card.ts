@@ -10,6 +10,7 @@
 import './Card.css';
 import { Card as CardClass } from '../../card';
 import { t } from '../../i18n/index';
+import { cardIconFor } from './cardArt';
 import {
     EFFECT_FIELDS,
     EFFECT_FLAGS,
@@ -269,8 +270,12 @@ function buildCardHTML(params: {
         html += `<div class="mk-card__mana-cost mk-card__mana-cost--${color}" aria-hidden="true" aria-label="${color} Mana">${color === 'gold' ? '★' : '◆'}</div>`;
     }
 
-    // Art: the icon of what the card does (👣 / ⚔️ / 🛡️ …)
-    html += `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type, color)}</div>`;
+    // Art: a drawn symbol of what the card does (boot, sword, shield …) on a
+    // panel in the card's colour; emoji only where no symbol fits.
+    const drawn = cardIconFor(basicEffect);
+    html += drawn
+        ? `<div class="mk-card__art mk-card__art--drawn" aria-hidden="true">${drawn}</div>`
+        : `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type, color)}</div>`;
 
     // Name
     html += `<div class="mk-card__name">${escapeHtml(name)}</div>`;

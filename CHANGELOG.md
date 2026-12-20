@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Gezeichnete Karten.** Die Handkarten zeigen statt eines Emojis ein gezeichnetes Symbol (Stiefel, Schwert, Schild, Sprechblase, Herz, Bogen, Turm, Tropfen) auf einem Bildfeld in der Kartenfarbe, mit Rahmen in Kartenfarbe auf warmem dunklem Grund – passend zur gezeichneten Karte. Inline-SVG, keine Bilddateien.
 - **Tutorial: Erkunden.** Neben dem Ork liegt ein verdecktes Plättchen aus drei Feldern („?“). Nach dem Sieg spielst du Swiftness (+2 Bewegung) und klickst auf ein leuchtendes „?“: Erkunden kostet 2 Bewegung und deckt das Plättchen auf. Wie im Brettspiel lässt sich das nicht rückgängig machen. Auf verdeckte Felder kann man nicht laufen. Das Tutorial hat jetzt 14 Schritte.
 
 ### Added

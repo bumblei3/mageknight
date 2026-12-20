@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Kürzere Tutorial-Texte:** Jeder Schritt sagt nur noch kurz, warum, und was zu klicken ist. Den Hinweis „Mach es im Spiel …“ gibt es nur noch beim ersten Schritt zum Mitmachen. Der Blocken-Schritt nennt jetzt den echten Knopf („Block beenden“ statt „Blocken fertig“).
+
 ### Fixed
 - **Das Tutorial-Fenster verdeckte das Spiel:** Es stand oben mittig über Kopfzeile, Karte und Kampf-Panel, und der Rest des Bildschirms wurde stark abgedunkelt. Jetzt sitzt es auf Desktop-Bildschirmen (ab 1100 × 600) kompakt in der linken Spalte, unter dem Bewegungs-Panel oder auf niedrigeren Bildschirmen darüber. Nichts wird mehr abgedunkelt; was zu klicken ist, leuchtet. Auf kleinen und mobilen Bildschirmen bleibt die bisherige Platzierung.
 - **Weniger auf dem Bildschirm:** Einheiten, Skills und Ansehen kommen im Tutorial nie vor und sind ausgeblendet (samt Skill-Leisten-Test). Solange das Tutorial-Fenster offen ist, spricht nur es: Hinweis-Streifen, Aktionsleisten-Hinweise, Phasen-Hinweis und Protokoll kommen erst beim freien Weiterspielen zurück.

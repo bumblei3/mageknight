@@ -187,6 +187,16 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(document.body.classList.contains('tutorial-running')).toBe(false);
     });
 
+    it('says "do it in the game" once, at the first action step', () => {
+        tm.start();
+        const hint = () => document.getElementById('tutorial-shortcut-hint').textContent;
+        const at = (id) => { tm.showStep(tm.steps.findIndex((s) => s.id === id)); return hint(); };
+        expect(at('welcome')).toBe('');
+        expect(at('play_march')).not.toBe('');
+        expect(at('sideways')).toBe('');
+        expect(at('block')).toBe('');
+    });
+
     it('stop closes the box but keeps the game', () => {
         tm.start();
         tm.stop();

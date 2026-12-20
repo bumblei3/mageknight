@@ -177,7 +177,9 @@ export default class TutorialManager {
         const shortcutHint = document.getElementById('tutorial-shortcut-hint');
         if (titleEl) titleEl.textContent = t(step.titleKey);
         if (contentEl) contentEl.textContent = t(step.textKey);
-        if (shortcutHint) shortcutHint.textContent = step.doneWhen ? t('tutorial.hint.doIt') : '';
+        // "Do it in the game" once, at the first step that waits for the player.
+        const firstAction = this.steps.findIndex((s) => s.doneWhen);
+        if (shortcutHint) shortcutHint.textContent = step.doneWhen && this.currentStep === firstAction ? t('tutorial.hint.doIt') : '';
         this.positionTutorialBox(step.tutorialBoxPosition || 'top');
 
         this.focusKey = '';

@@ -569,55 +569,55 @@ const de = {
     tutorial: {
         welcome: {
             title: 'Willkommen bei Mage Knight!',
-            text: 'Hier lernst du in zwei Zügen das Wichtigste: Karten spielen, laufen und kämpfen. Dein Ziel: Besiege den Ork auf dem leuchtenden Feld oben rechts.'
+            text: 'In zwei Zügen lernst du Karten spielen, laufen und kämpfen. Ziel: Besiege den Ork oben rechts.'
         },
         hand: {
             title: 'Deine Karten',
-            text: 'Deine Karten sind alles, was du hast: Mit ihnen läufst, blockst und greifst du an. Grün = Bewegung, Rot = Angriff, Blau = Block. Am Ende des Zuges ziehst du wieder auf 5 Karten auf.'
+            text: 'Mit Karten läufst, blockst und greifst du an. Grün = Bewegung, Rot = Angriff, Blau = Block.'
         },
         playMarch: {
             title: 'Bewegung holen',
-            text: 'Klicke auf March. Die Karte gibt dir 2 Bewegungspunkte (links bei den Fußspuren).'
+            text: 'Klicke auf March: +2 Bewegungspunkte.'
         },
         sideways: {
             title: 'Der Trick: seitlich spielen',
-            text: 'Der Hügel kostet 3 Bewegungspunkte, du hast 2. Jede Karte kann seitlich gespielt werden und gibt dann +1. Rechtsklick auf Promise und wähle +1 Bewegung.'
+            text: 'Der Hügel kostet 3, du hast 2. Seitlich gespielt gibt jede Karte +1: Rechtsklick auf Promise, dann „+1 Bewegung“.'
         },
         move: {
             title: 'Laufen',
-            text: 'Jetzt hast du 3 Bewegungspunkte. Klicke auf den leuchtenden Hügel.'
+            text: 'Klicke auf den leuchtenden Hügel.'
         },
         endTurn: {
             title: 'Zug beenden',
-            text: 'Für diesen Zug bist du fertig. Klicke auf „Zug beenden“ (oder Leertaste). Deine übrigen Karten bleiben auf der Hand, du ziehst bis 5 nach.'
+            text: 'Fertig für diesen Zug. Klicke auf „Zug beenden“, du ziehst wieder bis 5 Karten.'
         },
         playStamina: {
             title: 'Neuer Zug',
-            text: 'Du hast zwei neue Karten. Der Ork steht direkt neben dir auf der Ebene (kostet 2). Klicke auf Stamina für 2 Bewegungspunkte.'
+            text: 'Der Ork steht nebenan auf der Ebene (kostet 2). Klicke auf Stamina: +2 Bewegungspunkte.'
         },
         enterFight: {
             title: 'Zum Ork',
-            text: 'Klicke auf das Feld des Orks. Wer ein Feld mit einem Feind betritt, kämpft gegen ihn.'
+            text: 'Klicke auf das Feld des Orks. Wer ein Feld mit Feind betritt, kämpft.'
         },
         block: {
             title: 'Kampf: Blocken',
-            text: 'Zuerst greift der Ork an: 2 Schaden. Klicke auf Determination (+2 Block), dann auf „Blocken fertig“. Geblockter Schaden macht dir keine Wunden.'
+            text: 'Der Ork greift mit 2 an. Klicke auf Determination (+2 Block), dann auf „Block beenden“.'
         },
         attack: {
             title: 'Kampf: Angreifen',
-            text: 'Jetzt du. Der Ork hat Rüstung 3: Dein Angriff muss mindestens 3 erreichen. Klicke auf Rage (+2), spiele eine weitere Karte seitlich (Rechtsklick, +1 Angriff) und klicke dann auf „Angreifen“.'
+            text: 'Der Ork hat Rüstung 3. Klicke auf Rage (+2), spiele eine Karte seitlich (+1 Angriff), dann „Angreifen“.'
         },
         won: {
             title: 'Sieg!',
-            text: 'Der Ork ist besiegt. Dafür bekommst du Ruhm (oben). Im echten Spiel steigst du mit genug Ruhm im Level auf.'
+            text: 'Ork besiegt! Dafür gibt es Ruhm (oben).'
         },
         strong: {
             title: 'Für später: stark spielen',
-            text: 'Shift+Klick spielt eine Karte stark, zum Beispiel March mit 4 statt 2 Bewegung. Das kostet ein Mana in der Farbe der Karte aus der Mana-Quelle rechts oben.'
+            text: 'Shift+Klick spielt eine Karte stark (March: 4 statt 2). Das kostet ein Mana in der Kartenfarbe aus der Quelle rechts oben.'
         },
         complete: {
             title: 'Geschafft!',
-            text: 'Du kennst jetzt die Grundlagen: Karten spielen, seitlich spielen, laufen, blocken und angreifen. Du kannst auf der Karte frei weiterspielen. Mit Taste T oder ⋯ → „Tutorial neu starten“ beginnst du von vorn.'
+            text: 'Du kennst die Grundlagen. Spiel frei weiter oder starte mit T von vorn.'
         },
         btn: {
             next: 'Weiter',

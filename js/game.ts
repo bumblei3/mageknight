@@ -310,9 +310,27 @@ export class MageKnightGame {
         if (canvas) {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+            this.fitMap();
             // Re-render
             this.render();
         }
+    }
+
+    /**
+     * The small tutorial map fills the free middle: on desktop the tutorial
+     * box (left), the combat/mana column (right), the header and the hand
+     * dock cover the edges; on small screens only header and dock.
+     */
+    fitMap(): void {
+        const grid: any = this.hexGrid;
+        if (!grid?.fitToMap || typeof window === 'undefined') return;
+        const desktop = window.innerWidth >= 1100;
+        grid.fitToMap({
+            left: desktop ? 400 : 16,
+            right: desktop ? 280 : 16,
+            top: 80,
+            bottom: 240,
+        });
     }
 
     /**
@@ -352,6 +370,7 @@ export class MageKnightGame {
         // Create initial game board
         this.mapManager = new MapManager(this);
         this.mapManager.createStartingMap();
+        this.fitMap();
 
         this.hero = new Hero(GOLDYX, { q: 0, r: 0 });
         this.hero.drawCards();

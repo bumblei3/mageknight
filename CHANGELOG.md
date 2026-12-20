@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Größere Karte.** Die acht Tutorial-Felder füllen jetzt den freien Platz zwischen Tutorial-Fenster, rechter Spalte, Kopfzeile und Handkarten (auch nach Größenänderung des Fensters). Held, Ork und Gelände-Symbole wachsen mit.
+- **Kopfzeile aufgeräumt.** Hilfe-Knopf als normales Symbol statt weißem Kästchen, Zahnrad richtig gezeichnet, „Wiederholen“ im selben Stil wie „Rückgängig“. Die Phase heißt „Dein Zug“ statt „Erkundung“.
+
 ### Added
 - **Tutorial: Hilfe bei falschen Zügen.** Wer im Tutorial etwas anderes tut als der Schritt verlangt und damit festsitzt (eine andere Karte gespielt, Promise für Einfluss statt seitlich, auf ein falsches Feld gelaufen, im Kampf Rage zum Blocken verbraucht), bekommt im Tutorial-Fenster einen kurzen Hinweis mit „↩ Rückgängig“. Nach dem Rückgängigmachen geht der Schritt normal weiter.
 

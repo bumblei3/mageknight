@@ -23,6 +23,7 @@ export default class TutorialManager {
     private pollTimer: ReturnType<typeof setInterval> | null = null;
     private focusKey = '';
     private stepEntry: StepEntry = { hand: [] };
+    private glowTimer: ReturnType<typeof setInterval> | null = null;
 
     constructor(game: any) {
         this.game = game;
@@ -37,6 +38,9 @@ export default class TutorialManager {
 
     start(): void {
         if (this.isActive) return;
+        // The game starts the tutorial on a delay; a page (or test
+        // environment) torn down meanwhile has no document left.
+        if (typeof document === 'undefined') return;
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;
@@ -248,7 +252,28 @@ export default class TutorialManager {
         this.focusKey = key;
         this.clearHighlight();
         if (selector) this.highlightElement(selector);
-        if (focus?.hexes?.length) this.game?.hexGrid?.setTutorialHexes?.(focus.hexes);
+        if (focus?.hexes?.length) {
+            this.game?.hexGrid?.setTutorialHexes?.(focus.hexes);
+            this.startGlow();
+        }
+    }
+
+    /** Redraw the map while a hex glows, so it shows at once and pulses. */
+    private startGlow(): void {
+        this.redrawMap();
+        if (this.glowTimer) return;
+        this.glowTimer = setInterval(() => this.redrawMap(), 50);
+    }
+
+    private stopGlow(): void {
+        if (!this.glowTimer) return;
+        clearInterval(this.glowTimer);
+        this.glowTimer = null;
+        this.redrawMap();
+    }
+
+    private redrawMap(): void {
+        try { this.game?.hexGrid?.render?.(this.game.hero, this.game.enemies); } catch { /* no canvas */ }
     }
 
     private showWelcomeAnimation(): void {
@@ -476,6 +501,7 @@ export default class TutorialManager {
         // DOM highlightedElements tracking — clear them here too. This runs
         // in renderStep() before onEnter, so same-step highlights survive.
         this.game?.hexGrid?.clearTutorialHexes?.();
+        this.stopGlow();
         // Clear elements tracked in array
         this.highlightedElements.forEach(el => {
             el.style.zIndex = '';

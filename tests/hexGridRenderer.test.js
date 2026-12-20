@@ -107,25 +107,27 @@ describe('HexGridRenderer', () => {
             expect(renderer.highlightedHexes.size).toBe(1);
         });
 
-        it('render strokes a blue outline for tutorial hexes', () => {
+        it('render strokes a gold glow for tutorial hexes, after every hex', () => {
             grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
             const strokes = [];
             renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
 
+            grid.hexes.set(grid.getHexKey(1, 0), { q: 1, r: 0, terrain: 'forest', revealed: true, site: null, enemy: null });
             renderer.setTutorialHexes([{ q: 0, r: 0 }]);
             renderer.render();
 
-            expect(strokes.some((s) => typeof s === 'string' && s.includes('59, 130, 246'))).toBe(true);
+            // The glow is the last stroke: a neighbour drawn later cannot cover it.
+            expect(String(strokes[strokes.length - 1])).toContain('253, 224, 71');
         });
 
-        it('render without tutorial hexes draws no blue outline', () => {
+        it('render without tutorial hexes draws no glow', () => {
             grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
             const strokes = [];
             renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
 
             renderer.render();
 
-            expect(strokes.some((s) => typeof s === 'string' && s.includes('59, 130, 246'))).toBe(false);
+            expect(strokes.some((s) => typeof s === 'string' && s.includes('253, 224, 71'))).toBe(false);
         });
 
         it('selectHex / clearSelection', () => {

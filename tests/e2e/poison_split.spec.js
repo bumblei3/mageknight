@@ -34,7 +34,7 @@ test.describe('poison wound split (real combat)', () => {
             }
             const nbrs = g.hexGrid.getNeighbors(enemyHex.q, enemyHex.r)
                 .filter((n) => g.hexGrid.hasHex(n.q, n.r));
-            const enemy = g.enemyAI.generateEnemy('plains', g.hero.level);
+            const enemy = g.entityManager.makeEnemy('orc');
             enemy.poison = true;
             enemy.attack = 6;
             enemy.armor = 99;

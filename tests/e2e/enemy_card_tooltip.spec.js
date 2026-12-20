@@ -16,7 +16,7 @@ test.describe('Enemy Card Intel Tooltip', () => {
 
         await page.evaluate(() => {
             const game = window.game;
-            const enemy = game.enemyAI.generateEnemy('plains', 3);
+            const enemy = game.entityManager.makeEnemy('orc');
             enemy.name = 'Test Golem';
             enemy.position = { q: 1, r: 0 };
             enemy.armor = 4;

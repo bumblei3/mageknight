@@ -19,7 +19,6 @@ export default defineConfig({
                 'js/card.ts',
                 'js/errorHandler.ts',
                 'js/performanceMonitor.ts',
-                'js/workers/aiWorker.js',
                 'js/icons.ts',
                 'js/event-bus-types.ts',
                 'js/3d/Game3D.ts',

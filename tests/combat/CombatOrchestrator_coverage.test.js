@@ -195,10 +195,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             renderHand: vi.fn(),
             updateStats: vi.fn(),
             updatePhaseIndicator: vi.fn(),
-            checkAndShowAchievements: vi.fn(),
-            enemyAI: {
-                reconstituteEnemy: vi.fn((data) => createMockEnemy(data))
-            }
+            checkAndShowAchievements: vi.fn()
         };
 
         // Create orchestrator

@@ -27,7 +27,7 @@ test.describe('Sideways play in combat (real UI)', () => {
                 [...(game.hero.deck || []), ...game.hero.hand].find((c) => c.name === 'Rage') ||
                 game.hero.hand[0];
             game.hero.hand = [rage];
-            const enemy = game.enemyAI.generateEnemy('plains', 1);
+            const enemy = game.entityManager.makeEnemy('orc');
             enemy.name = 'Sideways Orc';
             enemy.position = { q: 0, r: -1 };
             enemy.armor = 2; enemy.health = 3; enemy.attack = 2;

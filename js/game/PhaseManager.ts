@@ -263,17 +263,6 @@ export class PhaseManager {
             }
 
             this.game.addLog(`Runde ${state.round}: ${isNight ? 'Nacht' : 'Tag'}`, 'info');
-
-            // Enemy Turn / World Update
-            if (this.game.enemyAI) {
-                this.game.enemyAI.updateEnemies(this.game.enemies, this.game.hero).then((enemyLogs: string[]) => {
-                    if (enemyLogs && enemyLogs.length > 0) {
-                        enemyLogs.forEach(log => this.game.addLog(log, 'warning'));
-                        this.game.showToast('Feinde haben sich bewegt!', 'warning');
-                    }
-                });
-            }
-
         });
     }
 

@@ -15,7 +15,7 @@ test.describe('Combat Flow', () => {
                 const game = window.game;
 
                 // Spawn a very weak enemy at (1, 0)
-                const enemy = game.enemyAI.generateEnemy('plains', 1);
+                const enemy = game.entityManager.makeEnemy('orc');
                 enemy.name = 'Test Orc';
                 enemy.position = { q: 1, r: 0 };
                 enemy.armor = 1;

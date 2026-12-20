@@ -593,16 +593,6 @@
         margin-top: var(--space-6);
     }
 
-    /* Level Up Modal - Touch optimized */
-    .skill-choice {
-        min-width: 160px;
-        min-height: 160px;
-        padding: var(--space-6);
-    }
-
-    .card-choice {
-        min-width: 140px;
-    }
 
     /* Help Modal Tabs - Touch scrollable */
     .help-tabs {

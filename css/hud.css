@@ -346,25 +346,6 @@
     font-size: var(--font-size-sm);
 }
 
-/* Skills List */
-.skill-list-container {
-    margin-top: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    border-top: 1px solid var(--color-border-default);
-    padding-top: var(--space-2);
-}
-
-.skills-header {
-    font-size: var(--space-3);
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    letter-spacing: 0.05em;
-    margin-bottom: var(--space-1);
-}
-
 /* Movement Preview */
 .movement-preview {
     margin-top: var(--space-2);
@@ -522,69 +503,6 @@
     font-weight: bold;
     font-size: 1rem;
     text-shadow: 0 0 var(--space-2) rgba(236, 72, 153, 0.5);
-}
-
-.skill-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
-    transition: var(--transition-fast);
-}
-
-.skill-item.active {
-    cursor: pointer;
-    background: rgba(168, 85, 247, 0.1);
-    border-color: rgba(168, 85, 247, 0.3);
-}
-
-.skill-item.active:hover:not(.used) {
-    background: rgba(168, 85, 247, 0.2);
-    border-color: var(--color-accent-primary);
-    transform: translateX(var(--space-1));
-}
-
-.skill-item.used {
-    opacity: 0.5;
-    filter: grayscale(1);
-    cursor: default;
-}
-
-.skill-icon {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-}
-
-.skill-name {
-    flex: 1;
-    color: var(--color-text-secondary);
-}
-
-.skill-status {
-    font-size: var(--space-3);
-    padding: 2px 6px;
-    border-radius: var(--space-1);
-    background: rgba(0, 0, 0, 0.3);
-    color: var(--color-text-muted);
-}
-
-.skill-magnitude {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: var(--space-1);
-    background: rgba(168, 85, 247, 0.25);
-    color: var(--color-accent-primary);
-    border: 1px solid rgba(168, 85, 247, 0.4);
-}
-
-.skill-item:not(.used) .skill-status {
-    color: var(--color-mana-green);
-    border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 /* Action Panel — primary actions moved to bottom action-bar.

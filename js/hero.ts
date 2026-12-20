@@ -6,7 +6,6 @@ import { MANA_COLORS, ManaColor } from './constants';
 import { HeroInventory, Crystals } from './hero/HeroInventory';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY, PRIMARY_EFFECT_ORDER } from './card/effectMeta';
 import { createUnit, UNIT_INFO } from './unit';
-import { HeroSkills } from './hero/HeroSkills';
 import { store, ACTIONS } from './store';
 
 /** Wish spell values. */
@@ -42,17 +41,6 @@ export interface HeroConfig {
         handLimit?: number;
     };
     starterDeck?: CardData[];
-}
-
-export interface Skill {
-    id: string;
-    name: string;
-    type: 'active' | 'passive';
-    description?: string;
-    /** Effect magnitude declared by `js/skills/skillDefinitions.ts`. */
-    value?: number;
-    /** Wounds the hero takes as the cost of using the skill. */
-    selfWound?: number;
 }
 
 export interface Unit {
@@ -100,7 +88,6 @@ export interface HeroStats {
     discardSize: number;
     units: number;
     commandLimit: number;
-    skills: Skill[];
 }
 
 export interface HeroState {
@@ -126,7 +113,6 @@ export interface HeroState {
     discard: string[];
     wounds: string[];
     crystals: Record<string, number>;
-    skills: Skill[];
     tempMana: ManaColor[];
     units: unknown[];
     equippedArtifact: string | null;
@@ -146,10 +132,7 @@ export class Hero {
     commandLimit: number;
 
     private _inventory: HeroInventory;
-    private _skills: HeroSkills;
 
-    skills: Skill[];
-    usedSkills: Set<string>;
     crystals: Record<string, number>;
     /** Armed by Concentrate; spent on the next card's primary effect this turn. */
     nextCardBonus: number;
@@ -203,10 +186,7 @@ export class Hero {
         this.commandLimit = 1;
 
         this._inventory = new HeroInventory();
-        this._skills = new HeroSkills(this);
 
-        this.skills = this._skills.skills;
-        this.usedSkills = this._skills.usedSkills;
         this.crystals = this._inventory.crystals;
         this.tempMana = this._inventory.tempMana as ManaColor[];
 
@@ -244,8 +224,6 @@ export class Hero {
             armor: this.armor,
             handLimit: this.handLimit,
             commandLimit: this.commandLimit,
-            skills: [...this.skills],
-            usedSkills: Array.isArray(this.usedSkills) ? [...this.usedSkills] : [...this.usedSkills.values()],
             wounds: this.wounds.length,
             deckSize: this.deck.length,
             handSize: this.hand.length,
@@ -757,9 +735,6 @@ export class Hero {
         this.clearTempMana();
         this.drawCards();
 
-        if (this.hasSkill('noble_manners')) {
-            this.influencePoints = 2;
-        }
         this.syncStore();
     }
 
@@ -860,30 +835,6 @@ export class Hero {
         this.syncStore();
     }
 
-    hasSkill(skillId: string): boolean {
-        return this.skills.some(s => s.id === skillId);
-    }
-
-    canUseSkill(skillId: string): boolean {
-        const skill = this.skills.find(s => s.id === skillId);
-        if (!skill || skill.type !== 'active') return false;
-        return !this.usedSkills.has(skillId);
-    }
-
-    useSkill(skillId: string): boolean {
-        if (!this.canUseSkill(skillId)) return false;
-        this.usedSkills.add(skillId);
-        return true;
-    }
-
-    addSkill(skill: Skill): void {
-        this.skills.push(skill);
-        if (skill.id === 'dragon_scales') {
-            this.armor += 1;
-        }
-        this.syncStore();
-    }
-
     addCardToDeck(card: Card): void {
         const newCard = (card && typeof card.clone === 'function') ? card.clone() : card;
         this.deck.unshift(newCard);
@@ -919,7 +870,6 @@ export class Hero {
         this.healingPoints = 0;
         this.wounds = [];
         this.units = [];
-        this.skills = [];
         this.crystals = {} as Record<string, number>;
         this.nextCardBonus = 0;
         this.extraTurns = 0;
@@ -940,16 +890,6 @@ export class Hero {
             this.deck = shuffleDeck(this.deck);
         }
 
-        if (this.hasSkill('glittering_fortune')) {
-            const colors = Object.values(MANA_COLORS).slice(0, 4) as ManaColor[];
-            const randomColor = colors[Math.floor(Math.random() * 4)];
-            this.addCrystal(randomColor);
-        }
-
-        // Crystal Mastery (Goldyx): 1 green crystal every round.
-        this.applyCrystalMastery();
-
-        this.usedSkills.clear();
     }
 
     getManaInventory(): (ManaColor | string)[] {
@@ -984,7 +924,6 @@ export class Hero {
             discard: this.discard.map(c => c.id),
             wounds: this.wounds.map(w => typeof w === 'string' ? w : w.id),
             crystals: { ...this.crystals },
-            skills: [...this.skills],
             tempMana: [...this.tempMana],
             units: this.units.map(u => (typeof u.getState === 'function' ? u.getState() : u)),
             equippedArtifact: this.equippedArtifact ? this.equippedArtifact.id : null
@@ -1034,7 +973,6 @@ export class Hero {
         if (state.discard) this.discard = idsToCards(state.discard);
         if (state.wounds) this.wounds = idsToCards(state.wounds);
         if (state.crystals) this.crystals = { ...state.crystals };
-        if (state.skills) this.skills = [...state.skills];
         if (state.tempMana) this.tempMana = [...state.tempMana];
         if (state.units) this.units = state.units as Unit[];
         // Restore equipped artifact. Do NOT re-apply its passive effects:
@@ -1079,54 +1017,8 @@ export class Hero {
             handSize: this.hand.length,
             discardSize: this.discard.length,
             units: this.units.length,
-            commandLimit: this.commandLimit,
-            skills: this.skills
+            commandLimit: this.commandLimit
         };
-    }
-
-    /**
-     * Pain Weave (Arythea): +1 attack per wound the hero carries, capped at
-     * `value` (3). Wounds change mid-turn (blood_rage, dark_pact, damage), so
-     * this is a getter the combat engine asks for at resolution time — never a
-     * value armed once per turn.
-     */
-    getPainWeaveBonus(): number {
-        if (!this.hasSkill('pain_weave')) return 0;
-        const skill = this.skills.find((s: Skill) => s.id === 'pain_weave');
-        const cap = skill?.value ?? 3;
-        return Math.min(this.wounds.length, cap);
-    }
-
-    /**
-     * Bulwark (Tovak): +1 armor against ranged and siege attacks. The engine
-     * has no ranged attack *against* the hero, so the rule is read as "armor
-     * against non-physical attackers" — a ranged/elemental enemy attack.
-     */
-    getArmorAgainst(attackType: string): number {
-        let armor = this.armor;
-        if (attackType !== 'physical' && this.hasSkill('bulwark')) {
-            const skill = this.skills.find((s: Skill) => s.id === 'bulwark');
-            armor += skill?.value ?? 1;
-        }
-        return armor;
-    }
-
-    /**
-     * Crystal Mastery (Goldyx): 1 green crystal at the start of every round.
-     */
-    applyCrystalMastery(): void {
-        if (!this.hasSkill('crystal_mastery')) return;
-        const skill = this.skills.find((s: Skill) => s.id === 'crystal_mastery');
-        this.gainCrystals('green', skill?.value ?? 1);
-    }
-
-    /**
-     * Chaos Embrace (Arythea): the hero suffers one fewer wound per combat.
-     */
-    getChaosEmbraceReduction(): number {
-        if (!this.hasSkill('chaos_embrace')) return 0;
-        const skill = this.skills.find((s: Skill) => s.id === 'chaos_embrace');
-        return skill?.value ?? 1;
     }
 
     addUnit(unit: Unit): boolean {

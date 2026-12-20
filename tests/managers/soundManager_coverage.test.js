@@ -157,7 +157,7 @@ describe('SoundManager - Coverage Boost', () => {
             'move', 'attack', 'hit', 'block', 'victory', 'defeat',
             'levelUp', 'error', 'notification', 'manaUse', 'explore',
             'achievement', 'click', 'hover', 'combatStart', 'enemyDefeated',
-            'heal', 'skillUse',
+            'heal',
         ];
         for (const m of methods) {
             expect(typeof sm[m]).toBe('function');

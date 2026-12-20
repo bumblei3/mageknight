@@ -198,11 +198,10 @@
     margin-top: 8px !important;
 }
 
-/* Parts of the HUD the tutorial game never uses (no units, skills or
+/* Parts of the HUD the tutorial game never uses (no units or
    reputation in it) or that only repeat the hand (the played-cards strip).
    The elements stay for the code that fills them. */
 .units-panel,
-#skill-list,
 .stat-pill:has(#reputation-value),
 #play-area {
     display: none !important;

@@ -457,18 +457,6 @@ export class CombatOrchestrator {
             }
         }
 
-        // Chaos Embrace (Arythea): the hero suffers one fewer wound per combat.
-        // `combat.woundsReceived` is authoritative; the result object only
-        // carries it on the damage-resolution path.
-        const woundsThisFight = this.game.combat?.woundsReceived ?? result.woundsReceived ?? 0;
-        const chaosReduction = this.game.hero.getChaosEmbraceReduction();
-        if (chaosReduction > 0 && woundsThisFight > 0) {
-            const healed = this.game.hero.vampiricHeal(chaosReduction);
-            if (healed > 0) {
-                this.game.addLog(t('combat.chaosEmbrace', { amount: healed }), 'success');
-            }
-        }
-
         this.game.addLog(result.message, 'combat');
     }
 
@@ -502,7 +490,7 @@ export class CombatOrchestrator {
             const beaten: any[] = (this.game.combat as any).defeatedEnemies || [];
             const enemies: any[] = (this.game.combat.enemies || []).filter((e: any) => !beaten.includes(e));
             const need = enemies.reduce((sum, e) => sum + (e?.armor || 0), 0);
-            const have = this.combatAttackTotal + (this.game.hero?.getPainWeaveBonus?.() || 0);
+            const have = this.combatAttackTotal;
             // Only while the hand can still make it: otherwise let the fight
             // end (the tutorial then offers to start over), never a dead end.
             const canStillReach = have + attackLeft(this.game) >= need;
@@ -517,13 +505,7 @@ export class CombatOrchestrator {
 
         const attackElement = this.getDominantAttackElement();
 
-        // Pain Weave (Arythea): +1 attack per wound, read at resolution time
-        // because wounds can change during the fight (blood_rage, dark_pact).
-        const painWeaveBonus = this.game.hero.getPainWeaveBonus();
-        if (painWeaveBonus > 0) {
-            this.game.addLog(t('combat.painWeave', { amount: painWeaveBonus }), 'combat');
-        }
-        const totalAttack = this.combatAttackTotal + painWeaveBonus;
+        const totalAttack = this.combatAttackTotal;
 
         if (this.game.hexGrid && this.game.particleSystem) {
             const pixelPos = this.game.hexGrid.axialToPixel(this.game.combat.enemy.position.q, this.game.combat.enemy.position.r);
@@ -676,21 +658,6 @@ export class CombatOrchestrator {
         const names = enemies.map((e: any) => e.name).join(' & ');
 
         this.game.addLog(t('combat.fightAgainst', { enemy: names }), 'combat');
-
-        // Tactical Read (Tovak): the hero sees the enemy values at combat start.
-        if (typeof this.game.hero.hasSkill === 'function' && this.game.hero.hasSkill('tactical_read')) {
-            const info = enemies
-                .map((e: any) => {
-                    const armor = typeof e.getCurrentArmor === 'function' ? e.getCurrentArmor() : e.armor;
-                    const attack = typeof e.getEffectiveAttack === 'function' ? e.getEffectiveAttack() : e.attack;
-                    return `${e.name} (Rüstung ${armor}, Angriff ${attack}, Ruhm ${e.fame ?? 0})`;
-                })
-                .join(' · ');
-            this.game.addLog(
-                t('combat.tacticalRead', { info }) || `Taktische Lesart: ${info}`,
-                'info'
-            );
-        }
 
         this.game.combat = new Combat(this.game.hero, enemies, (result: any) => this.onCombatEnd(result, onEndCallback));
         this.game.combat.start();
@@ -875,7 +842,7 @@ export class CombatOrchestrator {
         const attackResult = this.game.combat.rangedAttackEnemy(
             enemy,
             this.combatRangedTotal || 0,
-            (this.combatSiegeTotal || 0) + (this.game.hero.hasSkill('siege_mastery') ? 2 : 0),
+            this.combatSiegeTotal || 0,
             this.getDominantRangedElement()
         );
 

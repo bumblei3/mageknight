@@ -106,31 +106,6 @@ describe('Hero - fame & leveling', () => {
     });
 });
 
-describe('Hero - skills', () => {
-    let hero;
-    beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    it('addSkill adds and dragon_scales grants armor', () => {
-        hero.armor = 2;
-        hero.addSkill({ id: 'dragon_scales', name: 'Dragon Scales', type: 'passive' });
-        expect(hero.hasSkill('dragon_scales')).toBe(true);
-        expect(hero.armor).toBe(3);
-    });
-
-    it('canUseSkill false for missing/passive skills', () => {
-        expect(hero.canUseSkill('missing')).toBe(false);
-        hero.addSkill({ id: 'passive1', name: 'P', type: 'passive' });
-        expect(hero.canUseSkill('passive1')).toBe(false);
-    });
-
-    it('useSkill marks active skill used', () => {
-        hero.addSkill({ id: 'active1', name: 'A', type: 'active' });
-        expect(hero.canUseSkill('active1')).toBe(true);
-        expect(hero.useSkill('active1')).toBe(true);
-        expect(hero.canUseSkill('active1')).toBe(false);
-    });
-});
-
 describe('Hero - reputation', () => {
     let hero;
     beforeEach(() => { hero = new Hero('Goldyx'); });
@@ -175,23 +150,6 @@ describe('Hero - reset & new round', () => {
         expect(hero.deck.length).toBeGreaterThan(0);
     });
 
-    it('prepareNewRound grants a crystal for glittering_fortune', () => {
-        hero.addSkill({ id: 'glittering_fortune', name: 'Glittering Fortune', type: 'passive' });
-        const spy = vi.spyOn(Math, 'random').mockReturnValue(0.1);
-        const before = Object.values(hero.crystals).reduce((a, b) => a + b, 0);
-        hero.prepareNewRound();
-        const after = Object.values(hero.crystals).reduce((a, b) => a + b, 0);
-        expect(after).toBeGreaterThan(before);
-        spy.mockRestore();
-    });
-
-    it('prepareNewRound clears used skills', () => {
-        hero.addSkill({ id: 'active1', name: 'A', type: 'active' });
-        hero.useSkill('active1');
-        expect(hero.usedSkills.has('active1')).toBe(true);
-        hero.prepareNewRound();
-        expect(hero.usedSkills.has('active1')).toBe(false);
-    });
 });
 
 describe('Hero - mana inventory & state', () => {
@@ -585,15 +543,14 @@ describe('Hero - card play', () => {
         expect(hero.hand.length).toBeGreaterThan(0);
     });
 
-    it('endTurn discards hand, resets points, redraws, applies noble_manners', () => {
+    it('endTurn discards hand, resets points, redraws', () => {
         const e1 = mockCard({ id: 'e1' });
         hero.hand.push(e1);
         hero.movementPoints = 3;
-        hero.addSkill({ id: 'noble_manners', name: 'Noble Manners', type: 'passive' });
         hero.endTurn();
         expect(hero.discard).toContain(e1); // e1 discarded
         expect(hero.movementPoints).toBe(0); // reset
-        expect(hero.influencePoints).toBe(2); // noble_manners
+        expect(hero.influencePoints).toBe(0); // reset
         expect(hero.hand.length).toBeGreaterThan(0); // redrawn
     });
 });

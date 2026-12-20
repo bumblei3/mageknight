@@ -343,7 +343,7 @@ export class ActionManager {
             this.game.hero.position,
             this.game.hero.movementPoints,
             this.game.timeManager.isDay(),
-            this.game.hero.hasSkill('flight')
+            false
         );
 
         const enemies = this.game.enemies || [];
@@ -394,7 +394,7 @@ export class ActionManager {
         const cost = this.game.hexGrid.getMovementCost(
             q, r,
             !this.game.timeManager.isDay(),
-            this.game.hero.hasSkill('flight')
+            false
         );
 
         if (this.game.hero.movementPoints < cost) {

@@ -13,23 +13,11 @@ export class Terrain {
         return (this.terrainData as any)[terrainType] || null;
     }
 
-    public getMovementCost(terrainType: string, isNight: boolean = false, hero: any = null): number {
+    public getMovementCost(terrainType: string, isNight: boolean = false): number {
         const costs = (TERRAIN_COSTS as any)[terrainType];
         if (!costs) return 2;
 
-        let cost = isNight ? costs.night : costs.day;
-
-        // Flight skill: all terrain costs 2
-        if (hero && typeof hero.hasSkill === 'function' && hero.hasSkill('flight')) {
-            cost = 2;
-        }
-
-        // Forward March skill: movement costs -1 (min 1)
-        if (hero && typeof hero.hasSkill === 'function' && hero.hasSkill('forward_march') && cost > 1) {
-            cost -= 1;
-        }
-
-        return cost;
+        return isNight ? costs.night : costs.day;
     }
 
     public isPassable(terrainType: string): boolean {

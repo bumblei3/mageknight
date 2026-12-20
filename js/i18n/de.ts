@@ -172,9 +172,6 @@ const de = {
         unitActivated: '{unit} aktiviert: {applied}',
         enemiesDefeated: '{count} Feinde besiegt!',
         vampiricHeal: '🩸 Vampirismus: {amount} Wunde(n) geheilt!',
-        painWeave: '🕸️ Schmerzgewebe: +{amount} Angriff durch deine Wunden.',
-        chaosEmbrace: '🌀 Umarmung des Chaos: {amount} Wunde(n) weniger erlitten.',
-        tacticalRead: '📖 Taktische Lesart: {info}',
         enemiesDestroyed: '{count} Feind(e) vernichtet!',
         destroyBossImmune: '{enemy} ist ein Boss und kann nicht vernichtet werden — die Karte verpufft.',
         attackWeak: 'Angriff zu schwach für normale Feinde ({attack} vs {armor})',
@@ -311,12 +308,6 @@ const de = {
             subtitle: 'Wähle einen Effekt (+1)',
             cancel: 'Abbrechen'
         }
-    },
-    // Skills
-    skills: {
-        ready: 'Bereit',
-        used: 'Benutzt',
-        nextRound: 'Nächste Runde'
     },
     // Mana
     mana: {

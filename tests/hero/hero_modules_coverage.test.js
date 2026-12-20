@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { HeroInventory } from '../../js/hero/HeroInventory.js';
-import { HeroSkills } from '../../js/hero/HeroSkills.js';
 import { MANA_COLORS } from '../../js/mana.js';
 
 // Mock dependencies
@@ -144,111 +143,6 @@ describe('HeroInventory - Coverage Boost', () => {
             inventory.reset();
             expect(inventory.getCrystals().red).toBe(0);
             expect(inventory.tempMana).toEqual([]);
-        });
-    });
-});
-
-describe('HeroSkills - Coverage Boost', () => {
-    let hero;
-    let skills;
-
-    beforeEach(() => {
-        hero = { armor: 0 };
-        skills = new HeroSkills(hero);
-    });
-
-    describe('Skill Management', () => {
-        it('should initialize empty', () => {
-            expect(skills.skills).toEqual([]);
-            expect(skills.usedSkills.size).toBe(0);
-        });
-
-        it('should add skill', () => {
-            const skill = { id: 'test_skill', name: 'Test Skill', description: 'Desc', icon: '⚔️', type: 'passive' };
-            skills.addSkill(skill);
-            expect(skills.skills.length).toBe(1);
-            expect(skills.hasSkill('test_skill')).toBe(true);
-        });
-
-        it('should apply dragon_scales passive effect', () => {
-            const skill = { id: 'dragon_scales', name: 'Dragon Scales', description: 'Desc', icon: '🐉', type: 'passive' };
-            skills.addSkill(skill);
-            expect(hero.armor).toBe(1);
-        });
-
-        it('should get skills copy', () => {
-            skills.addSkill({ id: 'skill1', name: 'Skill 1', description: '', icon: '', type: 'passive' });
-            const mySkills = skills.getSkills();
-            mySkills.push({ id: 'skill2', name: 'Skill 2', description: '', icon: '', type: 'passive' });
-            expect(skills.skills.length).toBe(1);
-        });
-    });
-
-    describe('Active Skills', () => {
-        it('should check if can use active skill', () => {
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            expect(skills.canUseSkill('active_skill')).toBe(true);
-        });
-
-        it('should not allow using passive skill as active', () => {
-            skills.addSkill({ id: 'passive_skill', name: 'Passive', description: '', icon: '', type: 'passive' });
-            expect(skills.canUseSkill('passive_skill')).toBe(false);
-        });
-
-        it('should not allow reusing skill', () => {
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            skills.useSkill('active_skill');
-            expect(skills.canUseSkill('active_skill')).toBe(false);
-        });
-
-        it('should use skill and mark as used', () => {
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            expect(skills.useSkill('active_skill')).toBe(true);
-            expect(skills.usedSkills.has('active_skill')).toBe(true);
-        });
-
-        it('should fail to use non-existent skill', () => {
-            expect(skills.useSkill('nonexistent')).toBe(false);
-        });
-
-        it('should reset used skills', () => {
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            skills.useSkill('active_skill');
-            skills.resetUsedSkills();
-            expect(skills.usedSkills.size).toBe(0);
-            expect(skills.canUseSkill('active_skill')).toBe(true);
-        });
-    });
-
-    describe('State Persistence', () => {
-        it('should get state', () => {
-            skills.addSkill({ id: 'skill1', name: 'Skill 1', description: '', icon: '', type: 'passive' });
-            skills.useSkill('active_skill'); // Will fail but we test state
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            skills.useSkill('active_skill');
-            const state = skills.getState();
-            expect(state.skills.length).toBe(2);
-            expect(state.usedSkills).toContain('active_skill');
-        });
-
-        it('should load state', () => {
-            const state = {
-                skills: [{ id: 'loaded', name: 'Loaded', description: '', icon: '', type: 'passive' }],
-                usedSkills: ['used_skill']
-            };
-            skills.loadState(state);
-            expect(skills.skills.length).toBe(1);
-            expect(skills.hasSkill('loaded')).toBe(true);
-            expect(skills.usedSkills.has('used_skill')).toBe(true);
-        });
-
-        it('should reset skills', () => {
-            skills.addSkill({ id: 'skill1', name: 'Skill 1', description: '', icon: '', type: 'passive' });
-            skills.addSkill({ id: 'active_skill', name: 'Active', description: '', icon: '', type: 'active' });
-            skills.useSkill('active_skill');
-            skills.reset();
-            expect(skills.skills).toEqual([]);
-            expect(skills.usedSkills.size).toBe(0);
         });
     });
 });

@@ -172,9 +172,6 @@ const en = {
         unitActivated: '{unit} activated: {applied}',
         enemiesDefeated: '{count} enemies defeated!',
         vampiricHeal: '🩸 Vampirism: healed {amount} wound(s)!',
-        painWeave: '🕸️ Pain Weave: +{amount} attack from your wounds.',
-        chaosEmbrace: '🌀 Chaos Embrace: suffered {amount} wound(s) less.',
-        tacticalRead: '📖 Tactical Read: {info}',
         enemiesDestroyed: '{count} enemy(ies) destroyed!',
         destroyBossImmune: '{enemy} is a boss and cannot be destroyed — the card is wasted.',
         attackWeak: 'Attack too weak for normal enemies ({attack} vs {armor})',
@@ -306,12 +303,6 @@ const en = {
         none: 'None',
         basic: 'Basic',
         strong: 'Strong'
-    },
-    // Skills
-    skills: {
-        ready: 'Ready',
-        used: 'Used',
-        nextRound: 'Next round'
     },
     // Mana
     mana: {

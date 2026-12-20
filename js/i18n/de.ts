@@ -568,6 +568,24 @@ const de = {
         }
     },
     // Tutorial
+    log: {
+        enemyFound: 'Feind gefunden: {name} (Rüstung: {armor}, Angriff: {attack})',
+        hexSelected: 'Hex ausgewählt: {q},{r} - {terrain}',
+        woundNotPlayable: 'Verletzungen können nicht gespielt werden.',
+        cardPlayed: '{name} gespielt: {effect}',
+        cardPlayedStrong: '{name} gespielt (Verstärkt): {effect}',
+        cardSideways: '{name} seitlich gespielt: {effect}',
+        cardKey: 'Karte {key} gespielt (Tastatur)',
+        turnEnded: 'Zug beendet.',
+        nothingToUndo: 'Nichts zum Rückgängig machen.',
+        undoAcrossFight: 'Kann nicht über Kampf-Grenzen hinweg rückgängig machen.',
+        undone: 'Aktion rückgängig gemacht.',
+        undoneShort: 'Rückgängig gemacht',
+        nothingToRedo: 'Nichts zu wiederholen.',
+        redoAcrossFight: 'Kann nicht über Kampf-Grenzen hinweg wiederholen.',
+        adjacentOnly: 'Du kannst dich nur auf angrenzende Felder bewegen!',
+        notEnoughMovement: 'Nicht genug Bewegungspunkte!'
+    },
     move: {
         needMovementShort: 'Dorthin brauchst du {cost} Bewegung.',
         needMovement: 'Dorthin brauchst du {cost} Bewegung. Spiel erst eine Bewegungskarte oder eine Karte seitlich (+1).'

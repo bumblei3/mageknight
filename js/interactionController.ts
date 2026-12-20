@@ -250,7 +250,7 @@ export class InteractionController {
         const enemy = this.game.enemies.find(e => e.position && e.position.q === q && e.position.r === r);
 
         if (enemy) {
-            this.game.addLog(`Feind gefunden: ${enemy.name} (Rüstung: ${enemy.armor}, Angriff: ${enemy.attack})`, 'combat');
+            this.game.addLog(t('log.enemyFound', { name: enemy.name, armor: enemy.armor, attack: enemy.attack }), 'combat');
 
             const distance = this.game.hexGrid.distance(this.game.hero.position.q, this.game.hero.position.r, q, r);
             if (distance === 0) {
@@ -261,7 +261,7 @@ export class InteractionController {
         const hexData = this.game.hexGrid.getHex(q, r);
         if (hexData && hexData.terrain) {
             const terrainName = this.game.terrain.getName(hexData.terrain as string);
-            this.game.addLog(`Hex ausgewählt: ${q},${r} - ${terrainName}`, 'info');
+            this.game.addLog(t('log.hexSelected', { q, r, terrain: terrainName }), 'info');
         }
 
         this.game.render();
@@ -272,7 +272,7 @@ export class InteractionController {
         const isWound = typeof card.isWound === 'function' ? card.isWound() : !!(card as any).isWound;
         if (isWound) {
             this.game.sound.error();
-            this.game.addLog('Verletzungen können nicht gespielt werden.', 'warning');
+            this.game.addLog(t('log.woundNotPlayable'), 'warning');
             return;
         }
 
@@ -332,7 +332,7 @@ export class InteractionController {
 
         if (result) {
             this.game.sound.cardPlay();
-            this.game.addLog(`${result.card.name} gespielt ${useStrong ? '(Verstärkt)' : ''}: ${this.game.ui.formatEffect(result.effect)}`, 'info');
+            this.game.addLog(t(useStrong ? 'log.cardPlayedStrong' : 'log.cardPlayed', { name: result.card.name, effect: this.game.ui.formatEffect(result.effect) }), 'info');
             this.game.ui.addPlayedCard(result.card, result.effect);
             this.game.ui.showPlayArea();
 
@@ -483,7 +483,7 @@ export class InteractionController {
                 }
 
                 if (!this.game.combat) {
-                    this.game.addLog(`${result.card.name} seitlich gespielt: ${this.game.ui.formatEffect(result.effect)}`, 'info');
+                    this.game.addLog(t('log.cardSideways', { name: result.card.name, effect: this.game.ui.formatEffect(result.effect) }), 'info');
                 }
                 this.game.renderHand();
                 this.game.updateStats();

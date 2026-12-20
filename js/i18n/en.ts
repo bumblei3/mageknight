@@ -459,6 +459,24 @@ const en = {
         }
     },
     // Tutorial
+    log: {
+        enemyFound: 'Enemy found: {name} (armor: {armor}, attack: {attack})',
+        hexSelected: 'Hex selected: {q},{r} - {terrain}',
+        woundNotPlayable: 'Wounds cannot be played.',
+        cardPlayed: '{name} played: {effect}',
+        cardPlayedStrong: '{name} played (strong): {effect}',
+        cardSideways: '{name} played sideways: {effect}',
+        cardKey: 'Card {key} played (keyboard)',
+        turnEnded: 'Turn ended.',
+        nothingToUndo: 'Nothing to undo.',
+        undoAcrossFight: 'Cannot undo across a fight.',
+        undone: 'Action undone.',
+        undoneShort: 'Undone',
+        nothingToRedo: 'Nothing to redo.',
+        redoAcrossFight: 'Cannot redo across a fight.',
+        adjacentOnly: 'You can only move to adjacent hexes!',
+        notEnoughMovement: 'Not enough movement points!'
+    },
     move: {
         needMovementShort: 'You need {cost} movement to go there.',
         needMovement: 'You need {cost} movement to go there. Play a movement card first, or a card sideways (+1).'

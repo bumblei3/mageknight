@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Keine Emoji-Reste neben gezeichneter Grafik.** Im Kampf-Fenster steht der Ork als derselbe gezeichnete Marker wie auf der Karte (statt 👹), Rüstung und Angriff mit Schild- und Schwert-Symbol; die Mana-Würfel zeigen einen gezeichneten Kristall (statt 🔥💧⭐💀); bei „Bewegung“ und „+1 Bewegung“ steht der Stiefel der Karten.
+
+### Removed
+- **Aufgeräumt:** alter handgeschriebener `sw.js` und doppeltes `manifest.json` (Vite erzeugt beides), doppelte Ordner `icons/` und `assets/`, leere Platzhalter-Bilder, ungenutzte Porträt-Varianten (852 KB PNG). Logo und App-Icons sind echte, kleine PNGs (Favicon 425 KB → 5 KB). Tauri-Version auf 2.0.0.
+
+### Fixed
+- **Englische Log- und Hinweistexte.** Karte gespielt, Feld ausgewählt, Zug beendet, Rückgängig und Bewegungs-Hinweise waren auch auf Englisch deutsch.
+
+## [2.0.0] - 2026-12-20
+
+### Added
 - **Geführte Schritte sperren die anderen Karten.** In jedem Tutorial-Schritt lässt sich nur die Karte spielen, die gerade dran ist (bzw. nur die genannten Karten seitlich); die übrigen sind gedimmt, ein Klick sagt „Jetzt ist March dran.“ So bleiben die Karten für den Kampf übrig. Nach dem Tutorial oder nach „Überspringen“ ist alles frei.
 - **Kampfkarten für Zug 2 bleiben.** Wer im Schritt „Zug beenden“ noch Karten spielt (z. B. seitlich), bekommt den Rückgängig-Hinweis: Determination, Rage und Tranquility werden im Kampf gebraucht. Reicht die Hand im Kampf nicht mehr für den Ork, gibt es keine Sackgasse: „Kampf beenden“ geht dann, und das Tutorial bietet den Neustart an.
 - **Tutorial merkt, wenn der Ork unerreichbar ist** (am Hügel weniger als 2 Bewegung übrig, auch mit allen Handkarten) und bietet den Neustart an. Der Hinweis „anderer Zug / Rückgängig“ pulsiert beim Erscheinen, damit man ihn nicht übersieht.
@@ -17,8 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Plättchen-Rückseite.** Unerkundete Felder sind jetzt eine blaue Plättchen-Rückseite mit Kompassrose und großem „?“ statt fast schwarzer Felder.
 - **Gezeichnete Karten.** Die Handkarten zeigen statt eines Emojis ein gezeichnetes Symbol (Stiefel, Schwert, Schild, Sprechblase, Herz, Bogen, Turm, Tropfen) auf einem Bildfeld in der Kartenfarbe, mit Rahmen in Kartenfarbe auf warmem dunklem Grund – passend zur gezeichneten Karte. Inline-SVG, keine Bilddateien.
 - **Tutorial: Erkunden.** Neben dem Ork liegt ein verdecktes Plättchen aus drei Feldern („?“). Nach dem Sieg spielst du Swiftness (+2 Bewegung) und klickst auf ein leuchtendes „?“: Erkunden kostet 2 Bewegung und deckt das Plättchen auf. Wie im Brettspiel lässt sich das nicht rückgängig machen. Auf verdeckte Felder kann man nicht laufen. Das Tutorial hat jetzt 14 Schritte.
-
-### Added
 - **Tutorial: Kampf-Fortschritt im Fenster.** Beim Blocken und Angreifen zeigt das Tutorial-Fenster live „Block: 1 von 2“ bzw. „Angriff: 2 von 3“, mit ✓ sobald es reicht.
 
 ### Fixed

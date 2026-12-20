@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Desktop-Hülle:** Tauri 2.12.4 → 2.13.1. Damit kommen GTK 0.19 und glib 0.22 statt glib 0.18 (Sicherheitswarnung GHSA-wrw7-89jp-8q8g, unsauberer `VariantStrIter`). Mindest-Rust-Version 1.90 → 1.92, weil die neuen GTK-Pakete sie verlangen.
 
 ### Changed
+- **Neue Grafik für Karte und Figuren.** Ebene, Wald und Hügel sind jetzt selbst gezeichnet (Grasbüschel und Blumen, Tannen mit Schatten, Hügelkuppen mit Licht und Schatten) in ruhigen Brettspiel-Farben statt Farbfläche mit Emoji. Held und Ork sind runde Marker wie aus Pappe; der Ork zeigt Rüstung (blau) und Angriff (rot) direkt am Marker. Alles auf dem Canvas gezeichnet, ohne Bilddateien, auf jedem System gleich.
+- **Karte mittig.** Seit dem Erkunden-Plättchen lag die Karte schief und wurde kleiner; jetzt sitzt ihre eigene Mitte in der Mitte des freien Bereichs (1440×900: Feldgröße 83 statt etwa 50).
 - **Ruhigerer Kampf-Bildschirm.** Held und Ork stehen im Kampf nebeneinander statt übereinander; die Bewegungskosten („2“) verschwinden beim Kampfbeginn von der Karte; keine Meldung „Kampf gegen Ork!“ mehr über der Karte; die Phasen-Leiste unten links ist ausgeblendet; oben steht „Blocken“ / „Angreifen“ statt „Block-Phase“ / „Angriffs-Phase“.
 - **Helden-Bereich beschriftet.** Statt drei Zahlen mit kleinen Symbolen steht dort „Rüstung 2 · Handlimit 5 · Wunden 0“ untereinander; die leere Kopfzeile „Held _“ ist weg. Unter dem Helden steht „Bewegung“ statt „MP“.
 - **Mana-Anzeige.** Überschrift „Mana-Quelle“; der Block „Gesammelt: Kein Mana“ erscheint erst, wenn du Mana gesammelt hast.

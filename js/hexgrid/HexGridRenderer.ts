@@ -5,6 +5,7 @@
 import { HexGridLogic, HexData } from './HexGridLogic';
 import { SITE_INFO } from '../sites';
 import { TERRAIN_VISUALS, TERRAIN_TYPES } from '../constants';
+import { TERRAIN_ART, hasTerrainArt, drawTerrainArt, drawHeroToken, drawEnemyToken } from './terrainArt';
 
 interface HexDrawOptions {
     fillColor?: string;
@@ -40,6 +41,9 @@ export class HexGridRenderer {
     public heroPosition: { q: number; r: number } | null;
     public visionRadius: number;
     public debugMode: boolean;
+    /** Map shift in canvas pixels (set by HexGrid.fitToMap). */
+    public offsetX = 0;
+    public offsetY = 0;
 
     constructor(canvas: HTMLCanvasElement, logic: HexGridLogic) {
         this.canvas = canvas;
@@ -72,14 +76,14 @@ export class HexGridRenderer {
         }
         const offset = this.logic.axialToPixelOffset(q, r);
         return {
-            x: offset.x + this.canvas.width / 2,
-            y: offset.y + this.canvas.height / 2
+            x: offset.x + this.canvas.width / 2 + this.offsetX,
+            y: offset.y + this.canvas.height / 2 + this.offsetY
         };
     }
 
     pixelToAxial(x: number, y: number) {
-        const offsetX = x - this.canvas.width / 2;
-        const offsetY = y - this.canvas.height / 2;
+        const offsetX = x - this.canvas.width / 2 - this.offsetX;
+        const offsetY = y - this.canvas.height / 2 - this.offsetY;
         return this.logic.pixelOffsetToAxial(offsetX, offsetY);
     }
 
@@ -164,7 +168,9 @@ export class HexGridRenderer {
                 this.selectedHex.q === hexData.q &&
                 this.selectedHex.r === hexData.r;
 
-            const fillColor = this.getTerrainColor(hexData.terrain);
+            const fillColor = hasTerrainArt(hexData.terrain)
+                ? TERRAIN_ART[hexData.terrain as string].base
+                : this.getTerrainColor(hexData.terrain);
 
             this.drawHex(hexData.q, hexData.r, {
                 fillColor,
@@ -182,7 +188,7 @@ export class HexGridRenderer {
                         ? hexData.site.getIcon()
                         : (SITE_INFO[hexData.site.type]?.icon || '❓');
                     this.drawHexIcon(hexData.q, hexData.r, icon, -10);
-                } else {
+                } else if (!hasTerrainArt(hexData.terrain)) {
                     this.drawHexIcon(hexData.q, hexData.r, this.getTerrainIcon(hexData.terrain), -10);
                 }
             }
@@ -214,21 +220,24 @@ export class HexGridRenderer {
         // right and the hero down left, so neither hides the other.
         const heroPos = hero ? (hero.displayPosition || hero.position) : null;
         const shared = (p: any) => !!heroPos && !!p && p.q === heroPos.q && p.r === heroPos.r;
-        const apart = this.hexSize * 0.32;
+        const apart = this.hexSize * 0.3;
+        const small = this.hexSize * 0.36;
 
         // Draw enemies
         enemies.forEach(enemy => {
             if (enemy.position) {
-                const dx = shared(enemy.position) ? apart : 0;
-                this.drawEnemy(enemy.position.q, enemy.position.r, enemy, dx, -dx);
+                const together = shared(enemy.position);
+                const dx = together ? apart : 0;
+                this.drawEnemy(enemy.position.q, enemy.position.r, enemy, dx, -dx, together ? small : undefined);
             }
         });
 
         // Draw hero
         if (heroPos) {
             const pixel = this.axialToPixel(heroPos.q, heroPos.r);
-            const dx = enemies.some((e) => e.position && shared(e.position)) ? apart : 0;
-            this.drawHeroAt(pixel.x - dx, pixel.y + dx);
+            const together = enemies.some((e) => e.position && shared(e.position));
+            const dx = together ? apart : 0;
+            this.drawHeroAt(pixel.x - dx, pixel.y + dx, together ? small : undefined);
         }
     }
 
@@ -394,7 +403,16 @@ export class HexGridRenderer {
 
         // Terrain texture
         if (revealed && terrain) {
-            this.drawTerrainTexture(pos, terrain);
+            if (hasTerrainArt(terrain)) {
+                this.ctx.save();
+                this.traceHex(pos);
+                this.ctx.clip();
+                drawTerrainArt(this.ctx, terrain, pos.x, pos.y, this.hexSize, q, r);
+                this.ctx.restore();
+                this.traceHex(pos);
+            } else {
+                this.drawTerrainTexture(pos, terrain);
+            }
         }
 
         // Fog of War
@@ -454,6 +472,18 @@ export class HexGridRenderer {
 
     }
 
+    /** Hex outline path at pos (flat-top, like drawHex). */
+    private traceHex(pos: { x: number; y: number }): void {
+        this.ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i;
+            const x = pos.x + this.hexSize * Math.cos(angle);
+            const y = pos.y + this.hexSize * Math.sin(angle);
+            if (i === 0) this.ctx.moveTo(x, y); else this.ctx.lineTo(x, y);
+        }
+        this.ctx.closePath();
+    }
+
     /** Pulsing gold glow and tint for the hex the tutorial points at. */
     drawTutorialGlow(q: number, r: number) {
         const pos = this.axialToPixel(q, r);
@@ -504,67 +534,26 @@ export class HexGridRenderer {
 
     // ========== Entity Rendering ==========
 
-    drawEnemy(q: number, r: number, enemy: any, dx: number = 0, dy: number = 0) {
+    /** Enemy as a round token (orc face, armor and attack badges). */
+    drawEnemy(q: number, r: number, enemy: any, dx: number = 0, dy: number = 0, radius?: number) {
         const at = this.axialToPixel(q, r);
-        const pos = { x: at.x + dx, y: at.y + dy };
-        const s = this.iconScale;
-        const radius = 18 * s;
-
-        this.ctx.save();
-        this.ctx.shadowColor = enemy.color || '#ef4444';
-        this.ctx.shadowBlur = 10;
-
-        const gradient = this.ctx.createRadialGradient(
-            pos.x - radius * 0.3, pos.y - radius * 0.3, 0,
-            pos.x, pos.y, radius
-        );
-        const baseColor = enemy.color || '#ef4444';
-        gradient.addColorStop(0, this.lightenColor(baseColor, 40));
-        gradient.addColorStop(0.6, baseColor);
-        gradient.addColorStop(1, this.darkenColor(baseColor, 20));
-
-        this.ctx.beginPath();
-        this.ctx.arc(pos.x, pos.y + 10 * s, radius, 0, Math.PI * 2);
-        this.ctx.fillStyle = gradient;
-        this.ctx.fill();
-        this.ctx.strokeStyle = this.lightenColor(baseColor, 60);
-        this.ctx.lineWidth = 2;
-        this.ctx.stroke();
-        this.ctx.restore();
-
-        this.ctx.font = `${Math.round(28 * s)}px Arial`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText(enemy.icon || '👹', pos.x, pos.y + 10 * s);
-
-        if (enemy.armor) {
-            const barWidth = 30 * s, barHeight = 3 * s;
-            const barX = pos.x - barWidth / 2, barY = pos.y - 12 * s;
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-            this.ctx.fillRect(barX, barY, barWidth, barHeight);
-            this.ctx.fillStyle = '#3b82f6';
-            this.ctx.fillRect(barX, barY, barWidth * Math.min(1, enemy.armor / 10), barHeight);
-        }
+        drawEnemyToken(this.ctx, at.x + dx, at.y + dy, radius ?? this.hexSize * 0.46, enemy);
     }
 
-    drawHeroAt(x: number, y: number) {
+    /** Hero as a round token with a soft pulsing glow under it. */
+    drawHeroAt(x: number, y: number, radius?: number) {
+        const rad = radius ?? this.hexSize * 0.46;
         this.ctx.save();
-        const s = this.iconScale;
         const pulse = Math.sin(Date.now() * 0.003) * 0.5 + 0.5;
-        const gradient = this.ctx.createRadialGradient(x, y, 5 * s, x, y, (40 + pulse * 10) * s);
-        gradient.addColorStop(0, 'rgba(168, 85, 247, 0.4)');
-        gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
-        this.ctx.fillStyle = gradient;
+        const glow = this.ctx.createRadialGradient(x, y, rad * 0.6, x, y, rad * (1.5 + pulse * 0.2));
+        glow.addColorStop(0, 'rgba(201, 162, 39, 0.35)');
+        glow.addColorStop(1, 'rgba(201, 162, 39, 0)');
+        this.ctx.fillStyle = glow;
         this.ctx.beginPath();
-        this.ctx.arc(x, y, 50 * s, 0, Math.PI * 2);
+        this.ctx.arc(x, y, rad * 1.7, 0, Math.PI * 2);
         this.ctx.fill();
-        this.ctx.shadowBlur = 10 + pulse * 10;
-        this.ctx.shadowColor = '#a855f7';
-        this.ctx.font = `${Math.round(34 * s)}px Arial`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('🧙', x, y);
         this.ctx.restore();
+        drawHeroToken(this.ctx, x, y, rad);
     }
 
     // ========== Textures ==========

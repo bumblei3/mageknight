@@ -95,6 +95,12 @@ test.describe('guided tutorial (real input)', () => {
         await expect.poll(() => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('block');
         const progress = page.locator('#tutorial-progress');
         await expect(progress).toHaveText(/Block: 0 (von|of) 2/);
+        // The fight screen stays quiet: no movement costs left on the map,
+        // no "Kampf gegen Ork!" toast, no phase strip, hero and orc apart.
+        expect(await page.evaluate(() => window.game.hexGrid.renderer.hexCosts.size)).toBe(0);
+        await expect(page.locator('.toast-message', { hasText: /Kampf gegen|Combat vs/ })).toHaveCount(0);
+        await expect(page.locator('#combat-phase-stepper')).toBeHidden();
+        await expect(page.locator('#phase-indicator .phase-text')).toHaveText(/^(Blocken|Block)$/);
 
         await card('Determination').click();
         await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatBlockTotal)).toBe(2);

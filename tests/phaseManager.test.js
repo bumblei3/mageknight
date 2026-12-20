@@ -87,7 +87,7 @@ describe('PhaseManager', () => {
             game.combat = { phase: 'block' };
             document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
             pm.updatePhaseIndicator();
-            expect(document.querySelector('.phase-text').textContent).toBe('Block-Phase');
+            expect(document.querySelector('.phase-text').textContent).toMatch(/^(Blocken|Block)$/);
             expect(document.querySelector('#phase-hint').textContent).toContain('blaue');
         });
 

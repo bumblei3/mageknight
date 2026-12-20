@@ -28,8 +28,34 @@ describe('HexGrid.fitToMap', () => {
         }
     });
 
+    it('puts the middle of an off-centre map in the middle of the free area', () => {
+        const grid = new HexGrid(canvas(1440, 900));
+        map(grid);
+        grid.setHex(3, -3, { terrain: 'forest' });
+        grid.setHex(3, -2, { terrain: 'plains' });
+        const reserve = { left: 400, right: 280, top: 80, bottom: 240 };
+        const size = grid.fitToMap(reserve);
+        const xs = [];
+        const ys = [];
+        for (const key of grid.hexes.keys()) {
+            const [q, r] = key.split(',').map(Number);
+            const p = grid.axialToPixel(q, r);
+            xs.push(p.x - size, p.x + size);
+            ys.push(p.y - (size * Math.sqrt(3)) / 2, p.y + (size * Math.sqrt(3)) / 2);
+        }
+        const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+        expect(Math.abs(midX - (400 + (1440 - 680) / 2))).toBeLessThan(2);
+        expect(Math.abs(midY - (80 + (900 - 320) / 2))).toBeLessThan(2);
+        // And a click goes back to the same hex.
+        const p = grid.axialToPixel(3, -3);
+        expect(grid.pixelToAxial(p.x, p.y)).toMatchObject({});
+        const back = grid.roundAxial(...Object.values(grid.pixelToAxial(p.x, p.y)));
+        expect([back.q, back.r]).toEqual([3, -3]);
+    });
+
     it('keeps within the min and max sizes', () => {
-        const small = new HexGrid(canvas(300, 300));
+        const small = new HexGrid(canvas(200, 200));
         map(small);
         expect(small.fitToMap(none)).toBe(40);
         const big = new HexGrid(canvas(4000, 3000));

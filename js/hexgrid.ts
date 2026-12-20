@@ -32,28 +32,34 @@ export class HexGrid {
     }
 
     /**
-     * Picks the hex size so the map fills the free area around the canvas
-     * centre (the map is drawn centred there). reserve: what the HUD covers
-     * on each side, in canvas pixels. Clamped to [min, max].
+     * Picks the hex size so the map fills the free area (canvas minus what
+     * the HUD covers on each side, in canvas pixels) and moves the map so its
+     * own middle sits in the middle of that area. Size clamped to [min, max].
      */
     fitToMap(reserve: { left: number; right: number; top: number; bottom: number }, min = 40, max = 90): number {
         const w = this.canvas?.width || 0;
         const h = this.canvas?.height || 0;
         const hexes = [...(this.logic.hexes?.keys?.() || [])].map((k) => k.split(',').map(Number));
         if (!w || !h || hexes.length === 0) return this.hexSize;
-        // Map extent at size 1, measured from the centre (corner radius 1,
-        // half height sqrt(3)/2 per hex).
-        let halfX = 0;
-        let halfY = 0;
+        // Map bounds at size 1 (corner radius 1, half height sqrt(3)/2).
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (const [q, r] of hexes) {
-            halfX = Math.max(halfX, Math.abs(1.5 * q) + 1);
-            halfY = Math.max(halfY, Math.abs((Math.sqrt(3) / 2) * q + Math.sqrt(3) * r) + Math.sqrt(3) / 2);
+            const cx = 1.5 * q;
+            const cy = (Math.sqrt(3) / 2) * q + Math.sqrt(3) * r;
+            minX = Math.min(minX, cx - 1); maxX = Math.max(maxX, cx + 1);
+            minY = Math.min(minY, cy - Math.sqrt(3) / 2); maxY = Math.max(maxY, cy + Math.sqrt(3) / 2);
         }
-        const roomX = Math.min(w / 2 - reserve.left, w / 2 - reserve.right);
-        const roomY = Math.min(h / 2 - reserve.top, h / 2 - reserve.bottom);
-        const size = Math.floor(Math.min(roomX / halfX, roomY / halfY));
+        const freeW = w - reserve.left - reserve.right;
+        const freeH = h - reserve.top - reserve.bottom;
+        const size = Math.floor(Math.min(freeW / (maxX - minX), freeH / (maxY - minY)));
         const fitted = Math.max(min, Math.min(max, Number.isFinite(size) ? size : min));
         this.setHexSize(fitted);
+        if (this.renderer) {
+            const freeCx = reserve.left + freeW / 2;
+            const freeCy = reserve.top + freeH / 2;
+            this.renderer.offsetX = Math.round(freeCx - (w / 2 + ((minX + maxX) / 2) * fitted));
+            this.renderer.offsetY = Math.round(freeCy - (h / 2 + ((minY + maxY) / 2) * fitted));
+        }
         return fitted;
     }
 

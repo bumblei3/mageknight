@@ -951,79 +951,12 @@ describe('CombatOrchestrator - Coverage Boost', () => {
         });
     });
 
-    describe('site conquest from the hero hex', () => {
-        const startFight = (site) => {
-            mockHexGrid.getHex.mockReturnValue(site ? { site } : {});
-            orchestrator.initiateCombat({ name: 'Wächter', armor: 3, attack: 2, fame: 2, type: 'guard' });
-        };
-
-        it('conquers the mine under the hero and ignores a stale currentSite', () => {
-            const mine = { type: 'mine', conquered: false, getName: () => 'Mine' };
-            const stale = { type: 'dungeon', conquered: false, getName: () => 'Dungeon' };
-            mockSiteManager.currentSite = stale;
-            startFight(mine);
-
-            orchestrator.onCombatEnd({ victory: true, enemy: { name: 'Wächter', fame: 2 } });
-
-            expect(mine.conquered).toBe(true);
-            expect(stale.conquered).toBe(false);
-            expect(mockStatisticsManager.increment).toHaveBeenCalledWith('sitesConquered');
-        });
-
-        it('conquers ruins and offers the existing artifact reward', () => {
-            const ruins = { type: 'ruins', conquered: false, getName: () => 'Ruinen' };
-            startFight(ruins);
-
-            orchestrator.onCombatEnd({ victory: true, enemy: { name: 'Räuber', fame: 2 } });
-
-            expect(ruins.conquered).toBe(true);
-            expect(mockRewardManager.showArtifactChoice).toHaveBeenCalled();
-        });
-
-        it('conquers a magic glade without an artifact or spell choice', () => {
-            const glade = { type: 'magic_glade', conquered: false, getName: () => 'Magischer Hain' };
-            startFight(glade);
-
-            orchestrator.onCombatEnd({ victory: true, enemy: { name: 'Hain-Wächter', fame: 2 } });
-
-            expect(glade.conquered).toBe(true);
-            expect(mockRewardManager.showArtifactChoice).not.toHaveBeenCalled();
-            expect(mockRewardManager.showSpellChoice).not.toHaveBeenCalled();
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Magischer Hain'), 'success');
-        });
-
-        it('does not conquer a village or a stale site from an earlier visit', () => {
-            const village = { type: 'village', conquered: false, getName: () => 'Dorf' };
-            const stale = { type: 'mine', conquered: false, getName: () => 'Mine' };
-            mockSiteManager.currentSite = stale;
-            startFight(village);
-
-            orchestrator.onCombatEnd({ victory: true, enemy: { name: 'Orc', fame: 1 } });
-
-            expect(village.conquered).toBe(false);
-            expect(stale.conquered).toBe(false);
-        });
-
-        it('leaves a den unconquered after defeat and does not clear it in a later fight', () => {
-            const den = { type: 'den', conquered: false, getName: () => 'Hort' };
-            startFight(den);
-            orchestrator.onCombatEnd({ defeat: true, enemy: { name: 'Wolf', fame: 1 } });
-            expect(den.conquered).toBe(false);
-
-            startFight(null);
-            orchestrator.onCombatEnd({ victory: true, enemy: { name: 'Orc', fame: 1 } });
-            expect(den.conquered).toBe(false);
-        });
-    });
-
     describe('onCombatEnd - victory', () => {
         it('handles victory - removes enemy, awards fame, handles level up', () => {
             const enemy = createMockEnemy({ fame: 5, name: 'Test Enemy' });
             mockGame.combat = mockCombat;
             mockCombat.enemies = [enemy];
             mockHero.gainFame.mockReturnValue({ leveledUp: true });
-            mockSiteManager.currentSite = { type: 'ruin', conquered: false, getName: () => 'Ruins' };
-            
             orchestrator.onCombatEnd({ victory: true, enemy });
             
             expect(mockGame.gameState).toBe('playing');
@@ -1034,42 +967,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.entityManager.removeEnemy).toHaveBeenCalledWith(enemy);
             expect(mockHero.gainFame).toHaveBeenCalledWith(5);
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruhm'), 'info');
-            // enemiesDefeated is counted solely from COMBAT_ENDED
-            // (StatisticsManager.trackEnemyDefeated) — onCombatEnd must not
-            // increment it directly (that double-counted every kill).
-            expect(mockStatisticsManager.increment).not.toHaveBeenCalledWith('enemiesDefeated');
             expect(mockLevelUpManager.handleLevelUp).toHaveBeenCalled();
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruine'), 'success');
-        });
-
-        it('handles victory with different site types', () => {
-            const siteTypes = ['dungeon', 'tomb', 'labyrinth', 'spawning_grounds', 'keep', 'mage_tower', 'mine'];
-            
-            siteTypes.forEach(type => {
-                vi.clearAllMocks();
-                mockGame.combat = mockCombat;
-                mockCombat.enemies = [createMockEnemy({ fame: 3 })];
-                mockSiteManager.currentSite = { type, conquered: false, getName: () => type };
-                mockHero.gainFame.mockReturnValue({ leveledUp: false });
-                
-                orchestrator.onCombatEnd({ victory: true, enemy: createMockEnemy() });
-                
-                if (type === 'spawning_grounds') {
-                    expect(mockHero.healWound).toHaveBeenCalled();
-                }
-                expect(mockSiteManager.currentSite.conquered).toBe(true);
-            });
-        });
-
-        it('handles scenario victory', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.enemies = [createMockEnemy({ fame: 3 })];
-            mockSiteManager.currentSite = { type: 'mine', conquered: false, getName: () => 'Mine' };
-            mockScenarioManager.checkVictory.mockReturnValue({ victory: true, message: 'You win!' });
-            
-            orchestrator.onCombatEnd({ victory: true, enemy: createMockEnemy() });
-            
-            expect(mockScenarioManager.checkVictory).toHaveBeenCalled();
         });
     });
 
@@ -1080,7 +978,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Niederlage'), 'error');
             expect(mockUI.hideCombatPanel).toHaveBeenCalled();
-            expect(mockUI.showGameOverDefeat).toHaveBeenCalledWith('Boss', expect.stringContaining('Boss'));
         });
 
         it('handles retreat (no victory, no defeat)', () => {

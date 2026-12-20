@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import TutorialManager from '../js/tutorialManager.js';
 import { buildGuidedSteps } from '../js/tutorial/tutorialSteps.js';
 import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
-import { TUTORIAL_SCENARIO, TUTORIAL_HILLS, TUTORIAL_ORC } from '../js/scenarios/Tutorial.js';
+import { TUTORIAL_HILLS, TUTORIAL_ORC } from '../js/scenarios/Tutorial.js';
 import { MageKnightGame } from '../js/game.js';
 import { eventBus } from '../js/eventBus.js';
 import { store } from '../js/store.js';
@@ -20,7 +20,6 @@ function fakeGame(overrides = {}) {
         combatOrchestrator: { combatBlockTotal: 0, combatAttackTotal: 0 },
         hexGrid: { setTutorialHexes: vi.fn(), clearTutorialHexes: vi.fn() },
         particleSystem: { victoryRainEffect: vi.fn() },
-        scenarioManager: { getCurrentScenario: () => TUTORIAL_SCENARIO },
         stopGame: vi.fn(),
         showToast: vi.fn(),
         ...overrides,
@@ -58,7 +57,7 @@ describe('TutorialManager (guided tutorial)', () => {
 
     it('has the guided steps in order', () => {
         expect(ids).toEqual(['welcome', 'hand', 'play_march', 'sideways', 'move', 'end_turn',
-            'play_stamina', 'enter_fight', 'block', 'attack', 'won', 'strong', 'explore', 'complete']);
+            'play_stamina', 'enter_fight', 'block', 'attack', 'won', 'strong', 'complete']);
     });
 
     it('start shows the welcome step; start twice keeps one box', () => {
@@ -152,7 +151,7 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(tm.isRunning()).toBe(true);
     });
 
-    it('the last step completes: flag set, box gone, back to the scenario selection', () => {
+    it('the last step completes: flag set, box gone, the game stays', () => {
         tm.start();
         tm.showStep(ids.length - 1);
         expect(game.particleSystem.victoryRainEffect).toHaveBeenCalled();
@@ -160,23 +159,20 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(tm.isRunning()).toBe(false);
         expect(TutorialManager.hasCompleted()).toBe(true);
         expect(document.getElementById('tutorial-box')).toBeNull();
-        expect(game.stopGame).toHaveBeenCalled();
+        expect(game.stopGame).not.toHaveBeenCalled();
         expect(game.showToast).toHaveBeenCalled();
     });
 
-    it('Überspringen / Escape leave the tutorial game; Nicht mehr zeigen also hides it', () => {
+    it('Überspringen / Escape close the guide only: the game stays, T starts over', () => {
         tm.start();
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         expect(tm.isRunning()).toBe(false);
-        expect(game.stopGame).toHaveBeenCalledTimes(1);
-        expect(TutorialManager.isHidden()).toBe(false);
+        expect(game.stopGame).not.toHaveBeenCalled();
+        expect(document.getElementById('tutorial-never-btn')).toBeNull();
 
         tm.start();
-        document.getElementById('tutorial-never-btn').click();
-        expect(game.stopGame).toHaveBeenCalledTimes(2);
-        expect(TutorialManager.isHidden()).toBe(true);
-        TutorialManager.reset();
-        expect(TutorialManager.isHidden()).toBe(false);
+        document.getElementById('tutorial-skip-btn').click();
+        expect(tm.isRunning()).toBe(false);
         expect(TutorialManager.hasCompleted()).toBe(false);
     });
 
@@ -186,13 +182,6 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(tm.isRunning()).toBe(false);
         expect(game.stopGame).not.toHaveBeenCalled();
         tick();
-    });
-
-    it('does not leave a real scenario when closed there', () => {
-        game.scenarioManager.getCurrentScenario = () => ({ id: 'mines_freedom' });
-        tm.start();
-        tm.skip();
-        expect(game.stopGame).not.toHaveBeenCalled();
     });
 });
 
@@ -216,7 +205,7 @@ describe('tutorial scenario setup', () => {
     it('fixes hand, next draws, map and the one orc', () => {
         const game = makeGame();
         vi.useFakeTimers();
-        game.startNewGame('tutorial', 'goldyx');
+        game.startNewGame();
         vi.useRealTimers();
         expect(game.hero.hand.map((c) => c.id)).toEqual(TUTORIAL_HAND);
         // drawCard pops from the end: the next draws come in this order.

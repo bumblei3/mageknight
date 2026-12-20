@@ -20,15 +20,8 @@ export default defineConfig({
             output: {
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
-                        // Three.js - large, loaded lazily for 3D view
-                        if (id.includes('three')) {
-                            return 'vendor-three';
-                        }
-                        // Remaining vendor
                         return 'vendor';
                     }
-                    // Let Vite handle dynamic import chunking for local modules
-                    // Dynamic imports like import('./3d/Game3D') will create separate chunks automatically
                 }
             },
         },

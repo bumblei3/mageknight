@@ -5,7 +5,6 @@ import { MANA_COLORS } from '../../js/mana.js';
 
 // Mock dependencies
 vi.mock('../../js/particles.js');
-vi.mock('../../js/particles/WeatherSystem.js');
 
 describe('HeroInventory - Coverage Boost', () => {
     let inventory;

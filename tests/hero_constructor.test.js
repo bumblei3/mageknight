@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Hero } from '../js/hero.js';
-import { HeroManager } from '../js/game/HeroManager.js';
+import { GOLDYX } from '../js/game/HeroManager.js';
 
 describe('Hero Constructor Compatibility', () => {
     describe('Legacy String Name', () => {
@@ -24,24 +24,10 @@ describe('Hero Constructor Compatibility', () => {
 
     describe('Config Object', () => {
         it('should accept config object', () => {
-            const config = HeroManager.getHero('goldyx');
+            const config = GOLDYX;
             const hero = new Hero(config);
             expect(hero.name).toBe('Goldyx');
             expect(hero.id).toBe('goldyx');
-        });
-
-        it('should use config stats', () => {
-            const config = HeroManager.getHero('tovak');
-            const hero = new Hero(config);
-            expect(hero.armor).toBe(3); // Tovak has 3 armor
-        });
-
-        it('should use config starter deck', () => {
-            const config = HeroManager.getHero('arythea');
-            const hero = new Hero(config);
-
-            // Arythea's deck should have fewer cards (9 vs 12 for Goldyx)
-            expect(hero.deck.length).toBeGreaterThan(0);
         });
     });
 
@@ -79,27 +65,11 @@ describe('Hero Constructor Compatibility', () => {
 
     describe('Hero-Specific Decks', () => {
         it('Goldyx should have fire-focused cards', () => {
-            const config = HeroManager.getHero('goldyx');
+            const config = GOLDYX;
             const hero = new Hero(config);
             // Goldyx has more attack cards
             const attackCards = hero.deck.filter(c => c.basicEffect?.type === 'attack');
             expect(attackCards.length).toBeGreaterThan(0);
-        });
-
-        it('Norowas should have influence-focused cards', () => {
-            const config = HeroManager.getHero('norowas');
-            const hero = new Hero(config);
-            // Norowas has more influence cards
-            const influenceCards = hero.deck.filter(c => c.basicEffect?.type === 'influence');
-            expect(influenceCards.length).toBeGreaterThan(0);
-        });
-
-        it('Tovak should have block-focused cards', () => {
-            const config = HeroManager.getHero('tovak');
-            const hero = new Hero(config);
-            // Tovak has more block cards
-            const blockCards = hero.deck.filter(c => c.basicEffect?.type === 'block');
-            expect(blockCards.length).toBeGreaterThan(0);
         });
     });
 });

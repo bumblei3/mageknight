@@ -1,5 +1,4 @@
 import { MageKnightGame } from './game';
-// Game3D is lazy-loaded via dynamic import
 import i18n from './i18n/index';
 import { ErrorHandler } from './errorHandler';
 import { initErrorBoundary } from './errorBoundary';
@@ -104,59 +103,6 @@ const startMageKnight = async (): Promise<void> => {
         (window as any).game = game;
         delete (window as any).mk_initializing;
 
-        // 3D View - Lazy loaded on first toggle
-        const toggle3DBtn = document.getElementById('toggle-3d-btn') as HTMLButtonElement | null;
-        let is3DLoading = false;
-
-        if (toggle3DBtn) {
-            toggle3DBtn.addEventListener('click', async () => {
-                console.log('Toggle 3D: Clicked');
-                if (is3DLoading) {
-                    console.log('Toggle 3D: Loading in progress, ignoring click');
-                    return;
-                }
-
-                try {
-                    // Lazy load 3D module on first click
-                    if (!(window as any).game3D) {
-                        is3DLoading = true;
-                        toggle3DBtn.disabled = true;
-                        toggle3DBtn.style.opacity = '0.5';
-                        toggle3DBtn.classList.add('loading');
-
-                        // Dynamic import - only loads Three.js when needed
-                        // @ts-ignore
-                        const { Game3D } = await import('./3d/Game3D').catch(handleImportError);
-
-                        // Double-check in case another click got through (unlikely with flag but safe)
-                        if (!(window as any).game3D) {
-                            (window as any).game3D = new Game3D((window as any).game);
-                            (window as any).game3D.init('game-container-3d');
-                        }
-
-                        toggle3DBtn.disabled = false;
-                        toggle3DBtn.style.opacity = '';
-                        toggle3DBtn.classList.remove('loading');
-                        is3DLoading = false;
-                    }
-
-                    console.log('Toggling 3D view...');
-                    const isEnabled = (window as any).game3D.toggle();
-                    console.log('3D Enabled state:', isEnabled);
-                    toggle3DBtn.classList.toggle('active', isEnabled);
-                    if (isEnabled) {
-                        // active style handled by class
-                    }
-                } catch (e) {
-                    console.warn('3D initialization failed:', e);
-                    toggle3DBtn.disabled = false;
-                    toggle3DBtn.style.opacity = '';
-                    toggle3DBtn.classList.remove('loading');
-                    is3DLoading = false;
-                }
-            });
-        }
-
         updateLoading(70, 'Lade Karten und Einheiten...');
         await new Promise((r) => setTimeout(r, 150));
 
@@ -164,11 +110,6 @@ const startMageKnight = async (): Promise<void> => {
         await new Promise((r) => setTimeout(r, 100));
 
         console.log('Game initialized successfully!');
-
-        // Expose debug manager for console access
-        if ((window as any).game.debugManager) {
-            (window as any).debug = (window as any).game.debugManager;
-        }
 
         // Initialize error handler with game reference
         errorHandler = new ErrorHandler((window as any).game);

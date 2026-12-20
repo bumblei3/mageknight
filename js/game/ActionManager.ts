@@ -381,13 +381,6 @@ export class ActionManager {
         // Sync display position
         this.game.hero.displayPosition = { q, r };
 
-        if (this.game.statisticsManager) {
-            this.game.statisticsManager.increment('tilesExplored');
-        }
-        if (this.game.checkAndShowAchievements) {
-            this.game.checkAndShowAchievements();
-        }
-
         eventBus.emit(GAME_EVENTS.HERO_MOVED, { from: oldPos, to: { q, r }, cost });
 
         // Visual Polish Override
@@ -411,9 +404,6 @@ export class ActionManager {
             return;
         }
 
-        // Check for interactions at the new position
-        this.visitSite();
-
         if (this.game.hero.movementPoints > 0 && !this.game.combat) {
             this.calculateReachableHexes();
         } else {
@@ -421,66 +411,6 @@ export class ActionManager {
         }
 
         this.game.render();
-    }
-
-    /**
-     * Explores adjacent unknown hexes
-     */
-    explore(): void {
-        if (this.game.gameState !== 'playing' || this.game.combat) return;
-
-        const cost = 2; // Fixed cost of 2 Regardless of time (Rule alignment)
-        if (this.game.hero.movementPoints < cost) {
-            this.game.showToast('Nicht genug Bewegungspunkte zum Erkunden!', 'warning');
-            return;
-        }
-
-        // Exploration reveals new info -> IRREVERSIBLE
-        this.clearHistory();
-
-        // Use MapManager to potentially place new tiles or just reveal
-        const result = this.game.mapManager.explore(this.game.hero.position.q, this.game.hero.position.r);
-
-        // Also reveal existing fog of war
-        const newHexes = this.game.hexGrid.exploreAdjacent(this.game.hero.position);
-
-        if (result.success || newHexes.length > 0) {
-            this.game.hero.movementPoints -= cost;
-            const count = (result.success ? 7 : 0) + newHexes.length; // Approx 7 for a new tile
-
-            const discovered = result.siteName
-                ? `Neues Gebiet entdeckt: ${result.siteName}!`
-                : 'Neues Gebiet entdeckt!';
-            this.game.addLog(discovered, 'discovery');
-            if (this.game.statisticsManager) {
-                this.game.statisticsManager.increment('tilesExplored', count);
-            }
-
-            // Visual Feedback
-            if (this.game.particleSystem) {
-                const screenPos = this.game.hexGrid.getScreenPos(this.game.hero.position.q, this.game.hero.position.r);
-                this.game.particleSystem.discoveryEffect(screenPos.x, screenPos.y);
-                this.game.particleSystem.triggerShake(4, 0.4);
-                this.game.particleSystem.freeze(0.05);
-                if (this.game.haptics) this.game.haptics(30);
-            }
-
-            if (Array.isArray(result.enemies)) {
-                this.game.entityManager.spawnTileEnemies(result.enemies);
-            } else {
-                this.game.entityManager.createEnemies();
-            }
-
-            // Handle World Event
-            if (result.event && this.game.ui) {
-                this.game.ui.showEventModal(result.event);
-            }
-
-            this.game.updateStats();
-            this.game.render();
-        } else {
-            this.game.showToast('Hier gibt es nichts mehr zu entdecken.', 'info');
-        }
     }
 
     /**
@@ -538,21 +468,4 @@ export class ActionManager {
         }
     }
 
-    /**
-     * Interaction with the current site
-     */
-    visitSite(): void {
-        if (this.game.combat) return;
-
-        const currentHex = this.game.hexGrid.getHex(this.game.hero.position.q, this.game.hero.position.r);
-        if (!currentHex || !currentHex.site) return;
-
-        const site = currentHex.site;
-        this.game.addLog(`Besuche ${site.getName()}...`, 'info');
-
-        const interactionData = this.game.siteManager.visitSite(currentHex, site);
-        if (this.game.ui) {
-            this.game.ui.showSiteModal(interactionData);
-        }
-    }
 }

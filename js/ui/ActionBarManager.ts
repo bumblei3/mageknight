@@ -29,9 +29,7 @@ export type CoachAction =
     | 'highlight-cards-move'
     | 'highlight-end-turn'
     | 'highlight-heal'
-    | 'highlight-explore'
     | 'highlight-rest'
-    | 'highlight-visit'
     | 'highlight-board'
     | 'advance-ranged'
     | 'advance-block'
@@ -200,21 +198,6 @@ export class ActionBarManager {
         });
 
         this.registerAction({
-            id: 'explore-site',
-            label: t('ui.actions.explore'),
-            icon: '🔍',
-            shortcut: 'E',
-            primary: true,
-            onClick: () => this.game.actionManager?.explore?.(),
-            showCondition: () =>
-                !this.game.combat &&
-                !this.game.movementMode &&
-                this.canExplore() &&
-                (this.game.hero?.movementPoints ?? 0) >= 2,
-            order: 10
-        });
-
-        this.registerAction({
             id: 'heal',
             label: t('ui.buttons.heal') || 'Heilen',
             icon: '💚',
@@ -226,16 +209,6 @@ export class ActionBarManager {
                 return this.woundCount() > 0 && (hero.healingPoints || 0) > 0;
             },
             order: 5
-        });
-
-        this.registerAction({
-            id: 'visit',
-            label: t('ui.actions.visit') || 'Besuchen',
-            icon: '🏛️',
-            primary: true,
-            onClick: () => this.game.actionManager?.visitSite?.(),
-            showCondition: () => this.canVisit(),
-            order: 8
         });
 
         this.registerAction({
@@ -311,30 +284,10 @@ export class ActionBarManager {
         );
     }
 
-    canExplore(): boolean {
-        // Map exploration (laying a new tile at the edge of the known map),
-        // NOT site interaction - that is canVisit(). The legacy #explore-btn
-        // implements map exploration but is hidden by design, so this
-        // action-bar button is the mouse user's only path to explore.
-        const pos = this.game.hero?.position;
-        if (!pos) return false;
-        try {
-            return !!this.game.mapManager?.canExplore(pos.q, pos.r);
-        } catch {
-            return false;
-        }
-    }
-
     /** Wound count: hero.wounds is a Card[] on the live hero (a number only in serialized state). */
     private woundCount(): number {
         const w = this.game.hero?.wounds;
         return Array.isArray(w) ? w.length : w || 0;
-    }
-
-    canVisit(): boolean {
-        if (this.game.combat || this.game.movementMode || !this.game.hero?.position) return false;
-        const hex = this.game.hexGrid?.getHex(this.game.hero.position.q, this.game.hero.position.r);
-        return !!hex?.site;
     }
 
     private handHasEffect(key: string): boolean {
@@ -496,24 +449,6 @@ export class ActionBarManager {
             };
         }
 
-        if (this.canVisit()) {
-            return {
-                icon: '🏛️',
-                text: t('ui.coach.site') || 'Du stehst an einem Ort — besuchen/erkunden',
-                tone: 'info',
-                action: 'highlight-visit'
-            };
-        }
-
-        if (this.canExplore() && (this.game.hero?.movementPoints ?? 0) >= 2) {
-            return {
-                icon: '🔍',
-                text: t('ui.coach.explore') || 'Unbekanntes Gebiet angrenzend — Erkunden (2 MP)',
-                tone: 'info',
-                action: 'highlight-explore'
-            };
-        }
-
         const mp = this.game.hero?.movementPoints ?? 0;
         if (mp > 0) {
             return {
@@ -606,18 +541,9 @@ export class ActionBarManager {
                         this.game.ui?.elements?.healBtn
                 );
                 break;
-            case 'highlight-explore':
-                this.pulseElement(document.querySelector('[data-action-id="explore-site"]'));
-                break;
             case 'highlight-rest':
                 this.pulseElement(
                     document.querySelector('[data-action-id="rest"]') || this.game.ui?.elements?.restBtn
-                );
-                break;
-            case 'highlight-visit':
-                this.pulseElement(
-                    document.querySelector('[data-action-id="visit"]') ||
-                        document.getElementById('visit-btn')
                 );
                 break;
             case 'highlight-board':

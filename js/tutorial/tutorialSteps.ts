@@ -141,12 +141,6 @@ export function buildGuidedSteps(): GuidedStep[] {
             focus: () => ({ selector: '#mana-source' }),
         },
         {
-            id: 'explore',
-            titleKey: 'tutorial.explore.title',
-            textKey: 'tutorial.explore.text',
-            tutorialBoxPosition: 'center',
-        },
-        {
             id: 'complete',
             titleKey: 'tutorial.complete.title',
             textKey: 'tutorial.complete.text',

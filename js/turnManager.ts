@@ -79,11 +79,6 @@ export class TurnManager {
         this.game.renderMana();
         this.game.updatePhaseIndicator();
 
-        // 7. Auto-save
-        if (this.game.stateManager) {
-            this.game.stateManager.saveGame('auto');
-        }
-
         eventBus.emit(GAME_EVENTS.TURN_ENDED, { turn: this.turnNumber });
 
         // Show notification

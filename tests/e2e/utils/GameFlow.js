@@ -16,63 +16,24 @@ export class GameFlow {
     }
 
     async loadGame() {
-        // Disable tutorial via InitScript to avoid reload.
-        // (Key must match TutorialManager.hasCompleted: 'mk_tutorial_completed'.)
-        await this.page.addInitScript(() => {
-            localStorage.setItem('mk_tutorial_completed', 'true');
-        });
         await this.page.goto('/');
         await expect(this.page.locator('#loading-screen')).toBeHidden({ timeout: 15000 });
     }
 
+    /** The guided tutorial opens with every game: close it so a spec can drive the board itself. */
     async skipTutorial() {
-        // Try multiple selectors or strategies if tutorial structure changes
         const skipBtn = this.page.locator('#tutorial-skip-btn');
-        const overlay = this.page.locator('#tutorial-overlay');
-
-        try {
-            if (await skipBtn.isVisible({ timeout: 5000 })) {
-                await skipBtn.click();
-                await expect(overlay).toBeHidden();
-            }
-        } catch (e) {
-            // Tutorial might not be active, which is fine
-        }
-    }
-
-    async handleModals() {
-        // Scenario Selection
-        const scenarioModal = this.page.locator('#scenario-selection-modal');
-        try {
-            // Wait up to 5s for the modal to appear
-            await scenarioModal.waitFor({ state: 'visible', timeout: 5000 });
-            console.log('GameFlow: Selecting scenario...');
-            await this.page.locator('.scenario-card:not([data-scenario="tutorial"])').first().click();
-            await scenarioModal.waitFor({ state: 'hidden', timeout: 5000 });
-        } catch (e) {
-            console.log('GameFlow: Scenario modal not found or already closed.');
-        }
-
-        // Hero Selection
-        const heroModal = this.page.locator('#hero-selection-modal');
-        try {
-            await heroModal.waitFor({ state: 'visible', timeout: 5000 });
-            console.log('GameFlow: Selecting hero...');
-            // Click the "Wählen" button on first hero card
-            await this.page.locator('#hero-selection-modal button:has-text("Wählen")').first().click();
-            await heroModal.waitFor({ state: 'hidden', timeout: 10000 });
-        } catch (e) {
-            console.log('GameFlow: Hero modal not found or already closed.');
-        }
+        await skipBtn.waitFor({ state: 'visible', timeout: 10000 });
+        await skipBtn.click();
+        await expect(this.page.locator('#tutorial-overlay')).toHaveCount(0);
     }
 
     /**
-     * Full startup sequence: Load -> Skip Tutorial -> Handle Modals -> Verify Board
+     * Full startup sequence: Load -> close the tutorial -> Verify Board
      */
     async ensureGameStarted() {
         await this.loadGame();
         await this.skipTutorial();
-        await this.handleModals();
 
         // Wait for game to be initialized and scenario/hero to be set
         await this.page.waitForFunction(() => {

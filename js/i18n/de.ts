@@ -7,13 +7,9 @@ const de = {
     game: {
         title: 'Mage Knight',
         welcome: 'Willkommen bei Mage Knight!',
-        started: 'Spiel gestartet. Viel Erfolg!',
-        round: 'Runde {round}: {time}',
         day: 'Tag',
         night: 'Nacht',
         victory: 'Sieg!',
-        defeat: 'Niederlage!',
-        gameOver: 'Spiel beendet',
         endTurnCombatBlocked: 'Beende erst den Kampf, bevor du den Zug beenden kannst!',
         turnEnded: 'Zug {number} beendet',
         cardsDrawn: '{count} Karte(n) gezogen',
@@ -22,76 +18,37 @@ const de = {
         nextTurn: 'Nächster Zug!',
         extraTurn: 'Zeitreise: zusätzlicher Zug (noch {left} übrig)'
     },
-
     // UI Elements
     ui: {
         buttons: {
             endTurn: 'Zug beenden',
-            endRound: 'Runde beenden',
-            attack: 'Angreifen',
-            block: 'Blocken',
             heal: 'Heilen',
-            artifactStrong: 'Stark wirken',
-            artifactUnequip: 'Ablegen',
-            rest: 'Rasten',
-            cancel: 'Abbrechen',
-            confirm: 'Bestätigen',
-            close: 'Schließen',
-            settings: 'Einstellungen',
-            newGame: 'Neues Spiel',
-            save: 'Speichern',
-            load: 'Laden',
-            explore: 'Erkunden'
+            rest: 'Rasten'
         },
         labels: {
-            empty: '—',
             fame: 'Ruhm',
             reputation: 'Ansehen',
             armor: 'Rüstung',
             movement: 'Bewegung',
-            handLimit: 'Handkarten',
             wounds: 'Wunden',
-            crystals: 'Kristalle',
             units: 'Einheiten',
             skills: 'Fähigkeiten',
-            equippedArtifact: 'Artefakt',
             round: 'Runde',
             hero: 'Held',
-            actions: 'Aktionen',
             manaSource: 'Mana-Quelle',
             log: 'Protokoll',
-            deckSize: 'Deck Größe',
-            unlocked: '{count}/{total} Freigeschaltet ({percent}%)',
-            victoryReward: 'Belohnung wählen!',
-            artifactFound: 'Du hast einen uralten Schatz gefunden! Wähle ein Artefakt:',
-            artifact: 'Artefakt',
             ready: 'Bereit',
             exhausted: 'Erschöpft',
             noUnits: 'Keine Einheiten',
             noSkills: 'Keine Skills'
         },
-        stats: {
-            gamesPlayed: 'Spiele gespielt',
-            wins: 'Siege',
-            losses: 'Niederlagen',
-            enemiesDefeated: 'Feinde besiegt (Total)',
-            highestLevel: 'Höchstes Level',
-            perfectCombats: 'Perfekte Kämpfe'
-        },
         actions: {
             confirmMove: 'Bewegung bestätigen',
             cancelMove: 'Abbrechen',
-            playBasic: 'Basis spielen',
-            playStrong: 'Stark spielen',
-            playSideways: 'Seitlich spielen',
             skipRanged: 'Fernkampf überspringen',
             skipBlock: 'Block beenden',
-            block: 'Blocken',
             attack: 'Angreifen',
-            endCombat: 'Kampf beenden',
-            explore: 'Erkunden',
-            visit: 'Besuchen',
-            takeMana: 'Mana nehmen',
+            endCombat: 'Kampf beenden'
         },
         coach: {
             movement: 'Bewegung: klicke ein erreichbares Hex ({points} MP) · Zahl = Kosten',
@@ -106,19 +63,16 @@ const de = {
             blockWounds: ' · sonst {wounds} Wunden',
             swiftNote: ' · 💨 2× Block',
             damage: 'Schaden wird verrechnet…',
-            attack: 'Angriff: spiele Angriffskarten (hervorgehoben), dann ausführen',
             attackProgress: 'Angriff {attack} — spiele Angriffskarten, dann ausführen',
             attackCanDefeat: 'Angriff {attack} — besiegbar: {names}',
             combatEnd: 'Kampf vorbei — beenden',
             combat: 'Kampf läuft',
             heal: 'Heilung bereit — nutze „Heilen“',
-            site: 'Ort hier — besuchen/erkunden',
-            explore: 'Unbekanntes Gebiet angrenzend — Erkunden (2 MP)',
             hasMp: '{points} MP — klicke ein erreichbares Hex · Zahl = Kosten',
             playCards: 'Spiele Karten: 🟢 Bewegung · 🔴 Angriff · 🔵 Block · Rechtsklick = seitlich',
             rest: 'Wunden? Rasten heilt und erneuert die Hand',
             endTurn: 'Keine Züge mehr? Zug beenden für neue Karten',
-            clickHint: 'Klicken zum Hervorheben / Ausführen',
+            clickHint: 'Klicken zum Hervorheben / Ausführen'
         },
         endTurn: {
             confirmTitle: 'Zug beenden?',
@@ -128,7 +82,7 @@ const de = {
             mpLeft: 'Noch {points} Bewegungspunkte übrig',
             healAvailable: 'Heilung verfügbar — Wunden könnten geheilt werden',
             siteHere: 'Du stehst an einem Ort — noch besuchen?',
-            moveCards: 'Bewegungskarten noch auf der Hand',
+            moveCards: 'Bewegungskarten noch auf der Hand'
         },
         cardReasons: {
             wound: 'Wunde — blockiert diesen Handslot',
@@ -138,24 +92,20 @@ const de = {
             recommendedBlock: 'Empfohlen: Block',
             recommendedAttack: 'Empfohlen: Angriff',
             recommendedMove: 'Empfohlen: Bewegung',
-            recommendedRanged: 'Empfohlen: Fernkampf',
+            recommendedRanged: 'Empfohlen: Fernkampf'
         },
         hints: {
             end: '🏁 Kampf endet',
             movement: '👣 {points} Punkte - Klicke auf ein Feld',
             exploration: '🎴 Spiele Karten oder bewege dich (1-5)',
-            moveHint: 'Wähle Ziel-Hex, dann Enter zum Bestätigen',
             rangedHint: 'Hervorgehobene Karten = Fernkampf · Space = überspringen',
             blockHint: 'Hervorgehobene Karten = Block · dann „Block beenden“',
             attackHint: 'Hervorgehobene Karten = Angriff · Space = ausführen',
             cardPlayHint: 'Linksklick = Basis, Shift+Klick = Stark (+Mana)',
-            exploreHint: 'Ort erkunden für Belohnungen',
-            manaHint: 'Klicke Mana-Würfel zum Aufnehmen',
-            restHint: 'Rasten heilt Wunden & resetet Karten',
             shortcut: 'Tastenkürzel',
             damage: 'Ziehe Schaden auf Einheiten oder nimm Wunden',
             attack: 'Angriffskarten sind hervorgehoben · Space = ausführen',
-            block: 'Blockkarten sind hervorgehoben · dann „Block beenden“',
+            block: 'Blockkarten sind hervorgehoben · dann „Block beenden“'
         },
         phases: {
             exploration: 'Erkundung',
@@ -201,20 +151,10 @@ const de = {
             reset: 'Zurücksetzen'
         }
     },
-
     // Combat
     combat: {
-        started: 'Kampf beginnt!',
         summoning: '{summoner} beschwört {summoned}!',
-        victory: 'Feind besiegt!',
-        wounded: 'Du wurdest verwundet!',
-        blocked: 'Angriff geblockt!',
-        damage: '{amount} Schaden zugefügt',
-        fameGained: '+{amount} Ruhm erhalten',
-        enemyDefeated: '{enemy} wurde besiegt!',
         phaseRanged: 'Fernkampf-Phase',
-        phaseBlock: 'Block-Phase',
-        phaseAttack: 'Angriffs-Phase',
         rangedAttack: '{enemy} erleidet {amount} Fernkampf-Schaden! ({current}/{max} HP)',
         bossDefeated: '🏆 {enemy} im Fernkampf besiegt! +{amount} Ruhm!',
         defeatedInCombat: '{enemy} im {type} besiegt!',
@@ -224,9 +164,7 @@ const de = {
         totalDamage: 'Gesamtschaden: {amount}',
         alreadyBlocked: 'Feind bereits geblockt',
         blockSuccess: '{enemy} erfolgreich geblockt! {note}',
-        blockInefficient: '(Ineffizienter Block!)',
         blockWeak: 'Block zu schwach ({attack} vs {armor}){note}',
-        weakInefficient: ' - Ineffizient!',
         woundsReceived: '{amount} Verletzungen erhalten!',
         unitNotReady: 'Einheit nicht bereit',
         unitAlreadyActivated: 'Einheit bereits aktiviert',
@@ -278,13 +216,6 @@ const de = {
         fightAgainst: 'Kampf gegen {enemy}!',
         victoryOver: 'Sieg über {enemy}!',
         fameReward: '+{amount} Ruhm für den Sieg.',
-        dungeonCleared: 'Verlies gesäubert! Du findest ein Artefakt.',
-        ruinCleared: 'Ruine gesäubert! Du findest einen Schatz.',
-        tombCleared: 'Grabstätte gesäubert! Du findest uralte Schriftrollen.',
-        labyrinthCleared: 'Labyrinth bezwungen! Ein mächtiges Artefakt gehört dir.',
-        spawningCleared: 'Brutstätte vernichtet! Die Gegend ist wieder sicher.',
-        rewardClaimed: '{card} beansprucht!',
-        siteConquered: '{site} erobert!',
         defensiveJoin: '{count} verteidigende Feinde schließen sich dem Kampf an!',
         defeatAgainst: 'Niederlage gegen {enemy}.',
         retreatFrom: 'Rückzug aus dem Kampf gegen {enemy}.',
@@ -331,7 +262,6 @@ const de = {
             bossShort: 'Boss'
         }
     },
-
     // Cards
     cards: {
         wish: {
@@ -355,12 +285,6 @@ const de = {
         sideways: 'Seitlich spielen',
         sidewaysHint: '+1 Bewegung/Angriff/Block/Einfluss',
         manaCost: 'Mana-Kosten',
-        types: {
-            action: 'Aktion',
-            spell: 'Zauber',
-            artifact: 'Artefakt',
-            wound: 'Wunde'
-        },
         colors: {
             red: 'Rot',
             blue: 'Blau',
@@ -386,45 +310,12 @@ const de = {
             cancel: 'Abbrechen'
         }
     },
-
-    // Achievements
-    achievements: {
-        first_blood: { name: 'Erste Beute', desc: 'Besiege deinen ersten Feind' },
-        slayer: { name: 'Schlächter', desc: 'Besiege 10 Feinde' },
-        perfect_combat: { name: 'Perfekter Kampf', desc: 'Gewinne einen Kampf ohne Verletzungen' },
-        dragon_slayer: { name: 'Drachentöter', desc: 'Besiege einen Drachen' },
-        explorer: { name: 'Entdecker', desc: 'Erkunde 3 neue Gebiete' },
-        cartographer: { name: 'Kartograph', desc: 'Erkunde 10 neue Gebiete' },
-        site_visitor: { name: 'Reisender', desc: 'Besuche 5 verschiedene Orte' },
-        level_up: { name: 'Aufsteigend', desc: 'Erreiche Level 2' },
-        master: { name: 'Meister', desc: 'Erreiche Level 5' },
-        deck_builder: { name: 'Deck-Baumeister', desc: 'Sammle 20 Karten' },
-        speed_runner: { name: 'Schnellläufer', desc: 'Gewinne in unter 20 Zügen' },
-        mana_master: { name: 'Mana-Meister', desc: 'Nutze 50 Mana-Würfel' },
-        card_master: { name: 'Kartenmeister', desc: 'Spiele 100 Karten' },
-        survivor: { name: 'Überlebender', desc: 'Überlebe mit nur 1 HP' },
-        pacifist_win: { name: 'Pazifist', desc: 'Gewinne ohne eine Angriffskarte zu spielen' }
-    },
-
     // Skills
     skills: {
-        flight: { name: 'Flug', desc: 'Ignoriere Bewegungskosten' },
-        motivation: { name: 'Motivation', desc: '+2 Karten, +1 Weißes Mana' },
-        dragon_scales: { name: 'Drachenschuppen', desc: '+2 Rüstung, Feuer-Resistenz' },
-        freezing_breath: { name: 'Eis-Atem', desc: 'Friere Feinde ein' },
-        crystal_mastery: { name: 'Kristall-Meisterschaft', desc: 'Joker-Mana' },
-        glittering_fortune: { name: 'Glitzerndes Glück', desc: 'Runden-Kristall' },
-        siege_mastery: { name: 'Belagerungs-Meister', desc: '+2 Belagerung' },
-        essence_flow: { name: 'Essenz-Fluss', desc: 'Karte + Mana' },
-        natural_healing: { name: 'Natürliche Heilung', desc: 'Heile Wunde' },
-        noble_manners: { name: 'Edle Manieren', desc: '+2 Einfluss' },
-        avenging_spirit: { name: 'Rächender Geist', desc: '+2 Angriff' },
-        header: 'Skills',
         ready: 'Bereit',
         used: 'Benutzt',
         nextRound: 'Nächste Runde'
     },
-
     // Mana
     mana: {
         armor: 'Rüstung',
@@ -441,40 +332,82 @@ const de = {
         summoner: 'Beschwörer',
         elusive: 'Ausweichend',
         boss: 'Boss',
-        fireResist: 'Feuer-Resistenz',
-        iceResist: 'Eis-Resistenz',
-        physicalResist: 'Physische Resistenz',
-        red: 'Rotes Mana',
-        blue: 'Blaues Mana',
-        green: 'Grünes Mana',
-        white: 'Weißes Mana',
-        gold: 'Gold-Mana (Joker)',
-        black: 'Schwarzes Mana',
         none: 'Kein Mana',
         collected: 'Gesammelt',
         tooltips: {
-            red: { title: 'Rotes Mana', desc: 'Verstärkt Angriffs- und Feuerzauber.' },
-            blue: { title: 'Blaues Mana', desc: 'Verstärkt Eiszauber und Block-Effekte.' },
-            green: { title: 'Grünes Mana', desc: 'Verstärkt Bewegungs- und Heilzauber.' },
-            white: { title: 'Weißes Mana', desc: 'Verstärkt Einfluss und spirituelle Effekte.' },
-            gold: { title: 'Goldenes Mana', desc: 'Joker! Kann als jede Farbe (außer Schwarz) verwendet werden. Nur tagsüber.' },
-            black: { title: 'Schwarzes Mana', desc: 'Mächtiges, aber gefährliches Mana. Verstärkt dunkle Zauber. Nur nachts.' },
-            default: { title: 'Mana', desc: 'Magische Energie.' }
+            red: {
+                title: 'Rotes Mana',
+                desc: 'Verstärkt Angriffs- und Feuerzauber.'
+            },
+            blue: {
+                title: 'Blaues Mana',
+                desc: 'Verstärkt Eiszauber und Block-Effekte.'
+            },
+            green: {
+                title: 'Grünes Mana',
+                desc: 'Verstärkt Bewegungs- und Heilzauber.'
+            },
+            white: {
+                title: 'Weißes Mana',
+                desc: 'Verstärkt Einfluss und spirituelle Effekte.'
+            },
+            gold: {
+                title: 'Goldenes Mana',
+                desc: 'Joker! Kann als jede Farbe (außer Schwarz) verwendet werden. Nur tagsüber.'
+            },
+            black: {
+                title: 'Schwarzes Mana',
+                desc: 'Mächtiges, aber gefährliches Mana. Verstärkt dunkle Zauber. Nur nachts.'
+            },
+            default: {
+                title: 'Mana',
+                desc: 'Magische Energie.'
+            }
         }
     },
-
     // Terrain
     terrain: {
-        plains: { name: 'Ebenen', desc: 'Offenes Grasland. Leicht zu durchqueren.', cost: '2' },
-        forest: { name: 'Wald', desc: 'Dichter Wald. Erschwert die Bewegung.', cost: '3' },
-        hills: { name: 'Hügel', desc: 'Hügeliges Gelände. Bietet gute Übersicht.', cost: '3' },
-        mountains: { name: 'Berge', desc: 'Hohe Berge. Nur schwer passierbar.', cost: '5' },
-        desert: { name: 'Wüste', desc: 'Trockene Wüste. Tagsüber sehr anstrengend.', cost: '5' },
-        wasteland: { name: 'Ödland', desc: 'Verfluchtes Ödland. Gefährliches Terrain.', cost: '4' },
-        water: { name: 'Wasser', desc: 'Tiefes Wasser. Ohne Boot oder Magie unpassierbar.', cost: '∞' },
-        unknown: { name: 'Unbekannt', desc: 'Unbekanntes Terrain.', cost: '?' }
+        plains: {
+            name: 'Ebenen',
+            desc: 'Offenes Grasland. Leicht zu durchqueren.',
+            cost: '2'
+        },
+        forest: {
+            name: 'Wald',
+            desc: 'Dichter Wald. Erschwert die Bewegung.',
+            cost: '3'
+        },
+        hills: {
+            name: 'Hügel',
+            desc: 'Hügeliges Gelände. Bietet gute Übersicht.',
+            cost: '3'
+        },
+        mountains: {
+            name: 'Berge',
+            desc: 'Hohe Berge. Nur schwer passierbar.',
+            cost: '5'
+        },
+        desert: {
+            name: 'Wüste',
+            desc: 'Trockene Wüste. Tagsüber sehr anstrengend.',
+            cost: '5'
+        },
+        wasteland: {
+            name: 'Ödland',
+            desc: 'Verfluchtes Ödland. Gefährliches Terrain.',
+            cost: '4'
+        },
+        water: {
+            name: 'Wasser',
+            desc: 'Tiefes Wasser. Ohne Boot oder Magie unpassierbar.',
+            cost: '∞'
+        },
+        unknown: {
+            name: 'Unbekannt',
+            desc: 'Unbekanntes Terrain.',
+            cost: '?'
+        }
     },
-
     // Sites
     sites: {
         village: 'Dorf',
@@ -498,7 +431,6 @@ const de = {
             explore: 'Erkunden'
         }
     },
-
     // Enemies
     enemies: {
         orc: 'Ork',
@@ -517,7 +449,7 @@ const de = {
         dark_lord: 'Dunkler Lord',
         dragon_lord: 'Drachen-König',
         lich_king: 'Lich-König',
-        dragonlord: 'Drachen-König', // Handle case differences
+        dragonlord: 'Drachen-König',
         volkare: 'Volkare',
         abilities: {
             descriptions: {
@@ -542,37 +474,97 @@ const de = {
             }
         }
     },
-
     // Glossary (Game Terms)
     glossary: {
-        vampirism: { name: 'Vampirismus', desc: 'Wenn dieser Feind Wunden zufügt, erhält er Rüstung in gleicher Höhe.' },
-        fortified: { name: 'Befestigt', desc: 'Immun gegen Fernkampf-Angriffe (außer Belagerung).' },
-        paralyze: { name: 'Lähmung', desc: 'Zerstört Einheiten sofort, wenn sie verwundet werden. Zwingt den Helden, Karten abzuwerfen.' },
-        swift: { name: 'Flink', desc: 'Benötigt die doppelte Menge an Block, um effizient geblockt zu werden.' },
-        brutal: { name: 'Brutal', desc: 'Verursacht doppelten Schaden, wenn er nicht geblockt wird.' },
-        poison: { name: 'Gift', desc: 'Wunden kommen direkt auf den Ablagestapel (statt Hand). Fügt Einheiten 2 Wunden zu.' },
-        cumbersome: { name: 'Schwerfällig', desc: 'Du kannst Bewegungspunkte ausgeben, um den Angriff dieses Feindes zu reduzieren. Jeder Punkt reduziert Angriff um 1.' },
-        assassin: { name: 'Attentäter', desc: 'Schaden von diesem Feind kann nicht Einheiten zugewiesen werden. Muss vom Helden genommen werden.' },
-        summoner: { name: 'Beschwörer', desc: 'Beschwört vor der Block-Phase einen zusätzlichen Gegner.' },
-        elusive: { name: 'Ausweichend', desc: 'Hat höhere Rüstung gegen Fernkampf-Angriffe.' },
-        arcane_immune: { name: 'Arkane Immunität', desc: 'Immun gegen Nicht-Angriffs- und Nicht-Blockwirkungen wie Gift, Brennen, Frost, Schwächung, Schild, Wut. Direkte Angriffe und Betäubung wirken normal.' },
-        defensive: { name: 'Verteidigend', desc: 'Feinde mit dieser Fähigkeit unterstützen sich gegenseitig. Wenn du einen verteidigenden Feind an einer Stadt oder Burg angriffst, schließen sich benachbarte verteidigende Feinde an Stadt- und Burgstandorten dem Kampf an.' },
-        manaburn: { name: 'Manabrand', desc: 'Verbrennt 2-4 Mana-Kristalle des Helden.' },
-        resistance: { name: 'Resistenz', desc: 'Halbiert Schaden/Block von nicht-passenden Elementen (z.B. Feuer gegen Feuer).' },
-        block: { name: 'Block', desc: 'Verhindert den Angriff des Feindes. Muss gleich oder höher als der Angriffswert sein.' },
-        wound: { name: 'Wunde', desc: 'Negative Karte, die die Hand verstopft. Kann nicht gespielt werden (außer zum Rasten).' },
-        armor: { name: 'Rüstung', desc: 'Wert, der überwunden werden muss, um Schaden zu nehmen oder den Feind zu besiegen.' },
-        attack: { name: 'Angriff', desc: 'Offensiver Wert. Wird gegen Rüstung gerechnet.' },
-        ranged: { name: 'Fernkampf', desc: 'Phase vor dem Blocken. Erlaubt Angriffe ohne Gegenwehr, aber viele Feinde sind immun.' },
-        siege: { name: 'Belagerung', desc: 'Starker Angriff, der befestigte Feinde ignorieren kann.' },
-        day: { name: 'Tag', desc: 'Goldenes Mana ist nutzbar. Bewegungskosten normal.' },
-        night: { name: 'Nacht', desc: 'Schwarzes Mana ist nutzbar. Zauberkarten sind stärker. Sichtweite im Dungeon reduziert.' }
+        vampirism: {
+            name: 'Vampirismus',
+            desc: 'Wenn dieser Feind Wunden zufügt, erhält er Rüstung in gleicher Höhe.'
+        },
+        fortified: {
+            name: 'Befestigt',
+            desc: 'Immun gegen Fernkampf-Angriffe (außer Belagerung).'
+        },
+        paralyze: {
+            name: 'Lähmung',
+            desc: 'Zerstört Einheiten sofort, wenn sie verwundet werden. Zwingt den Helden, Karten abzuwerfen.'
+        },
+        swift: {
+            name: 'Flink',
+            desc: 'Benötigt die doppelte Menge an Block, um effizient geblockt zu werden.'
+        },
+        brutal: {
+            name: 'Brutal',
+            desc: 'Verursacht doppelten Schaden, wenn er nicht geblockt wird.'
+        },
+        poison: {
+            name: 'Gift',
+            desc: 'Wunden kommen direkt auf den Ablagestapel (statt Hand). Fügt Einheiten 2 Wunden zu.'
+        },
+        cumbersome: {
+            name: 'Schwerfällig',
+            desc: 'Du kannst Bewegungspunkte ausgeben, um den Angriff dieses Feindes zu reduzieren. Jeder Punkt reduziert Angriff um 1.'
+        },
+        assassin: {
+            name: 'Attentäter',
+            desc: 'Schaden von diesem Feind kann nicht Einheiten zugewiesen werden. Muss vom Helden genommen werden.'
+        },
+        summoner: {
+            name: 'Beschwörer',
+            desc: 'Beschwört vor der Block-Phase einen zusätzlichen Gegner.'
+        },
+        elusive: {
+            name: 'Ausweichend',
+            desc: 'Hat höhere Rüstung gegen Fernkampf-Angriffe.'
+        },
+        arcane_immune: {
+            name: 'Arkane Immunität',
+            desc: 'Immun gegen Nicht-Angriffs- und Nicht-Blockwirkungen wie Gift, Brennen, Frost, Schwächung, Schild, Wut. Direkte Angriffe und Betäubung wirken normal.'
+        },
+        defensive: {
+            name: 'Verteidigend',
+            desc: 'Feinde mit dieser Fähigkeit unterstützen sich gegenseitig. Wenn du einen verteidigenden Feind an einer Stadt oder Burg angriffst, schließen sich benachbarte verteidigende Feinde an Stadt- und Burgstandorten dem Kampf an.'
+        },
+        manaburn: {
+            name: 'Manabrand',
+            desc: 'Verbrennt 2-4 Mana-Kristalle des Helden.'
+        },
+        resistance: {
+            name: 'Resistenz',
+            desc: 'Halbiert Schaden/Block von nicht-passenden Elementen (z.B. Feuer gegen Feuer).'
+        },
+        block: {
+            name: 'Block',
+            desc: 'Verhindert den Angriff des Feindes. Muss gleich oder höher als der Angriffswert sein.'
+        },
+        wound: {
+            name: 'Wunde',
+            desc: 'Negative Karte, die die Hand verstopft. Kann nicht gespielt werden (außer zum Rasten).'
+        },
+        armor: {
+            name: 'Rüstung',
+            desc: 'Wert, der überwunden werden muss, um Schaden zu nehmen oder den Feind zu besiegen.'
+        },
+        attack: {
+            name: 'Angriff',
+            desc: 'Offensiver Wert. Wird gegen Rüstung gerechnet.'
+        },
+        ranged: {
+            name: 'Fernkampf',
+            desc: 'Phase vor dem Blocken. Erlaubt Angriffe ohne Gegenwehr, aber viele Feinde sind immun.'
+        },
+        siege: {
+            name: 'Belagerung',
+            desc: 'Starker Angriff, der befestigte Feinde ignorieren kann.'
+        },
+        day: {
+            name: 'Tag',
+            desc: 'Goldenes Mana ist nutzbar. Bewegungskosten normal.'
+        },
+        night: {
+            name: 'Nacht',
+            desc: 'Schwarzes Mana ist nutzbar. Zauberkarten sind stärker. Sichtweite im Dungeon reduziert.'
+        }
     },
-    // PWA
-    pwa: {
-        ready_offline: 'Spiel ist jetzt offline verfügbar! 🚀'
-    },
-
     // Tutorial
     tutorial: {
         welcome: {
@@ -617,32 +609,27 @@ const de = {
         },
         won: {
             title: 'Sieg!',
-            text: 'Der Ork ist besiegt. Dafür bekommst du Ruhm (oben). Mit genug Ruhm steigst du im Level auf und bekommst neue Fähigkeiten und Karten.'
+            text: 'Der Ork ist besiegt. Dafür bekommst du Ruhm (oben). Im echten Spiel steigst du mit genug Ruhm im Level auf.'
         },
         strong: {
             title: 'Für später: stark spielen',
             text: 'Shift+Klick spielt eine Karte stark, zum Beispiel March mit 4 statt 2 Bewegung. Das kostet ein Mana in der Farbe der Karte aus der Mana-Quelle rechts oben.'
         },
-        explore: {
-            title: 'Für später: erkunden',
-            text: 'In echten Szenarien liegt am Rand unbekanntes Land. Mit „Erkunden“ (Taste E) deckst du neue Felder auf: Dörfer, Minen, Burgen und Feinde. Dort findest du die Ziele des Szenarios.'
-        },
         complete: {
-            title: 'Bereit!',
-            text: 'Du kennst jetzt die Grundlagen. Als Nächstes wählst du ein Szenario, „Mining Expedition“ ist ein guter Anfang. Das Tutorial findest du jederzeit wieder mit Taste T.'
+            title: 'Geschafft!',
+            text: 'Du kennst jetzt die Grundlagen: Karten spielen, seitlich spielen, laufen, blocken und angreifen. Du kannst auf der Karte frei weiterspielen. Mit Taste T oder ⋯ → „Tutorial neu starten“ beginnst du von vorn.'
         },
         btn: {
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',
-            never: 'Nicht mehr zeigen',
-            start: 'Zur Szenario-Auswahl'
+            start: 'Fertig'
         },
         hint: {
             doIt: '👉 Mach es im Spiel, das Tutorial geht dann von selbst weiter.'
         },
-        confirmLeave: 'Tutorial starten? Das laufende Spiel wird beendet (der letzte Autosave bleibt erhalten).',
-        completed: 'Tutorial abgeschlossen!'
+        objective: 'Ziel: Besiege den Ork. Das Tutorial zeigt dir jeden Schritt.',
+        completed: 'Tutorial geschafft! Taste T startet es neu.'
     }
 };
 

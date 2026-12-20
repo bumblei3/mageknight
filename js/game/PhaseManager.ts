@@ -23,24 +23,9 @@ export class PhaseManager {
             this.game.turnManager.endTurn();
         }
 
-        // Update statistics
-        if (this.game.statisticsManager) {
-            this.game.statisticsManager.increment('turns');
-        }
-
-        // Check achievements
-        if (typeof this.game.checkAndShowAchievements === 'function') {
-            this.game.checkAndShowAchievements();
-        }
-
         this.game.addLog('Zug beendet.', 'info');
 
         eventBus.emit(GAME_EVENTS.TURN_ENDED, { turn: this.game.turnNumber });
-
-        // Auto-save
-        if (typeof this.game.saveGame === 'function') {
-            this.game.saveGame('auto');
-        }
     }
 
     /**

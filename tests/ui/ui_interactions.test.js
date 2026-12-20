@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MageKnightGame } from '../../js/game.js';
-import { AchievementManager } from '../../js/achievements.js';
 import {
     createMockWindow,
     createMockDocument,
@@ -88,19 +87,6 @@ describe('Advanced UI Interaction Coverage', () => {
         resetMocks();
     });
 
-    describe('AchievementManager Edge Cases', () => {
-        it('should handle isUnlocked and duplicate unlocks', () => {
-            const am = new AchievementManager();
-            am.unlock('first_blood');
-
-            expect(am.isUnlocked('first_blood')).toBe(true);
-            expect(am.isUnlocked('non_existent')).toBe(false);
-
-            const result = am.unlock('first_blood');
-            expect(result).toBe(false); // Already unlocked
-        });
-    });
-
     describe('Help Tab Interactions', () => {
         it('should switch help tabs', () => {
             const tab1 = document.createElement('div');
@@ -128,64 +114,6 @@ describe('Advanced UI Interaction Coverage', () => {
             game.showTutorial = () => { tutorialModal.classList.add('active'); };
             game.showTutorial();
             expect(tutorialModal.classList.contains('active')).toBe(true);
-        });
-    });
-
-    describe('Modal Interactions and Tabs', () => {
-        it('should handle Achievements modal close and tab switching', () => {
-            const modal = document.getElementById('achievements-modal');
-            const closeBtn = document.getElementById('achievements-close');
-
-            modal.classList.add('active');
-            closeBtn.click();
-            expect(modal.classList.contains('active')).toBe(false);
-
-            const tab = document.createElement('button');
-            tab.className = 'tab-btn';
-            tab.dataset.category = 'enemies';
-            modal.appendChild(tab);
-
-            game.inputController.setup();
-
-            tab.click();
-            expect(tab.classList.contains('active')).toBe(true);
-        });
-
-        it('should handle Statistics modal close and tab switching', () => {
-            const modal = document.getElementById('statistics-modal');
-            const closeBtn = document.getElementById('statistics-close');
-
-            modal.classList.add('active');
-            closeBtn.click();
-            expect(modal.classList.contains('active')).toBe(false);
-
-            const tab = document.createElement('button');
-            tab.className = 'tab-btn';
-            tab.dataset.category = 'exploration';
-            modal.appendChild(tab);
-
-            game.inputController.setup();
-
-            tab.click();
-            expect(tab.classList.contains('active')).toBe(true);
-        });
-
-        it('should close modals on outside click', () => {
-            const achievementsModal = document.getElementById('achievements-modal');
-            const statsModal = document.getElementById('statistics-modal');
-
-            achievementsModal.classList.add('active');
-            statsModal.classList.add('active');
-
-            const event = new MouseEvent('click');
-            Object.defineProperty(event, 'target', { value: achievementsModal });
-            window.dispatchEvent(event);
-            expect(achievementsModal.classList.contains('active')).toBe(false);
-
-            const event2 = new MouseEvent('click');
-            Object.defineProperty(event2, 'target', { value: statsModal });
-            window.dispatchEvent(event2);
-            expect(statsModal.classList.contains('active')).toBe(false);
         });
     });
 
@@ -249,18 +177,6 @@ describe('Advanced UI Interaction Coverage', () => {
             const newBtn = document.getElementById('sound-toggle-btn');
             expect(newBtn).not.toBeNull();
             expect(newBtn.id).toBe('sound-toggle-btn');
-        });
-
-        it('should open Achievements modal on button click', () => {
-            const btn = document.getElementById('achievements-btn');
-            const modal = document.getElementById('achievements-modal');
-            game.renderController.renderAchievements = () => { };
-
-            // Need to attach listeners
-            game.inputController.setup();
-
-            btn.click();
-            expect(modal.classList.contains('active')).toBe(true);
         });
     });
     describe('Canvas Click Logic', () => {

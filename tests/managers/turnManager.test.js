@@ -84,12 +84,6 @@ describe('TurnManager', () => {
         expect(mockGame.timeManager.advanceTime).not.toHaveBeenCalled();
     });
 
-    it('should auto-save when stateManager exists', async () => {
-        await turnManager.endTurn();
-        
-        expect(mockGame.stateManager.saveGame).toHaveBeenCalledWith('auto');
-    });
-
     it('should not auto-save when stateManager is missing', async () => {
         mockGame.stateManager = null;
         

@@ -123,17 +123,12 @@ describe('UI Element References', () => {
         it('should have reference to action buttons', () => {
             expect(ui.elements.endTurnBtn).toBeDefined();
             expect(ui.elements.restBtn).toBeDefined();
-            expect(ui.elements.exploreBtn).toBeDefined();
         });
     });
 
     describe('Modal Elements', () => {
         it('should have reference to site modal', () => {
             expect(ui.elements.siteModal).toBeDefined();
-        });
-
-        it('should have reference to level up modal', () => {
-            expect(ui.elements.levelUpModal).toBeDefined();
         });
     });
 

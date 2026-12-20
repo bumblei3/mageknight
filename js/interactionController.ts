@@ -67,16 +67,6 @@ export class InteractionController {
         // Always show selection feedback
         this.selectHex(hex.q, hex.r);
 
-        // Debug Teleport
-        if (this.game.debugTeleport) {
-            this.game.hero.position = { q: hex.q, r: hex.r };
-            this.game.hero.displayPosition = { q: hex.q, r: hex.r };
-            this.game.render();
-            this.game.addLog(`Debug: Teleported to ${hex.q},${hex.r}`, 'info');
-            this.game.debugTeleport = false;
-            return;
-        }
-
         if (this.game.movementMode) {
             logger.info(`Attempting move to ${hex.q},${hex.r}`);
             this.game.moveHero(hex.q, hex.r);
@@ -259,15 +249,6 @@ export class InteractionController {
         if (isWound) {
             this.game.sound.error();
             this.game.addLog('Verletzungen können nicht gespielt werden.', 'warning');
-            return;
-        }
-
-        // Artifacts are worn, not played: out of combat a click equips
-        // (passives apply while worn; swapping returns the old artifact
-        // to hand). In combat they fall through to the normal play path.
-        const isArtifact = typeof (card as any).isArtifact === 'function' && (card as any).isArtifact();
-        if (isArtifact && !this.game.combat) {
-            this.game.equipArtifactFromHand?.(index);
             return;
         }
 

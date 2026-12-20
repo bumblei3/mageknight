@@ -59,25 +59,6 @@ describe('RenderController', () => {
         controller = new RenderController(mockGame);
     });
 
-    it('should update stats and enable explore button', () => {
-        controller.updateStats();
-
-        expect(mockUI.updateHeroStats).toHaveBeenCalled();
-        expect(mockUI.updateMovementPoints).toHaveBeenCalledWith(5);
-        expect(mockUI.setButtonEnabled).toHaveBeenCalledWith(mockUI.elements.exploreBtn, true);
-    });
-
-    it('should show visit button when on site', () => {
-        const mockSite = { getName: () => 'Village' };
-        mockGame.hexGrid.getHex.mockReturnValue({ site: mockSite });
-
-        controller.updateStats();
-
-        const visitBtn = document.getElementById('visit-btn');
-        expect(visitBtn.style.display).not.toBe('none');
-        expect(visitBtn.textContent).toContain('Village');
-    });
-
     it('should update phase indicator for exploration', () => {
         controller.updatePhaseIndicator();
         expect(document.querySelector('.phase-text').textContent).toBe(t('ui.phases.exploration'));

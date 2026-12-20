@@ -166,6 +166,24 @@ export default class TutorialManager {
         }
         this.applyFocus(step);
         this.showOffTrack(step);
+        this.showProgress(step);
+    }
+
+    /** Live count for fight steps: "Block: 1 von 2", ✓ once enough. */
+    private showProgress(step: GuidedStep): void {
+        const el = document.getElementById('tutorial-progress');
+        if (!el) return;
+        let p = null;
+        try { p = step.progress?.(this.game) ?? null; } catch { p = null; }
+        if (!p) {
+            el.style.display = 'none';
+            el.textContent = '';
+            return;
+        }
+        const done = p.have >= p.need;
+        el.textContent = `${t(p.key, { have: p.have, need: p.need })}${done ? ' ✓' : ''}`;
+        el.style.color = done ? '#4ade80' : '#fbbf24';
+        el.style.display = 'block';
     }
 
     /** Off the planned path and stuck: say so and offer to undo. */
@@ -204,6 +222,7 @@ export default class TutorialManager {
         this.focusKey = '';
         this.applyFocus(step);
         this.showOffTrack(step);
+        this.showProgress(step);
         if (this.currentStep === 0) this.showWelcomeAnimation();
         if (this.currentStep === this.steps.length - 1) this.showCompletionConfetti();
 
@@ -326,6 +345,16 @@ export default class TutorialManager {
         shortcutHint.style.fontStyle = 'italic';
         shortcutHint.style.minHeight = '1.2em';
         this.tutorialBox.appendChild(shortcutHint);
+
+        // Fight steps: live count (block 1 of 2)
+        const progress = document.createElement('div');
+        progress.id = 'tutorial-progress';
+        progress.setAttribute('aria-live', 'polite');
+        progress.style.display = 'none';
+        progress.style.marginTop = '8px';
+        progress.style.fontWeight = '700';
+        progress.style.fontSize = '1rem';
+        this.tutorialBox.appendChild(progress);
 
         // Off the planned path: a short note and an undo button
         const offTrack = document.createElement('div');

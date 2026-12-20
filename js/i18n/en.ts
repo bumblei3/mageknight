@@ -31,6 +31,7 @@ const en = {
             armor: 'Armor',
             movement: 'Movement',
             wounds: 'Wounds',
+            handLimit: 'Hand limit',
             units: 'Units',
             skills: 'Skills',
             round: 'Round',

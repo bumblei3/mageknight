@@ -144,6 +144,10 @@ export class ManaRenderer {
 
         if (!heroManaEl) return;
         heroManaEl.innerHTML = '';
+        // "Gesammelt" only once there is collected mana; empty it just reads
+        // as an unexplained "no mana".
+        const inventory = heroManaEl.parentElement as HTMLElement | null;
+        if (inventory) inventory.style.display = manaInventory && manaInventory.length > 0 ? '' : 'none';
 
         if (!manaInventory || manaInventory.length === 0) {
             heroManaEl.innerHTML = `<div style="text-align: center; color: #6b7280; font-size: 0.85rem; padding: 0.5rem;">${(t as any)('mana.none')}</div>`;

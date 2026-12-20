@@ -74,6 +74,16 @@ describe('ManaRenderer Coverage', () => {
         expect(heroManaEl.firstChild.className).toContain('red');
     });
 
+    it('shows the "collected" block only while there is collected mana', () => {
+        renderer.renderHeroMana([]);
+        const block = () => document.getElementById('hero-mana').parentElement;
+        expect(block().style.display).toBe('none');
+        renderer.renderHeroMana(['red']);
+        expect(block().style.display).toBe('');
+        renderer.renderHeroMana([]);
+        expect(block().style.display).toBe('none');
+    });
+
     it('should create hero mana element if missing', () => {
         // Fallback might create it, so we manually remove to test creation logic
         const existing = document.getElementById('hero-mana');

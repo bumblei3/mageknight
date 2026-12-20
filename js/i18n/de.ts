@@ -31,6 +31,7 @@ const de = {
             armor: 'Rüstung',
             movement: 'Bewegung',
             wounds: 'Wunden',
+            handLimit: 'Handlimit',
             units: 'Einheiten',
             skills: 'Fähigkeiten',
             round: 'Runde',

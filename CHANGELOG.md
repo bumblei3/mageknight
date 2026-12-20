@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Helden-Bereich beschriftet.** Statt drei Zahlen mit kleinen Symbolen steht dort „Rüstung 2 · Handlimit 5 · Wunden 0“ untereinander; die leere Kopfzeile „Held _“ ist weg. Unter dem Helden steht „Bewegung“ statt „MP“.
+- **Mana-Anzeige.** Überschrift „Mana-Quelle“; der Block „Gesammelt: Kein Mana“ erscheint erst, wenn du Mana gesammelt hast.
+- **„Rasten“ ausgeblendet**, im Tutorial braucht man es nie. „Zug beenden“ steht dadurch nicht mehr abgeschnitten am Rand.
 - **Größere Karte.** Die acht Tutorial-Felder füllen jetzt den freien Platz zwischen Tutorial-Fenster, rechter Spalte, Kopfzeile und Handkarten (auch nach Größenänderung des Fensters). Held, Ork und Gelände-Symbole wachsen mit.
 - **Kopfzeile aufgeräumt.** Hilfe-Knopf als normales Symbol statt weißem Kästchen, Zahnrad richtig gezeichnet, „Wiederholen“ im selben Stil wie „Rückgängig“. Die Phase heißt „Dein Zug“ statt „Erkundung“.
 

@@ -3,6 +3,7 @@ import i18n from './i18n/index';
 import { ErrorHandler } from './errorHandler';
 import { initErrorBoundary } from './errorBoundary';
 import { showLoadingError } from './loadingError';
+import { registerServiceWorker } from './swUpdate';
 
 /**
  * Handles dynamic import errors (common after new deployments due to hash mismatch)
@@ -147,3 +148,6 @@ if (document.readyState === 'loading') {
         requestAnimationFrame(startMageKnight); // mismatch types if proper requestAnimationFrame typing used, calling direct
     }
 }
+
+// Offline cache; after a deploy the page reloads once onto the new version.
+if ((import.meta as any).env?.PROD) registerServiceWorker();

@@ -147,3 +147,30 @@ test.describe('hand layout stays reachable after playing cards', () => {
         expect(violations).toEqual([]);
     });
 });
+
+/**
+ * Between 1100px (desktop layout) and ~1240px the hand's max-width
+ * (100vw - 600px) was narrower than five 112px cards: the fifth card was cut
+ * off and lay under "Zug beenden". The cards now shrink in that range.
+ */
+test.describe('five hand cards fit at narrow desktop widths', () => {
+    for (const width of [1100, 1150, 1200, 1240, 1366]) {
+        test(`${width}px: no scrolling, no card under the end-turn block`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 720 });
+            await new GameFlow(page).ensureGameStarted();
+            const r = await page.evaluate(() => {
+                const hand = document.getElementById('hand-cards');
+                const cards = [...hand.querySelectorAll('.mk-card')].map((c) => c.getBoundingClientRect());
+                const bar = document.getElementById('action-bar').getBoundingClientRect();
+                return {
+                    count: cards.length,
+                    overhang: hand.scrollWidth - hand.clientWidth,
+                    underBar: cards.filter((c) => c.right > bar.left && c.bottom > bar.top).length,
+                };
+            });
+            expect(r.count).toBe(5);
+            expect(r.overhang).toBeLessThanOrEqual(0);
+            expect(r.underBar).toBe(0);
+        });
+    }
+});

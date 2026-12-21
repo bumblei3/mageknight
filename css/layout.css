@@ -25,6 +25,17 @@
         border: 2px solid var(--gold-dark, #8a6a14) !important;
         border-bottom: none !important;
     }
+    /* Five cards must fit the hand's max-width (100vw - 600px, minus 2 x 2px
+       border, 2 x 16px padding and 4 x 8px gaps): between 1100 and ~1240px
+       the 112px cards did not, the fifth was cut off under "Zug beenden". */
+    .bottom-dock > #hand-cards .mk-card--compact {
+        --card-width: clamp(86px, calc((100vw - 600px - 68px) / 5), 112px);
+    }
+    /* The name shrinks with the card (0.8rem at 112px): "Determination"
+       ran into the card edges at 90px. */
+    .bottom-dock > #hand-cards .mk-card--compact .mk-card__name {
+        font-size: clamp(0.6rem, calc((100vw - 668px) / 5 * 0.114), 0.8rem);
+    }
     .bottom-dock > #action-bar {
         grid-column: 3;
         grid-row: 1;

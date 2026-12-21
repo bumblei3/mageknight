@@ -257,13 +257,12 @@ export class ActionBarManager {
 
     hasPlayableCardWithStrong(): boolean {
         if (!this.game.hero?.hand) return false;
-        const isNight = this.game.timeManager?.isNight?.() ?? false;
         return this.game.hero.hand.some(
             (card: any) =>
                 card &&
                 !card.isWound?.() &&
                 Object.keys(card.strongEffect || {}).length > 0 &&
-                this.game.hero.canAffordMana?.(card, isNight)
+                this.game.hero.canAffordMana?.(card)
         );
     }
 

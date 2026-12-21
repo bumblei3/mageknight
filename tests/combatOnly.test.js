@@ -93,7 +93,7 @@ describe('a neighbour clicked without movement', () => {
         const game = {
             movementMode, combat,
             hero: { position: { q: 0, r: 0 } },
-            timeManager: { isNight: () => false },
+            timeManager: { getState: () => ({ round: 1 }) },
             hexGrid: { distance: () => distance, getMovementCost: () => cost },
             showToast,
         };

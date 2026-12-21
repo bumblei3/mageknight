@@ -43,7 +43,6 @@ describe('Store - Coverage Boost', () => {
             
             expect(state.phase).toBe('EXPLORATION');
             expect(state.round).toBe(1);
-            expect(state.isNight).toBe(false);
             expect(state.scenario).toBe('default');
         });
 
@@ -170,24 +169,6 @@ describe('Store - Coverage Boost', () => {
             expect(state.round).toBe(3);
         });
 
-        it('should update day/night', () => {
-            store.dispatch(ACTIONS.SET_DAY_NIGHT, true);
-            
-            const state = store.getGame();
-            expect(state.isNight).toBe(true);
-        });
-
-        it('should convert falsy to false for day/night', () => {
-            store.dispatch(ACTIONS.SET_DAY_NIGHT, 0);
-            expect(store.getGame().isNight).toBe(false);
-            
-            store.dispatch(ACTIONS.SET_DAY_NIGHT, null);
-            expect(store.getGame().isNight).toBe(false);
-            
-            store.dispatch(ACTIONS.SET_DAY_NIGHT, undefined);
-            expect(store.getGame().isNight).toBe(false);
-        });
-
         it('should notify subscribers on game update', () => {
             const callback = vi.fn();
             unsubscribe = store.subscribe(callback);
@@ -291,7 +272,6 @@ describe('Store - Coverage Boost', () => {
         it('should reset to initial state', () => {
             store.dispatch(ACTIONS.SET_HERO_STATS, { fame: 100, level: 5 });
             store.dispatch(ACTIONS.SET_GAME_PHASE, 'COMBAT');
-            store.dispatch(ACTIONS.SET_DAY_NIGHT, true);
             
             store.reset();
             
@@ -299,7 +279,6 @@ describe('Store - Coverage Boost', () => {
             expect(state.hero.fame).toBe(0);
             expect(state.hero.level).toBe(1);
             expect(state.game.phase).toBe('EXPLORATION');
-            expect(state.game.isNight).toBe(false);
         });
 
         it('should notify subscribers on reset', () => {
@@ -396,7 +375,6 @@ describe('Store - Coverage Boost', () => {
             expect(ACTIONS.SET_HERO_INVENTORY).toBe('SET_HERO_INVENTORY');
             expect(ACTIONS.SET_GAME_PHASE).toBe('SET_GAME_PHASE');
             expect(ACTIONS.SET_GAME_ROUND).toBe('SET_GAME_ROUND');
-            expect(ACTIONS.SET_DAY_NIGHT).toBe('SET_DAY_NIGHT');
             expect(ACTIONS.SET_COMBAT_STATE).toBe('SET_COMBAT_STATE');
             expect(ACTIONS.SET_LOADING).toBe('SET_LOADING');
             expect(ACTIONS.SET_LANGUAGE).toBe('SET_LANGUAGE');

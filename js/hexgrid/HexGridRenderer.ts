@@ -37,9 +37,7 @@ export class HexGridRenderer {
     public pathPreview: Array<{ q: number; r: number }>;
     public pathPreviewCost: number | null;
     public animationFrame: number;
-    public ambientLight: number;
     public heroPosition: { q: number; r: number } | null;
-    public visionRadius: number;
     public debugMode: boolean;
     /** Map shift in canvas pixels (set by HexGrid.fitToMap). */
     public offsetX = 0;
@@ -60,9 +58,7 @@ export class HexGridRenderer {
         this.pathPreview = [];
         this.pathPreviewCost = null;
         this.animationFrame = 0;
-        this.ambientLight = 1.0;
         this.heroPosition = null;
-        this.visionRadius = 2;
         this.debugMode = false;
     }
 
@@ -88,10 +84,6 @@ export class HexGridRenderer {
     }
 
     // ========== State ==========
-
-    setTimeOfDay(isNight: boolean) {
-        this.ambientLight = isNight ? 0.6 : 1.0;
-    }
 
     highlightHexes(hexList: Array<{ q: number; r: number; cost?: number; danger?: boolean }>) {
         this.highlightedHexes.clear();
@@ -373,30 +365,14 @@ export class HexGridRenderer {
         this.ctx.fillStyle = fillColor;
         this.ctx.fill();
 
-        // Apply lighting
-        let effectiveLight = this.ambientLight;
-        if (this.ambientLight < 1.0 && this.heroPosition) {
-            const dist = this.logic.distance(q, r, this.heroPosition.q, this.heroPosition.r);
-            if (dist <= this.visionRadius) {
-                const t = dist / (this.visionRadius + 1);
-                effectiveLight = 1.0 - t * (1.0 - this.ambientLight);
-            }
-        }
-
-        if (effectiveLight < 1.0) {
-            this.ctx.fillStyle = `rgba(0, 0, 20, ${1 - effectiveLight})`;
-            this.ctx.fill();
-        }
-
         // 3D gradient effect
         const gradient = this.ctx.createRadialGradient(
             pos.x, pos.y - this.hexSize * 0.3, 0,
             pos.x, pos.y, this.hexSize
         );
-        const baseColor = this.applyLighting(fillColor, effectiveLight);
-        gradient.addColorStop(0, this.lightenColor(baseColor, 20 * effectiveLight));
-        gradient.addColorStop(0.6, baseColor);
-        gradient.addColorStop(1, this.darkenColor(baseColor, 20));
+        gradient.addColorStop(0, this.lightenColor(fillColor, 20));
+        gradient.addColorStop(0.6, fillColor);
+        gradient.addColorStop(1, this.darkenColor(fillColor, 20));
 
         this.ctx.fillStyle = gradient;
         this.ctx.fill();
@@ -704,14 +680,6 @@ export class HexGridRenderer {
     getTerrainIcon(terrain?: string) {
         if (!terrain) return '';
         return TERRAIN_VISUALS[terrain as keyof typeof TERRAIN_VISUALS]?.icon || '';
-    }
-
-    applyLighting(color: string, lightLevel: number) {
-        const num = parseInt(color.replace('#', ''), 16);
-        const R = Math.floor(((num >> 16) & 0xFF) * lightLevel);
-        const G = Math.floor(((num >> 8) & 0xFF) * lightLevel);
-        const B = Math.floor((num & 0xFF) * lightLevel);
-        return `#${((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1)}`;
     }
 
     lightenColor(color: string, percent: number) {

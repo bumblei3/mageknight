@@ -68,10 +68,9 @@ describe('HeroInventory - Coverage Boost', () => {
             expect(inventory.hasMana('green')).toBe(false);
         });
 
-        it('should handle gold mana as wildcard during day', () => {
+        it('should handle gold mana as wildcard', () => {
             inventory.tempMana = ['gold'];
-            expect(inventory.hasMana('red', false)).toBe(true); // day
-            expect(inventory.hasMana('red', true)).toBe(false); // night
+            expect(inventory.hasMana('red')).toBe(true);
         });
 
         it('should canAffordMana with matching color', () => {
@@ -92,9 +91,9 @@ describe('HeroInventory - Coverage Boost', () => {
             expect(inventory.tempMana).toEqual(['blue']);
         });
 
-        it('should spend gold as wildcard during day', () => {
+        it('should spend gold as wildcard', () => {
             inventory.tempMana = ['gold'];
-            expect(inventory.spendMana('red', false)).toBe(true);
+            expect(inventory.spendMana('red')).toBe(true);
             expect(inventory.tempMana).toEqual([]);
         });
 

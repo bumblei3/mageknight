@@ -7,14 +7,11 @@ const de = {
     game: {
         title: 'Mage Knight',
         welcome: 'Willkommen bei Mage Knight!',
-        day: 'Tag',
-        night: 'Nacht',
         victory: 'Sieg!',
         endTurnCombatBlocked: 'Beende erst den Kampf, bevor du den Zug beenden kannst!',
         turnEnded: 'Zug {number} beendet',
         cardsDrawn: '{count} Karte(n) gezogen',
         manaRecharged: 'Mana-Quelle aufgefrischt',
-        timeAdvanced: 'Tageszeit wechselt zu {time}',
         nextTurn: 'Nächster Zug!'
     },
     // UI Elements
@@ -248,11 +245,11 @@ const de = {
             },
             gold: {
                 title: 'Goldenes Mana',
-                desc: 'Joker! Kann als jede Farbe (außer Schwarz) verwendet werden. Nur tagsüber.'
+                desc: 'Joker! Kann als jede Grundfarbe verwendet werden.'
             },
             black: {
                 title: 'Schwarzes Mana',
-                desc: 'Mächtiges, aber gefährliches Mana. Verstärkt dunkle Zauber. Nur nachts.'
+                desc: 'Nur nachts nutzbar. In diesem Tutorial ist immer Tag, daher bleibt der schwarze Würfel gesperrt.'
             },
             default: {
                 title: 'Mana',
@@ -265,42 +262,34 @@ const de = {
         plains: {
             name: 'Ebenen',
             desc: 'Offenes Grasland. Leicht zu durchqueren.',
-            cost: '2'
         },
         forest: {
             name: 'Wald',
             desc: 'Dichter Wald. Erschwert die Bewegung.',
-            cost: '3'
         },
         hills: {
             name: 'Hügel',
             desc: 'Hügeliges Gelände. Bietet gute Übersicht.',
-            cost: '3'
         },
         mountains: {
             name: 'Berge',
             desc: 'Hohe Berge. Nur schwer passierbar.',
-            cost: '5'
         },
         desert: {
             name: 'Wüste',
             desc: 'Trockene Wüste. Tagsüber sehr anstrengend.',
-            cost: '5'
         },
         wasteland: {
             name: 'Ödland',
             desc: 'Verfluchtes Ödland. Gefährliches Terrain.',
-            cost: '4'
         },
         water: {
             name: 'Wasser',
             desc: 'Tiefes Wasser. Ohne Boot oder Magie unpassierbar.',
-            cost: '∞'
         },
         unknown: {
             name: 'Unbekannt',
             desc: 'Unbekanntes Terrain.',
-            cost: '?'
         }
     },
     // Sites
@@ -357,14 +346,6 @@ const de = {
             name: 'Belagerung',
             desc: 'Starker Angriff, der befestigte Feinde ignorieren kann.'
         },
-        day: {
-            name: 'Tag',
-            desc: 'Goldenes Mana ist nutzbar. Bewegungskosten normal.'
-        },
-        night: {
-            name: 'Nacht',
-            desc: 'Schwarzes Mana ist nutzbar. Zauberkarten sind stärker. Sichtweite im Dungeon reduziert.'
-        }
     },
     // Tutorial
     log: {

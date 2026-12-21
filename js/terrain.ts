@@ -13,17 +13,13 @@ export class Terrain {
         return (this.terrainData as any)[terrainType] || null;
     }
 
-    public getMovementCost(terrainType: string, isNight: boolean = false): number {
-        const costs = (TERRAIN_COSTS as any)[terrainType];
-        if (!costs) return 2;
-
-        return isNight ? costs.night : costs.day;
+    public getMovementCost(terrainType: string): number {
+        return (TERRAIN_COSTS as any)[terrainType] ?? 2;
     }
 
     public isPassable(terrainType: string): boolean {
-        const costs = (TERRAIN_COSTS as any)[terrainType];
-        if (!costs) return true;
-        return costs.day < 999;
+        const cost = (TERRAIN_COSTS as any)[terrainType];
+        return cost === undefined || cost < 999;
     }
 
     public getName(terrainType: string): string {

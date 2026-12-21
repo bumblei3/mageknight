@@ -63,7 +63,7 @@ describe('Mana Amplification', () => {
 
         const initialMoves = game.hero.movementPoints;
 
-        const result = game.hero.playCard(0, true, false); // useStrong = true, isNight = false
+        const result = game.hero.playCard(0, true);
 
         expect(result).toBeDefined();
         expect(result.usedStrong).toBe(true);
@@ -82,22 +82,14 @@ describe('Mana Amplification', () => {
         expect(game.hero.hand.length).toBe(1);
     });
 
-    it('Should use Gold mana for strong effect during Day', () => {
+    it('Should use Gold mana for strong effect', () => {
         game.hero.tempMana.push('gold');
 
-        const result = game.hero.playCard(0, true, false); // isNight = false
+        const result = game.hero.playCard(0, true);
 
         expect(result).toBeDefined();
         expect(result.usedStrong).toBe(true);
         expect(game.hero.tempMana.length).toBe(0); // Gold consumed
-    });
-
-    it('Should NOT use Gold mana for strong effect during Night', () => {
-        game.hero.tempMana.push('gold');
-
-        const result = game.hero.playCard(0, true, true); // isNight = true
-
-        expect(result).toBeNull(); // Fail
     });
 
     it('Should Undo strong play and restore mana', () => {

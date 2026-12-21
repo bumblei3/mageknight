@@ -19,8 +19,7 @@ describe('TurnManager', () => {
             addLog: vi.fn(),
             showToast: vi.fn(),
             timeManager: {
-                advanceTime: vi.fn().mockReturnValue('night'),
-                getTimeOfDay: vi.fn().mockReturnValue('night')
+                advanceRound: vi.fn().mockReturnValue(2)
             },
             phaseManager: {
                 updateTimeUI: vi.fn()
@@ -66,22 +65,22 @@ describe('TurnManager', () => {
         expect(mockGame.updatePhaseIndicator).toHaveBeenCalled();
     });
 
-    it('should advance time every 6 turns', async () => {
+    it('should start a new round every 6 turns', async () => {
         // Directly set turnNumber to 5, then endTurn will make it 6
         turnManager.turnNumber = 5;
         
         await turnManager.endTurn();
         
-        expect(mockGame.timeManager.advanceTime).toHaveBeenCalled();
+        expect(mockGame.timeManager.advanceRound).toHaveBeenCalled();
         expect(mockGame.phaseManager.updateTimeUI).toHaveBeenCalled();
     });
 
-    it('should not advance time on non-6 turns', async () => {
+    it('should not start a new round on other turns', async () => {
         turnManager.turnNumber = 3;
         
         await turnManager.endTurn();
         
-        expect(mockGame.timeManager.advanceTime).not.toHaveBeenCalled();
+        expect(mockGame.timeManager.advanceRound).not.toHaveBeenCalled();
     });
 
     it('should not auto-save when stateManager is missing', async () => {

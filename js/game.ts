@@ -19,7 +19,7 @@ import SoundManager from './soundManager';
 import AccessibilityManager from './ui/AccessibilityManager';
 import TouchController from './touchController';
 import { eventBus } from './eventBus';
-import { GAME_EVENTS, TIME_OF_DAY } from './constants';
+import { GAME_EVENTS } from './constants';
 import { t } from './i18n/index';
 import { logger } from './logger';
 
@@ -356,7 +356,7 @@ export class MageKnightGame {
         this.reachableHexes = [];
 
         // Reset Time
-        this.timeManager.loadState({ round: 1, timeOfDay: TIME_OF_DAY.DAY });
+        this.timeManager.loadState({ round: 1 });
         this.phaseManager.updateTimeUI();
 
         // Clear particles

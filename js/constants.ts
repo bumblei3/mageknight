@@ -37,19 +37,14 @@ export const TERRAIN_TYPES = {
 
 export type TerrainType = typeof TERRAIN_TYPES[keyof typeof TERRAIN_TYPES];
 
-export interface TerrainCost {
-    day: number;
-    night: number;
-}
-
-export const TERRAIN_COSTS: Record<TerrainType, TerrainCost> = {
-    [TERRAIN_TYPES.PLAINS]: { day: 2, night: 2 },
-    [TERRAIN_TYPES.FOREST]: { day: 3, night: 5 },
-    [TERRAIN_TYPES.HILLS]: { day: 3, night: 3 },
-    [TERRAIN_TYPES.MOUNTAINS]: { day: 5, night: 5 },
-    [TERRAIN_TYPES.DESERT]: { day: 5, night: 3 },
-    [TERRAIN_TYPES.WASTELAND]: { day: 4, night: 4 },
-    [TERRAIN_TYPES.WATER]: { day: 999, night: 999 }
+export const TERRAIN_COSTS: Record<TerrainType, number> = {
+    [TERRAIN_TYPES.PLAINS]: 2,
+    [TERRAIN_TYPES.FOREST]: 3,
+    [TERRAIN_TYPES.HILLS]: 3,
+    [TERRAIN_TYPES.MOUNTAINS]: 5,
+    [TERRAIN_TYPES.DESERT]: 5,
+    [TERRAIN_TYPES.WASTELAND]: 4,
+    [TERRAIN_TYPES.WATER]: 999
 };
 
 export const GAME_STATES = {
@@ -97,13 +92,6 @@ export const GAME_EVENTS = {
 } as const;
 
 export type GameEvent = typeof GAME_EVENTS[keyof typeof GAME_EVENTS];
-
-export const TIME_OF_DAY = {
-    DAY: 'day',
-    NIGHT: 'night'
-} as const;
-
-export type TimeOfDay = typeof TIME_OF_DAY[keyof typeof TIME_OF_DAY];
 
 export const UI_COLORS = {
     SUCCESS: '#10b981',

@@ -8,7 +8,7 @@ import { GameFlow } from './utils/GameFlow.js';
  * - Animation speed wrote `animator.speedMultiplier`, which nothing read.
  * - Theme wrote `body.className = theme-<x>`: no CSS defines .theme-*,
  *   the tokens key off [data-theme=dark|light], and overwriting className
- *   wiped unrelated body classes such as night-mode.
+ *   wiped unrelated body classes.
  * - Tooltips off set `tooltipManager.enabled`, which TooltipManager never
  *   declared or read — hover tooltips kept showing.
  * Consumption of the speed multiplier is unit-tested in

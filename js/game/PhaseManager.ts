@@ -1,10 +1,10 @@
 import { t } from '../i18n/index';
 import { eventBus } from '../eventBus';
-import { GAME_EVENTS, TimeOfDay } from '../constants';
+import { GAME_EVENTS } from '../constants';
 import { store, ACTIONS } from '../store';
 
 /**
- * Manages game phases, turns, and the Day/Night cycle.
+ * Manages game phases, turns and the round display.
  */
 export class PhaseManager {
     private game: any;
@@ -76,17 +76,14 @@ export class PhaseManager {
             document.querySelector('.movement-panel')?.classList.add('phase-highlight-movement');
             document.querySelector('.action-panel')?.classList.add('phase-highlight-movement');
         } else {
-            const isDay = this.game.timeManager && this.game.timeManager.isDay();
-            const timeIcon = isDay ? '☀️' : '🌙';
-            phaseText.textContent = `${t('ui.phases.exploration') || 'Dein Zug'} ${timeIcon}`;
+            phaseText.textContent = `${t('ui.phases.exploration') || 'Dein Zug'} ☀️`;
             phaseHint.textContent = '🎴 Spiele Karten oder bewege dich (1-5)';
         }
 
         // Emit event for UI sync
         eventBus.emit(GAME_EVENTS.PHASE_CHANGED, {
             combat: !!this.game.combat,
-            movementMode: !!this.game.movementMode,
-            isDay: this.game.timeManager && this.game.timeManager.isDay()
+            movementMode: !!this.game.movementMode
         });
 
         if (store) {
@@ -106,103 +103,24 @@ export class PhaseManager {
         }
     }
 
-    /**
-     * Sets up the listener for day/night cycle changes.
-     */
+    /** Shows the round number and logs each new round. */
     setupTimeListener(): void {
         if (!this.game.timeManager) return;
-
-        let prevTimeOfDay: TimeOfDay | null =
-            (this.game.timeManager.getState().timeOfDay as TimeOfDay) ?? null;
-
-        this.game.timeManager.addListener((state: any) => {
-            const isNight = state.timeOfDay === 'night' || state.timeOfDay === 1; // Assuming 1 is night if numeric
-
-            // Only run the full curtain transition when the time of day actually
-            // flips (day <-> night). loadState() fires notifyListeners() on a fresh
-            // game (day -> day), which would otherwise flash the overlay for ~2.5s
-            // and block all pointer events on every startup. Seed prevTimeOfDay
-            // from current state so the initial loadState does not count as a flip.
-            const changed = prevTimeOfDay === null || prevTimeOfDay !== state.timeOfDay;
-            prevTimeOfDay = state.timeOfDay;
-
-            if (!changed) {
-                this.game.addLog(`Runde ${state.round}: ${isNight ? 'Nacht' : 'Tag'}`, 'info');
-                return;
+        let prevRound = this.game.timeManager.getState().round;
+        this.game.timeManager.addListener((state: { round: number }) => {
+            this.updateTimeUI();
+            // loadState() also notifies: only a new round goes to the log.
+            if (state.round !== prevRound) {
+                this.game.addLog(`${t('ui.labels.round') || 'Runde'} ${state.round}`, 'info');
             }
-
-            // Visual Transition
-            const overlay = document.getElementById('day-night-overlay');
-            const message = document.getElementById('day-night-message');
-
-            if (overlay && message) {
-                const nightText = 'Die Nacht bricht herein...';
-                const dayText = 'Der Tag bricht an...';
-
-                message.textContent = isNight ? nightText : dayText;
-                overlay.classList.add('active');
-
-                this.game.setGameTimeout(() => {
-                    // Update Game State visuals behind curtain
-                    if (this.game.hexGrid) {
-                        this.game.hexGrid.setTimeOfDay(isNight);
-                    }
-                    if (typeof document !== 'undefined' && document.body) {
-                        document.body.classList.toggle('night-mode', isNight);
-                    }
-
-                    // Update UI Icons
-                    const timeIcon = document.getElementById('time-icon');
-                    const roundNum = document.getElementById('round-number');
-                    if (timeIcon) {
-                        timeIcon.textContent = isNight ? '🌙' : '☀️';
-                        timeIcon.className = `time-icon ${isNight ? 'night' : ''}`;
-                    }
-                    if (roundNum) roundNum.textContent = state.round;
-
-                    this.game.render();
-
-                    this.game.setGameTimeout(() => {
-                        if (overlay) overlay.classList.remove('active');
-                    }, 1500);
-                }, 1000);
-            } else {
-                // Fallback if no overlay
-                if (this.game.hexGrid) {
-                    this.game.hexGrid.setTimeOfDay(isNight);
-                }
-                this.game.render();
-            }
-
-            this.game.addLog(`Runde ${state.round}: ${isNight ? 'Nacht' : 'Tag'}`, 'info');
+            prevRound = state.round;
         });
     }
 
-    /**
-     * Updates the Round and Time icons in the UI based on TimeManager state.
-     */
+    /** Puts the round number into the top bar. */
     updateTimeUI(): void {
         if (!this.game.timeManager) return;
-
-        const state = this.game.timeManager.getState();
-        const isNight = state.timeOfDay === 'night' || state.timeOfDay === 1;
-
-        const timeIcon = document.getElementById('time-icon');
         const roundNum = document.getElementById('round-number');
-
-        if (timeIcon) {
-            timeIcon.textContent = isNight ? '🌙' : '☀️';
-            timeIcon.className = `time-icon ${isNight ? 'night' : ''}`;
-        }
-        if (roundNum) {
-            roundNum.textContent = state.round;
-        }
-
-        if (typeof document !== 'undefined' && document.body) {
-            document.body.classList.toggle('night-mode', isNight);
-        }
-        if (this.game.hexGrid) {
-            this.game.hexGrid.setTimeOfDay(isNight);
-        }
+        if (roundNum) roundNum.textContent = String(this.game.timeManager.getState().round);
     }
 }

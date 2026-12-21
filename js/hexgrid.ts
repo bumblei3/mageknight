@@ -106,27 +106,22 @@ export class HexGrid {
 
     get hexes() { return this.logic.hexes; }
 
-    getMovementCost(q: number, r: number, isNight: boolean, hasFlight: boolean) {
-        return this.logic.getMovementCost(q, r, isNight, hasFlight);
+    getMovementCost(q: number, r: number) {
+        return this.logic.getMovementCost(q, r);
     }
 
-    getReachableHexes(startPos: HexUtils.HexCoord, movementPoints: number, isDay: boolean, hasFlight: boolean) {
-        return this.logic.getReachableHexes(startPos, movementPoints, isDay, hasFlight);
+    getReachableHexes(startPos: HexUtils.HexCoord, movementPoints: number) {
+        return this.logic.getReachableHexes(startPos, movementPoints);
     }
 
     getPathWithinMovement(
         startPos: HexUtils.HexCoord,
         endPos: HexUtils.HexCoord,
-        movementPoints: number,
-        isDay: boolean,
-        hasFlight: boolean = false
+        movementPoints: number
     ) {
-        return this.logic.getPathWithinMovement(startPos, endPos, movementPoints, isDay, hasFlight);
+        return this.logic.getPathWithinMovement(startPos, endPos, movementPoints);
     }
 
-    findPath(start: HexUtils.HexCoord, end: HexUtils.HexCoord, isFlight: boolean = false) {
-        return this.logic.findPath(start, end, isFlight);
-    }
 
     setPathPreview(path: Array<{ q: number; r: number }>, totalCost?: number) {
         if (this.renderer) this.renderer.setPathPreview(path, totalCost);
@@ -147,9 +142,6 @@ export class HexGrid {
         if (this.renderer) this.renderer.selectHex(q, r);
     }
 
-    setTimeOfDay(isNight: boolean) {
-        if (this.renderer) this.renderer.setTimeOfDay(isNight);
-    }
 
     clearSelection() {
         if (this.renderer) this.renderer.clearSelection();

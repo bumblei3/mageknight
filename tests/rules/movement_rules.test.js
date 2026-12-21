@@ -14,7 +14,7 @@ describe('Mage Knight Rule Compliance: Movement & Exploration', () => {
         // Mock Game and dependencies
         mockGame = {
             hero: { movementPoints: 0, hasSkill: () => false, position: { q: 0, r: 0 } },
-            timeManager: { isDay: () => true, isNight: () => false },
+            timeManager: { getState: () => ({ round: 1 }) },
             mapManager: { explore: () => ({ success: true }) },
             hexGrid: { exploreAdjacent: () => [], getHex: () => null, distance: () => 1 },
             gameState: 'playing',
@@ -52,39 +52,15 @@ describe('Mage Knight Rule Compliance: Movement & Exploration', () => {
                 site: { type: 'city' }
             });
 
-            const cost = hexGridLogic.getMovementCost(1, 0, false, false); // Day, No Flight
-            expect(cost).toBe(2);
-        });
-
-        it('should cost exactly 2 points to enter a City at NIGHT, even on expensive terrain', () => {
-            // Mountain at night is usually 5
-            hexGridLogic.setHex(1, 0, {
-                terrain: TERRAIN_TYPES.MOUNTAINS,
-                site: { type: 'city' }
-            });
-
-            const cost = hexGridLogic.getMovementCost(1, 0, true, false); // Night, No Flight
+            const cost = hexGridLogic.getMovementCost(1, 0);
             expect(cost).toBe(2);
         });
 
         it('should normally cost 5 to enter Mountains without a City', () => {
             hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.MOUNTAINS });
-            const cost = hexGridLogic.getMovementCost(1, 0, false, false);
+            const cost = hexGridLogic.getMovementCost(1, 0);
             expect(cost).toBe(5);
         });
     });
 
-    describe('Rule: Flight Movement', () => {
-        it('should cost exactly 2 points to move with Flight', () => {
-            hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.MOUNTAINS }); // High cost
-            const cost = hexGridLogic.getMovementCost(1, 0, false, true); // Has Flight
-            expect(cost).toBe(2);
-        });
-
-        it('should cost exactly 2 points to move with Flight even at Night', () => {
-            hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.FOREST }); // Forest Night = 5
-            const cost = hexGridLogic.getMovementCost(1, 0, true, true); // Night, Has Flight
-            expect(cost).toBe(2);
-        });
-    });
 });

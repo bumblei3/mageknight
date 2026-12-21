@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MageKnightGame } from '../js/game.js';
 import { setupGlobalMocks, resetMocks, setupStandardGameDOM, createSpy } from './test-mocks.js';
-import { TIME_OF_DAY } from '../js/constants.js';
+
 
 // Setup global mocks
 setupGlobalMocks();
@@ -25,14 +25,10 @@ describe('Deep Game Mechanics', () => {
     });
 
     describe('Day/Night Cycle and Transitions', () => {
-        it('should cycle from Day to Night at end of round', () => {
-            // Initially Day
-            expect(game.timeManager.isDay()).toBe(true);
-
-            // Force end of round
-            game.timeManager.endRound();
-
-            expect(game.timeManager.isNight()).toBe(true);
+        it('should count up the round', () => {
+            const before = game.timeManager.getState().round;
+            game.timeManager.advanceRound();
+            expect(game.timeManager.getState().round).toBe(before + 1);
         });
 
         it('should refresh offers on new round', () => {

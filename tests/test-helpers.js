@@ -225,7 +225,6 @@ export function createMockGameState(overrides = {}) {
     return {
         turnNumber: 0,
         roundNumber: 1,
-        timeOfDay: 'day',
         heroPosition: { q: 0, r: 0 },
         revealed: true,
         enemies: [],

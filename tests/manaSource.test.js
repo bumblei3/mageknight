@@ -69,11 +69,9 @@ describe('ManaSource - availability & taking dice', () => {
         expect(src.isDieAvailable(0, false)).toBe(true);
     });
 
-    it('gold unavailable at night, black unavailable during day', () => {
-        expect(src.isDieAvailable(1, false)).toBe(true);  // gold by day
-        expect(src.isDieAvailable(1, true)).toBe(false);  // gold by night
-        expect(src.isDieAvailable(2, false)).toBe(false); // black by day
-        expect(src.isDieAvailable(2, true)).toBe(true);   // black by night
+    it('gold is available, black is not (it is always day)', () => {
+        expect(src.isDieAvailable(1)).toBe(true);  // gold
+        expect(src.isDieAvailable(2)).toBe(false); // black
     });
 
     it('returns false for negative index', () => {
@@ -96,7 +94,7 @@ describe('ManaSource - availability & taking dice', () => {
     });
 
     it('takeDie returns null for unavailable die', () => {
-        expect(src.takeDie(2, false)).toBeNull(); // black by day
+        expect(src.takeDie(2)).toBeNull(); // black
         expect(src.takeDie(99)).toBeNull();
     });
 
@@ -105,11 +103,6 @@ describe('ManaSource - availability & taking dice', () => {
         expect(dice.length).toBe(3);
         expect(dice[0].available).toBe(true);  // red
         expect(dice[2].available).toBe(false); // black by day
-    });
-
-    it('getAvailableDice at night disables gold', () => {
-        const dice = src.getAvailableDice(true);
-        expect(dice[1].available).toBe(false); // gold
     });
 });
 

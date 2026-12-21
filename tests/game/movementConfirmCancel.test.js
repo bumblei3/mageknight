@@ -45,7 +45,7 @@ function makeGame() {
             clearHighlights: vi.fn(),
             clearSelection: vi.fn()
         },
-        timeManager: { isDay: () => true },
+        timeManager: { getState: () => ({ round: 1 }) },
         animator: null,
         statisticsManager: null,
         particleSystem: null,

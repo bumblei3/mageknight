@@ -46,7 +46,7 @@ function makeOrchestratorGame() {
         particleSystem: null,
         hexGrid: { getHex: () => null },
         ui: { hideCombatPanel: vi.fn(), showGameOverVictory: vi.fn(), showGameOverDefeat: vi.fn() },
-        timeManager: { isNight: () => false },
+        timeManager: { getState: () => ({ round: 1 }) },
         addLog: vi.fn(),
         showNotification: vi.fn(),
         updateStats: vi.fn(),

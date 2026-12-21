@@ -47,17 +47,9 @@ export class TurnManager {
         this.turnNumber++;
         this.game.addLog(t('game.turnEnded', { number: this.turnNumber }), 'info');
 
-        // 5. Check if Round ends (e.g. after X turns or manual call)
-        // Simple logic: every 6 turns a day/night cycle
+        // 5. A new round every 6 turns
         if (this.turnNumber % 6 === 0) {
-            this.game.timeManager.advanceTime();
-            this.game.addLog(
-                t('game.timeAdvanced', {
-                    time: t(this.game.timeManager.getTimeOfDay() === 'night' ? 'game.night' : 'game.day')
-                }),
-                'warning'
-            );
-
+            this.game.timeManager.advanceRound();
             if (this.game.phaseManager) {
                 this.game.phaseManager.updateTimeUI();
             }

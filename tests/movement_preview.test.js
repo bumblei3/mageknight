@@ -33,7 +33,7 @@ describe('Movement Preview Logic', () => {
                 hasSkill: vi.fn().mockReturnValue(false)
             },
             timeManager: {
-                isNight: vi.fn().mockReturnValue(false)
+                getState: vi.fn().mockReturnValue({ round: 1 })
             },
             reachableHexes: [],
             ui: {
@@ -56,7 +56,6 @@ describe('Movement Preview Logic', () => {
 
         // Fix for simple spy return value mocking
         gameMock.hero.hasSkill = () => false;
-        gameMock.timeManager.isNight = () => false;
 
         interactionController = new InteractionController(gameMock);
 

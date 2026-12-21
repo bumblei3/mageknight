@@ -85,7 +85,7 @@ export class CombatOrchestrator {
             this.game.actionManager.saveCheckpoint();
         }
 
-        const result = this.game.hero.playCard(index, useStrong, this.game.timeManager.isNight());
+        const result = this.game.hero.playCard(index, useStrong);
         if (!result) return;
 
         if (this.game.ui && this.game.ui.elements && this.game.ui.elements.playedCards) {

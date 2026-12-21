@@ -60,7 +60,7 @@ function makeMockGame() {
         elements: { playedCards: null, handCards: null },
         createCardElement: vi.fn(() => ({ style: {}, classList: { add: vi.fn(), remove: vi.fn() } })),
     };
-    const timeManager = { isNight: vi.fn(() => false) };
+    const timeManager = { getState: vi.fn(() => ({ round: 1 })) };
     const sound = { error: vi.fn(), cardPlay: vi.fn(), cardPlaySideways: vi.fn() };
     const game = {
         canvas,
@@ -169,7 +169,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.hexGrid.pixelToAxial.mockReturnValue({ q: 1, r: 1 });
             controller.handleCardDrop(0, 100, 100);
             // handleCardDrop -> handleCardClick -> finishCardPlay (no combat, no strong)
-            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false, false);
+            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false);
         });
     });
 
@@ -226,7 +226,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.combat = { active: true };
             const card = makeCard();
             game.hero.hand = [card];
-            controller.finishCardPlay(0, true, false);
+            controller.finishCardPlay(0, true);
             expect(game.combatOrchestrator.playCardInCombat).toHaveBeenCalledWith(0, card, true);
         });
 
@@ -237,8 +237,8 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.hero.hand = [card];
             game.ui.elements.playedCards = { getBoundingClientRect: () => ({ right: 100, top: 50 }) };
             game.particleSystem = { playCardEffect: vi.fn() };
-            controller.finishCardPlay(0, false, false);
-            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false, false);
+            controller.finishCardPlay(0, false);
+            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false);
             expect(game.sound.cardPlay).toHaveBeenCalled();
             expect(game.enterMovementMode).toHaveBeenCalled();
             expect(game.particleSystem.playCardEffect).toHaveBeenCalled();
@@ -247,7 +247,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
         it('does nothing when actionManager returns null', () => {
             game.hero.hand = [makeCard()];
             game.actionManager.playCard.mockReturnValue(null);
-            controller.finishCardPlay(0, false, false);
+            controller.finishCardPlay(0, false);
             expect(game.sound.cardPlay).not.toHaveBeenCalled();
             expect(game.renderHand).not.toHaveBeenCalled();
         });
@@ -292,7 +292,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.hero.hand = [card];
             game.actionManager.playCard.mockReturnValue({ card, effect: {} });
             controller.handleCardClick(0, card);
-            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false, false);
+            expect(game.actionManager.playCard).toHaveBeenCalledWith(0, false);
         });
     });
 });

@@ -97,10 +97,6 @@ describe('HexGridLogic', () => {
     });
 
     describe('getMovementCost', () => {
-        it('returns 2 with flight regardless of terrain', () => {
-            grid.setHex(0, 0, { terrain: 'mountains' });
-            expect(grid.getMovementCost(0, 0, false, true)).toBe(2);
-        });
 
         it('returns 999 for missing hex', () => {
             expect(grid.getMovementCost(99, 99)).toBe(999);
@@ -125,22 +121,15 @@ describe('HexGridLogic', () => {
             expect(grid.getMovementCost(2, 2)).toBe(999);
         });
 
-        it('applies night penalties for forest and desert', () => {
-            grid.setHex(0, 0, { terrain: 'forest' });
-            expect(grid.getMovementCost(0, 0, true)).toBe(5);
-            grid.setHex(1, 0, { terrain: 'desert' });
-            expect(grid.getMovementCost(1, 0, true)).toBe(3);
-        });
-
-        it('returns default cost 2 for unknown terrain at night', () => {
+        it('returns default cost 2 for unknown terrain', () => {
             grid.setHex(3, 3, { terrain: 'unknown_terrain' });
-            expect(grid.getMovementCost(3, 3, true)).toBe(2);
+            expect(grid.getMovementCost(3, 3)).toBe(2);
         });
     });
 
     describe('getReachableHexes', () => {
         it('returns empty for null start', () => {
-            expect(grid.getReachableHexes(null, 10, true)).toEqual([]);
+            expect(grid.getReachableHexes(null, 10)).toEqual([]);
         });
 
         it('finds reachable hexes within movement budget', () => {
@@ -150,7 +139,7 @@ describe('HexGridLogic', () => {
                     grid.setHex(q, r, { terrain: 'plains' });
                 }
             }
-            const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4, true); // 2 hexes of cost 2
+            const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4); // 2 hexes of cost 2
             expect(reachable.length).toBeGreaterThan(0);
             // (3,0) is distance 3 -> total cost 6 > budget 4 -> not reachable
             expect(reachable.some(h => h.q === 3 && h.r === 0)).toBe(false);
@@ -160,45 +149,8 @@ describe('HexGridLogic', () => {
             grid.setHex(0, 0, { terrain: 'plains' });
             grid.setHex(1, 0, { terrain: 'wasteland' }); // cost 3
             grid.setHex(2, 0, { terrain: 'plains' }); // would be cost 5 total
-            const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 3, true);
+            const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 3);
             expect(reachable.some(h => h.q === 2 && h.r === 0)).toBe(false);
-        });
-    });
-
-    describe('findPath', () => {
-        function buildField() {
-            for (let q = -3; q <= 3; q++) {
-                for (let r = -3; r <= 3; r++) {
-                    grid.setHex(q, r, { terrain: 'plains' });
-                }
-            }
-        }
-
-        it('returns empty when start equals end', () => {
-            buildField();
-            expect(grid.findPath({ q: 0, r: 0 }, { q: 0, r: 0 })).toEqual([]);
-        });
-
-        it('finds a path between two connected hexes', () => {
-            buildField();
-            const path = grid.findPath({ q: 0, r: 0 }, { q: 2, r: 0 });
-            expect(path.length).toBeGreaterThan(0);
-            expect(path[path.length - 1]).toEqual({ q: 2, r: 0 });
-        });
-
-        it('returns empty when no path exists (water wall)', () => {
-            buildField();
-            for (let r = -3; r <= 3; r++) grid.setHex(0, r, { terrain: 'water' });
-            // goal isolated by water (cost 999, skipped)
-            const path = grid.findPath({ q: -1, r: 0 }, { q: 1, r: 0 });
-            expect(path).toEqual([]);
-        });
-
-        it('uses flight to cross water', () => {
-            buildField();
-            for (let r = -3; r <= 3; r++) grid.setHex(0, r, { terrain: 'water' });
-            const path = grid.findPath({ q: -1, r: 0 }, { q: 1, r: 0 }, true);
-            expect(path.length).toBeGreaterThan(0);
         });
     });
 

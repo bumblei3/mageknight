@@ -46,7 +46,7 @@ describe('RenderController', () => {
                 getHex: vi.fn().mockReturnValue({ site: null })
             },
             timeManager: {
-                isNight: vi.fn().mockReturnValue(false)
+                getState: vi.fn().mockReturnValue({ round: 1 })
             },
             interactionController: {
                 handleCardClick: vi.fn(),

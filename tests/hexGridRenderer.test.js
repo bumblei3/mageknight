@@ -45,8 +45,6 @@ describe('HexGridRenderer', () => {
             expect(renderer.hexSize).toBe(grid.hexSize);
             expect(renderer.selectedHex).toBeNull();
             expect(renderer.highlightedHexes).toBeInstanceOf(Set);
-            expect(renderer.ambientLight).toBe(1.0);
-            expect(renderer.visionRadius).toBe(2);
         });
     });
 
@@ -72,12 +70,6 @@ describe('HexGridRenderer', () => {
     });
 
     describe('state setters', () => {
-        it('setTimeOfDay adjusts ambient light', () => {
-            renderer.setTimeOfDay(true);
-            expect(renderer.ambientLight).toBe(0.6);
-            renderer.setTimeOfDay(false);
-            expect(renderer.ambientLight).toBe(1.0);
-        });
 
         it('highlightHexes / clearHighlights manage the set', () => {
             renderer.highlightHexes([{ q: 0, r: 0 }, { q: 1, r: 0 }]);
@@ -161,11 +153,6 @@ describe('HexGridRenderer', () => {
 
         it('getTerrainIcon returns icon for known terrain', () => {
             expect(typeof renderer.getTerrainIcon(TERRAIN_TYPES.FOREST)).toBe('string');
-        });
-
-        it('applyLighting scales an rgb hex color', () => {
-            const lit = renderer.applyLighting('#ffffff', 0.5);
-            expect(lit).toBe('#7f7f7f');
         });
 
         it('lightenColor brightens', () => {
@@ -252,12 +239,6 @@ describe('HexGridRenderer', () => {
                 hex.terrain = TERRAIN_TYPES.PLAINS;
                 hex.site = { type: SITE_TYPES.RUINS, getIcon: () => '🏛️', getName: () => 'Ruins' };
             }
-            expect(() => renderer.render({ position: { q: 0, r: 0 } })).not.toThrow();
-        });
-
-        it('renders with night lighting and within vision radius', () => {
-            renderer.setTimeOfDay(true);
-            // hero at origin -> nearby hexes within visionRadius hit the lighting branch
             expect(() => renderer.render({ position: { q: 0, r: 0 } })).not.toThrow();
         });
 

@@ -175,7 +175,7 @@ export class SettingsModal {
         // (classic → light, dark → dark, premium → premium). Keep the
         // theme-<x> body class as a styling hook, but toggle classes
         // instead of overwriting className so unrelated body classes
-        // (e.g. night-mode) survive a settings save.
+        // (e.g. the tutorial's) survive a settings save.
         const themeMap: Record<string, string> = { classic: 'light', dark: 'dark', premium: 'premium' };
         document.documentElement.dataset.theme = themeMap[settings.theme] ?? 'dark';
         document.body.classList.remove('theme-classic', 'theme-dark', 'theme-premium');

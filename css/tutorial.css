@@ -317,4 +317,3 @@ body.tutorial-running .log-panel {
 .mk-inline-icon svg, [data-icon] svg { width: 100%; height: 100%; }
 .enemy-icon .mk-inline-icon { width: 48px; height: 48px; color: #93c5fd; }
 .movement-display .stat-icon[data-icon] { display: inline-flex; width: 26px; height: 26px; color: #fbbf24; }
-.sideways-btn .btn-icon[data-icon] { display: inline-flex; width: 1.2em; height: 1.2em; }

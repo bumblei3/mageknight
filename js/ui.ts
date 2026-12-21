@@ -70,7 +70,6 @@ export class UI {
     public handRenderer: any;
     public settingsModal: any = null;
     public shortcutsModal: any = null;
-    public floatingText: any;
     public particleCanvas: HTMLCanvasElement | null = null;
     public particleSystem: any;
 
@@ -93,15 +92,6 @@ export class UI {
         this.manaRenderer = new ManaRenderer(this.elements, this.tooltipManager, this);
         this.handRenderer = new HandRenderer(this.elements, this.tooltipManager, this);
 
-        // Visual effects
-        const gameBoard = document.querySelector('#game-board');
-        if (gameBoard) {
-            import('./ui/FloatingTextManager').then(({ FloatingTextManager }) => {
-                this.floatingText = new FloatingTextManager(gameBoard as HTMLElement);
-                this.setupFloatingTextListeners();
-            }).catch(handleImportError);
-        }
-
         this.setupEventListeners();
         this.setupTooltips();
         this.setupPanelToggles();
@@ -117,33 +107,6 @@ export class UI {
             if (action === (ACTIONS as any).SET_LANGUAGE) {
                 this.refreshTranslations();
             }
-        });
-    }
-
-    private setupFloatingTextListeners(): void {
-        if (!this.floatingText) return;
-
-        eventBus.on('DAMAGE_DEALT', (data: any) => {
-            if (data.hex) {
-                this.floatingText.spawnOnHex(this.game.hexGrid, data.hex, `-${data.amount}`, 'damage');
-            } else if (data.x && data.y) {
-                this.floatingText.spawn(data.x, data.y, `-${data.amount}`, 'damage');
-            }
-        });
-
-        eventBus.on('XP_GAINED', (data: any) => {
-            const heroHex = this.game.hero.position;
-            this.floatingText.spawnOnHex(this.game.hexGrid, heroHex, `+${data.amount} XP`, 'xp');
-        });
-
-        eventBus.on('HERO_HEALED', (data: any) => {
-            const heroHex = this.game.hero.position;
-            this.floatingText.spawnOnHex(this.game.hexGrid, heroHex, `+${data.amount}`, 'heal');
-        });
-
-        eventBus.on('MANA_GAINED', (data: any) => {
-            const heroHex = this.game.hero.position;
-            this.floatingText.spawnOnHex(this.game.hexGrid, heroHex, `+1 ${data.color}`, 'mana');
         });
     }
 
@@ -164,13 +127,6 @@ export class UI {
                 }
             }
         }, { capture: true });
-
-        eventBus.on('DAMAGE_DEALT', () => this.game.sound.hit());
-        eventBus.on('HERO_HEALED', () => this.game.sound.heal());
-        eventBus.on('CARD_PLAYED', () => this.game.sound.cardPlay());
-        eventBus.on('MANA_GAINED', () => this.game.sound.manaUse());
-        eventBus.on('COMBAT_START', () => this.game.sound.combatStart());
-        eventBus.on('NOTIFY', () => this.game.sound.notification());
     }
 
     public setGame(game: any): void {
@@ -458,8 +414,8 @@ export class UI {
         this.statsRenderer.updateMovementPoints(points);
     }
 
-    public renderHandCards(hand: any[], onCardClick: (card: any, index: number) => void, onCardRightClick?: (card: any, index: number) => void): void {
-        this.handRenderer.renderHandCards(hand, onCardClick, onCardRightClick);
+    public renderHandCards(hand: any[], onCardClick: (index: number, card: any, useStrong?: boolean) => void): void {
+        this.handRenderer.renderHandCards(hand, onCardClick);
     }
 
     public createCardElement(card: any, index: number = -1): HTMLElement {

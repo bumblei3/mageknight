@@ -431,113 +431,12 @@ export class InteractionController {
         modal.style.display = 'flex';
     }
 
-    handleCardRightClick(index: number, card: Card): void {
-        logger.debug(`handleCardRightClick called for index ${index}, card ${card.name}`);
-        if (card.isWound()) {
-            logger.debug(`handleCardRightClick early return: isWound=${card.isWound()}`);
-            return;
-        }
-        // In combat, sideways is the +1 block/attack fallback (handled by
-        // CombatOrchestrator.playCardSidewaysInCombat below).
-
-        // --- NEW SIDEWAYS MODAL ---
-        const modal = document.getElementById('sideways-modal');
-        const cancelBtn = document.getElementById('sideways-cancel');
-        const closeBtn = document.getElementById('sideways-close');
-
-        if (!modal || !cancelBtn || !closeBtn) {
-            logger.error(`Sideways modal elements missing: modal=${!!modal}, cancelBtn=${!!cancelBtn}, closeBtn=${!!closeBtn}`);
-            return;
-        }
-
-        // Populate Preview (Optional visual enhancement)
-        const previewContainer = document.getElementById('sideways-card-preview');
-        if (previewContainer) {
-            previewContainer.innerHTML = '';
-            // We can clone the card visual or create a simple preview
-            const cardEl = this.game.ui.createCardElement(card);
-            cardEl.style.transform = 'scale(0.8)';
-            cardEl.style.position = 'static';
-            previewContainer.appendChild(cardEl);
-        }
-
-        const cleanup = () => {
-            modal.style.display = 'none';
-            modal.classList.remove('show');
-            // Remove event listeners
-            document.querySelectorAll('.sideways-options button').forEach(btn => {
-                const newBtn = btn.cloneNode(true);
-                if (btn.parentNode) btn.parentNode.replaceChild(newBtn, btn);
-            });
-            cancelBtn.onclick = null;
-            closeBtn.onclick = null;
-        };
-
-        const handleChoice = (type: string) => {
-            // Combat sideways (+1 block/attack by phase) goes through the
-            // CombatOrchestrator; exploration sideways through ActionManager.
-            const result = this.game.combat
-                ? this.game.combatOrchestrator.playCardSidewaysInCombat(index, type)
-                : this.game.actionManager.playCardSideways(index, type);
-
-            if (result) {
-                this.game.sound.cardPlaySideways();
-
-                if (this.game.particleSystem && this.game.ui.elements.handCards) {
-                    const rect = this.game.ui.elements.handCards.getBoundingClientRect();
-                    const x = rect.left + (rect.width / 2);
-                    const y = rect.top + 50;
-                    this.game.particleSystem.playCardEffect(x, y, result.card.color);
-                }
-
-                if (!this.game.combat) {
-                    this.game.addLog(t('log.cardSideways', { name: result.card.name, effect: this.game.ui.formatEffect(result.effect) }), 'info');
-                }
-                this.game.renderHand();
-                this.game.updateStats();
-
-                if (result.effect.movement) {
-                    this.game.enterMovementMode();
-                }
-            }
-            cleanup();
-        };
-
-        // Bind buttons
-        document.querySelectorAll('.sideways-options button').forEach(btn => {
-            const type = (btn as HTMLElement).dataset.type || '';
-            // In combat only the phase-appropriate sideways type is offered.
-            if (this.game.combat) {
-                const phase = String(this.game.combat.phase || '').toLowerCase();
-                const allowed =
-                    phase === 'block' ? 'block' : phase === 'ranged' || phase === 'attack' || phase === 'damage' ? 'attack' : null;
-                (btn as HTMLElement).style.display = type === allowed ? '' : 'none';
-            } else {
-                (btn as HTMLElement).style.display = '';
-            }
-            (btn as HTMLElement).onclick = () => {
-                handleChoice(type);
-            };
-        });
-
-        cancelBtn.onclick = cleanup;
-        closeBtn.onclick = cleanup;
-
-        modal.onclick = (e) => {
-            if (e.target === modal) cleanup();
-        };
-
-        modal.style.display = 'flex';
-        // Add timeout for fade-in class if we use CSS transitions
-        setTimeout(() => modal.classList.add('show'), 10);
-    }
-
     handleManaClick(index: number, color: string): void {
         // Use ActionManager for Undo support
         const mana = this.game.actionManager.takeMana(index, color);
 
         if (mana) {
-            this.game.addLog(`Mana genommen: ${color}`, 'info');
+            this.game.addLog(t('log.manaTaken', { color: t(`cards.colors.${color}`) }), 'info');
 
             // Particle Effect
             if (this.game.particleSystem) {

@@ -59,31 +59,11 @@ test.describe('Gameplay Flow', () => {
         });
 
         await test.step('Play Card Sideways for Movement', async () => {
-            // Call handleCardRightClick directly since TS card component
-            // routes contextmenu to preview, not sideways dialog
-            await page.evaluate(() => {
-                const game = window.game;
-                if (game.hero.hand.length > 0) {
-                    game.interactionController.handleCardRightClick(0, game.hero.hand[0]);
-                }
-            });
-
-            // Wait for Sideways Modal
-            const sidewaysModal = page.locator('#sideways-modal').first();
-            await expect(sidewaysModal).toBeVisible({ timeout: 10000 });
-
-            // Close any card preview overlay that might block clicks
-            await page.evaluate(() => {
-                const overlay = document.querySelector('.mk-card-preview-overlay');
-                if (overlay) overlay.remove();
-            });
-            await page.waitForTimeout(200);
-
-            // Click Movement option - use evaluate to bypass overlay interception
-            await page.evaluate(() => {
-                const btn = document.querySelector('.sideways-btn.movement, button[data-type="movement"]');
-                if (btn) btn.click();
-            });
+            // Right-click opens the card window; "+1 Bewegung" plays it sideways.
+            await page.locator('#hand-cards .mk-card').first().click({ button: 'right' });
+            const sidewaysBtn = page.locator('.mk-card-preview [data-action="play-sideways"][data-effect="movement"]');
+            await expect(sidewaysBtn).toBeVisible({ timeout: 10000 });
+            await sidewaysBtn.click();
 
             // Wait for log to confirm sideways play
             await page.waitForTimeout(500);

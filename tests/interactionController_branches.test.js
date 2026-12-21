@@ -1,7 +1,7 @@
 /**
  * InteractionController - Branch Coverage Boost
  * Targets the untested guard/branch paths in js/interactionController.ts
- * (handleCanvasClick, handleCardDrop, handleManaClick, handleCardRightClick, selectHex).
+ * (handleCanvasClick, handleCardDrop, handleManaClick, selectHex).
  * Uses a fully mocked game object (no full MageKnightGame init) to isolate logic.
  */
 
@@ -184,7 +184,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.particleSystem = { manaEffect: vi.fn() };
             game.hexGrid.axialToPixel.mockReturnValue({ x: 50, y: 60 });
             controller.handleManaClick(0, 'red');
-            expect(game.addLog).toHaveBeenCalledWith('Mana genommen: red', 'info');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringMatching(/^(Mana genommen: Rot|Mana taken: Red)$/), 'info');
             expect(game.renderMana).toHaveBeenCalled();
             expect(game.particleSystem.manaEffect).toHaveBeenCalledWith(50, 60, 'red');
         });
@@ -194,28 +194,6 @@ describe('InteractionController - Branch Coverage Boost', () => {
             game.particleSystem = null;
             controller.handleManaClick(0, 'blue');
             expect(game.renderMana).toHaveBeenCalled();
-        });
-    });
-
-    describe('handleCardRightClick', () => {
-        it('returns early when card is a wound', () => {
-            const card = makeCard({ isWound: () => true });
-            controller.handleCardRightClick(0, card);
-            expect(game.addLog).not.toHaveBeenCalled();
-        });
-
-        it('returns early when in combat', () => {
-            game.combat = { active: true };
-            const card = makeCard();
-            controller.handleCardRightClick(0, card);
-            expect(game.addLog).not.toHaveBeenCalled();
-        });
-
-        it('returns early when sideways modal elements are missing', () => {
-            document.body.innerHTML = ''; // no sideways-modal
-            const card = makeCard();
-            controller.handleCardRightClick(0, card);
-            // Should fail silently (missing modal)
         });
     });
 

@@ -98,11 +98,7 @@ export class ActionBarManager {
         const hand = this.game?.hero?.hand;
         if (!ui?.handRenderer || !hand || !ui.handRenderer.callbacks?.onCardClick) return;
         try {
-            ui.handRenderer.renderHandCards(
-                hand,
-                ui.handRenderer.callbacks.onCardClick,
-                ui.handRenderer.callbacks.onCardRightClick || undefined
-            );
+            ui.handRenderer.renderHandCards(hand, ui.handRenderer.callbacks.onCardClick);
         } catch {
             /* ignore mid-teardown */
         }

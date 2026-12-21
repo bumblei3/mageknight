@@ -27,7 +27,6 @@ function makeGame(overrides = {}) {
         manaSource: {},
         interactionController: {
             handleCardClick: vi.fn(),
-            handleCardRightClick: vi.fn(),
             handleManaClick: vi.fn(),
         },
         achievementManager: {
@@ -72,14 +71,12 @@ describe('RenderController', () => {
             const args = game.ui.renderHandCards.mock.calls[0];
             expect(args[0]).toBe(game.hero.hand);
             expect(typeof args[1]).toBe('function');
-            expect(typeof args[2]).toBe('function');
+            expect(args).toHaveLength(2);
             // Exercise the click callbacks -> delegate to interactionController
             args[1](2, { name: 'C' });
             args[1](4, { name: 'E' }, true);
-            args[2](3, { name: 'D' });
             expect(game.interactionController.handleCardClick).toHaveBeenCalledWith(2, { name: 'C' }, false);
             expect(game.interactionController.handleCardClick).toHaveBeenCalledWith(4, { name: 'E' }, true);
-            expect(game.interactionController.handleCardRightClick).toHaveBeenCalledWith(3, { name: 'D' });
         });
 
         it('is a no-op without ui', () => {

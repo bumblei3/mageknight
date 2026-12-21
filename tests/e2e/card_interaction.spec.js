@@ -37,8 +37,7 @@ test.describe('Card Interaction Flow', () => {
                 (i, c) => {
                     console.log('Card clicked:', i, c.name);
                     Game.interactionController.handleCardClick(i, c);
-                },
-                (i, c) => Game.interactionController.handleCardRightClick(i, c)
+                }
             );
             Game.ui.updateHeroStats(Game.hero);
         });
@@ -103,35 +102,17 @@ test.describe('Card Interaction Flow', () => {
     });
 
     test('should play card sideways via right click', async ({ page }) => {
-        // Call handleCardRightClick directly since the TS card component
-        // routes contextmenu to preview, not sideways dialog
-        await page.evaluate(() => {
-            const game = window.game;
-            const promiseCard = game.hero.hand.find(c => c.id === 'promise' || c.name === 'Promise');
-            if (promiseCard) {
-                const index = game.hero.hand.indexOf(promiseCard);
-                game.interactionController.handleCardRightClick(index, promiseCard);
-            }
-        });
+        // Right-click opens the card window; outside a fight it offers +1 movement.
+        const before = await page.evaluate(() => window.game.hero.movementPoints);
+        await page.locator('#hand-cards .mk-card', { hasText: 'Promise' }).first().click({ button: 'right' });
+        const preview = page.locator('.mk-card-preview');
+        await expect(preview.locator('[data-action="play-sideways"][data-effect="block"]')).toHaveCount(0);
+        await preview.locator('[data-action="play-sideways"][data-effect="movement"]').click();
 
-        // Sideways modal should appear
-        const modal = page.locator('#sideways-modal');
-        await expect(modal).toBeVisible({ timeout: 10000 });
-
-        // Close any card preview overlay that might block clicks
-        await page.evaluate(() => {
-            const overlay = document.querySelector('.mk-card-preview-overlay');
-            if (overlay) overlay.remove();
-        });
-        await page.waitForTimeout(200);
-
-        // Choose "Block" (+1 Block)
-        await page.evaluate(() => {
-            const btn = document.querySelector('.sideways-options button[data-type="block"]');
-            if (btn) btn.click();
-        });
-
-        // Verify modal closed
-        await expect(page.locator('#sideways-modal')).toBeHidden({ timeout: 10000 });
+        await expect.poll(() => page.evaluate(() => window.game.hero.movementPoints)).toBe(before + 1);
+        expect(await page.evaluate(() => window.game.hero.hand.some((c) => c.id === 'promise'))).toBe(false);
+        await expect(preview).toBeHidden();
+        // The log says what happened, as it does for a normal play.
+        await expect(page.locator('#game-log')).toContainText(/Promise (seitlich gespielt|played sideways)/);
     });
 });

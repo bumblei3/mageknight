@@ -46,8 +46,7 @@ describe('RenderController', () => {
                 getHex: vi.fn().mockReturnValue({ site: null })
             },
             interactionController: {
-                handleCardClick: vi.fn(),
-                handleCardRightClick: vi.fn()
+                handleCardClick: vi.fn()
             },
             combat: null,
             movementMode: false

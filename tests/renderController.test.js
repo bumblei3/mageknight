@@ -30,7 +30,6 @@ function makeGame(overrides = {}) {
             handleCardRightClick: vi.fn(),
             handleManaClick: vi.fn(),
         },
-        timeManager: { getState: () => ({ round: 1 }) },
         achievementManager: {
             getProgress: () => ({ unlocked: 2, total: 16, percentage: 12 }),
             achievements: {
@@ -127,6 +126,13 @@ describe('RenderController', () => {
             rc.updatePhaseIndicator();
             expect(document.querySelector('.phase-text').textContent).toBeTruthy();
             expect(document.getElementById('phase-hint').textContent).toBeTruthy();
+        });
+
+        it('updates the turn number in the top bar, even without phase elements', () => {
+            document.body.innerHTML = '';
+            game.phaseManager = { updateTurnUI: vi.fn() };
+            rc.updatePhaseIndicator();
+            expect(game.phaseManager.updateTurnUI).toHaveBeenCalledOnce();
         });
 
         it('shows exploration phase by default', () => {

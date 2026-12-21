@@ -71,7 +71,6 @@ describe('movement hint during the tutorial', () => {
         Object.assign(g, {
             combat: null, movementMode: false,
             hero: { position: { q: 1, r: -1 }, hand: [] },
-            timeManager: { getState: () => ({ round: 1 }) },
             hexGrid: { distance: () => 1, getMovementCost: () => 2 },
         });
         const ic = Object.create(InteractionController.prototype);

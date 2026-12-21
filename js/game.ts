@@ -10,7 +10,6 @@ import Terrain from './terrain';
 import TutorialManager from './tutorialManager';
 import { setupTutorialGame } from './tutorial/tutorialSetup';
 import { GOLDYX } from './game/HeroManager';
-import { TimeManager } from './timeManager';
 import { MapManager } from './mapManager';
 import ParticleSystem from './particles';
 
@@ -52,7 +51,6 @@ export class MageKnightGame {
     // Subsystems & Managers
     public ui: UI;
     public terrain: Terrain;
-    public timeManager: TimeManager;
     private _sound: SoundManagerType | null = null;
     private _tutorial: TutorialManager | null = null;
     private _accessibilityManager: AccessibilityManager | null = null;
@@ -125,7 +123,6 @@ export class MageKnightGame {
         // Managers
         this.ui = new UI();
         this.terrain = new Terrain();
-        this.timeManager = new TimeManager();
         this._sound = null;
         this._tutorial = null;
         this.animator = animator; // Initialize animator reference
@@ -273,8 +270,6 @@ export class MageKnightGame {
             this.ui.refreshTranslations();
         }
 
-        this.phaseManager.setupTimeListener();
-
         this.setupVisualEffectsListeners();
         this.inputController.setup();
 
@@ -355,9 +350,7 @@ export class MageKnightGame {
         this.movementMode = false;
         this.reachableHexes = [];
 
-        // Reset Time
-        this.timeManager.loadState({ round: 1 });
-        this.phaseManager.updateTimeUI();
+        this.phaseManager.updateTurnUI();
 
         // Clear particles
         if (this.particleSystem) {

@@ -14,7 +14,6 @@ describe('Mage Knight Rule Compliance: Movement & Exploration', () => {
         // Mock Game and dependencies
         mockGame = {
             hero: { movementPoints: 0, hasSkill: () => false, position: { q: 0, r: 0 } },
-            timeManager: { getState: () => ({ round: 1 }) },
             mapManager: { explore: () => ({ success: true }) },
             hexGrid: { exploreAdjacent: () => [], getHex: () => null, distance: () => 1 },
             gameState: 'playing',

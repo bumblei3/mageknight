@@ -83,7 +83,6 @@ export const GAME_EVENTS = {
     HAND_UPDATED: 'hand_updated',
     UNIT_UPDATED: 'unit_updated',
     TURN_STARTED: 'turn_started',
-    TIME_CHANGED: 'time_changed',
     CARD_PLAYED: 'card_played',
     // Visual Polish Events
     COMBAT_DAMAGE: 'combat_damage',

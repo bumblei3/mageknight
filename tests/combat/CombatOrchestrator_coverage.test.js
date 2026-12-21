@@ -27,7 +27,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
     let mockLevelUpManager;
     let mockScenarioManager;
     let mockStatisticsManager;
-    let mockTimeManager;
     let mockTurnManager;
     let mockCard;
 
@@ -137,11 +136,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             getState: vi.fn().mockReturnValue({})
         };
 
-        mockTimeManager = {
-            getState: vi.fn().mockReturnValue({}),
-            loadState: vi.fn()
-        };
-
         mockTurnManager = {
             getState: vi.fn().mockReturnValue({}),
             loadState: vi.fn()
@@ -183,7 +177,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             levelUpManager: mockLevelUpManager,
             scenarioManager: mockScenarioManager,
             statisticsManager: mockStatisticsManager,
-            timeManager: mockTimeManager,
             turnManager: mockTurnManager,
             gameState: 'playing',
             isTestEnvironment: true,

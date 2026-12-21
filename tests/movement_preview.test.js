@@ -32,9 +32,6 @@ describe('Movement Preview Logic', () => {
                 movementPoints: 2,
                 hasSkill: vi.fn().mockReturnValue(false)
             },
-            timeManager: {
-                getState: vi.fn().mockReturnValue({ round: 1 })
-            },
             reachableHexes: [],
             ui: {
                 tooltipManager: {

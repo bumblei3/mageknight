@@ -35,7 +35,6 @@ function makeFight({ hand = [], deck = [], phase = COMBAT_PHASES.BLOCK } = {}) {
         combat,
         hero,
         enemies: combat.enemies,
-        timeManager: { getState: () => ({ round: 1 }) },
         actionManager: { saveCheckpoint: vi.fn(), clearHistory: vi.fn() },
         ui: {
             elements: { playedCards: null },

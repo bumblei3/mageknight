@@ -3,7 +3,7 @@ import { eventBus } from './eventBus';
 import { t } from './i18n/index';
 
 /**
- * Manages game turns and rounds.
+ * Manages game turns.
  */
 export class TurnManager {
     private game: any;
@@ -47,15 +47,7 @@ export class TurnManager {
         this.turnNumber++;
         this.game.addLog(t('game.turnEnded', { number: this.turnNumber }), 'info');
 
-        // 5. A new round every 6 turns
-        if (this.turnNumber % 6 === 0) {
-            this.game.timeManager.advanceRound();
-            if (this.game.phaseManager) {
-                this.game.phaseManager.updateTimeUI();
-            }
-        }
-
-        // 6. UI Updates
+        // 5. UI Updates (updatePhaseIndicator also shows the new turn number)
         this.game.updateStats();
         this.game.renderHand();
         this.game.renderMana();

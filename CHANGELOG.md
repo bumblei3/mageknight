@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Tutorial: stark spielen üben.** Im Kampf nimmst du den roten Würfel aus der Mana-Quelle und spielst Rage stark (4 statt 2 Angriff). Die Würfel sind im Tutorial fest (Rot, Blau, Weiß) und rollen nach dem Tutorial wieder zufällig. Das Wahlfenster heißt jetzt „Basis“/„Stark“ wie der Rest des Spiels, die Kosten stehen auf Deutsch („1 Mana Rot“).
+
 ### Removed
 - **Desktop-Version (Tauri)** mit `src-tauri/`, Release-Job und Abhängigkeiten. Das Tutorial läuft im Browser (GitHub Pages, auch als installierbare Web-App).
 

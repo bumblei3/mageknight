@@ -21,6 +21,8 @@ export class ManaSource {
     private playerCount: number;
     private dice: string[] = [];
     private usedDice: Set<number> = new Set();
+    /** Scripted dice (the tutorial): shown now and after every recharge. */
+    private fixedDice: string[] | null = null;
 
     constructor(playerCount: number = 1) {
         this.playerCount = playerCount;
@@ -111,8 +113,25 @@ export class ManaSource {
         return true;
     }
 
+    /**
+     * The tutorial fixes the dice so a step can name the die to take; null
+     * goes back to rolling (from the next recharge on).
+     */
+    public fixDice(colors: string[] | null): void {
+        this.fixedDice = colors ? [...colors] : null;
+        if (this.fixedDice) {
+            this.dice = [...this.fixedDice];
+            this.usedDice.clear();
+        }
+    }
+
     // Return dice to source and re-roll
     public returnDice(): void {
+        if (this.fixedDice) {
+            this.dice = [...this.fixedDice];
+            this.usedDice.clear();
+            return;
+        }
         // Re-roll all used dice
         this.usedDice.forEach(index => {
             this.dice[index] = this.rollDie();

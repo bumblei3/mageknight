@@ -390,8 +390,7 @@ export class InteractionController {
         // Populate Content
         basicDesc.textContent = this.game.ui.formatEffect(card.basicEffect);
         strongDesc.textContent = this.game.ui.formatEffect(card.strongEffect);
-        const color = card.color || 'white';
-        strongCost.textContent = `-1 ${color.charAt(0).toUpperCase() + color.slice(1)} Mana`;
+        strongCost.textContent = t('cards.playModal.strongCost', { color: t(`cards.colors.${card.color || 'white'}`) });
 
         // Check affordability again just for UI state
         const canAfford = this.game.hero.canAffordMana(card);

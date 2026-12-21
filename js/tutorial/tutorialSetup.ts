@@ -11,10 +11,14 @@ import { TUTORIAL_ORC } from '../scenarios/Tutorial';
 export const TUTORIAL_HAND = ['march', 'promise', 'determination', 'rage', 'tranquility'];
 // Drawn at the end of turn 1, in this order (the hand refills to 5).
 export const TUTORIAL_NEXT_DRAWS = ['stamina', 'swiftness'];
+// The source in every tutorial turn: red for Rage played strong in the
+// fight (4 attack); no green, so March is not played strong by chance.
+export const TUTORIAL_DICE = ['red', 'blue', 'white'];
 
 export function setupTutorialGame(game: any): void {
     const orc = createEnemy('orc', { ...TUTORIAL_ORC });
     game.enemies = orc ? [orc] : [];
+    game.manaSource?.fixDice?.(TUTORIAL_DICE);
     if (game.entityManager) game.entityManager.enemies = game.enemies;
 
     const hero = game.hero;

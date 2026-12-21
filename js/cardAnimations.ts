@@ -17,7 +17,9 @@ export function animateCardDraw(cardElement: HTMLElement, index: number = 0): Pr
         const delay = index * 80;
 
         setTimeout(() => {
-            cardElement.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            // Ease out without overshoot: a springy curve carried the last
+            // card past its place, and the hand flashed a scrollbar.
+            cardElement.style.transition = 'all 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
             cardElement.style.transform = 'translateX(0) translateY(0) scale(1) rotate(0deg)';
             cardElement.style.opacity = '1';
 

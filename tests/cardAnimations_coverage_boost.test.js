@@ -50,7 +50,7 @@ describe('Card Animations - Coverage Boost', () => {
             const promise = animateCardDraw(cardElement, 0);
             vi.advanceTimersByTime(100);
             await vi.runAllTimersAsync();
-            expect(cardElement.style.transition).toBe('all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)');
+            expect(cardElement.style.transition).toBe('all 0.6s cubic-bezier(0.22, 1, 0.36, 1)');
             expect(cardElement.style.transform).toBe('translateX(0) translateY(0) scale(1) rotate(0deg)');
             expect(cardElement.style.opacity).toBe('1');
             await promise;

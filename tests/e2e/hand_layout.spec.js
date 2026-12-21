@@ -158,6 +158,22 @@ test.describe('five hand cards fit at narrow desktop widths', () => {
         test(`${width}px: no scrolling, no card under the end-turn block`, async ({ page }) => {
             await page.setViewportSize({ width, height: 720 });
             await new GameFlow(page).ensureGameStarted();
+            // Sampled while the hand is dealt too: the draw animation must
+            // never push a card past the hand (a scrollbar flashed).
+            const maxOverhang = await page.evaluate(() => new Promise((resolve) => {
+                const hand = document.getElementById('hand-cards');
+                let max = 0;
+                const t0 = performance.now();
+                const tick = () => {
+                    max = Math.max(max, hand.scrollWidth - hand.clientWidth);
+                    if (performance.now() - t0 < 1500) requestAnimationFrame(tick); else resolve(max);
+                };
+                // Deal the hand again: forget which cards were animated.
+                window.game.ui.handRenderer.animatedCards = new WeakMap();
+                window.game.renderHand();
+                tick();
+            }));
+            expect(maxOverhang, 'hand overflowed while the cards were dealt').toBeLessThanOrEqual(0);
             const r = await page.evaluate(() => {
                 const hand = document.getElementById('hand-cards');
                 const cards = [...hand.querySelectorAll('.mk-card')].map((c) => c.getBoundingClientRect());

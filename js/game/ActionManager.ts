@@ -103,7 +103,6 @@ export class ActionManager {
 
                 // Force UI Update
                 orch.updateCombatInfo();
-                orch.renderUnitsInCombat();
             }
         }
     }

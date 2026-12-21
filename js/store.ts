@@ -43,9 +43,6 @@ export interface HeroState {
     handSize: number;
     discardSize: number;
     wounds: number;
-    units: any[];
-    skills: any[];
-    usedSkills: string[];
 }
 
 export interface GameState {
@@ -108,10 +105,7 @@ class Store {
                 deckSize: 0,
                 handSize: 0,
                 discardSize: 0,
-                wounds: 0,
-                units: [],
-                skills: [],
-                usedSkills: []
+                wounds: 0
             },
             game: {
                 phase: 'EXPLORATION',

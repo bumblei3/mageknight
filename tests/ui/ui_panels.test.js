@@ -141,10 +141,6 @@ describe('UI Element References', () => {
             expect(ui.manaRenderer).toBeDefined();
         });
 
-        it('should have unit renderer', () => {
-            expect(ui.unitRenderer).toBeDefined();
-        });
-
         it('should have hand renderer', () => {
             expect(ui.handRenderer).toBeDefined();
         });

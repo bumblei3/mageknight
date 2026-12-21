@@ -6,7 +6,6 @@ import { BlockingEngine } from './combat/BlockingEngine';
 import { DamageSystem } from './combat/DamageSystem';
 import { CombatCombos } from './combat/CombatCombos';
 import { CombatPredictor } from './combat/CombatPredictor';
-import { CombatUnitManager } from './combat/CombatUnitManager';
 import { RangedPhase } from './combat/RangedPhase';
 import { AttackPhase } from './combat/AttackPhase';
 import { Hero } from './hero';
@@ -55,14 +54,6 @@ export interface BlockResult {
     blocked?: boolean;
     message?: string;
     error?: string;
-    unitPointsConsumed?: number;
-}
-
-export interface DamageAssignmentResult {
-    success: boolean;
-    message: string;
-    unitDestroyed?: boolean;
-    error?: string;
 }
 
 export class Combat {
@@ -80,7 +71,6 @@ export class Combat {
     statusEffects: any;
     blockingEngine: any;
     damageSystem: any;
-    unitManager: any;
     rangedPhaseController: any;
     attackPhaseController: any;
 
@@ -103,45 +93,15 @@ export class Combat {
         this.blockingEngine = new BlockingEngine();
         this.damageSystem = new DamageSystem();
 
-        this.unitManager = new CombatUnitManager();
         this.rangedPhaseController = new RangedPhase(this);
         this.attackPhaseController = new AttackPhase(this);
 
         this.summonedEnemies = new Map();
     }
 
-    // Backward compatible getters/setters
-    get unitAttackPoints(): number { return this.unitManager.totalAttackPoints; }
-    set unitAttackPoints(v: number) { 
-        // For backward compat: add to physical attack points
-        this.unitManager.unitAttackPoints.physical = v; 
-    }
-
-    get unitBlockPoints(): number { return this.unitManager.totalBlockPoints; }
-    set unitBlockPoints(v: number) { 
-        // For backward compat: add to physical block points
-        this.unitManager.unitBlockPoints.physical = v; 
-    }
-
-    get unitRangedPoints(): number { return this.unitManager.totalRangedPoints; }
-    set unitRangedPoints(v: number) { 
-        // For backward compat: add to physical ranged points
-        this.unitManager.unitRangedPoints.physical = v; 
-    }
-
-    get unitSiegePoints(): number { return this.unitManager.totalSiegePoints; }
-    set unitSiegePoints(v: number) { 
-        // For backward compat
-        this.unitManager.unitSiegePoints = v; 
-    }
-
-    get activatedUnits(): any[] { return this.unitManager.activatedUnits; }
-    set activatedUnits(v: any[]) { this.unitManager.activatedUnits = v; }
-
     start(): CombatStartResult {
         logger.info(`Combat started against ${this.enemies.length} enemies`);
         this.damageSystem.reset();
-        this.unitManager.reset();
         this.phase = COMBAT_PHASES.RANGED;
         return {
             phase: this.phase,
@@ -208,15 +168,10 @@ export class Combat {
             return { success: false, message: t('combat.alreadyBlocked') };
         }
 
-        const unitBlockSources = this.unitManager.getBlockSources ? this.unitManager.getBlockSources() : [];
-
-        const result = this.blockingEngine.calculateBlock(enemy, blockInput, unitBlockSources, movementPoints);
+        const result = this.blockingEngine.calculateBlock(enemy, blockInput, movementPoints);
 
         if (result.success && result.blocked) {
             this.blockedEnemies.add(enemy.id);
-            if (result.unitPointsConsumed > 0) {
-                this.unitManager.unitBlockPoints = { physical: 0, fire: 0, ice: 0, cold_fire: 0 };
-            }
         }
 
         return result;
@@ -282,40 +237,6 @@ export class Combat {
         };
     }
 
-    assignDamageToUnit(unit: any, enemyId: string | null = null): DamageAssignmentResult {
-        if (this.phase !== COMBAT_PHASES.DAMAGE) {
-            return { success: false, message: t('combat.phaseDamageOnly') };
-        }
-
-        let enemy: any = null;
-        if (enemyId) {
-            enemy = this.unblockedEnemies.find(e => e.id === enemyId);
-        } else {
-            enemy = this.unblockedEnemies.find(e => !(e as any).damageAssigned && !(e as any).assassin);
-        }
-
-        if (!enemy) {
-            if (this.unblockedEnemies.some(e => (e as any).assassin && !(e as any).damageAssigned)) {
-                return { success: false, message: t('combat.assassinateRestriction', { enemy: 'Assassin' }) };
-            }
-            return { success: false, message: t('combat.noEnemyToAssign') };
-        }
-
-        if (enemy.damageAssigned) {
-            return { success: false, message: t('combat.alreadyAssigned') };
-        }
-
-        const result = this.damageSystem.assignDamageToUnit(unit, enemy);
-
-        if (result.success) {
-            enemy.damageAssigned = true;
-            this.totalDamage -= enemy.getEffectiveAttack();
-            return { success: true, message: t('combat.damageAssignedTo', { unit: unit.getName(), enemy: enemy.name }), unitDestroyed: result.unitDestroyed };
-        } else {
-            return result;
-        }
-    }
-
     handleParalyzeEffect(): number {
         if (!this.paralyzeTriggered) return 0;
 
@@ -326,10 +247,6 @@ export class Combat {
 
     attackPhase(): any {
         return this.attackPhaseController.update(this.enemies);
-    }
-
-    activateUnit(unit: any): any {
-        return this.unitManager.activateUnit(unit, this.phase);
     }
 
     attackEnemies(attackValue: number, attackElement = 'physical', targetEnemies: Enemy[] | null = null): any {
@@ -441,8 +358,7 @@ export class Combat {
             defeatedEnemies: this.defeatedEnemies,
             blockedEnemies: Array.from(this.blockedEnemies),
             totalDamage: this.totalDamage,
-            woundsReceived: this.woundsReceived,
-            ...this.unitManager.getState()
+            woundsReceived: this.woundsReceived
         };
     }
 
@@ -463,8 +379,6 @@ export class Combat {
         this.blockedEnemies = new Set(state.blockedEnemies);
         this.totalDamage = state.totalDamage;
         this.woundsReceived = state.woundsReceived;
-
-        this.unitManager.loadState(state);
     }
 }
 

@@ -25,7 +25,7 @@ export class AttackPhase {
         }
 
         const targets = targetEnemies || this.combat.enemies;
-        const totalAttack = attackValue + this.combat.unitManager.totalAttackPoints;
+        const totalAttack = attackValue;
 
         const bosses = targets.filter((e: any) => e.isBoss);
         const regularEnemies = targets.filter((e: any) => !e.isBoss);
@@ -37,7 +37,6 @@ export class AttackPhase {
             bossTransitions: [],
             fameGained: 0,
             totalAttack: totalAttack,
-            unitContribution: this.combat.unitManager.totalAttackPoints,
             messages: []
         };
 

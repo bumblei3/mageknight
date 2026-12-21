@@ -179,8 +179,7 @@
     flex: 1 1 auto;
     min-height: 0;
 }
-.combat-panel #combat-info,
-.combat-panel #combat-units {
+.combat-panel #combat-info {
     overflow-y: auto;
     flex: 1 1 auto;
     min-height: 0;
@@ -827,10 +826,8 @@
 .panel.collapsed .hero-info > .hero-details,
 .panel.collapsed .action-grid,
 .panel.collapsed .movement-display,
-.panel.collapsed .units-container,
 .panel.collapsed .mana-dice,
 .panel.collapsed .combat-info,
-.panel.collapsed .combat-units,
 .panel.collapsed .game-log {
     display: none !important;
 }
@@ -1541,34 +1538,6 @@
     border: 1px solid var(--color-gold-400);
     box-shadow: 0 2px var(--space-1) rgba(0, 0, 0, 0.3);
     z-index: 5;
-}
-
-.combat-units-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-    margin-top: var(--space-2);
-}
-
-.unit-combat-card {
-    padding: var(--space-3);
-    background: rgba(139, 92, 246, 0.1);
-    border: 1px solid rgba(139, 92, 246, 0.3);
-    border-radius: var(--radius-sm);
-    transition: all 0.2s ease;
-    cursor: pointer;
-}
-
-.unit-combat-card:hover:not(.not-ready) {
-    background: rgba(139, 92, 246, 0.2);
-    border-color: rgba(139, 92, 246, 0.6);
-    transform: translateX(var(--space-1));
-}
-
-.unit-combat-card.not-ready {
-    opacity: 0.5;
-    filter: grayscale(0.5);
-    cursor: not-allowed;
 }
 
 /* Combat Phase Colors */

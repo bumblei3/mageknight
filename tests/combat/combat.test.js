@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Combat, COMBAT_PHASE } from '../../js/combat.js';
 import { Hero } from '../../js/hero.js';
-import { Unit } from '../../js/unit.js';
 
 // Mock Enemy
 class MockEnemy {
@@ -144,37 +143,6 @@ describe('Combat', () => {
         // New Logic: Vampiric increases Armor, does NOT heal
         expect(vampireEnemy.currentHealth).toBe(3); // Should NOT heal
         expect(vampireEnemy.armorBonus).toBeGreaterThan(0); // Should gain armor bonus
-    });
-
-    it('should track unit contributions to block', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(3, 6);
-        const combat = new Combat(hero, enemy);
-        combat.start();
-        combat.endRangedPhase();
-
-        combat.unitBlockPoints = 2; // Unit adds 2 block
-
-        const result = combat.blockEnemy(enemy, 4); // 4 + 2 = 6
-        expect(result.blocked).toBe(true);
-        expect(result.consumedPoints).toBe(4);
-        expect(combat.unitBlockPoints).toBe(0); // All 2 unit points used
-    });
-
-    it('should track unit contributions to attack', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(8, 3);
-        const combat = new Combat(hero, enemy);
-        combat.start();
-        combat.endRangedPhase();
-        combat.endBlockPhase();
-        combat.resolveDamagePhase();
-
-        combat.unitAttackPoints = 3;
-
-        const result = combat.attackEnemies(5, 'physical'); // 5 + 3 = 8
-        expect(result.success).toBe(true);
-        expect(result.defeated.length).toBe(1);
     });
 
     it('should not allow blocking in wrong phase', () => {

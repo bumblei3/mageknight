@@ -108,7 +108,6 @@ describe('ActionManager Extra — combat checkpoint save/restore', () => {
         expect(game.combatOrchestrator.combatAttackTotal).toBe(5);
         expect(game.combatOrchestrator.activeBlocks).toEqual([{ id: 'b' }]);
         expect(game.combatOrchestrator.updateCombatInfo).toHaveBeenCalled();
-        expect(game.combatOrchestrator.renderUnitsInCombat).toHaveBeenCalled();
     });
 
     it('saveCheckpoint with combat but WITHOUT orchestrator stores no orchestrator', () => {

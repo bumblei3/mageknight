@@ -210,7 +210,6 @@ describe('effect key coverage — no declared key is silently dead', () => {
             vampirism: 'soul_stealer',
             fireAttack: 'chaos_1', // Burning Shield
             iceBlock: 'tac_1', // Cold Toughness
-            unitRecruitment: 'unit_1', // Call to Arms
             keep: 'concentration'
         };
 

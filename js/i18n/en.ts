@@ -32,7 +32,6 @@ const en = {
             movement: 'Movement',
             wounds: 'Wounds',
             handLimit: 'Hand limit',
-            units: 'Units',
             skills: 'Skills',
             round: 'Round',
             hero: 'Hero',
@@ -40,7 +39,6 @@ const en = {
             log: 'Log',
             ready: 'Ready',
             exhausted: 'Exhausted',
-            noUnits: 'No Units',
             noSkills: 'No Skills'
         },
         actions: {
@@ -104,7 +102,7 @@ const en = {
             attackHint: 'Highlighted cards = attack · Space = execute',
             cardPlayHint: 'Left-click = Basic, Shift+Click = Strong (+Mana)',
             shortcut: 'Shortcut',
-            damage: 'Assign damage to units or take wounds',
+            damage: 'Take the damage as wounds',
             attack: 'Attack cards are highlighted · Space = execute',
             block: 'Block cards are highlighted · then "End Block"'
         },
@@ -167,9 +165,6 @@ const en = {
         blockSuccess: '{enemy} blocked! {note}',
         blockWeak: 'Block too weak ({attack} vs {armor}){note}',
         woundsReceived: 'Received {amount} wounds!',
-        unitNotReady: 'Unit not ready',
-        unitAlreadyActivated: 'Unit already activated',
-        unitActivated: '{unit} activated: {applied}',
         enemiesDefeated: '{count} enemies defeated!',
         vampiricHeal: '🩸 Vampirism: healed {amount} wound(s)!',
         enemiesDestroyed: '{count} enemy(ies) destroyed!',
@@ -181,13 +176,8 @@ const en = {
         heroStatusDamage: 'Hero takes {amount} damage from status effects!',
         enemyStatusDamage: '{enemy} takes {amount} damage!',
         paralyzeEffect: 'Paralyze! Hero must discard all non-wound cards.',
-        assassinateRestriction: '{enemy} is an assassin! Damage cannot be assigned to units.',
-        phaseDamageOnly: 'Damage assignment is only possible in the damage phase.',
-        assignDamage: 'Assign the enemy damage to a unit or the hero.',
-        noEnemyToAssign: 'No enemy to assign damage to.',
-        alreadyAssigned: 'Damage was already assigned to this enemy.',
+        assignDamage: 'The enemy hits: take the damage as wounds.',
         damageSkipped: 'No damage to assign.',
-        damageAssignedTo: '{unit} takes the damage from {enemy}.',
         attackSuccess: 'Attack successful!',
         paralyzeDiscard: '{count} cards discarded to paralyze.',
         cumbersomeUsed: '{enemy} had to give up {amount} attack for being cumbersome.',
@@ -225,8 +215,7 @@ const en = {
             physical_vs_ice: 'Physical Block halved vs Ice Attack',
             physical_vs_cold_fire: 'Physical Block halved vs Cold Fire Attack',
             fire_vs_cold_fire: 'Fire Block halved vs Cold Fire Attack',
-            ice_vs_cold_fire: 'Ice Block halved vs Cold Fire Attack',
-            unit_vs_elemental: 'Unit Block halved vs Elemental Attack'
+            ice_vs_cold_fire: 'Ice Block halved vs Cold Fire Attack'
         },
         autoSkipRanged: 'No ranged cards — phase skipped',
         ui: {

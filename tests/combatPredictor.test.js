@@ -71,33 +71,12 @@ describe('CombatPredictor.getPredictedOutcome', () => {
         expect(p.assassinRestriction).toBe(true);
     });
 
-    it('emits block efficiency warnings for elemental mismatches', () => {
-        const c = combat(COMBAT_PHASES.BLOCK, [enemy(1, { attack: 4, attackType: ATTACK_ELEMENTS.FIRE })]);
-        c.unitManager = {
-            getBlockSources() { return [{ value: 3, element: ATTACK_ELEMENTS.PHYSICAL }]; },
-            getAttackSources() { return []; },
-            getRangedSources() { return []; },
-        };
-        const p = CombatPredictor.getPredictedOutcome(c);
-        expect(p.blockEfficiencyWarnings.length).toBeGreaterThan(0);
-    });
-
     it('predicts defeated enemies in ATTACK phase when attack exceeds armor', () => {
         const c = combat(COMBAT_PHASES.ATTACK, [enemy(1, { armor: 4 })]);
         const p = CombatPredictor.getPredictedOutcome(c, 6); // attack 6 > 4
         expect(p.enemiesDefeated).toContain('Enemy1');
     });
 
-    it('emits elemental efficiency warning for fire-resistant enemy', () => {
-        const c = combat(COMBAT_PHASES.ATTACK, [enemy(1, { fireResist: true })]);
-        c.unitManager = {
-            getBlockSources() { return []; },
-            getAttackSources() { return [{ value: 10, element: ATTACK_ELEMENTS.FIRE }]; },
-            getRangedSources() { return []; },
-        };
-        const p = CombatPredictor.getPredictedOutcome(c, 0, 0);
-        expect(p.elementalEfficiencyWarnings.length).toBeGreaterThan(0);
-    });
 });
 
 describe('CombatPredictor.getPreCombatPrediction', () => {
@@ -152,23 +131,6 @@ describe('CombatPredictor.getPreCombatPrediction', () => {
         const prediction = CombatPredictor.getPreCombatPrediction(hero, [enemy(1, { armor: 10 })]);
         // maxAttack = max(3,5)=5; realistic 0.8 => ceil(5*0.8)=4 < 10 -> partial progress
         expect(prediction.enemiesDefeated[0]).toContain('Enemy1');
-        expect(prediction.enemiesDefeated[0]).toContain('%');
-    });
-
-    it('aggregates attack potential from ready units with abilities', () => {
-        const unit = {
-            isReady() { return true; },
-            getAbilities() {
-                return [
-                    { type: 'attack', value: 4 },
-                    { type: 'block', value: 3 },
-                    { type: 'ranged', value: 2 },
-                ];
-            },
-        };
-        const hero = { armor: 2, hand: [], units: [unit] };
-        const prediction = CombatPredictor.getPreCombatPrediction(hero, [enemy(1, { armor: 50 })]);
-        // maxAttack includes unit attack(4)+ranged(2)=6; partial progress on a tough enemy
         expect(prediction.enemiesDefeated[0]).toContain('%');
     });
 

@@ -104,15 +104,6 @@ describe('AttackPhase - executeAttack (regular enemies)', () => {
         expect(res.defeated).toHaveLength(0);
     });
 
-    it('adds unit attack points to total attack', () => {
-        ctx.unitManager.totalAttackPoints = 4;
-        const enemy = makeEnemy({ id: 'e1', armor: 6 });
-        ctx.enemies = [enemy];
-        const res = phase.executeAttack(5); // 5 + 4 = 9 >= 6
-        expect(res.success).toBe(true);
-        expect(res.unitContribution).toBe(4);
-    });
-
     it('respects blocked-enemy flag for armor', () => {
         const enemy = makeEnemy({ id: 'e1', armor: 3 });
         ctx.blockedEnemies = new Set(['e1']);

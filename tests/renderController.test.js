@@ -141,11 +141,5 @@ describe('RenderController', () => {
             expect(() => rc.updateStats()).not.toThrow();
         });
 
-        it('updates hero stats, movement points, units', () => {
-            rc.updateStats();
-            expect(game.ui.updateHeroStats).toHaveBeenCalledWith(game.hero);
-            expect(game.ui.updateMovementPoints).toHaveBeenCalledWith(0);
-            expect(game.ui.renderUnits).toHaveBeenCalledWith(game.hero.units);
-        });
     });
 });

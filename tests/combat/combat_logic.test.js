@@ -145,11 +145,6 @@ describe('Combat System', () => {
             expect(combat.blockedEnemies.has(mockEnemy.id)).toBe(false);
         });
 
-        it('should include unit block points', () => {
-            combat.unitBlockPoints = 1;
-            const result = combat.blockEnemy(mockEnemy, 2); // 2 + 1 = 3
-            expect(result.blocked).toBe(true);
-        });
     });
 
     describe('Damage Phase', () => {
@@ -196,25 +191,6 @@ describe('Combat System', () => {
             // Logic: success set to true if regular enemies defeated logic block passes OR bosses loop runs.
             // If regular enemies exist and totalAttack < totalArmor => push message, success stays false.
             expect(combat.defeatedEnemies.length).toBe(0);
-        });
-    });
-
-    describe('Unit Activation', () => {
-        it('should activate unit and add bonus', () => {
-            combat.start();
-            combat.endRangedPhase(); // Block Phase
-
-            const result = combat.activateUnit(mockUnit); // Has block 2
-            expect(result.success).toBe(true);
-            expect(combat.unitBlockPoints).toBe(2);
-            expect(combat.activatedUnits.has(mockUnit.id)).toBe(true);
-        });
-
-        it('should not activate twice', () => {
-            combat.start();
-            combat.activateUnit(mockUnit);
-            const result = combat.activateUnit(mockUnit);
-            expect(result.success).toBe(false);
         });
     });
 

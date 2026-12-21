@@ -66,18 +66,6 @@ export class CombatPredictor {
     }
 
     /**
-     * Checks if unit has resistance to element
-     */
-    private static unitHasResistance(unit: any, element: string): boolean {
-        const resistances = unit.getResistances ? unit.getResistances() : [];
-        if (element === ATTACK_ELEMENTS.FIRE && resistances.includes('fire')) return true;
-        if (element === ATTACK_ELEMENTS.ICE && resistances.includes('ice')) return true;
-        if (element === ATTACK_ELEMENTS.PHYSICAL && resistances.includes('physical')) return true;
-        // Units with Cold Fire resistance would need both fire and ice, but usually units have one or the other
-        return false;
-    }
-
-    /**
      * Calculates the predicted outcome based on current actions
      * @param {any} combat - The combat instance
      * @param {number} currentAttack - Player's accumulated attack points
@@ -110,8 +98,7 @@ export class CombatPredictor {
             const target = combat.enemy;
             if (combat.phase === COMBAT_PHASES.BLOCK && currentBlock > 0 && target && !combat.blockedEnemies.has(target.id)) {
                 try {
-                    const units = combat.unitManager?.getBlockSources ? combat.unitManager.getBlockSources() : [];
-                    const r = combat.blockingEngine?.calculateBlock?.(target, currentBlock, units);
+                    const r = combat.blockingEngine?.calculateBlock?.(target, currentBlock);
                     if (r?.success && r.blocked) pendingBlocked = target.id;
                 } catch { /* a guess only: fall back to "not blocked" */ }
             }
@@ -131,25 +118,6 @@ export class CombatPredictor {
 
             prediction.totalEnemyAttack = predDamage;
 
-            // Check for elemental block efficiency warnings from unit blocks
-            if (combat.unitManager) {
-                const unitBlockSources = combat.unitManager.getBlockSources();
-                unitBlockSources.forEach((src: { value: number; element: string }) => {
-                    combat.unblockedEnemies?.forEach((enemy: any) => {
-                        if (combat.blockedEnemies.has(enemy.id)) return;
-                        const enemyElement = enemy.attackType || ATTACK_ELEMENTS.PHYSICAL;
-                        const efficiency = this.getBlockEfficiency(enemyElement, src.element);
-                        if (efficiency < 1.0) {
-                            const elementName = this.getElementDisplayName(enemyElement);
-                            const blockName = this.getElementDisplayName(src.element);
-                            prediction.blockEfficiencyWarnings.push(
-                                `${blockName}-Block gegen ${elementName}-Angriff nur 50% wirksam`
-                            );
-                        }
-                    });
-                });
-            }
-
             const effectiveArmor = Math.max(1, combat.hero.armor || 1);
             prediction.expectedWounds = Math.ceil(predDamage / effectiveArmor);
             prediction.isPoisoned = predIsPoison;
@@ -158,9 +126,6 @@ export class CombatPredictor {
 
         // 2. ATTACK PHASE PREDICTION
         if (combat.phase === COMBAT_PHASES.ATTACK || combat.phase === COMBAT_PHASES.BLOCK || combat.phase === COMBAT_PHASES.RANGED) {
-            const unitAttackSources = combat.unitManager ? combat.unitManager.getAttackSources() : [];
-            const unitRangedSources = combat.unitManager ? combat.unitManager.getRangedSources() : [];
-            
             // Calculate total attack by element
             const attackByElement: Record<string, number> = {};
             const rangesByElement: Record<string, number> = {};
@@ -169,12 +134,6 @@ export class CombatPredictor {
             if (currentAttack > 0) {
                 attackByElement[ATTACK_ELEMENTS.PHYSICAL] = (attackByElement[ATTACK_ELEMENTS.PHYSICAL] || 0) + currentAttack;
             }
-
-            // Unit attacks
-            [...unitAttackSources, ...unitRangedSources].forEach((src: { value: number; element: string }) => {
-                const elem = src.element || ATTACK_ELEMENTS.PHYSICAL;
-                attackByElement[elem] = (attackByElement[elem] || 0) + src.value;
-            });
 
             // Total attack across all elements
             const combinedAttack = Object.values(attackByElement).reduce((sum, val) => sum + val, 0);
@@ -306,25 +265,6 @@ export class CombatPredictor {
                     strongEffect.block || 0
                 );
                 if (blockValue > 0) maxBlock += blockValue;
-            });
-        }
-
-        // Add unit potential
-        if (hero.units) {
-            hero.units.forEach((unit: any) => {
-                if (!unit.isReady()) return;
-                
-                const abilities = unit.getAbilities();
-                abilities.forEach((ability: any) => {
-                    if (ability.type === ACTION_TYPES.ATTACK || ability.type === ACTION_TYPES.RANGED || ability.type === ACTION_TYPES.SIEGE) {
-                        maxAttack += ability.value;
-                        if (ability.type === ACTION_TYPES.RANGED) hasRanged = true;
-                        if (ability.type === ACTION_TYPES.SIEGE) hasSiege = true;
-                    }
-                    if (ability.type === ACTION_TYPES.BLOCK) {
-                        maxBlock += ability.value;
-                    }
-                });
             });
         }
 

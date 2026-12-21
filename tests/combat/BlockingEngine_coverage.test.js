@@ -189,58 +189,13 @@ describe('BlockingEngine - Coverage Boost', () => {
         });
     });
 
-    describe('calculateBlock - unit block sources', () => {
-        it('should add unit block with same efficiency rules', () => {
-            const enemy = createMockEnemy({ attackType: ATTACK_ELEMENTS.FIRE, getBlockRequirement: () => 6 });
-            const result = engine.calculateBlock(
-                enemy, 
-                { value: 4, element: ATTACK_ELEMENTS.PHYSICAL },
-                [{ value: 4, element: ATTACK_ELEMENTS.ICE }]
-            );
-            expect(result.totalBlock).toBe(6); // 4*0.5 + 4*1.0 = 2 + 4 = 6
-            expect(result.blocked).toBe(true);
-        });
-
-        it('should apply inefficiency to unit blocks', () => {
-            const enemy = createMockEnemy({ attackType: ATTACK_ELEMENTS.FIRE, getBlockRequirement: () => 3 });
-            const result = engine.calculateBlock(
-                enemy, 
-                [],
-                [{ value: 2, element: ATTACK_ELEMENTS.FIRE }]
-            );
-            expect(result.totalBlock).toBe(1); // 2 * 0.5 = 1 (floored)
-        });
-
-        it('should track unit points consumed when needed', () => {
-            const enemy = createMockEnemy({ attackType: ATTACK_ELEMENTS.PHYSICAL, getBlockRequirement: () => 6 });
-            const result = engine.calculateBlock(
-                enemy, 
-                { value: 4, element: ATTACK_ELEMENTS.PHYSICAL },
-                [{ value: 3, element: ATTACK_ELEMENTS.PHYSICAL }]
-            );
-            expect(result.blocked).toBe(true);
-            expect(result.unitPointsConsumed).toBe(3);
-        });
-
-        it('should not track unit points when cards alone suffice', () => {
-            const enemy = createMockEnemy({ attackType: ATTACK_ELEMENTS.PHYSICAL, getBlockRequirement: () => 4 });
-            const result = engine.calculateBlock(
-                enemy, 
-                { value: 5, element: ATTACK_ELEMENTS.PHYSICAL },
-                [{ value: 3, element: ATTACK_ELEMENTS.PHYSICAL }]
-            );
-            expect(result.blocked).toBe(true);
-            expect(result.unitPointsConsumed).toBe(0);
-        });
-    });
-
     describe('calculateBlock - cumbersome enemy', () => {
         it('should reduce block requirement by movement spent', () => {
             const enemy = createMockEnemy({ 
                 cumbersome: true, 
                 getBlockRequirement: () => 5 
             });
-            const result = engine.calculateBlock(enemy, { value: 3, element: ATTACK_ELEMENTS.PHYSICAL }, [], 2);
+            const result = engine.calculateBlock(enemy, { value: 3, element: ATTACK_ELEMENTS.PHYSICAL }, 2);
             expect(result.blocked).toBe(true); // 3 >= 5-2 = 3
         });
 
@@ -249,7 +204,7 @@ describe('BlockingEngine - Coverage Boost', () => {
                 cumbersome: true, 
                 getBlockRequirement: () => 2 
             });
-            const result = engine.calculateBlock(enemy, { value: 0, element: ATTACK_ELEMENTS.PHYSICAL }, [], 5);
+            const result = engine.calculateBlock(enemy, { value: 0, element: ATTACK_ELEMENTS.PHYSICAL }, 5);
             expect(result.blocked).toBe(true); // 0 >= max(0, 2-5) = 0
         });
     });
@@ -264,7 +219,6 @@ describe('BlockingEngine - Coverage Boost', () => {
                 blocked: true,
                 totalBlock: 3,
                 consumedPoints: 3,
-                unitPointsConsumed: 0,
                 isInefficient: false,
                 message: expect.any(String)
             }));
@@ -279,7 +233,6 @@ describe('BlockingEngine - Coverage Boost', () => {
                 blocked: false,
                 totalBlock: 3,
                 consumedPoints: 3,
-                unitPointsConsumed: 0,
                 isInefficient: false,
                 message: expect.any(String)
             }));

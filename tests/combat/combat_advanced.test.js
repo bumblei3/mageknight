@@ -23,21 +23,6 @@ describe('Advanced Combat Coverage', () => {
     });
 
     describe('Combat Logic Deep Dive', () => {
-        it('should handle activateUnitInCombat correctly', () => {
-            game.combat = {
-                activateUnit: (unit) => ({ success: true, message: 'Unit Activated' })
-            };
-
-            // Mock UI/Particles
-            game.renderUnitsInCombat = () => { };
-            game.updateStats = () => { };
-            game.addLog = () => { };
-            game.hexGrid.axialToPixel = () => ({ x: 0, y: 0 });
-            game.particleSystem.buffEffect = () => { };
-
-            game.combatOrchestrator.activateUnitInCombat({ name: 'Unit' });
-        });
-
         it('should handle endBlockPhase with enemy blocking', () => {
             const enemy = createEnemy('orc');
             game.combat = {

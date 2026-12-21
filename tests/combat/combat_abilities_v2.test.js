@@ -25,20 +25,6 @@ describe('Advanced Combat Abilities V2', () => {
         vi.clearAllMocks();
     });
 
-    it('1. Assassinate: prevents assigning damage to units', () => {
-        const assassin = new Enemy({ name: 'Assassin', attack: 3, assassin: true });
-        combat = new Combat(hero, [assassin]);
-        combat.phase = 'damage';
-
-        const unit = { getName: () => 'Test Unit', takeWound: createSpy(), wounds: 0, isReady: () => true };
-        combat.damagePhase();
-        const result = combat.assignDamageToUnit(unit, assassin.id);
-
-        expect(result.success).toBe(false);
-        expect(result.message).toContain('Attentäter');
-        expect(unit.takeWound.called).toBe(false);
-    });
-
     it('2. Paralyze (Hero): hero discards one non-wound card per wound received', () => {
         const spider = new Enemy({ name: 'Giant Spider', attack: 3, petrify: true });
         combat = new Combat(hero, [spider]);
@@ -67,20 +53,6 @@ describe('Advanced Combat Abilities V2', () => {
         expect(hero.hand.filter(c => !c.isWound()).length).toBe(1);
     });
 
-    it('3. Paralyze (Unit): unit is destroyed instantly', () => {
-        const spider = new Enemy({ name: 'Giant Spider', attack: 3, petrify: true });
-        combat = new Combat(hero, [spider]);
-        combat.phase = 'damage';
-
-        const unit = { getName: () => 'Test Unit', takeWound: createSpy(), wounds: 0, destroyed: false };
-        combat.damagePhase();
-        const result = combat.assignDamageToUnit(unit, spider.id);
-
-        expect(result.success).toBe(true);
-        expect(unit.destroyed).toBe(true);
-        expect(unit.takeWound.called).toBe(false);
-    });
-
     it('4. Vampirism: enemy gains armor bonus when hero is wounded', () => {
         const vampire = new Enemy({ name: 'Vampire', attack: 3, vampiric: true, armor: 4 });
         combat = new Combat(hero, [vampire]);
@@ -93,19 +65,6 @@ describe('Advanced Combat Abilities V2', () => {
         expect(result.woundsReceived).toBe(2);
         expect(vampire.armorBonus).toBe(2);
         expect(vampire.getCurrentArmor()).toBe(6);
-    });
-
-    it('5. Vampirism: enemy gains armor bonus when unit is wounded/destroyed', () => {
-        const vampire = new Enemy({ name: 'Vampire', attack: 3, vampiric: true, armor: 4 });
-        combat = new Combat(hero, [vampire]);
-        combat.phase = 'damage';
-
-        const unit = { getName: () => 'Test Unit', takeWound: createSpy(), wounds: 0, destroyed: false };
-        combat.damagePhase();
-        combat.assignDamageToUnit(unit, vampire.id);
-
-        expect(vampire.armorBonus).toBeGreaterThan(0);
-        expect(vampire.getCurrentArmor()).toBeGreaterThan(4);
     });
 
     it('6. Cumbersome: spending movement points reduces block requirement', () => {

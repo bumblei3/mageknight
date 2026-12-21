@@ -77,22 +77,4 @@ describe('EntityManager — lookup / removal / lifecycle', () => {
         expect(em.enemies).toEqual([a]);
     });
 
-    it('getUnits returns hero units when a hero is set', () => {
-        em.setHero({ units: ['u1', 'u2'] });
-        expect(em.getUnits()).toEqual(['u1', 'u2']);
-        expect(game.hero.units).toEqual(['u1', 'u2']); // setHero mirrors to game
-    });
-
-    it('getUnits returns [] when no hero is present', () => {
-        expect(em.getUnits()).toEqual([]);
-    });
-
-    it('reset clears enemies, units, and game.enemies', () => {
-        em.enemies = [{ id: 'x' }];
-        em.units = ['u'];
-        em.reset();
-        expect(em.enemies).toEqual([]);
-        expect(em.units).toEqual([]);
-        expect(game.enemies).toEqual([]);
-    });
 });

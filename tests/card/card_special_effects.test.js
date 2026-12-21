@@ -1,5 +1,5 @@
 /**
- * Special card effects: "boost the next card" (Concentrate) and unit summoning
+ * Special card effects: "boost the next card" (Concentrate)
  * (Summon spell / site spell reward).
  *
  * Both were declared in the card data and shown as "noch nicht implementiert"
@@ -12,7 +12,6 @@ import {
     SAMPLE_ADVANCED_ACTIONS,
     SAMPLE_SPELLS
 } from '../../js/card/CardDefinitions';
-import { UNIT_INFO } from '../../js/unit';
 import { HeroBuilder } from '../test-helpers.js';
 
 function definitionById(id) {
@@ -91,62 +90,6 @@ describe('Concentrate — arms a bonus for the next card played', () => {
         hero.clearTurnBonus();
 
         expect(hero.nextCardBonus).toBe(0);
-    });
-});
-
-describe('Summon — gains units within the command limit', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
-    it('summons a real unit from UNIT_INFO for the Summon spell', () => {
-        const hero = heroWithHand(['summon_spell']);
-        hero.commandLimit = 3;
-
-        hero.playCard(0, false);
-
-        expect(hero.units).toHaveLength(1);
-        expect(Object.keys(UNIT_INFO)).toContain(hero.units[0].type);
-    });
-
-    it('summons two units with the strong effect when there is room', () => {
-        const hero = heroWithHand(['summon_spell']);
-        hero.commandLimit = 3;
-        hero.addMana('green');
-
-        hero.playCard(0, true);
-
-        expect(hero.units).toHaveLength(2);
-    });
-
-    it('never exceeds the command limit', () => {
-        const hero = heroWithHand(['summon_spell']);
-        hero.commandLimit = 1;
-        hero.addMana('green');
-
-        hero.playCard(0, true); // strong asks for 2 units, only 1 fits
-
-        expect(hero.units).toHaveLength(1);
-    });
-
-    it('summons nothing when the command limit is already reached', () => {
-        const hero = heroWithHand(['summon_spell']);
-        hero.commandLimit = 1;
-        hero.units = [createUnitStub()];
-
-        hero.playCard(0, false);
-
-        expect(hero.units).toHaveLength(1);
-    });
-
-    it('picks the unit type from the real unit pool (deterministic via mock)', () => {
-        vi.spyOn(Math, 'random').mockReturnValue(0);
-        const hero = heroWithHand(['summon_spell']);
-        hero.commandLimit = 1;
-
-        hero.playCard(0, false);
-
-        expect(hero.units[0].type).toBe(Object.keys(UNIT_INFO)[0]);
     });
 });
 

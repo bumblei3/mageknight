@@ -198,26 +198,6 @@ describe('UI', () => {
         expect(ui.elements.combatPanel.style.display).toBe('none');
     });
 
-    it('should render units', () => {
-        const units = [
-            {
-                getName: () => 'Peasant',
-                getIcon: () => 'P',
-                level: 1,
-                isReady: () => true,
-                wounds: 0,
-                getAbilities: () => [{ text: 'Farm' }],
-                armor: 2
-            }
-        ];
-
-        ui.renderUnits(units);
-
-        // renderUnits creates a grid div, then appends units to it.
-        // So heroUnits should have 1 child (the grid).
-        expect(ui.elements.heroUnits.children.length).toBe(1);
-    });
-
     it('should show play area', () => {
         ui.showPlayArea();
         expect(ui.elements.playArea.style.display).toBe('flex');

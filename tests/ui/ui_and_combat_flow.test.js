@@ -150,27 +150,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
     });
 
     describe('Hero Card Acquisition & Units', () => {
-        it('should handle recruiting units and failing if limit reached', () => {
-            game.hero.influencePoints = 10;
-            const unit = { getName: () => 'Archer' };
-            const result = game.hero.recruitUnit(unit, 5);
-            expect(result.success).toBe(true);
-            expect(game.hero.units.length).toBe(1);
-
-            // Reach limit
-            game.hero.commandLimit = 1;
-            const result2 = game.hero.recruitUnit({ getName: () => 'Second' }, 1);
-            expect(result2.success).toBe(false);
-            expect(result2.message).toBe('Kein Platz für weitere Einheiten.');
-        });
-
-        it('should handle influence check for recruiting units', () => {
-            game.hero.influencePoints = 0;
-            const result = game.hero.recruitUnit({ getName: () => 'Archer' }, 5);
-            expect(result.success).toBe(false);
-            expect(result.message).toBe('Nicht genug Einfluss.');
-        });
-
         it('should handle learning spells and advanced actions', () => {
             game.hero.influencePoints = 10;
             const spell = { name: 'Fireball' };

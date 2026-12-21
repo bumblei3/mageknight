@@ -84,7 +84,6 @@ export class RenderController {
 
         this.game.ui.updateHeroStats(this.game.hero);
         this.game.ui.updateMovementPoints(this.game.hero.movementPoints);
-        this.game.ui.renderUnits(this.game.hero.units);
 
         const actionPanel = document.getElementById('action-panel');
         if (actionPanel) {

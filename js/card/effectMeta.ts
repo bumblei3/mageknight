@@ -39,7 +39,6 @@ export const EFFECT_TYPE_TO_KEY: Record<string, string> = {
     crystal_effect: 'crystal',
     hand_limit: 'handLimitBonus',
     enhance_next: 'enhanceNext',
-    summon_unit: 'summonUnit',
     destroy_enemy: 'destroyEnemy',
     wish: 'wish',
     copy_card: 'copyCard',
@@ -131,15 +130,6 @@ export const EFFECT_FLAGS: EffectFlag[] = [
         valueUnit: 'Heilung'
     },
     {
-        // Call to Arms: the influence spent also recruits units. The number is
-        // the count, so the data declares how many join.
-        key: 'unitRecruitment',
-        icon: '👥',
-        label: 'Einheitenwerb',
-        matches: (value) => typeof value === 'number' && value > 0,
-        valueUnit: 'Einheiten'
-    },
-    {
         // Cure: the heal additionally removes a wound from the hero, whatever
         // the healing points say. Applied by Hero.playCard → cleanseWounds().
         key: 'cleanse',
@@ -177,7 +167,6 @@ export const EFFECT_FIELDS: EffectField[] = [
     { key: 'crystal', icon: '💠', label: 'Manakristall' },
     { key: 'handLimitBonus', icon: '🖐️', label: 'Handkarten-Limit' },
     { key: 'enhanceNext', icon: '🚀', label: 'Bonus auf nächste Karte' },
-    { key: 'summonUnit', icon: '👻', label: 'Einheiten beschwören' },
     { key: 'destroyEnemy', icon: '✨', label: 'Feind vernichten' },
     { key: 'wish', icon: '🪄', label: 'Wunsch (Auswahl)' },
     { key: 'copyCard', icon: '📋', label: 'Karte aus der Ablage' },

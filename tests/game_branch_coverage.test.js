@@ -4,6 +4,8 @@ import { MageKnightGame } from '../js/game.js';
 import { setLanguage } from '../js/i18n/index.js';
 import { store } from '../js/store.js';
 import { createSpy } from './test-mocks.js';
+import { eventBus } from '../js/eventBus.js';
+import { GAME_EVENTS } from '../js/constants.js';
 
 describe('MageKnightGame - Branch Coverage Boost', () => {
     let game;
@@ -206,16 +208,27 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
 
     describe('Log and Toast helpers', () => {
         it('addLog emits LOG_ADDED event', () => {
-            game.addLog('Test message', 'info', { detail: 'test' });
+            const emit = vi.spyOn(eventBus, 'emit');
+            // The setup replaces game.addLog with a spy: call the real one.
+            MageKnightGame.prototype.addLog.call(game, 'Test message', 'info', { detail: 'test' });
+            expect(emit).toHaveBeenCalledWith(GAME_EVENTS.LOG_ADDED,
+                expect.objectContaining({ message: 'Test message', type: 'info', details: { detail: 'test' } }));
+            emit.mockRestore();
         });
 
         it('showToast emits TOAST_SHOW event', () => {
+            const emit = vi.spyOn(eventBus, 'emit');
             game.showToast('Test toast', 'warning');
+            expect(emit).toHaveBeenCalledWith(GAME_EVENTS.TOAST_SHOW, { message: 'Test toast', type: 'warning' });
+            emit.mockRestore();
         });
 
-        it('handles empty message in addLog', () => {
-            game.addLog('');
-            game.addLog(null);
+        it('handles empty message in addLog (nothing is logged)', () => {
+            const emit = vi.spyOn(eventBus, 'emit');
+            MageKnightGame.prototype.addLog.call(game, '');
+            MageKnightGame.prototype.addLog.call(game, null);
+            expect(emit.mock.calls.filter(([e]) => e === GAME_EVENTS.LOG_ADDED)).toHaveLength(0);
+            emit.mockRestore();
         });
     });
 
@@ -246,12 +259,21 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
 
     describe('destroy', () => {
         it('clears timeouts and aborts controller', () => {
-            game.setGameTimeout(() => {}, 100);
+            const callback = vi.fn();
+            game.setGameTimeout(callback, 100);
             game.destroy();
+            vi.advanceTimersByTime(200);
+            expect(callback).not.toHaveBeenCalled();
+            expect(game.activeTimeouts.size).toBe(0);
+            expect(game.abortController.signal.aborted).toBe(true);
         });
 
         it('cleans up UI and controllers', () => {
+            const ui = vi.spyOn(game.ui, 'destroy');
+            const ic = vi.spyOn(game.interactionController, 'destroy');
             game.destroy();
+            expect(ui).toHaveBeenCalled();
+            expect(ic).toHaveBeenCalled();
         });
     });
 

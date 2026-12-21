@@ -61,61 +61,6 @@ describe('TooltipManager - Coverage Boost', () => {
             expect(html).toContain('⚔️');
         });
 
-        it('should create tooltip for fortified ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('fortified');
-            expect(html).toContain('🏰');
-        });
-
-        it('should create tooltip for swift ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('swift');
-            expect(html).toContain('💨');
-        });
-
-        it('should create tooltip for poison ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('poison');
-            expect(html).toContain('🤢');
-        });
-
-        it('should create tooltip for vampiric ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('vampiric');
-            expect(html).toContain('🧛');
-        });
-
-        it('should create tooltip for brutal ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('brutal');
-            expect(html).toContain('👹');
-        });
-
-        it('should create tooltip for paralyze ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('paralyze');
-            expect(html).toContain('⚡');
-        });
-
-        it('should create tooltip for cumbersome ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('cumbersome');
-            expect(html).toContain('🏋️');
-        });
-
-        it('should create tooltip for assassin ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('assassin');
-            expect(html).toContain('🗡️');
-        });
-
-        it('should create tooltip for summoner ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('summoner');
-            expect(html).toContain('🦇');
-        });
-
-        it('should create tooltip for elusive ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('elusive');
-            expect(html).toContain('👤');
-        });
-
-        it('should create tooltip for boss ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('boss');
-            expect(html).toContain('👑');
-        });
-
         it('should handle unknown ability key gracefully', () => {
             const html = tooltipManager.createAbilityTooltipHTML('unknown_ability');
             expect(html).toContain('tooltip-ability-desc');
@@ -305,43 +250,6 @@ describe('TooltipManager - Coverage Boost', () => {
             expect(html).toContain('2');
         });
 
-        it('should show fortified trait when present', () => {
-            const enemy = createMockEnemy({ fortified: true });
-            const html = tooltipManager.createEnemyTooltipHTML(enemy);
-            
-            expect(html.toLowerCase()).toContain('fortified');
-        });
-
-        it('should show swift trait when present', () => {
-            const enemy = createMockEnemy({ swift: true });
-            const html = tooltipManager.createEnemyTooltipHTML(enemy);
-            
-            expect(html.toLowerCase()).toContain('swift');
-        });
-
-        it('should show poison trait when present', () => {
-            const enemy = createMockEnemy({ poison: true });
-            const html = tooltipManager.createEnemyTooltipHTML(enemy);
-            
-            expect(html.toLowerCase()).toContain('poison');
-        });
-
-        it('should show vampiric trait when present', () => {
-            const enemy = createMockEnemy({ vampiric: true });
-            const html = tooltipManager.createEnemyTooltipHTML(enemy);
-
-            // Dictionary label (de 'Vampirismus' / en 'Vampirism') — used to fall
-            // through as the raw key 'mana.vampiric'
-            expect(html).toMatch(/Vampiri(smus|sm)/);
-        });
-
-        it('should show brutal trait when present', () => {
-            const enemy = createMockEnemy({ brutal: true });
-            const html = tooltipManager.createEnemyTooltipHTML(enemy);
-            
-            expect(html.toLowerCase()).toContain('brutal');
-        });
-
         it('should show boss health bar for boss enemies', () => {
             const enemy = createMockEnemy({ 
                 isBoss: true, 
@@ -524,18 +432,18 @@ describe('TooltipManager - Coverage Boost', () => {
 
     describe('injectKeywords', () => {
         it('should wrap German glossary terms in spans', () => {
-            const text = 'Dieser Feind hat Vampirismus und ist Flink.';
+            const text = 'Dieser Feind hat Rüstung und braucht Block.';
             const html = tooltipManager.injectKeywords(text);
-            
-            expect(html).toContain('<span class="glossary-term" data-term="vampirism">Vampirismus</span>');
-            expect(html).toContain('<span class="glossary-term" data-term="swift">Flink</span>');
+
+            expect(html).toContain('<span class="glossary-term" data-term="armor">Rüstung</span>');
+            expect(html).toContain('<span class="glossary-term" data-term="block">Block</span>');
         });
 
         it('should handle multiple occurrences', () => {
-            const text = 'Gift und Gift sind gefährlich.';
+            const text = 'Wunde und Wunde sind gefährlich.';
             const html = tooltipManager.injectKeywords(text);
-            
-            expect(html.split('data-term="poison"').length).toBe(3);
+
+            expect(html.split('data-term="wound"').length).toBe(3);
         });
 
         it('should be case insensitive', () => {
@@ -546,22 +454,13 @@ describe('TooltipManager - Coverage Boost', () => {
         });
 
         it('should handle all known terms', () => {
-            const terms = [
-                'Vampirismus', 'Befestigt', 'Lähmung', 'Flink', 'Brutal', 'Gift',
-                'Schwerfällig', 'Attentäter', 'Beschwörer', 'Ausweichend',
-                'Resistenz', 'Block', 'Wunde', 'Rüstung', 'Fernkampf', 'Belagerung',
-                'Tag', 'Nacht'
-            ];
+            const terms = ['Block', 'Wunde', 'Rüstung', 'Fernkampf', 'Belagerung', 'Tag', 'Nacht'];
             
             const text = terms.join(' ');
             const html = tooltipManager.injectKeywords(text);
             
             const map = {
-                'Vampirismus': 'vampirism', 'Befestigt': 'fortified', 'Lähmung': 'paralyze',
-                'Flink': 'swift', 'Brutal': 'brutal', 'Gift': 'poison',
-                'Schwerfällig': 'cumbersome', 'Attentäter': 'assassin',
-                'Beschwörer': 'summoner', 'Ausweichend': 'elusive',
-                'Resistenz': 'resistance', 'Block': 'block', 'Wunde': 'wound',
+                'Block': 'block', 'Wunde': 'wound',
                 'Rüstung': 'armor', 'Fernkampf': 'ranged', 'Belagerung': 'siege',
                 'Tag': 'day', 'Nacht': 'night'
             };
@@ -580,10 +479,10 @@ describe('TooltipManager - Coverage Boost', () => {
         });
 
         it('should not wrap partial word matches', () => {
-            const text = 'Befestigung ist nicht Befestigt.';
+            const text = 'Blockade ist nicht Block.';
             const html = tooltipManager.injectKeywords(text);
-            
-            expect(html.split('data-term="fortified"').length).toBe(2);
+
+            expect(html.split('data-term="block"').length).toBe(2);
         });
     });
 

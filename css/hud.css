@@ -1235,43 +1235,6 @@
     font-size: 0.95rem;
 }
 
-.prediction-efficiency {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-    color: var(--color-text-secondary, #cbd5e1);
-}
-
-.efficiency-warning {
-    display: block;
-}
-
-.trait-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.15rem 0.45rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    font-size: 0.75rem;
-    color: var(--color-text-secondary, #cbd5e1);
-    cursor: help;
-}
-
-.trait-chip--active {
-    background: rgba(251, 191, 36, 0.15);
-    border-color: rgba(251, 191, 36, 0.55);
-    color: var(--color-gold-300, #fcd34d);
-    box-shadow: 0 0 8px rgba(251, 191, 36, 0.25);
-}
-
-.trait-chip-label {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
 .enemy-card {
     position: relative;
     background: rgba(255, 255, 255, 0.05);
@@ -1328,13 +1291,6 @@
     gap: 0.3rem;
     font-weight: 600;
     font-size: 1rem;
-}
-
-.enemy-traits {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: var(--space-2);
 }
 
 .ability-icon {
@@ -1443,14 +1399,6 @@
     color: var(--color-gold-400);
     margin-top: var(--space-2);
     font-size: 0.95rem;
-}
-
-.poison-warning {
-    color: var(--color-green-500);
-    font-size: 0.8rem;
-    background: rgba(16, 185, 129, 0.1);
-    padding: 2px 6px;
-    border-radius: var(--space-1);
 }
 
 .blocked-label {

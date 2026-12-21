@@ -1,10 +1,9 @@
-import { ATTACK_ELEMENTS } from '../constants';
 import { logger } from '../logger';
 import { t } from '../i18n/index';
 
 export interface BlockSource {
     value: number;
-    element: string;
+    element?: string;
 }
 
 export interface BlockResult {
@@ -12,118 +11,34 @@ export interface BlockResult {
     blocked: boolean;
     totalBlock: number;
     consumedPoints: number;
-    isInefficient: boolean;
     message: string;
 }
 
+/** Block: the points played against one enemy must reach its attack. */
 export class BlockingEngine {
-    constructor() {
-    }
-
-    public calculateBlock(enemy: any, blockInput: BlockSource | BlockSource[] | any, movementSpent: number = 0): BlockResult {
-        let cardBlocks: BlockSource[] = [];
-        let internalMovementSpent = movementSpent;
-
+    public calculateBlock(enemy: any, blockInput: BlockSource | BlockSource[] | any): BlockResult {
+        let blocks: BlockSource[];
         if (Array.isArray(blockInput)) {
-            cardBlocks = blockInput;
+            blocks = blockInput;
         } else if (typeof blockInput === 'object' && blockInput !== null) {
-            if (blockInput.blocks) {
-                cardBlocks = blockInput.blocks;
-                if (blockInput.movementPoints && !movementSpent) {
-                    internalMovementSpent = blockInput.movementPoints;
-                }
-            } else if (blockInput.value !== undefined) {
-                cardBlocks = [blockInput];
-                if (blockInput.movementPoints && !movementSpent) {
-                    internalMovementSpent = blockInput.movementPoints;
-                }
-            } else {
-                cardBlocks = [blockInput];
-            }
+            blocks = blockInput.blocks || [blockInput];
         } else {
-            cardBlocks = [{ value: Number(blockInput) || 0, element: ATTACK_ELEMENTS.PHYSICAL }];
+            blocks = [{ value: Number(blockInput) || 0 }];
         }
 
-        let blockRequired = enemy.getBlockRequirement();
+        const required = enemy.getBlockRequirement();
+        const total = blocks.reduce((sum, b) => sum + (b.value || 0), 0);
+        logger.debug(`Block vs ${enemy.name}: ${total}, required ${required}`);
 
-        if (enemy.cumbersome && internalMovementSpent > 0) {
-            blockRequired = Math.max(0, blockRequired - internalMovementSpent);
-            logger.debug(`Cumbersome: Reduced block requirement by ${internalMovementSpent} to ${blockRequired}`);
-        }
-        const enemyElement = enemy.attackType || ATTACK_ELEMENTS.PHYSICAL;
-
-        let totalEffectiveBlock = 0;
-        let totalInputBlock = 0;
-        let isInefficient = false;
-        const inefficiencyReasons = new Set<string>();
-
-        cardBlocks.forEach(block => {
-            const val = block.value || 0;
-            const el = block.element || ATTACK_ELEMENTS.PHYSICAL;
-            totalInputBlock += val;
-            let efficiency = 1.0;
-            let blockInefficient = false;
-
-            // Cold Fire blocks act as WILDCARD - full efficiency against ANY attack element
-            if (el === ATTACK_ELEMENTS.COLD_FIRE) {
-                efficiency = 1.0;
-            } else if (enemyElement === ATTACK_ELEMENTS.FIRE) {
-                if (el !== ATTACK_ELEMENTS.ICE && el !== ATTACK_ELEMENTS.COLD_FIRE) {
-                    efficiency = 0.5;
-                    blockInefficient = true;
-                    if (el === ATTACK_ELEMENTS.FIRE) inefficiencyReasons.add('fire_vs_fire');
-                    else inefficiencyReasons.add('physical_vs_fire');
-                }
-            } else if (enemyElement === ATTACK_ELEMENTS.ICE) {
-                if (el !== ATTACK_ELEMENTS.FIRE && el !== ATTACK_ELEMENTS.COLD_FIRE) {
-                    efficiency = 0.5;
-                    blockInefficient = true;
-                    if (el === ATTACK_ELEMENTS.ICE) inefficiencyReasons.add('ice_vs_ice');
-                    else inefficiencyReasons.add('physical_vs_ice');
-                }
-            } else if (enemyElement === ATTACK_ELEMENTS.COLD_FIRE) {
-                // Only Cold Fire blocks are full efficiency against Cold Fire
-                // (Handled above by the el === COLD_FIRE check)
-                if (el !== ATTACK_ELEMENTS.COLD_FIRE) {
-                    efficiency = 0.5;
-                    blockInefficient = true;
-                    if (el === ATTACK_ELEMENTS.FIRE) inefficiencyReasons.add('fire_vs_cold_fire');
-                    else if (el === ATTACK_ELEMENTS.ICE) inefficiencyReasons.add('ice_vs_cold_fire');
-                    else inefficiencyReasons.add('physical_vs_cold_fire');
-                }
-            }
-
-            if (blockInefficient) isInefficient = true;
-
-            totalEffectiveBlock += Math.floor(val * efficiency);
-        });
-
-        logger.debug(`Block vs ${enemy.name} (${enemyElement}): Card input ${totalInputBlock} -> Effective total ${totalEffectiveBlock}. Required: ${blockRequired}`);
-
-        let limitNote = '';
-        if (inefficiencyReasons.size > 0) {
-            const reasons = Array.from(inefficiencyReasons).map(r => t(`combat.efficiency.${r}`));
-            limitNote = ` (${reasons.join(', ')})`;
-        }
-
-        if (totalEffectiveBlock >= blockRequired) {
-            return {
-                success: true,
-                blocked: true,
-                totalBlock: totalEffectiveBlock,
-                consumedPoints: totalInputBlock,
-                isInefficient: isInefficient,
-                message: t('combat.blockSuccess', { enemy: enemy.name, note: limitNote })
-            };
-        }
-
+        const blocked = total >= required;
         return {
             success: true,
-            blocked: false,
-            totalBlock: totalEffectiveBlock,
-            consumedPoints: totalInputBlock,
-            isInefficient: isInefficient,
-            message: t('combat.blockWeak', { attack: totalEffectiveBlock, armor: blockRequired, note: limitNote })
+            blocked,
+            totalBlock: total,
+            consumedPoints: total,
+            message: blocked
+                ? t('combat.blockSuccess', { enemy: enemy.name })
+                : t('combat.blockWeak', { attack: total, armor: required })
         };
     }
 }

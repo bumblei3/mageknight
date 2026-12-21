@@ -319,14 +319,10 @@ export class ActionBarManager {
             const combat = this.game.combat;
 
             if (phase === COMBAT_PHASES.RANGED || phase === 'ranged') {
-                const fortified = (combat.enemies || []).some((e: any) => e.fortified);
                 const hasRanged = this.handHasRanged();
                 return {
                     icon: '🏹',
-                    text: fortified
-                        ? t('ui.coach.rangedFortified') ||
-                          'Fernkampf: 🏰 Befestigt braucht Belagerung — sonst Phase überspringen'
-                        : t('ui.coach.ranged') ||
+                    text: t('ui.coach.ranged') ||
                           'Fernkampf: Fern-/Belagerungskarten oder Phase überspringen',
                     tone: 'combat',
                     action: hasRanged ? 'highlight-cards-ranged' : 'advance-ranged'
@@ -335,12 +331,10 @@ export class ActionBarManager {
             if (phase === COMBAT_PHASES.BLOCK || phase === 'block') {
                 const blockHave = orch?.combatBlockTotal ?? 0;
                 let blockNeed = 0;
-                let swift = false;
                 (combat.enemies || []).forEach((e: any) => {
                     if (combat.blockedEnemies?.has(e.id)) return;
                     blockNeed +=
                         typeof e.getBlockRequirement === 'function' ? e.getBlockRequirement() : e.attack || 0;
-                    if (e.swift) swift = true;
                 });
                 const prediction = combat.getPredictedOutcome?.(orch?.combatAttackTotal ?? 0, blockHave);
                 const wounds = prediction?.expectedWounds ?? 0;
@@ -356,10 +350,9 @@ export class ActionBarManager {
                             t('ui.coach.blockProgress', {
                                 have: blockHave,
                                 need: blockNeed,
-                                swift: swift ? t('ui.coach.swiftNote') || ' · 💨 2× Block' : '',
                                 outcome
                             }) ||
-                            `Block ${blockHave}/${blockNeed}${swift ? ' · 💨 2×' : ''}${outcome}`,
+                            `Block ${blockHave}/${blockNeed}${outcome}`,
                         tone: enough ? 'success' : 'combat',
                         action: enough ? 'advance-block' : 'highlight-cards-block'
                     };

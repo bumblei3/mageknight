@@ -100,66 +100,6 @@ describe('CombatUIManager - Coverage Boost', () => {
             mockUI.game.combat.getPredictedOutcome = () => prediction;
         };
 
-        it('should render prediction with elemental efficiency warnings in totalsDiv', () => {
-            const prediction = {
-                expectedWounds: 2,
-                poisonWounds: 0,
-                isPoisoned: false,
-                enemiesDefeated: ['Orc'],
-                totalEnemyAttack: 6,
-                elementalEfficiencyWarnings: ['Feuer-Angriff gegen Drache nur 50% wirksam (Resistenz)'],
-                blockEfficiencyWarnings: ['Eis-Block gegen Feuer-Angriff nur 50% wirksam'],
-                assassinRestriction: false
-            };
-            setupPredictionMock(prediction);
-
-            combatUIManager.updateCombatTotals(5, 3, COMBAT_PHASES.RANGED);
-
-            expect(totalsDiv.innerHTML).toContain('efficiency-warning');
-            expect(totalsDiv.innerHTML).toContain('Feuer-Angriff gegen Drache');
-            expect(totalsDiv.innerHTML).toContain('Eis-Block gegen Feuer-Angriff');
-        });
-
-        it('should render prediction with Assassin warning in totalsDiv', () => {
-            const prediction = {
-                expectedWounds: 3,
-                poisonWounds: 0,
-                isPoisoned: false,
-                enemiesDefeated: [],
-                totalEnemyAttack: 8,
-                elementalEfficiencyWarnings: [],
-                blockEfficiencyWarnings: [],
-                assassinRestriction: true
-            };
-            setupPredictionMock(prediction);
-
-            combatUIManager.updateCombatTotals(4, 2, COMBAT_PHASES.ATTACK);
-
-            expect(totalsDiv.innerHTML).toContain('prediction-warning');
-            // DE Attentäter / EN Assassin
-            expect(totalsDiv.innerHTML).toMatch(/Attentäter|Assassin/i);
-        });
-
-        it('should render prediction with poison warning in totalsDiv', () => {
-            const prediction = {
-                expectedWounds: 2,
-                poisonWounds: 4,
-                isPoisoned: true,
-                enemiesDefeated: [],
-                totalEnemyAttack: 5,
-                elementalEfficiencyWarnings: [],
-                blockEfficiencyWarnings: [],
-                assassinRestriction: false
-            };
-            setupPredictionMock(prediction);
-
-            combatUIManager.updateCombatTotals(4, 2, COMBAT_PHASES.ATTACK);
-
-            expect(totalsDiv.innerHTML).toContain('poison-warning');
-            // DE GIFT / EN POISON
-            expect(totalsDiv.innerHTML).toMatch(/GIFT|POISON/i);
-        });
-
         it('should render safe prediction when no wounds expected', () => {
             const prediction = {
                 expectedWounds: 0,
@@ -228,76 +168,6 @@ describe('CombatUIManager - Coverage Boost', () => {
     });
 
     describe('Combat Enemy Rendering', () => {
-        it('should render enemy with Assassin icon', () => {
-            const enemy = new MockEnemy({ 
-                id: 'e1', 
-                name: 'Assassin', 
-                assassin: true,
-                armor: 4,
-                attack: 5
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="assassin"');
-            expect(el.innerHTML).toContain('🗡️');
-        });
-
-        it('should render enemy with Vampirism icon', () => {
-            const enemy = new MockEnemy({ 
-                id: 'e1', 
-                name: 'Vampire', 
-                vampiric: true,
-                armor: 4
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="vampiric"');
-            expect(el.innerHTML).toContain('🧛');
-        });
-
-        it('should render enemy with Poison icon', () => {
-            const enemy = new MockEnemy({ 
-                id: 'e1', 
-                name: 'Venom', 
-                poison: true,
-                armor: 3
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="poison"');
-            expect(el.innerHTML).toContain('🤢');
-        });
-
-        it('should render enemy with Fortified icon', () => {
-            const enemy = new MockEnemy({ 
-                id: 'e1', 
-                name: 'Fortified', 
-                fortified: true,
-                armor: 5
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="fortified"');
-            expect(el.innerHTML).toContain('🏰');
-        });
-
-        it('should render enemy with Swift icon', () => {
-            const enemy = new MockEnemy({ 
-                id: 'e1', 
-                name: 'Swift', 
-                swift: true,
-                armor: 3
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="swift"');
-            expect(el.innerHTML).toContain('💨');
-        });
 
         it('should render enemy with correct armor value', () => {
             const enemy = new MockEnemy({ armor: 7 });
@@ -315,46 +185,6 @@ describe('CombatUIManager - Coverage Boost', () => {
             expect(el.classList.contains('blocked-enemy')).toBe(true);
             // i18n: DE "[GEBLOCKT]" / EN "[BLOCKED]"
             expect(el.querySelector('.blocked-label')?.textContent).toMatch(/\[(GEBLOCKT|BLOCKED)\]/);
-        });
-
-        it('should render enemy with Brutal icon', () => {
-            const enemy = new MockEnemy({ brutal: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="brutal"');
-            expect(el.innerHTML).toContain('👹');
-        });
-
-        it('should render enemy with Paralyze icon', () => {
-            const enemy = new MockEnemy({ paralyze: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="paralyze"');
-            expect(el.innerHTML).toContain('⚡');
-        });
-
-        it('should render enemy with Cumbersome icon', () => {
-            const enemy = new MockEnemy({ cumbersome: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="cumbersome"');
-            expect(el.innerHTML).toContain('🏋️');
-        });
-
-        it('should render enemy with Summoner icon', () => {
-            const enemy = new MockEnemy({ summoner: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="summoner"');
-            expect(el.innerHTML).toContain('🦇');
-        });
-
-        it('should render enemy with Elusive icon', () => {
-            const enemy = new MockEnemy({ elusive: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="elusive"');
-            expect(el.innerHTML).toContain('👤');
         });
 
     });

@@ -138,11 +138,6 @@ export class CombatUIManager {
                         💔 <span><strong>${prediction.expectedWounds}</strong> ${
                           t('combat.ui.woundsExpected') || 'Wunden erwartet'
                       }</span>
-                        ${
-                            prediction.isPoisoned
-                                ? `<span class="poison-warning">${t('combat.ui.poison') || '+ GIFT!'}</span>`
-                                : ''
-                        }
                      </div>`
                     : // Show "safe" whenever no wounds are predicted (any phase)
                       `<div class="prediction-safe">✅ ${t('combat.ui.noDamage') || 'Kein Schaden erwartet'}</div>`;
@@ -158,36 +153,12 @@ export class CombatUIManager {
                         }</div>`
                       : '';
 
-            const assassinLine = prediction.assassinRestriction
-                ? `<div class="prediction-warning">
-                    🗡️ <strong>${t('combat.ui.assassin') || 'Attentäter!'}</strong> ${
-                      t('combat.ui.assassinHint') || 'Schaden muss der Held nehmen.'
-                  }
-                 </div>`
-                : '';
-
-            const efficiencyLine =
-                prediction.elementalEfficiencyWarnings?.length > 0 ||
-                prediction.blockEfficiencyWarnings?.length > 0
-                    ? (() => {
-                          const elemWarn = (prediction.elementalEfficiencyWarnings || [])
-                              .map((w: string) => `<span class="efficiency-warning">⚡ ${w}</span>`)
-                              .join('');
-                          const blockWarn = (prediction.blockEfficiencyWarnings || [])
-                              .map((w: string) => `<span class="efficiency-warning">🛡️ ${w}</span>`)
-                              .join('');
-                          return `<div class="prediction-efficiency">${elemWarn}${blockWarn}</div>`;
-                      })()
-                    : '';
-
-            if (woundsLine || defeatLine || assassinLine || efficiencyLine) {
+            if (woundsLine || defeatLine) {
                 html += `
                 <div class="combat-prediction" role="status" aria-live="polite">
                     <div class="prediction-details">
                         ${woundsLine}
                         ${defeatLine}
-                        ${assassinLine}
-                        ${efficiencyLine}
                     </div>
                 </div>
             `;
@@ -243,24 +214,6 @@ export class CombatUIManager {
         }
     }
 
-    /** Whether a trait should be highlighted as "matters now" in the current phase */
-    private isTraitRelevantInPhase(traitKey: string, phase: string): boolean {
-        const p = String(phase || '').toLowerCase();
-        const map: Record<string, string[]> = {
-            fortified: [COMBAT_PHASES.RANGED, 'ranged'],
-            swift: [COMBAT_PHASES.BLOCK, 'block'],
-            brutal: [COMBAT_PHASES.BLOCK, COMBAT_PHASES.DAMAGE, 'block', 'damage'],
-            poison: [COMBAT_PHASES.BLOCK, COMBAT_PHASES.DAMAGE, 'block', 'damage'],
-            assassin: [COMBAT_PHASES.DAMAGE, 'damage'],
-            cumbersome: [COMBAT_PHASES.BLOCK, 'block'],
-            paralyze: [COMBAT_PHASES.DAMAGE, 'damage'],
-            vampiric: [COMBAT_PHASES.DAMAGE, 'damage'],
-            elusive: [COMBAT_PHASES.ATTACK, COMBAT_PHASES.BLOCK, 'attack', 'block'],
-            summoner: [COMBAT_PHASES.RANGED, COMBAT_PHASES.BLOCK, 'ranged', 'block']
-        };
-        return (map[traitKey] || []).includes(p);
-    }
-
     /**
      * Get German combat phase name
      * @param {string} phase - Combat phase
@@ -286,7 +239,7 @@ export class CombatUIManager {
     public getPhaseHint(phase: string): string {
         const hints: Record<string, string> = {
             [COMBAT_PHASES.RANGED]:
-                'Besiege Feinde mit Fernkampf- oder Belagerungswerten. Befestigte Feinde (🏰) ignorieren normalen Fernkampf!',
+                'Besiege Feinde mit Fernkampf- oder Belagerungswerten.',
             [COMBAT_PHASES.BLOCK]: 'Blocke Feind-Angriffe. Ungeblockte Feinde verursachen Schaden.',
             [COMBAT_PHASES.ATTACK]: 'Besiege verbliebene Feinde mit normalen Angriffswerten.'
         };
@@ -328,31 +281,14 @@ export class CombatUIManager {
 
         // Get Attack Info
         const attackValue = typeof enemy.getEffectiveAttack === 'function' ? enemy.getEffectiveAttack() : enemy.attack;
-        const attackType = enemy.attackType || 'physical';
         const blockReq = typeof enemy.getBlockRequirement === 'function' ? enemy.getBlockRequirement() : attackValue;
 
-        const typeIcons: Record<string, string> = {
-            physical: inlineIcon('attack') || '⚔️',
-            fire: '🔥',
-            ice: '❄️',
-            cold_fire: '🔥❄️'
-        };
-        const typeIcon = typeIcons[attackType] || typeIcons.physical;
+        const typeIcon = inlineIcon('attack') || '⚔️';
 
         // The block need is already the "Block x/y" total above: no second
         // "Benötigt" badge on the enemy (it also sat on the enemy's name).
         const blockBadge = '';
         void blockReq;
-
-        const phaseNorm = String(phase || '').toLowerCase();
-        const traitChip = (key: string, icon: string, active: boolean, shortLabel: string) => {
-            if (!active) return '';
-            const phaseRelevant = this.isTraitRelevantInPhase(key, phaseNorm);
-            return `<span class="trait-chip${phaseRelevant ? ' trait-chip--active' : ''}" data-tooltip-type="ability" data-tooltip-key="${key}" title="">
-                <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="${key}">${icon}</span>
-                <span class="trait-chip-label">${shortLabel}</span>
-            </span>`;
-        };
 
         el.innerHTML = `
             <div class="enemy-icon" style="color: ${enemy.color}">
@@ -366,20 +302,8 @@ export class CombatUIManager {
                 <div class="enemy-stats">
                     <div class="stat" title="${t('ui.labels.armor') || 'Rüstung'}">${inlineIcon('block') || '🛡️'} ${enemy.armor}</div>
                     <div class="stat" title="${t('combat.ui.attack') || 'Angriff'}">
-                        <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="${attackType}">${typeIcon}</span> <span>${attackValue}</span>
+                        <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="physical">${typeIcon}</span> <span>${attackValue}</span>
                     </div>
-                </div>
-                <div class="enemy-traits">
-                    ${traitChip('fortified', '🏰', !!enemy.fortified, t('combat.traits.fortifiedShort') || 'nur Belagerung')}
-                    ${traitChip('swift', '💨', !!enemy.swift, t('combat.traits.swiftShort') || '2× Block')}
-                    ${traitChip('poison', '🤢', !!enemy.poison, t('combat.traits.poisonShort') || 'Gift-Wunden')}
-                    ${traitChip('vampiric', '🧛', !!enemy.vampiric, t('combat.traits.vampiricShort') || '+Rüstung')}
-                    ${traitChip('brutal', '👹', !!enemy.brutal, t('combat.traits.brutalShort') || '2× Schaden')}
-                    ${traitChip('paralyze', '⚡', !!enemy.paralyze, t('combat.traits.paralyzeShort') || 'Lähmung')}
-                    ${traitChip('cumbersome', '🏋️', !!enemy.cumbersome, t('combat.traits.cumbersomeShort') || 'MP senkt Block')}
-                    ${traitChip('assassin', '🗡️', !!enemy.assassin, t('combat.traits.assassinShort') || 'nur Held')}
-                    ${traitChip('summoner', '🦇', !!enemy.summoner, t('combat.traits.summonerShort') || 'ruft herbei')}
-                    ${traitChip('elusive', '👤', !!enemy.elusive, t('combat.traits.elusiveShort') || 'hohe Rüstung')}
                 </div>
             </div>
             ${blockBadge}
@@ -398,9 +322,7 @@ export class CombatUIManager {
             el.setAttribute('tabindex', '0');
             el.setAttribute(
                 'aria-label',
-                `${enemy.name}, Rüstung ${enemy.armor}, Angriff ${attackValue}` +
-                    (enemy.fortified ? ', befestigt' : '') +
-                    (enemy.poison ? ', Gift' : '')
+                `${enemy.name}, Rüstung ${enemy.armor}, Angriff ${attackValue}`
             );
 
             const showCard = () => tm.showEnemyTooltip(el, enemy);

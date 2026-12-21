@@ -34,17 +34,6 @@ describe('Combat Siege and Fortified Mechanics', () => {
         });
     });
 
-    it('should NOT allow normal ranged attacks against fortified enemies', () => {
-        combat = new Combat(hero, [fortifiedEnemy]);
-        combat.start(); // Ranged phase
-
-        const result = combat.rangedAttackEnemy(fortifiedEnemy, 5, 0); // 5 Ranged, 0 Siege
-
-        expect(result.success).toBe(false);
-        expect(result.message).toContain('befestigt');
-        expect(combat.enemies.length).toBe(1);
-    });
-
     it('should allow siege attacks against fortified enemies', () => {
         combat = new Combat(hero, [fortifiedEnemy]);
         combat.start();
@@ -65,17 +54,6 @@ describe('Combat Siege and Fortified Mechanics', () => {
 
         expect(result.success).toBe(true);
         expect(combat.enemies.length).toBe(0);
-    });
-
-    it('should ONLY use siege points against fortified enemies even if ranged is present', () => {
-        combat = new Combat(hero, [fortifiedEnemy]); // Armor 4
-        combat.start();
-
-        // 10 Ranged + 3 Siege = 13 total, but 3 < 4 armor.
-        const result = combat.rangedAttackEnemy(fortifiedEnemy, 10, 3);
-
-        expect(result.success).toBe(false);
-        expect(result.message).toContain('zu schwach');
     });
 
     it('should correctly report consumed points for non-fortified enemies', () => {

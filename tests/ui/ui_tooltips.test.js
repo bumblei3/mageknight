@@ -50,13 +50,9 @@ describe('UI Tooltips', () => {
             armor: 5,
             attack: 6,
             fame: 4,
-            vampiric: true,
-            poison: true,
-            attackType: 'physical', // Added defaults to avoid errors
             getEffectiveAttack: () => 6,
             getBlockRequirement: () => 6,
-            getCurrentArmor: () => 5, // Added mock method
-            getResistanceMultiplier: () => 1
+            getCurrentArmor: () => 5
         };
 
         const attachSpy = createSpy(tooltipManager.attachToElement);
@@ -66,10 +62,10 @@ describe('UI Tooltips', () => {
 
         // Check if icons exist
         const icons = el.querySelectorAll('.ability-icon');
-        expect(icons.length).toBe(3); // physical attack icon + Vampiric and Poison traits
+        expect(icons.length).toBe(1); // the attack icon
 
         // Check if tooltip attached (spy called)
-        expect(attachSpy.callCount).toBe(3);
+        expect(attachSpy.callCount).toBe(1);
 
         // Verify data attributes
         expect(icons[0].dataset.tooltipType).toBe('ability');

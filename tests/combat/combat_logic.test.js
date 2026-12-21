@@ -94,29 +94,6 @@ describe('Combat System', () => {
             expect(combat.defeatedEnemies.length).toBe(0);
         });
 
-        it('should handle resistance multipliers', () => {
-            // Enemy weak to fire (0.5 multiplier -> effective armor doubled? No, effectiveArmor = armor / multiplier)
-            // Wait, logic is: effectiveArmor = armor / multiplier. 
-            // If multiplier 0.5 (resistance), effectiveArmor = 4 / 0.5 = 8.
-            // If multiplier 2 (weakness), effectiveArmor = 4 / 2 = 2.
-
-            // Let's re-read combat.js: 
-            // const effectiveArmor = enemy.armor / multiplier;
-            // standard resistance multiplier is usually < 1 for resistance? Or > 1?
-            // Usually 0.5 means half damage taken, or double armor.
-
-            // Test implementation assumes weak to fire means multiplier 0.5 (doubles effective armor).
-            // Wait, if weak to fire, it should be easier to kill. Multiplier should be > 1.
-            // Let's adjust mock: weak to fire -> 2.0 multiplier.
-
-            mockEnemy.getResistanceMultiplier = (el) => el === 'fire' ? 2.0 : 1.0;
-
-            // (2 ranged, 0 siege, fire element)
-            const result = combat.rangedAttackEnemy(mockEnemy, 2, 0, 'fire');
-            // Effective armor = 4 / 2 = 2. Attack 2 should kill.
-            expect(result.success).toBe(true);
-        });
-
         it('should fail ranged attack in wrong phase', () => {
             combat.endRangedPhase(); // Now in BLOCK
             const result = combat.rangedAttackEnemy(mockEnemy, 5, 0);

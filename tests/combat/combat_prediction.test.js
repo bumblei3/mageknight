@@ -43,7 +43,6 @@ describe('Combat Prediction', () => {
         // Orc attack 2, Hero armor 2 -> 2/2 = 1 wound
         expect(prediction.expectedWounds).toBe(1);
         expect(prediction.totalEnemyAttack).toBe(2);
-        expect(prediction.isPoisoned).toBe(false);
     });
 
     it('should predict correct wound count for multiple enemies', () => {
@@ -68,16 +67,6 @@ describe('Combat Prediction', () => {
         // Total attack 2 (1 blocked), Hero armor 2 -> 2/2 = 1 wound
         expect(prediction.expectedWounds).toBe(1);
         expect(prediction.totalEnemyAttack).toBe(2);
-    });
-
-    it('should detect poison attacks', () => {
-        const combat = new Combat(hero, [necromancer]);
-        combat.phase = COMBAT_PHASES.BLOCK;
-
-        const prediction = combat.getPredictedOutcome(0, 0);
-
-        expect(prediction.isPoisoned).toBe(true);
-        expect(prediction.poisonWounds).toBeGreaterThan(0);
     });
 
     it('should predict defeated enemies based on attack power', () => {

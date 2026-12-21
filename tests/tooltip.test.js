@@ -120,21 +120,6 @@ describe('TooltipManager', () => {
         expect(html).toContain('1');
     });
 
-    it('should show fortified status for enemies', () => {
-        const mockEnemy = {
-            name: 'Fortified Enemy',
-            armor: 5,
-            attack: 3,
-            fame: 2,
-            fortified: true
-        };
-
-        const html = tooltipManager.createEnemyTooltipHTML(mockEnemy);
-
-        expect(html.toLowerCase()).toContain('befestigt');
-        expect(html).toContain('🏰');
-    });
-
     it('should get correct color icons', () => {
         expect(tooltipManager.getColorIcon('green')).toBe('🌿');
         expect(tooltipManager.getColorIcon('red')).toBe('⚔️');

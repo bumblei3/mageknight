@@ -93,27 +93,6 @@ describe('AttackPhase - executeAttack (regular enemies)', () => {
         expect(res.defeated).not.toContain(e3);
     });
 
-    it('accounts for resistance multiplier when computing needed armor', () => {
-        const enemy = makeEnemy({
-            id: 'x', armor: 6,
-            getResistanceMultiplier: vi.fn(() => 0.5), // 6/0.5 = 12 effective
-        });
-        ctx.enemies = [enemy];
-        const res = phase.executeAttack(10); // 10 < 12 -> not defeated
-        expect(res.success).toBe(false);
-        expect(res.defeated).toHaveLength(0);
-    });
-
-    it('respects blocked-enemy flag for armor', () => {
-        const enemy = makeEnemy({ id: 'e1', armor: 3 });
-        ctx.blockedEnemies = new Set(['e1']);
-        // getCurrentArmor is called with (blocked=true, true)
-        ctx.enemies = [enemy];
-        const res = phase.executeAttack(5);
-        expect(enemy.getCurrentArmor).toHaveBeenCalledWith(true, true);
-        expect(res.success).toBe(true);
-    });
-
     it('defaults to all combat enemies when no targets passed', () => {
         const enemy = makeEnemy({ id: 'e1', armor: 1 });
         ctx.enemies = [enemy];

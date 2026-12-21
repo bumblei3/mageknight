@@ -113,38 +113,6 @@ describe('Combat', () => {
         expect(result2.blocked).toBe(true);
     });
 
-    it('should handle poison ability', () => {
-        const hero = new Hero('TestHero');
-        const poisonEnemy = new MockEnemy(2, 3, ['poison']);
-        const combat = new Combat(hero, poisonEnemy);
-
-        combat.start();
-        combat.endRangedPhase();
-        combat.endBlockPhase(); // No block
-        combat.resolveDamagePhase();
-
-        // Base wounds + Poison wounds (equal to base wounds) = 2 * base wounds
-        const baseWounds = Math.ceil(3 / hero.armor); // 2
-        expect(combat.woundsReceived).toBe(baseWounds * 2);
-    });
-
-    it('should handle vampiric ability', () => {
-        const hero = new Hero('TestHero');
-        hero.armor = 2; // Ensure wounds are taken
-        const vampireEnemy = new MockEnemy(5, 4, ['vampiric']);
-        vampireEnemy.currentHealth = 3; // Initial state
-
-        const combat = new Combat(hero, vampireEnemy);
-        combat.start();
-        combat.endRangedPhase();
-        combat.endBlockPhase(); // Deals damage
-        combat.resolveDamagePhase();
-
-        // New Logic: Vampiric increases Armor, does NOT heal
-        expect(vampireEnemy.currentHealth).toBe(3); // Should NOT heal
-        expect(vampireEnemy.armorBonus).toBeGreaterThan(0); // Should gain armor bonus
-    });
-
     it('should not allow blocking in wrong phase', () => {
         const hero = new Hero('TestHero');
         const enemy = new MockEnemy(3, 4);
@@ -221,27 +189,6 @@ describe('Combat', () => {
         expect(hero.fame).toBe(initialFame);
     });
 
-    it('should handle resistance to elements', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(4, 3);
-        enemy.getResistanceMultiplier = (element) => {
-            return element === 'fire' ? 0.5 : 1; // Resistant to fire
-        };
-
-        const combat = new Combat(hero, enemy);
-        combat.start();
-        combat.endRangedPhase();
-        combat.endBlockPhase();
-        combat.resolveDamagePhase();
-
-        // Fire attack needs double (8) due to resistance
-        const result1 = combat.attackEnemies(4, 'fire');
-        expect(result1.success).toBe(false);
-
-        const result2 = combat.attackEnemies(8, 'fire');
-        expect(result2.success).toBe(true);
-    });
-
     it('should handle zero damage scenario', () => {
         const hero = new Hero('TestHero');
         hero.armor = 10; // Very high armor
@@ -283,21 +230,6 @@ describe('Combat', () => {
     });
 
     describe('Ranged & Siege Phase Mechanics', () => {
-        it('should handle siege attacks against fortified enemies', () => {
-            const hero = new Hero('TestHero');
-            const fortifiedEnemy = new MockEnemy(4, 4);
-            fortifiedEnemy.fortified = true;
-            const combat = new Combat(hero, fortifiedEnemy);
-            combat.start();
-
-            // Regular ranged attack fails (5 ranged, 0 siege)
-            const rangedResult = combat.rangedAttackEnemy(fortifiedEnemy, 5, 0);
-            expect(rangedResult.success).toBe(false);
-
-            // Siege attack succeeds (0 ranged, 5 siege)
-            const siegeResult = combat.rangedAttackEnemy(fortifiedEnemy, 0, 5);
-            expect(siegeResult.success).toBe(true);
-        });
 
         it('should return error if endRangedPhase called in wrong phase', () => {
             const hero = new Hero('TestHero');

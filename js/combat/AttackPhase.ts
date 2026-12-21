@@ -37,7 +37,7 @@ export class AttackPhase {
         };
 
         if (targets.length > 0) {
-            this._handleRegularEnemies(targets, totalAttack, attackElement, result);
+            this._handleRegularEnemies(targets, totalAttack, result);
         }
 
         result.message = result.messages.join(' ');
@@ -48,13 +48,12 @@ export class AttackPhase {
         return result;
     }
 
-    private _handleRegularEnemies(regularEnemies: any[], totalAttack: number, attackElement: string, result: any): void {
-        // Calculate armor needed for each enemy (considering resistances and block status)
+    private _handleRegularEnemies(regularEnemies: any[], totalAttack: number, result: any): void {
+        // Armor needed for each enemy
         const enemiesWithArmor = regularEnemies.map(enemy => ({
             enemy,
-            multiplier: enemy.getResistanceMultiplier(attackElement),
             isBlocked: this.combat.blockedEnemies.has(enemy.id),
-            armor: typeof enemy.getCurrentArmor === 'function' ? enemy.getCurrentArmor(this.combat.blockedEnemies.has(enemy.id), true) : enemy.armor
+            armor: typeof enemy.getCurrentArmor === 'function' ? enemy.getCurrentArmor() : enemy.armor
         }));
 
         // Try to find the largest group that can be defeated together
@@ -66,7 +65,7 @@ export class AttackPhase {
         for (let size = n; size >= 1; size--) {
             const combinations = this._getCombinations(enemiesWithArmor, size);
             for (const combo of combinations) {
-                const totalNeeded = combo.reduce((sum, e) => sum + (e.armor / e.multiplier), 0);
+                const totalNeeded = combo.reduce((sum, e) => sum + e.armor, 0);
                 if (totalAttack >= totalNeeded) {
                     bestGroup = combo;
                     break;
@@ -96,11 +95,11 @@ export class AttackPhase {
             const defeated: any[] = [];
             
             // Use the same amount as if we attacked the best group
-            const groupArmor = bestGroup.reduce((sum, e) => sum + (e.armor / e.multiplier), 0);
+            const groupArmor = bestGroup.reduce((sum, e) => sum + e.armor, 0);
             remainingAttack -= groupArmor;
             
             for (const member of remainingEnemies) {
-                const neededForThis = member.armor / member.multiplier;
+                const neededForThis = member.armor;
                 if (remainingAttack >= neededForThis) {
                     remainingAttack -= neededForThis;
                     defeated.push(member.enemy);
@@ -124,20 +123,16 @@ export class AttackPhase {
         const allDefeated = [...bestGroup, ...defeated].map(d => d.enemy || d);
         if (allDefeated.length < regularEnemies.length) {
             const remainingArmorSum = allDefeated.reduce((sum, d) => {
-                const m = d.getResistanceMultiplier(attackElement);
-                const isB = this.combat.blockedEnemies.has(d.id);
-                const arm = typeof d.getCurrentArmor === 'function' ? d.getCurrentArmor(isB, true) : d.armor;
-                return sum + (arm / m);
+                const arm = typeof d.getCurrentArmor === 'function' ? d.getCurrentArmor() : d.armor;
+                return sum + arm;
             }, 0);
 
             const remainingAttackUsed = totalAttack - remainingArmorSum;
             const totalRemainingArmor = regularEnemies
                 .filter(e => !allDefeated.includes(e))
                 .reduce((sum, e) => {
-                    const mult = e.getResistanceMultiplier(attackElement);
-                    const isB = this.combat.blockedEnemies.has(e.id);
-                    const armor = typeof e.getCurrentArmor === 'function' ? e.getCurrentArmor(isB, true) : e.armor;
-                    return sum + (armor / mult);
+                    const armor = typeof e.getCurrentArmor === 'function' ? e.getCurrentArmor() : e.armor;
+                    return sum + armor;
                 }, 0);
             result.messages.push(t('combat.attackWeak', { attack: Math.floor(remainingAttackUsed), armor: Math.floor(totalRemainingArmor) }));
         }

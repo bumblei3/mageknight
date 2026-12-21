@@ -103,16 +103,3 @@ describe('Intuition P0 — auto-skip empty ranged phase', () => {
         expect(game.combat.phase).toBe(COMBAT_PHASES.RANGED);
     });
 });
-
-describe('Intuition P0 — trait phase relevance', () => {
-    it('swift is relevant in block phase (via CombatUIManager helper)', async () => {
-        // Lightweight check: trait chip helper lives on the class prototype
-        const { CombatUIManager } = await import('../js/ui/CombatUIManager.js');
-        const mgr = new CombatUIManager({}, {});
-        // private method accessed for unit test
-        expect(mgr['isTraitRelevantInPhase']('swift', 'block')).toBe(true);
-        expect(mgr['isTraitRelevantInPhase']('swift', 'ranged')).toBe(false);
-        expect(mgr['isTraitRelevantInPhase']('fortified', 'ranged')).toBe(true);
-        expect(mgr['isTraitRelevantInPhase']('fortified', 'attack')).toBe(false);
-    });
-});

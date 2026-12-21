@@ -42,26 +42,18 @@ describe('TooltipManager', () => {
     });
 
     describe('Content Generation', () => {
-        it('should generate Ability Tooltip HTML correctly', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('swift');
-            expect(html).toContain('Swift');
-            expect(html).toContain('Requires double block');
-            expect(html).toContain('💨'); // Icon check
-        });
 
         it('should generate Enemy Tooltip HTML correctly', () => {
             const enemy = {
                 name: 'Orc',
                 armor: 3,
                 attack: 4,
-                fame: 2,
-                fortified: true
+                fame: 2
             };
             const html = tooltipManager.createEnemyTooltipHTML(enemy);
             expect(html).toContain('Orc');
             expect(html).toContain('3'); // Armor
             expect(html).toContain('4'); // Attack
-            expect(html).toContain('fortified');
         });
 
         it('should generate Card Tooltip HTML correctly', () => {
@@ -81,11 +73,11 @@ describe('TooltipManager', () => {
         });
 
         it('should inject glossary terms into description', () => {
-            const input = "Dieser Feind ist Flink und hat Gift.";
+            const input = "Dieser Feind hat Rüstung und braucht Block.";
             const output = tooltipManager.injectKeywords(input);
 
-            expect(output).toContain('data-term="swift"');
-            expect(output).toContain('data-term="poison"');
+            expect(output).toContain('data-term="armor"');
+            expect(output).toContain('data-term="block"');
             expect(output).toContain('<span class="glossary-term"');
         });
 

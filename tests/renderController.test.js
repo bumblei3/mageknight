@@ -30,7 +30,7 @@ function makeGame(overrides = {}) {
             handleCardRightClick: vi.fn(),
             handleManaClick: vi.fn(),
         },
-        timeManager: { isNight: () => false },
+        timeManager: { getState: () => ({ round: 1 }) },
         achievementManager: {
             getProgress: () => ({ unlocked: 2, total: 16, percentage: 12 }),
             achievements: {
@@ -90,12 +90,11 @@ describe('RenderController', () => {
     });
 
     describe('renderMana', () => {
-        it('delegates to ui.renderManaSource with night flag', () => {
+        it('delegates to ui.renderManaSource', () => {
             rc.renderMana();
             expect(game.ui.renderManaSource).toHaveBeenCalled();
             const args = game.ui.renderManaSource.mock.calls[0];
             expect(args[0]).toBe(game.manaSource);
-            expect(args[2]).toBe(false); // isNight
             // Exercise the mana click callback -> delegate to interactionController
             expect(typeof args[1]).toBe('function');
             args[1](1, 'blue');

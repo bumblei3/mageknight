@@ -40,7 +40,7 @@ describe('Refactored Core: Constants', () => {
     });
 
     it('should have correct terrain costs', () => {
-        expect(Constants.TERRAIN_COSTS[Constants.TERRAIN_TYPES.PLAINS].day).toBe(2);
-        expect(Constants.TERRAIN_COSTS[Constants.TERRAIN_TYPES.MOUNTAINS].day).toBe(5);
+        expect(Constants.TERRAIN_COSTS[Constants.TERRAIN_TYPES.PLAINS]).toBe(2);
+        expect(Constants.TERRAIN_COSTS[Constants.TERRAIN_TYPES.MOUNTAINS]).toBe(5);
     });
 });

@@ -138,7 +138,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
         };
 
         mockTimeManager = {
-            isNight: vi.fn().mockReturnValue(false),
             getState: vi.fn().mockReturnValue({}),
             loadState: vi.fn()
         };

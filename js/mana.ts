@@ -90,8 +90,8 @@ export class ManaSource {
     }
 
     // Take a die from the source
-    public takeDie(index: number, isNight: boolean = false): string | null {
-        if (this.isDieAvailable(index, isNight)) {
+    public takeDie(index: number): string | null {
+        if (this.isDieAvailable(index)) {
             this.usedDice.add(index);
             return this.dice[index];
         }
@@ -99,16 +99,14 @@ export class ManaSource {
     }
 
     // Check if a die is available
-    public isDieAvailable(index: number, isNight: boolean = false): boolean {
+    public isDieAvailable(index: number): boolean {
         if (index < 0 || index >= this.dice.length || this.usedDice.has(index)) {
             return false;
         }
 
         const color = this.dice[index];
-        // Gold is depleted at night
-        if (isNight && color === MANA_COLORS.GOLD) return false;
-        // Black is depleted during day
-        if (!isNight && color === MANA_COLORS.BLACK) return false;
+        // Black mana cannot be used by day (and it is always day).
+        if (color === MANA_COLORS.BLACK) return false;
 
         return true;
     }
@@ -129,11 +127,11 @@ export class ManaSource {
     }
 
     // Get available dice
-    public getAvailableDice(isNight: boolean = false): DieState[] {
+    public getAvailableDice(): DieState[] {
         return this.dice.map((color, index) => ({
             index,
             color,
-            available: this.isDieAvailable(index, isNight)
+            available: this.isDieAvailable(index)
         }));
     }
 

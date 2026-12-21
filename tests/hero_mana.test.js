@@ -30,21 +30,11 @@ describe('Hero Mana Logic', () => {
         expect(hero.canAffordMana(card)).toBe(true);
     });
 
-    it('should afford strong effect with wild (Gold) mana during Day', () => {
+    it('should afford strong effect with wild (Gold) mana ', () => {
         const card = new Card({ id: 'move', type: 'action', color: 'blue' });
         hero.takeManaFromSource('gold');
 
-        expect(hero.canAffordMana(card, false)).toBe(true); // isNight = false
-    });
-
-    it('should not allow Gold mana for non-matching strong effect at Night', () => {
-        const card = new Card({ id: 'move', type: 'action', color: 'blue' });
-        hero.takeManaFromSource('gold');
-
-        // At night, Gold is not wild for Strong effects (Standard rules)
-        // Actually, Gold is usually not usable at Night at all, or just as basic?
-        // Let's rely on standard logic: Gold is unusable at Night.
-        expect(hero.canAffordMana(card, true)).toBe(false); // isNight = true
+        expect(hero.canAffordMana(card)).toBe(true);
     });
 
     it('should afford spell with matching mana (black)', () => {

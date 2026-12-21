@@ -85,8 +85,7 @@ export class InteractionController {
     private explainNoMovement(q: number, r: number): void {
         const pos = this.game.hero?.position;
         if (!pos || this.game.hexGrid.distance(pos.q, pos.r, q, r) !== 1) return;
-        const isDay = !this.game.timeManager?.isNight?.();
-        const cost = this.game.hexGrid.getMovementCost(q, r, !isDay, false);
+        const cost = this.game.hexGrid.getMovementCost(q, r);
         if (!(cost > 0) || cost >= 999) return;
         // In the guided tutorial say what is due now, not "play any card".
         const due = tutorialLockMessage(this.game);
@@ -185,7 +184,6 @@ export class InteractionController {
 
         const heroPos = this.game.hero.position;
         const mp = this.game.hero.movementPoints ?? 0;
-        const isDay = this.game.timeManager?.isDay?.() ?? true;
 
         // Prefer annotated reachable list (includes danger), fallback to path search
         type ReachHex = { q: number; r: number; cost?: number; danger?: boolean };
@@ -193,7 +191,7 @@ export class InteractionController {
         const hit: ReachHex | undefined = reachable.find((h) => h.q === axial.q && h.r === axial.r);
 
         const pathResult =
-            this.game.hexGrid.getPathWithinMovement?.(heroPos, axial, mp, isDay, false) || null;
+            this.game.hexGrid.getPathWithinMovement?.(heroPos, axial, mp) || null;
 
         if (!pathResult && !hit) {
             clearPreview();
@@ -205,7 +203,7 @@ export class InteractionController {
             pathResult?.cost ??
             (typeof hit?.cost === 'number'
                 ? hit.cost
-                : this.game.hexGrid.getMovementCost(axial.q, axial.r, !isDay, false));
+                : this.game.hexGrid.getMovementCost(axial.q, axial.r));
 
         this.game.hexGrid.setPathPreview?.(path, cost);
 
@@ -281,8 +279,7 @@ export class InteractionController {
         if (tutorialBlocksCard(this.game, card, 'play')) return;
 
         // --- MANA AMPLIFICATION CHECK ---
-        const isNight = this.game.timeManager.isNight();
-        const canAffordStrong = this.game.hero.canAffordMana(card, isNight);
+        const canAffordStrong = this.game.hero.canAffordMana(card);
         const hasStrongEffect = Object.keys(card.strongEffect || {}).length > 0;
 
         if (useStrong && hasStrongEffect) {
@@ -295,7 +292,7 @@ export class InteractionController {
             if (this.game.combat) {
                 this.game.combatOrchestrator.playCardInCombat(index, card, true);
             } else {
-                this.finishCardPlay(index, true, isNight);
+                this.finishCardPlay(index, true);
             }
             return;
         }
@@ -310,7 +307,7 @@ export class InteractionController {
         if (this.game.combat) {
             this.game.combatOrchestrator.playCardInCombat(index, card, false);
         } else {
-            this.finishCardPlay(index, false, isNight);
+            this.finishCardPlay(index, false);
         }
     }
 
@@ -327,7 +324,7 @@ export class InteractionController {
     }
 
     // New helper to finalize play (Basic or Strong)
-    finishCardPlay(index: number, useStrong: boolean, isNight: boolean): void {
+    finishCardPlay(index: number, useStrong: boolean): void {
         const card = this.game.hero.hand[index];
         logger.info(`Finalizing card play: ${card.name} (${useStrong ? 'Strong' : 'Basic'})`);
         if (this.game.combat) {
@@ -344,7 +341,7 @@ export class InteractionController {
         }
 
         // Use ActionManager for Undo support
-        const result = this.game.actionManager.playCard(index, useStrong, isNight);
+        const result = this.game.actionManager.playCard(index, useStrong);
 
         if (result) {
             this.game.sound.cardPlay();
@@ -370,7 +367,6 @@ export class InteractionController {
 
     showCardPlayModal(index: number, card: Card): void {
         logger.debug(`showCardPlayModal called for ${card.name}`);
-        const isNight = this.game.timeManager.isNight();
         const modal = document.getElementById('card-play-modal');
         if (!modal) {
             logger.error('Card Play Modal not found in DOM');
@@ -398,7 +394,7 @@ export class InteractionController {
         strongCost.textContent = `-1 ${color.charAt(0).toUpperCase() + color.slice(1)} Mana`;
 
         // Check affordability again just for UI state
-        const canAfford = this.game.hero.canAffordMana(card, isNight);
+        const canAfford = this.game.hero.canAffordMana(card);
         strongBtn.disabled = !canAfford;
 
         // Event Handlers
@@ -408,12 +404,12 @@ export class InteractionController {
         };
 
         const playBasic = () => {
-            this.finishCardPlay(index, false, isNight);
+            this.finishCardPlay(index, false);
             close();
         };
 
         const playStrong = () => {
-            this.finishCardPlay(index, true, isNight);
+            this.finishCardPlay(index, true);
             close();
         };
 

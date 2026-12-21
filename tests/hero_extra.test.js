@@ -195,15 +195,13 @@ describe('Hero - crystals & mana', () => {
         expect(hero.tempMana).toContain(MANA_COLORS.GREEN);
     });
 
-    it('hasMana checks tempMana incl. gold by day', () => {
+    it('hasMana checks tempMana incl. gold as a wildcard', () => {
         hero.tempMana = [MANA_COLORS.RED];
         expect(hero.hasMana(MANA_COLORS.RED)).toBe(true);
         expect(hero.hasMana(MANA_COLORS.BLUE)).toBe(false);
-        // gold stands in for any color during day
+        // gold stands in for any color
         hero.tempMana = [MANA_COLORS.GOLD];
-        expect(hero.hasMana(MANA_COLORS.WHITE, false)).toBe(true);
-        // at night gold does not satisfy a specific color
-        expect(hero.hasMana(MANA_COLORS.WHITE, true)).toBe(false);
+        expect(hero.hasMana(MANA_COLORS.WHITE)).toBe(true);
     });
 
     it('canAffordMana true for zero-cost cards', () => {

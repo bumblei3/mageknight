@@ -36,7 +36,7 @@ function makeMockGame(overrides = {}) {
         combatOrchestrator: null,
         enemies: [],
         reachableHexes: [],
-        timeManager: { isDay: () => true, isNight: () => false },
+        timeManager: { getState: () => ({ round: 1 }) },
         mapManager: { explore: () => ({ success: true }) },
         hexGrid: {
             distance: () => 1,

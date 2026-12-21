@@ -4,9 +4,8 @@ import { GameFlow } from './utils/GameFlow.js';
 /**
  * Long-session regression: ending the 6th turn threw
  * "advanceTime is not a function" (TurnManager called a TimeManager method
- * that never existed), aborting end-of-turn processing - the round/day-night
- * cycle froze at round 1 day and Volkare (driven by TIME_CHANGED) never
- * moved for the whole game.
+ * that never existed), aborting end-of-turn processing - the round counter
+ * froze at round 1. It is always day now; the round still counts up.
  */
 test.describe('Turn cycle advances (real UI)', () => {
     test.setTimeout(120000);
@@ -17,7 +16,7 @@ test.describe('Turn cycle advances (real UI)', () => {
         await gameFlow.ensureGameStarted();
     });
 
-    test('six end turns advance to round 2 night', async ({ page }) => {
+    test('six end turns advance to round 2', async ({ page }) => {
         const pageErrors = [];
         page.on('pageerror', (e) => pageErrors.push(e.message));
 
@@ -34,7 +33,7 @@ test.describe('Turn cycle advances (real UI)', () => {
 
         const after = await page.evaluate(() => ({
             round: window.game.timeManager.round,
-            isNight: window.game.timeManager.isNight(),
+            roundShown: document.getElementById('round-number')?.textContent,
             turn: window.game.turnManager.turnNumber,
             handSize: window.game.hero.hand.length,
             logTail: document.querySelector('#game-log')?.innerText.slice(-300),
@@ -43,7 +42,8 @@ test.describe('Turn cycle advances (real UI)', () => {
 
         expect(after.turn).toBeGreaterThanOrEqual(6);
         expect(after.round).toBe(2);
-        expect(after.isNight).toBe(true);
+        expect(after.roundShown).toBe('2');
+        expect(after.logTail).toMatch(/Runde 2|Round 2/);
         expect(after.logTail).not.toContain('not a function');
         expect(pageErrors).toEqual([]);
     });

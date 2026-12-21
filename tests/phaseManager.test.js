@@ -77,18 +77,11 @@ describe('PhaseManager', () => {
         });
 
         it('updates exploration phase with day icon', () => {
-            game.timeManager = { isDay: () => true };
+            game.timeManager = { getState: () => ({ round: 1 }) };
             document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
             pm.updatePhaseIndicator();
             expect(document.querySelector('.phase-text').textContent).toMatch(/Dein Zug|Your turn/);
             expect(document.querySelector('.phase-text').textContent).toContain('☀️');
-        });
-
-        it('updates exploration phase with night icon', () => {
-            game.timeManager = { isDay: () => false };
-            document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
-            pm.updatePhaseIndicator();
-            expect(document.querySelector('.phase-text').textContent).toContain('🌙');
         });
 
         it('returns early when phase elements missing (no throw)', () => {
@@ -103,18 +96,26 @@ describe('PhaseManager', () => {
             expect(game.timeManager).toBeNull();
         });
 
-        it('registers a listener that toggles night visuals', () => {
-            const listener = vi.fn();
+        it('shows the new round and logs it once', () => {
+            let listener;
+            let round = 3;
+            game.addLog = vi.fn();
             game.timeManager = {
-                addListener: (cb) => { listener.mockImplementation(cb); },
-                getState: () => ({ timeOfDay: 'day', round: 3 }),
+                addListener: (cb) => { listener = cb; },
+                getState: () => ({ round }),
             };
-            document.body.innerHTML = '<div id="day-night-overlay"></div><div id="day-night-message"></div><div id="time-icon"></div><div id="round-number"></div>';
+            document.body.innerHTML = '<div id="round-number"></div>';
             pm.setupTimeListener();
-            // invoke the registered listener with night state
-            listener({ timeOfDay: 'night', round: 4 });
-            expect(document.getElementById('time-icon').textContent).toBe('🌙');
+
+            round = 4;
+            listener({ round: 4 });
             expect(document.getElementById('round-number').textContent).toBe('4');
+            expect(game.addLog).toHaveBeenCalledTimes(1);
+            expect(game.addLog.mock.calls[0][0]).toMatch(/4$/);
+
+            // loadState() notifies with an unchanged round: no second log line
+            listener({ round: 4 });
+            expect(game.addLog).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -124,19 +125,12 @@ describe('PhaseManager', () => {
             expect(game.timeManager).toBeNull();
         });
 
-        it('updates icons for day', () => {
-            game.timeManager = { getState: () => ({ timeOfDay: 'day', round: 2 }) };
-            document.body.innerHTML = '<div id="time-icon"></div><div id="round-number"></div>';
+        it('shows the round number', () => {
+            game.timeManager = { getState: () => ({ round: 2 }) };
+            document.body.innerHTML = '<div id="round-number"></div>';
             pm.updateTimeUI();
-            expect(document.getElementById('time-icon').textContent).toBe('☀️');
             expect(document.getElementById('round-number').textContent).toBe('2');
         });
 
-        it('updates icons for night (numeric 1)', () => {
-            game.timeManager = { getState: () => ({ timeOfDay: 1, round: 5 }) };
-            document.body.innerHTML = '<div id="time-icon"></div><div id="round-number"></div>';
-            pm.updateTimeUI();
-            expect(document.getElementById('time-icon').textContent).toBe('🌙');
-        });
     });
 });

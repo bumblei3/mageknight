@@ -7,14 +7,11 @@ const en = {
     game: {
         title: 'Mage Knight',
         welcome: 'Welcome to Mage Knight!',
-        day: 'Day',
-        night: 'Night',
         victory: 'Victory!',
         endTurnCombatBlocked: 'Finish the combat before ending your turn!',
         turnEnded: 'Turn {number} ended',
         cardsDrawn: 'Drew {count} card(s)',
         manaRecharged: 'Mana source recharged',
-        timeAdvanced: 'Time of day changes to {time}',
         nextTurn: 'Next turn!'
     },
     // UI Elements
@@ -243,11 +240,11 @@ const en = {
             },
             gold: {
                 title: 'Gold Mana',
-                desc: 'Wild! Can be used as any color (except black). Day only.'
+                desc: 'Wild! Can be used as any basic color.'
             },
             black: {
                 title: 'Black Mana',
-                desc: 'Powerful but dangerous mana. Powers up dark spells. Night only.'
+                desc: 'Night only. It is always day in this tutorial, so the black die stays locked.'
             },
             default: {
                 title: 'Mana',

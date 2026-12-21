@@ -14,7 +14,7 @@ describe('Intuition P0 — reachable hex costs', () => {
                 grid.setHex(q, r, { terrain: 'plains' });
             }
         }
-        const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4, true);
+        const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4);
         expect(reachable.length).toBeGreaterThan(0);
         for (const h of reachable) {
             expect(typeof h.cost).toBe('number');

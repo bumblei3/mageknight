@@ -19,8 +19,6 @@ test.describe('Accessibility (WCAG 2.1 AA)', () => {
 
         await page.waitForSelector('#settings-btn', { state: 'visible', timeout: 10000 });
         await page.evaluate(() => {
-            const overlay = document.getElementById('day-night-overlay');
-            if (overlay) overlay.classList.remove('active');
             const btn = document.getElementById('settings-btn');
             if (btn) btn.click();
         });

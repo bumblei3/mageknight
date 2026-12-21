@@ -60,25 +60,23 @@ export class HeroInventory {
         return true;
     }
 
-    public hasMana(requiredColor: string, isNight: boolean = false): boolean {
+    public hasMana(requiredColor: string): boolean {
         if (!requiredColor) return false;
-        return this.tempMana.some(m =>
-            m === requiredColor || (!isNight && m === (MANA_COLORS as any).GOLD)
-        );
+        return this.tempMana.some(m => m === requiredColor || m === (MANA_COLORS as any).GOLD);
     }
 
-    public canAffordMana(card: any, isNight: boolean = false): boolean {
+    public canAffordMana(card: any): boolean {
         if (!card.manaCost || card.manaCost === 0) return true;
-        return this.hasMana(card.color, isNight);
+        return this.hasMana(card.color);
     }
 
-    public spendMana(requiredColor: string, isNight: boolean = false): boolean {
+    public spendMana(requiredColor: string): boolean {
         if (!requiredColor) return false;
 
         let index = this.tempMana.indexOf(requiredColor);
 
-        // Gold wildcard (day only)
-        if (index === -1 && !isNight) {
+        // Gold wildcard
+        if (index === -1) {
             index = this.tempMana.indexOf((MANA_COLORS as any).GOLD);
         }
 

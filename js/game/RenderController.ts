@@ -31,8 +31,7 @@ export class RenderController {
         if (this.game.ui) {
             this.game.ui.renderManaSource(
                 this.game.manaSource,
-                (index: number, color: string) => this.game.interactionController.handleManaClick(index, color),
-                this.game.timeManager.isNight()
+                (index: number, color: string) => this.game.interactionController.handleManaClick(index, color)
             );
         }
     }

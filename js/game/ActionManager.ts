@@ -340,9 +340,7 @@ export class ActionManager {
 
         const reachable = this.game.hexGrid.getReachableHexes(
             this.game.hero.position,
-            this.game.hero.movementPoints,
-            this.game.timeManager.isDay(),
-            false
+            this.game.hero.movementPoints
         );
 
         const enemies = this.game.enemies || [];
@@ -390,11 +388,7 @@ export class ActionManager {
             return;
         }
 
-        const cost = this.game.hexGrid.getMovementCost(
-            q, r,
-            !this.game.timeManager.isDay(),
-            false
-        );
+        const cost = this.game.hexGrid.getMovementCost(q, r);
 
         if (this.game.hero.movementPoints < cost) {
             this.game.showToast(t('log.notEnoughMovement'), 'warning');
@@ -453,7 +447,7 @@ export class ActionManager {
     /**
      * Helper to play a card via ActionManager (centralized)
      */
-    playCard(index: number, useStrong: boolean, isNight: boolean): any {
+    playCard(index: number, useStrong: boolean): any {
         if (this.game.combat) {
             // Combat actions are handled by CombatOrchestrator
             this.game.combatOrchestrator.playCardInCombat(index, this.game.hero.hand[index]);
@@ -462,7 +456,7 @@ export class ActionManager {
 
         this.saveCheckpoint();
 
-        const result = this.game.hero.playCard(index, useStrong, isNight);
+        const result = this.game.hero.playCard(index, useStrong);
         if (result) {
             // Success logic (Particles, UI)
             eventBus.emit(GAME_EVENTS.CARD_PLAYED, {});
@@ -498,7 +492,7 @@ export class ActionManager {
     takeMana(index: number, _color: string): string | null {
         this.saveCheckpoint();
 
-        const mana = this.game.manaSource.takeDie(index, this.game.timeManager.isNight());
+        const mana = this.game.manaSource.takeDie(index);
         if (mana) {
             this.game.hero.takeManaFromSource(mana);
             return mana;

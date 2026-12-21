@@ -100,7 +100,7 @@ test.describe('Hero Movement', () => {
 
             // Play the card via ActionManager
             const cardIndex = hand.indexOf(movementCard);
-            const result = game.actionManager.playCard(cardIndex, false, game.timeManager.isNight());
+            const result = game.actionManager.playCard(cardIndex, false);
             return { success: !!result, cardName: movementCard.name, cardIndex };
         });
 
@@ -144,7 +144,7 @@ test.describe('Hero Movement', () => {
             for (const n of neighbors) {
                 const hex = hexGrid.getHex(n.q, n.r);
                 if (hex && hex.revealed && hex.terrain !== 'water') {
-                    const cost = hexGrid.getMovementCost(n.q, n.r, game.timeManager.isNight(), false);
+                    const cost = hexGrid.getMovementCost(n.q, n.r);
                     if (cost <= hero.movementPoints) {
                         return { q: n.q, r: n.r, cost };
                     }

@@ -16,8 +16,7 @@
 }
 
 /* Wooden table */
-body,
-body.night-mode {
+body {
     background-color: var(--bg-wood-2) !important;
     background-image:
         radial-gradient(ellipse at 50% 45%, rgba(255, 220, 160, 0.1), transparent 60%),

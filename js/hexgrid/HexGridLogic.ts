@@ -120,9 +120,7 @@ export class HexGridLogic {
 
     // ========== Pathfinding ==========
 
-    getMovementCost(q: number, r: number, isNight: boolean = false, hasFlight: boolean = false): number {
-        if (hasFlight) return 2;
-
+    getMovementCost(q: number, r: number): number {
         const hex = this.getHex(q, r);
         if (!hex) return 999;
         // A hidden hex is explored from next to it, never walked onto.
@@ -132,19 +130,12 @@ export class HexGridLogic {
             // City override: Movement cost is always 2 regardless of terrain
             if (hex.site && hex.site.type === 'city') return 2;
 
-            return this.terrainSystem.getMovementCost(hex.terrain, isNight);
+            return this.terrainSystem.getMovementCost(hex.terrain);
         }
 
         // Fallback defaults
         const costs: Record<string, number> = { plains: 2, forest: 3, hills: 3, mountains: 5, desert: 5, wasteland: 3, water: 999 };
-        const cost = (hex.terrain && costs[hex.terrain]) ? costs[hex.terrain] : 2;
-
-        if (isNight) {
-            if (hex.terrain === 'forest') return 5;
-            if (hex.terrain === 'desert') return 3;
-        }
-
-        return cost;
+        return (hex.terrain && costs[hex.terrain]) ? costs[hex.terrain] : 2;
     }
 
     /**
@@ -153,9 +144,7 @@ export class HexGridLogic {
      */
     private exploreMovement(
         startPos: HexUtils.HexCoord,
-        movementPoints: number,
-        isDay: boolean,
-        hasFlight: boolean = false
+        movementPoints: number
     ): {
         costs: Map<string, number>;
         cameFrom: Map<string, HexUtils.HexCoord>;
@@ -174,7 +163,7 @@ export class HexGridLogic {
             for (const neighbor of this.getNeighbors(current.q, current.r)) {
                 if (!this.hasHex(neighbor.q, neighbor.r)) continue;
 
-                const moveCost = this.getMovementCost(neighbor.q, neighbor.r, !isDay, hasFlight);
+                const moveCost = this.getMovementCost(neighbor.q, neighbor.r);
                 const totalCost = current.cost + moveCost;
 
                 if (totalCost <= movementPoints) {
@@ -197,13 +186,11 @@ export class HexGridLogic {
      */
     getReachableHexes(
         startPos: HexUtils.HexCoord,
-        movementPoints: number,
-        isDay: boolean,
-        hasFlight: boolean = false
+        movementPoints: number
     ): Array<HexUtils.HexCoord & { cost: number }> {
         if (!startPos) return [];
 
-        const { costs } = this.exploreMovement(startPos, movementPoints, isDay, hasFlight);
+        const { costs } = this.exploreMovement(startPos, movementPoints);
         const reachable: Array<HexUtils.HexCoord & { cost: number }> = [];
         const startKey = this.getHexKey(startPos.q, startPos.r);
 
@@ -223,16 +210,14 @@ export class HexGridLogic {
     getPathWithinMovement(
         startPos: HexUtils.HexCoord,
         endPos: HexUtils.HexCoord,
-        movementPoints: number,
-        isDay: boolean,
-        hasFlight: boolean = false
+        movementPoints: number
     ): { path: HexUtils.HexCoord[]; cost: number } | null {
         if (!startPos || !endPos) return null;
         if (startPos.q === endPos.q && startPos.r === endPos.r) {
             return { path: [], cost: 0 };
         }
 
-        const { costs, cameFrom } = this.exploreMovement(startPos, movementPoints, isDay, hasFlight);
+        const { costs, cameFrom } = this.exploreMovement(startPos, movementPoints);
         const endKey = this.getHexKey(endPos.q, endPos.r);
         if (!costs.has(endKey)) return null;
 
@@ -248,94 +233,6 @@ export class HexGridLogic {
         return { path, cost: costs.get(endKey)! };
     }
 
-    findPath(start: HexUtils.HexCoord, end: HexUtils.HexCoord, isFlight: boolean = false): HexUtils.HexCoord[] {
-        const startKey = this.getHexKey(start.q, start.r);
-        const endKey = this.getHexKey(end.q, end.r);
-
-        if (startKey === endKey) return [];
-
-        const openSet = new Set<string>();
-        openSet.add(startKey);
-
-        const cameFrom = new Map<string, HexUtils.HexCoord>();
-
-        const gScore = new Map<string, number>();
-        gScore.set(startKey, 0);
-
-        const fScore = new Map<string, number>();
-        fScore.set(startKey, this.distance(start.q, start.r, end.q, end.r));
-
-        const openQueue = [{ key: startKey, f: fScore.get(startKey)! }];
-
-        while (openQueue.length > 0) {
-            // Sort by lowest fScore (simple priority queue)
-            openQueue.sort((a, b) => a.f - b.f);
-            const currentItem = openQueue.shift()!;
-            const currentKey = currentItem.key;
-
-            // Reconstruct coord from key since we stored keys
-            // This is a bit inefficient, better to store objects or parsing
-            // But Map keys are strings. 
-            // Optim: Store nodes in openQueue
-            // Let's parse key: "q,r"
-            const [cq, cr] = currentKey.split(',').map(Number);
-
-            if (currentKey === endKey) {
-                return this.reconstructPath(cameFrom, currentKey);
-            }
-
-            openSet.delete(currentKey);
-
-            for (const neighbor of this.getNeighbors(cq, cr)) {
-                if (!this.hasHex(neighbor.q, neighbor.r)) continue;
-
-                const neighborKey = this.getHexKey(neighbor.q, neighbor.r);
-                const cost = this.getMovementCost(neighbor.q, neighbor.r, false, isFlight);
-
-                // If it's effectively infinite (water without flight), skip unless it's the target?
-                // Actually Volkare might fly or have special rules. 
-                // For now, respect terrain cost. Water = 999.
-                if (cost >= 900) continue;
-
-                const tentativeG = gScore.get(currentKey)! + cost;
-
-                if (tentativeG < (gScore.get(neighborKey) ?? Infinity)) {
-                    cameFrom.set(neighborKey, { q: cq, r: cr });
-                    gScore.set(neighborKey, tentativeG);
-                    const f = tentativeG + this.distance(neighbor.q, neighbor.r, end.q, end.r);
-                    fScore.set(neighborKey, f);
-
-                    if (!openSet.has(neighborKey)) {
-                        openSet.add(neighborKey);
-                        openQueue.push({ key: neighborKey, f });
-                    }
-                }
-            }
-        }
-
-        return []; // No path found
-    }
-
-    private reconstructPath(cameFrom: Map<string, HexUtils.HexCoord>, currentKey: string): HexUtils.HexCoord[] {
-        const totalPath: HexUtils.HexCoord[] = [];
-        // Parse current
-        let [q, r] = currentKey.split(',').map(Number);
-        totalPath.push({ q, r });
-
-        while (cameFrom.has(currentKey)) {
-            const prev = cameFrom.get(currentKey)!;
-            currentKey = this.getHexKey(prev.q, prev.r);
-            totalPath.push(prev);
-        }
-
-        // Return start -> end (reverse the backward walk)
-        // But excluding start usually acts better for "next steps"
-        // Let's return full path including target, excluding start?
-        // Method name: findPath. Usually returns list of steps.
-        // Current: end, pre-end, ..., start
-        // Reverse it
-        return totalPath.reverse();
-    }
 
     // ========== State Persistence ==========
 

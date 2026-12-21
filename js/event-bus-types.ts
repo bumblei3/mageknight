@@ -135,7 +135,6 @@ export interface NotificationShowData {
  * Time changed event data
  */
 export interface TimeChangedData {
-    timeOfDay: 'day' | 'night';
     round: number;
 }
 
@@ -153,7 +152,6 @@ export interface CardPlayedDetailData {
  */
 export interface TurnStartedData {
     round: number;
-    timeOfDay: 'day' | 'night';
 }
 
 /**

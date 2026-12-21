@@ -151,23 +151,5 @@ test.describe('Gameplay Flow', () => {
             const cardElements = page.locator('#hand-cards .card, #hand-cards .mk-card');
             await expect(cardElements).toHaveCount(5);
         });
-
-        await test.step('Day/Night Transition Overlay', async () => {
-            // Force End of Round to trigger Night
-            await page.evaluate(() => {
-                if (window.game.timeManager.isDay()) {
-                    window.game.timeManager.endRound();
-                }
-            });
-
-            // Check for overlay
-            const overlay = page.locator('.day-night-overlay');
-            await expect(overlay).toBeVisible();
-            await expect(overlay).toHaveClass(/active/);
-            await expect(page.locator('.day-night-message')).toContainText('Nacht');
-
-            // Wait for it to disappear
-            await expect(overlay).not.toHaveClass(/active/, { timeout: 5000 });
-        });
     });
 });

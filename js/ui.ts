@@ -466,8 +466,8 @@ export class UI {
         return this.handRenderer.createCardElement(card, index);
     }
 
-    public renderManaSource(manaSource: any, onDieClick: (die: any) => void, isNight: boolean = false): void {
-        this.manaRenderer.renderManaSource(manaSource, onDieClick, isNight);
+    public renderManaSource(manaSource: any, onDieClick: (die: any) => void): void {
+        this.manaRenderer.renderManaSource(manaSource, onDieClick);
     }
 
     public renderHeroMana(manaInventory: any): void {

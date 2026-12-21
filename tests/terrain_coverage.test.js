@@ -26,14 +26,9 @@ describe('Terrain Coverage Boost', () => {
     });
 
     describe('getMovementCost', () => {
-        it('should return day cost for day movement', () => {
-            const cost = terrain.getMovementCost(TERRAIN_TYPES.PLAINS, false);
-            expect(cost).toBeGreaterThanOrEqual(1);
-        });
-
-        it('should return night cost for night movement', () => {
-            const cost = terrain.getMovementCost(TERRAIN_TYPES.FOREST, true);
-            expect(cost).toBeGreaterThanOrEqual(1);
+        it('should return the cost from the table', () => {
+            expect(terrain.getMovementCost(TERRAIN_TYPES.PLAINS)).toBe(2);
+            expect(terrain.getMovementCost(TERRAIN_TYPES.FOREST)).toBe(3);
         });
 
         it('should return default cost for unknown terrain', () => {

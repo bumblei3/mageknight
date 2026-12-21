@@ -15,8 +15,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
                 <canvas id="game-board"></canvas>
                 <div id="movement-points">0</div>
                 <div id="hero-armor">2</div>
-                <div id="day-night-overlay"></div>
-                <div id="day-night-message"></div>
                 <div id="time-icon"></div>
                 <div id="round-number"></div>
                 <div id="game-log"></div>
@@ -43,23 +41,7 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
         };
     });
 
-    describe('Game Logic & Time Transitions', () => {
-        it('should handle complex time transition with timeouts', () => {
-            vi.useFakeTimers();
-            // Trigger time change (dispatches a store event the game listens to)
-            game.timeManager.endRound();
-
-            // After ~1000ms it should have toggled to Night (initially Day)
-            vi.advanceTimersByTime(1000);
-            expect(game.timeManager.isNight()).toBe(true);
-
-            // After another ~1500ms the day-night overlay should be removed
-            vi.advanceTimersByTime(1500);
-            const overlay = document.getElementById('day-night-overlay');
-            expect(overlay.classList.contains('active')).toBe(false);
-
-            vi.useRealTimers();
-        });
+    describe('Game Logic', () => {
 
         it('should execute ranged attack from game controller', () => {
             if (game.enemies.length === 0) {

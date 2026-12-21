@@ -23,30 +23,18 @@ describe('ManaSource', () => {
         });
     });
 
-    it('should make gold mana unavailable at night', () => {
+    it('should keep gold mana available (it is always day)', () => {
         const mana = new ManaSource(1);
         mana.dice[0] = MANA_COLORS.GOLD;
-        // Ensure it's not used
         mana.usedDice.clear();
-
-        const isAvailableDay = mana.isDieAvailable(0, false);
-        const isAvailableNight = mana.isDieAvailable(0, true);
-
-        expect(isAvailableDay).toBe(true);
-        expect(isAvailableNight).toBe(false);
+        expect(mana.isDieAvailable(0)).toBe(true);
     });
 
-    it('should make black mana unavailable during day', () => {
+    it('should make black mana unavailable (it is always day)', () => {
         const mana = new ManaSource(1);
         mana.dice[0] = MANA_COLORS.BLACK;
-        // Ensure it's not used
         mana.usedDice.clear();
-
-        const isAvailableDay = mana.isDieAvailable(0, false);
-        const isAvailableNight = mana.isDieAvailable(0, true);
-
-        expect(isAvailableDay).toBe(false);
-        expect(isAvailableNight).toBe(true);
+        expect(mana.isDieAvailable(0)).toBe(false);
     });
 
     it('should allow taking available mana', () => {

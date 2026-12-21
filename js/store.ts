@@ -12,7 +12,6 @@ export const ACTIONS = {
     // Game State Actions
     SET_GAME_PHASE: 'SET_GAME_PHASE',
     SET_GAME_ROUND: 'SET_GAME_ROUND',
-    SET_DAY_NIGHT: 'SET_DAY_NIGHT',
 
     // Combat Actions
     SET_COMBAT_STATE: 'SET_COMBAT_STATE',
@@ -47,7 +46,6 @@ export interface HeroState {
 export interface GameState {
     phase: string;
     round: number;
-    isNight: boolean;
     scenario: string;
 }
 
@@ -108,7 +106,6 @@ class Store {
             game: {
                 phase: 'EXPLORATION',
                 round: 1,
-                isNight: false,
                 scenario: 'default'
             },
             combat: {
@@ -189,10 +186,6 @@ class Store {
                 break;
             case ACTIONS.SET_GAME_ROUND:
                 this.state.game = { ...this.state.game, round: Math.max(0, Number(payload) || 0) };
-                stateChanged = true;
-                break;
-            case ACTIONS.SET_DAY_NIGHT:
-                this.state.game = { ...this.state.game, isNight: !!payload };
                 stateChanged = true;
                 break;
             case ACTIONS.SET_COMBAT_STATE:

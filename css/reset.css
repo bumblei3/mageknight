@@ -47,13 +47,6 @@ body::before {
     pointer-events: none;
 }
 
-body.night-mode {
-    background-image:
-        radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.2), transparent 25%),
-        radial-gradient(circle at 85% 30%, rgba(30, 58, 138, 0.3), transparent 25%),
-        linear-gradient(to bottom, #050510, #000000);
-}
-
 h1,
 h2,
 h3,

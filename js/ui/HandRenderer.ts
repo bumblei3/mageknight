@@ -240,11 +240,10 @@ export class HandRenderer {
                 typeof card.strongEffect === 'object' &&
                 Object.keys(card.strongEffect).length > 0;
             if (hasStrong && card.color && !isWound && game?.hero) {
-                const isNight = game.timeManager?.isNight?.() ?? false;
                 if (typeof game.hero.canAffordMana === 'function') {
-                    strongAffordable = !!game.hero.canAffordMana(card, isNight);
+                    strongAffordable = !!game.hero.canAffordMana(card);
                 } else if (typeof game.hero.hasMana === 'function') {
-                    strongAffordable = !!game.hero.hasMana(card.color, isNight);
+                    strongAffordable = !!game.hero.hasMana(card.color);
                 }
             }
 

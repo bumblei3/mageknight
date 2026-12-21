@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MageKnightGame } from '../js/game.js';
-import { TIME_OF_DAY } from '../js/constants.js';
+
 import { setLanguage } from '../js/i18n/index.js';
 import { store } from '../js/store.js';
 import { createSpy } from './test-mocks.js';

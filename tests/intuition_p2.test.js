@@ -17,14 +17,14 @@ describe('Intuition P2 — path within movement', () => {
     });
 
     it('returns path and cost for adjacent plains (cost 2)', () => {
-        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 1, r: 0 }, 10, true, false);
+        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 1, r: 0 }, 10);
         expect(result).toBeTruthy();
         expect(result.cost).toBe(2);
         expect(result.path).toEqual([{ q: 1, r: 0 }]);
     });
 
     it('returns multi-step path within budget', () => {
-        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 2, r: 0 }, 10, true, false);
+        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 2, r: 0 }, 10);
         expect(result).toBeTruthy();
         expect(result.cost).toBe(4);
         expect(result.path.length).toBe(2);
@@ -32,12 +32,12 @@ describe('Intuition P2 — path within movement', () => {
     });
 
     it('returns null when out of budget', () => {
-        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 2, r: 0 }, 2, true, false);
+        const result = grid.getPathWithinMovement({ q: 0, r: 0 }, { q: 2, r: 0 }, 2);
         expect(result).toBeNull();
     });
 
     it('getReachableHexes still includes costs', () => {
-        const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4, true, false);
+        const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4);
         expect(reachable.length).toBeGreaterThan(0);
         expect(reachable.every((h) => typeof h.cost === 'number')).toBe(true);
     });

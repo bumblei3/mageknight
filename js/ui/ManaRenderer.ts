@@ -22,7 +22,6 @@ export class ManaRenderer {
         (store as any).subscribe((state: any, action: string) => {
             if (action === (ACTIONS as any).SET_HERO_RESOURCES ||
                 action === (ACTIONS as any).SET_HERO_INVENTORY ||
-                action === (ACTIONS as any).SET_DAY_NIGHT ||
                 action === (ACTIONS as any).SET_LANGUAGE) {
 
                 const inventory = this.getInventoryFromState(state.hero);
@@ -48,13 +47,12 @@ export class ManaRenderer {
      * Render mana source
      * @param {ManaSource} manaSource - Mana source object
      * @param {Function} onDieClick - Callback for die click
-     * @param {boolean} isNight - Whether it is night
      */
-    public renderManaSource(manaSource: ManaSource, onDieClick: (index: number, color: string) => void, isNight: boolean = false): void {
+    public renderManaSource(manaSource: ManaSource, onDieClick: (index: number, color: string) => void): void {
         if (!this.elements || !this.elements.manaSource) return;
         this.elements.manaSource.innerHTML = '';
 
-        const dice = manaSource.getAvailableDice(isNight);
+        const dice = manaSource.getAvailableDice();
         dice.forEach((die: DieState, index: number) => {
             // Available dice are real buttons (focusable, Enter/Space
             // activation) so keyboard users can take mana; used dice stay

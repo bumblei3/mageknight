@@ -5,6 +5,7 @@ import i18n from '../i18n/index';
 const { t } = i18n as any;
 import { Enemy } from '../enemy';
 import { SITE_INFO } from '../sites';
+import { TERRAIN_COSTS } from '../constants';
 
 export class TooltipManager {
     private tooltip: HTMLElement | null = null;
@@ -435,32 +436,10 @@ export class TooltipManager {
         const desc = t(descKey);
         const icon = icons[terrainType] || '❓';
 
-        // Dynamic cost calculation
-        let costDisplay = '?';
-        if (game && game.timeManager) {
-            const isNight = game.timeManager.isNight();
-            // Get base cost from constants or terrain system if available
-            // For now, let's use a simpler way if hexGrid.getMovementCost is too complex for here
-            // or just pull from constants via a helper
-            const terrainCosts = (game.constructor as any).TERRAIN_COSTS || {};
-            const costs = terrainCosts[terrainType];
-            if (costs) {
-                const dayCost = costs.day;
-                const nightCost = costs.night;
-
-                if (dayCost === nightCost) {
-                    costDisplay = `${dayCost}`;
-                } else {
-                    // Show current cost with indicator
-                    const currentCost = isNight ? nightCost : dayCost;
-                    const timeIcon = isNight ? '🌙' : '☀️';
-                    costDisplay = `<span class="current-cost">${currentCost}</span> <small>(${timeIcon})</small>`;
-                }
-            }
-        } else {
-            // Fallback to static i18n cost if game context missing
-            costDisplay = t(`terrain.${terrainType}.cost`) || '?';
-        }
+        // Movement cost from the cost table (it used to look for it on the
+        // game class, found nothing and showed "?").
+        const cost = (TERRAIN_COSTS as Record<string, number>)[terrainType];
+        const costDisplay = cost === undefined ? '?' : cost >= 999 ? '∞' : String(cost);
 
         // Check if translations were found, otherwise fallback nicely
         const displayName = name !== nameKey ? name : terrainType.charAt(0).toUpperCase() + terrainType.slice(1);
@@ -651,9 +630,7 @@ export class TooltipManager {
             'Wunde',
             'Rüstung',
             'Fernkampf',
-            'Belagerung',
-            'Tag',
-            'Nacht'
+            'Belagerung'
         ];
 
         const map: Record<string, string> = {
@@ -661,9 +638,7 @@ export class TooltipManager {
             Wunde: 'wound',
             Rüstung: 'armor',
             Fernkampf: 'ranged',
-            Belagerung: 'siege',
-            Tag: 'day',
-            Nacht: 'night'
+            Belagerung: 'siege'
         };
 
         terms.forEach((term) => {

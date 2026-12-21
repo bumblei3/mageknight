@@ -17,16 +17,6 @@ describe('TooltipManager - Coverage Boost', () => {
         mockUI = createMockUI();
         mockUI.tooltipManager = tooltipManager;
         mockUI.game = {
-            timeManager: {
-                isNight: () => false
-            },
-            constructor: {
-                TERRAIN_COSTS: {
-                    plains: { day: 2, night: 3 },
-                    forest: { day: 3, night: 4 },
-                    mountains: { day: 4, night: 5 }
-                }
-            },
             hexGrid: {}
         };
 
@@ -168,22 +158,14 @@ describe('TooltipManager - Coverage Boost', () => {
             expect(html).toContain('💧');
         });
 
-        it('should show day cost when not night', () => {
-            mockGame.timeManager.isNight = () => false;
-            const html = tooltipManager.createTerrainTooltipHTML('plains', mockGame);
-            expect(html).toContain('2');
-        });
-
-        it('should show night cost when night', () => {
-            mockGame.timeManager.isNight = () => true;
-            const html = tooltipManager.createTerrainTooltipHTML('plains', mockGame);
-            expect(html).toContain('3');
-        });
-
-        it('should show same cost without time indicator when day=night', () => {
-            mockGame.constructor.TERRAIN_COSTS = { forest: { day: 3, night: 3 } };
+        it('should show the movement cost from the cost table', () => {
             const html = tooltipManager.createTerrainTooltipHTML('forest', mockGame);
-            expect(html).toContain('3');
+            expect(html).toContain('<span class="value">3</span>');
+        });
+
+        it('should show water as impassable', () => {
+            const html = tooltipManager.createTerrainTooltipHTML('water', mockGame);
+            expect(html).toContain('<span class="value">∞</span>');
         });
 
         it('should fall back to i18n cost when no game context', () => {
@@ -439,15 +421,14 @@ describe('TooltipManager - Coverage Boost', () => {
         });
 
         it('should handle all known terms', () => {
-            const terms = ['Block', 'Wunde', 'Rüstung', 'Fernkampf', 'Belagerung', 'Tag', 'Nacht'];
+            const terms = ['Block', 'Wunde', 'Rüstung', 'Fernkampf', 'Belagerung'];
             
             const text = terms.join(' ');
             const html = tooltipManager.injectKeywords(text);
             
             const map = {
                 'Block': 'block', 'Wunde': 'wound',
-                'Rüstung': 'armor', 'Fernkampf': 'ranged', 'Belagerung': 'siege',
-                'Tag': 'day', 'Nacht': 'night'
+                'Rüstung': 'armor', 'Fernkampf': 'ranged', 'Belagerung': 'siege'
             };
             
             terms.forEach(term => {

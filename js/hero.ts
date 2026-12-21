@@ -231,7 +231,7 @@ export class Hero {
         return null;
     }
 
-    playCard(cardIndex: number, useStrong = false, isNight = false): PlayResult | null {
+    playCard(cardIndex: number, useStrong = false): PlayResult | null {
         if (cardIndex < 0 || cardIndex >= this.hand.length) {
             return null;
         }
@@ -239,7 +239,7 @@ export class Hero {
         const card = this.hand[cardIndex];
 
         if (useStrong) {
-            const success = this.spendMana(card.color as ManaColor, isNight);
+            const success = this.spendMana(card.color as ManaColor);
             if (!success) {
                 return null;
             }
@@ -641,30 +641,29 @@ export class Hero {
         return true;
     }
 
-    hasMana(requiredColor: ManaColor, isNight = false): boolean {
+    /** Gold mana stands in for any color. */
+    hasMana(requiredColor: ManaColor): boolean {
         if (!requiredColor) return false;
-        return this.tempMana.some(m =>
-            m === requiredColor || (!isNight && m === MANA_COLORS.GOLD)
-        );
+        return this.tempMana.some(m => m === requiredColor || m === MANA_COLORS.GOLD);
     }
 
-    canAffordMana(card: Card, isNight = false): boolean {
+    canAffordMana(card: Card): boolean {
         // If checking for Strong effect (implied 1 mana cost of card color)
         if (card.color && card.type === 'action') {
-            return this.hasMana(card.color as ManaColor, isNight);
+            return this.hasMana(card.color as ManaColor);
         }
 
         // Legacy/Generic check
         if (!card.manaCost || card.manaCost === 0) return true;
-        return this.hasMana(card.color as ManaColor, isNight);
+        return this.hasMana(card.color as ManaColor);
     }
 
-    spendMana(requiredColor: ManaColor, isNight = false): boolean {
+    spendMana(requiredColor: ManaColor): boolean {
         if (!requiredColor) return false;
 
         let index = this.tempMana.indexOf(requiredColor);
 
-        if (index === -1 && !isNight) {
+        if (index === -1) {
             index = this.tempMana.indexOf(MANA_COLORS.GOLD as ManaColor);
         }
 

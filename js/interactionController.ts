@@ -265,7 +265,12 @@ export class InteractionController {
         this.game.render();
     }
 
-    handleCardClick(index: number, card: Card): void {
+    /**
+     * A click on a hand card. useStrong (Shift+click, "Stark spielen")
+     * plays the strong effect at once; without the matching mana it says
+     * so and plays nothing (it used to fall back to the basic effect).
+     */
+    handleCardClick(index: number, card: Card, useStrong = false): void {
         logger.debug(`handleCardClick called for ${card.name} (index: ${index})`);
         const isWound = typeof card.isWound === 'function' ? card.isWound() : !!(card as any).isWound;
         if (isWound) {
@@ -281,6 +286,21 @@ export class InteractionController {
         const isNight = this.game.timeManager.isNight();
         const canAffordStrong = this.game.hero.canAffordMana(card, isNight);
         const hasStrongEffect = Object.keys(card.strongEffect || {}).length > 0;
+
+        if (useStrong && hasStrongEffect) {
+            if (!canAffordStrong) {
+                this.game.sound.error();
+                const color = t(`cards.colors.${card.color}`) || String(card.color || '');
+                this.game.showToast(t('cards.preview.needMana', { color }), 'info');
+                return;
+            }
+            if (this.game.combat) {
+                this.game.combatOrchestrator.playCardInCombat(index, card, true);
+            } else {
+                this.finishCardPlay(index, true, isNight);
+            }
+            return;
+        }
 
         // If card has strong effect AND player can afford it, SHOW MODAL
         if (hasStrongEffect && canAffordStrong) {

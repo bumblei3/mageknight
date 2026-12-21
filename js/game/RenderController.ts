@@ -18,7 +18,7 @@ export class RenderController {
         if (this.game.ui) {
             this.game.ui.renderHandCards(
                 this.game.hero.hand,
-                (index: number, card: any) => this.game.interactionController.handleCardClick(index, card),
+                (index: number, card: any, useStrong?: boolean) => this.game.interactionController.handleCardClick(index, card, !!useStrong),
                 (index: number, card: any) => this.game.interactionController.handleCardRightClick(index, card)
             );
         }

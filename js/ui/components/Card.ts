@@ -10,7 +10,7 @@
 import './Card.css';
 import { Card as CardClass } from '../../card';
 import { t } from '../../i18n/index';
-import { cardIconFor } from './cardArt';
+import { cardIconFor, CARD_ICONS } from './cardArt';
 import {
     EFFECT_FIELDS,
     CONDITION_REPUTATION_LOSS,
@@ -44,8 +44,6 @@ export interface CardProps {
     onClick?: (card: CardData, useStrong: boolean) => void;
     /** Right-click / long-press for preview */
     onPreview?: (card: CardData) => void;
-    /** Keyboard select handler */
-    onKeySelect?: (card: CardData, useStrong: boolean) => void;
     /** Custom CSS classes */
     className?: string;
     /** Element ID */
@@ -76,7 +74,6 @@ export function createCard(props: CardProps): HTMLElement {
         isWound = false,
         onClick,
         onPreview,
-        onKeySelect,
         className = '',
         id,
         disabled = false,
@@ -192,17 +189,25 @@ export function createCard(props: CardProps): HTMLElement {
 
         // Keyboard
         wrapper.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            // Only Enter and Space act on the card. Any other key used to
+            // play it (a catch-all branch): Tab, and Escape when closing the
+            // card window, played the focused card.
+            if (e.key === 'Tab') {
                 e.preventDefault();
-                if (onClick) onClick(cardData, false); // Normal play
-            } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+                return;
+            }
+            // Modifier combinations first: they were unreachable behind the
+            // plain Enter/Space branch, so Shift+Enter played basic.
+            const mod = e.ctrlKey || e.metaKey || e.shiftKey;
+            if (e.key === 'Enter' && mod) {
                 e.preventDefault();
                 if (onClick) onClick(cardData, true); // Strong play
-            } else if (e.key === ' ' && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+            } else if (e.key === ' ' && mod) {
                 e.preventDefault();
                 if (onPreview) onPreview(cardData); // Preview modal
-            } else if (onKeySelect) {
-                onKeySelect(cardData, e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.shiftKey));
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (onClick) onClick(cardData, false); // Normal play
             }
         });
 
@@ -338,10 +343,6 @@ function mainEffectIcon(basic: any): string {
     return EFFECT_WORDS.find(([key]) => basic?.[key])?.[1] || '';
 }
 
-const _effectIcons: Record<string, string> = Object.fromEntries(
-    EFFECT_FIELDS.map((f) => [f.key, f.icon])
-);
-
 const _effectNames: Record<string, string> = Object.fromEntries(
     EFFECT_FIELDS.map((f) => [f.key, f.label])
 );
@@ -454,81 +455,96 @@ function escapeHtml(text: string): string {
 }
 
 /** Card Preview Modal - shows full card details */
+export interface CardPreviewChoices {
+    /** Sideways bonuses that make sense now (default: movement, attack, block). */
+    sideways?: string[];
+    /** Basic play allowed (default true). */
+    canPlay?: boolean;
+    /** Strong play allowed (default true when the card has a strong effect). */
+    canPlayStrong?: boolean;
+    /** Why strong play is not possible (shown under the buttons). */
+    strongReason?: string;
+    /** Sideways play allowed (default true). */
+    canPlaySideways?: boolean;
+    /** Which way is the main one (gold, focused). Default: play. */
+    primary?: 'play' | 'sideways';
+    /** A line for the player, e.g. what the tutorial step wants. */
+    note?: string;
+}
+
 export interface CardPreviewOptions {
     card: CardData;
     onPlay?: (useStrong: boolean) => void;
     onClose?: () => void;
     onPlaySideways?: (effectType: string) => void;
+    choices?: CardPreviewChoices;
 }
 
 let previewModal: HTMLElement | null = null;
 let previewOverlay: HTMLElement | null = null;
+let previewCleanup: (() => void) | null = null;
 
 export function showCardPreview(options: CardPreviewOptions): void {
     hideCardPreview();
 
-    const { card, onPlay, onClose, onPlaySideways } = options;
+    const { card, onPlay, onClose, onPlaySideways, choices = {} } = options;
     const name = card.name || 'Unknown';
     const color = card.color;
-    const type = card.type || 'action';
     const basicEffect = card.basicEffect || {};
     const strongEffect = card.strongEffect;
-    const canPlaySideways = card.canPlaySideways?.() ?? true;
+    const hasStrong = !!strongEffect && Object.keys(strongEffect).length > 0;
+    const sidewaysPossible = card.canPlaySideways?.() ?? true;
 
-    // Overlay
     previewOverlay = document.createElement('div');
     previewOverlay.className = 'mk-card-preview-overlay';
     previewOverlay.setAttribute('role', 'dialog');
     previewOverlay.setAttribute('aria-modal', 'true');
     previewOverlay.setAttribute('aria-labelledby', 'mk-card-preview-title');
-    previewOverlay.style.cssText = `
-        position: fixed; inset: 0; z-index: 10000;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex; align-items: center; justify-content: center;
-        padding: 20px; animation: mk-fade-in 0.15s ease;
-    `;
 
-    // Modal
     const modal = document.createElement('div');
     previewModal = modal;
-    modal.className = 'mk-card-preview';
+    modal.className = `mk-card-preview${color ? ` mk-card-preview--${color}` : ''}`;
     modal.id = 'mk-card-preview-modal';
-    modal.style.cssText = `
-        background: #1f2937;
-        border: 2px solid ${color ? getColorBorder(color) : '#3b82f6'};
-        border-radius: 16px;
-        max-width: 400px;
-        width: 100%;
-        max-height: 90vh;
-        overflow-y: auto;
-        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
-        animation: mk-slide-up 0.2s ease;
-    `;
-
     modal.innerHTML = buildPreviewHTML({
-        name, color, type, basicEffect, strongEffect, canPlaySideways
+        name,
+        color,
+        type: card.type || 'action',
+        basicEffect,
+        strongEffect: hasStrong ? strongEffect : undefined,
+        sideways: sidewaysPossible ? (choices.sideways ?? ['movement', 'attack', 'block']) : [],
+        canPlay: choices.canPlay ?? true,
+        canPlayStrong: hasStrong && (choices.canPlayStrong ?? true),
+        strongReason: choices.strongReason,
+        canPlaySideways: choices.canPlaySideways ?? true,
+        primary: choices.primary ?? 'play',
+        note: choices.note
     });
 
-    // Event handlers
     const close = () => {
         if (onClose) onClose();
         hideCardPreview();
     };
 
-    // Close on overlay click
     previewOverlay.addEventListener('click', (e) => {
         if (e.target === previewOverlay) close();
     });
 
-    // Close on Escape
+    // Capture phase, and the key stops here: Escape closes only this window.
+    // It used to reach the tutorial as well, which then skipped the tutorial.
     const keyHandler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') close();
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
     };
-    document.addEventListener('keydown', keyHandler);
+    document.addEventListener('keydown', keyHandler, true);
+    // One cleanup for every way out (button, Escape, backdrop, a new
+    // preview): the Escape listener used to stay behind after each window.
+    previewCleanup = () => document.removeEventListener('keydown', keyHandler, true);
 
-    // Buttons
-    modal.querySelectorAll('[data-action]').forEach(btn => {
+    modal.querySelectorAll<HTMLButtonElement>('button[data-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
+            if (btn.disabled) return;
             const action = btn.getAttribute('data-action');
             if (action === 'play') {
                 close();
@@ -549,47 +565,44 @@ export function showCardPreview(options: CardPreviewOptions): void {
     previewOverlay.appendChild(modal);
     document.body.appendChild(previewOverlay);
 
-    // Focus first focusable element
-    setTimeout(() => {
-        const firstBtn = modal.querySelector('button') as HTMLElement;
-        firstBtn?.focus();
-    }, 50);
-
-    // Cleanup on hide
-    const doHide = () => {
-        document.removeEventListener('keydown', keyHandler);
-        if (previewOverlay?.parentNode) previewOverlay.parentNode.removeChild(previewOverlay);
-        previewOverlay = null;
-        previewModal = null;
-    };
-    
-    // Temporarily override hideCardPreview for this preview
-    const originalHide = hideCardPreview;
-    let hideOverride = true;
-    const hideWithCleanup = () => {
-        if (!hideOverride) return originalHide();
-        doHide();
-        hideOverride = false;
-    };
-    
-    // Monkey-patch for this session
-    (window as any).__hideCardPreviewOverride = hideWithCleanup;
-    
-    // Restore on next show
-    const originalShow = showCardPreview;
-    (window as any).showCardPreview = (options: any) => {
-        delete (window as any).__hideCardPreviewOverride;
-        delete (window as any).showCardPreview;
-        return originalShow(options);
-    };
+    // Focus the main way (what the player most likely wants), else the first
+    // button that can be used.
+    const target = (modal.querySelector('button.is-primary:not([disabled])') ||
+        modal.querySelector('button:not([disabled])')) as HTMLElement | null;
+    target?.focus();
 }
 
 export function hideCardPreview(): void {
+    previewCleanup?.();
+    previewCleanup = null;
     if (previewOverlay?.parentNode) {
         previewOverlay.parentNode.removeChild(previewOverlay);
     }
     previewOverlay = null;
     previewModal = null;
+}
+
+/** Label of an effect key in the current language. */
+function effectLabel(key: string): string {
+    const translated = t(`cards.actions.${key}`);
+    if (translated && translated !== `cards.actions.${key}`) return translated;
+    return _effectNames[key] || key;
+}
+
+function drawnIcon(key: string): string {
+    const svg = CARD_ICONS[key];
+    return svg ? `<span class="mk-card-preview__icon" aria-hidden="true">${svg}</span>` : '';
+}
+
+/** "2 Einfluss" chips for one effect, with the drawn symbol. */
+function effectChipsHTML(effect: any): string {
+    let html = '';
+    for (const field of EFFECT_FIELDS) {
+        const value = effect?.[field.key];
+        if (typeof value !== 'number' || value === 0) continue;
+        html += `<span class="mk-card-preview__chip">${drawnIcon(field.key)}<b>${value}</b> ${escapeHtml(effectLabel(field.key))}</span>`;
+    }
+    return html;
 }
 
 function buildPreviewHTML(params: {
@@ -598,165 +611,60 @@ function buildPreviewHTML(params: {
     type: string;
     basicEffect: any;
     strongEffect?: any;
+    sideways: string[];
+    canPlay: boolean;
+    canPlayStrong: boolean;
+    strongReason?: string;
     canPlaySideways: boolean;
+    primary: 'play' | 'sideways';
+    note?: string;
 }): string {
-    const { name, color, type, basicEffect, strongEffect, canPlaySideways } = params;
+    const { name, color, basicEffect, strongEffect, sideways, canPlay, canPlayStrong,
+        strongReason, canPlaySideways, primary, note } = params;
+    const colorName = color ? t(`cards.colors.${color}`) : '';
 
-    const typeLabels: Record<string, string> = {
-        action: 'Aktion',
-        wound: 'Wunde'
-    };
-
-    let html = '';
-
-    // Header with color bar
-    // Light card colours (white, gold) get dark text, or the title vanishes.
-    const headerText = color === 'white' || color === 'gold' ? '#111827' : 'white';
-    html += `<div class="mk-card-preview__header" style="background: ${color ? getColorBorder(color) : '#3b82f6'}; border-radius: 14px 14px 0 0; padding: 16px 20px; color: ${headerText};">
-        <h2 id="mk-card-preview-title" style="margin: 0; color: ${headerText}; font-size: 1.25rem;">${escapeHtml(name)}</h2>
-        <div style="font-size: 0.8rem; opacity: 0.9;">${typeLabels[type] || type}</div>
+    let html = `<div class="mk-card-preview__header">
+        <h2 id="mk-card-preview-title">${escapeHtml(name)}</h2>
+        ${colorName ? `<span class="mk-card-preview__color">${escapeHtml(colorName)}</span>` : ''}
     </div>`;
 
-    // Effects
-    html += '<div class="mk-card-preview__effects" style="padding: 20px;">';
-    
-    if (Object.keys(basicEffect).length > 0) {
-        html += '<h3 style="margin: 0 0 12px; font-size: 0.9rem; color: #9ca3af; text-transform: uppercase;">Basiseffekt</h3>';
-        html += '<div class="mk-card-preview__effect-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">';
-        
-        html += effectTilesHTML(basicEffect);
-        html += '</div>';
+    html += '<div class="mk-card-preview__body">';
+    const basicChips = effectChipsHTML(basicEffect);
+    if (basicChips) {
+        html += `<div class="mk-card-preview__row"><span class="mk-card-preview__label">${escapeHtml(t('cards.basic'))}</span>${basicChips}</div>`;
     }
-
-    // Strong effect
-    if (strongEffect && Object.keys(strongEffect).length > 0) {
-        html += '<h3 style="margin: 20px 0 12px; font-size: 0.9rem; color: #9ca3af; text-transform: uppercase;">Starker Effekt (Mana)</h3>';
-        html += '<div class="mk-card-preview__effect-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">';
-        html += effectTilesHTML(strongEffect, undefined, true);
-        html += '</div>';
+    const strongChips = strongEffect ? effectChipsHTML(strongEffect) : '';
+    if (strongChips) {
+        html += `<div class="mk-card-preview__row"><span class="mk-card-preview__label">${escapeHtml(t('cards.preview.strongLabel'))}</span>${strongChips}</div>`;
     }
-
-    // Sideways (labels in German like the rest of this dialog)
-    const SIDEWAYS_LABELS: Record<string, string> = { movement: 'Bewegung', attack: 'Angriff', block: 'Block', influence: 'Einfluss' };
-    if (canPlaySideways) {
-        html += `
-            <div style="margin-top: 20px; padding: 16px; background: #374151; border-radius: 12px; border-left: 4px solid #fbbf24;">
-                <div style="font-weight: 600; color: #fbbf24; margin-bottom: 8px;">↗ Seitlich spielen</div>
-                <div style="font-size: 0.85rem; color: #d1d5db;">Wähle einen Bonus (+1):</div>
-                <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-                    ${['movement', 'attack', 'block'].map(k => `
-                        <button data-action="play-sideways" data-effect="${k}" style="flex: 1; min-width: 80px; padding: 8px 12px; background: #1f2937; border: 1px solid #4b5563; border-radius: 8px; color: white; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;">
-                            ${getEffectIcon(k)} +1 ${SIDEWAYS_LABELS[k]}
-                        </button>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-    }
-
+    if (note) html += `<p class="mk-card-preview__note">${escapeHtml(note)}</p>`;
     html += '</div>';
 
-    // Action buttons
-    html += `
-        <div class="mk-card-preview__actions" style="display: flex; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid #374151; flex-wrap: wrap;">
-            <button data-action="play" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #3b82f6; border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.15s;">Basis spielen</button>
-            ${strongEffect && Object.keys(strongEffect).length > 0 ? `
-                <button data-action="play-strong" style="flex: 1; min-width: 100px; padding: 12px 20px; background: #1e3a5f; border: 2px solid #3b82f6; border-radius: 10px; color: #60a5fa; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Stark spielen (1 Mana)</button>
-            ` : ''}
-            <button data-action="close" style="padding: 12px 20px; background: transparent; border: 1px solid #4b5563; border-radius: 10px; color: #d1d5db; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Schließen</button>
-        </div>
-    `;
-
-    return html;
-}
-
-/** German label for an element flag value (fire / ice / cold_fire). */
-function flagValueLabel(value: unknown): string {
-    const labels: Record<string, string> = {
-        fire: 'Feuer',
-        ice: 'Eis',
-        cold_fire: 'Frostfeuer',
-        physical: 'Physisch'
-    };
-    return labels[String(value)] || String(value);
-}
-
-function effectTilesHTML(effect: any, strongEffect?: any, strong = false): string {
-    if (!effect) return '';
-
-    let html = '';
-    for (const field of EFFECT_FIELDS) {
-        const value = effect[field.key];
-        if (typeof value !== 'number' || value === 0) continue;
-
-        const strongValue = strong ? undefined : strongEffect?.[field.key];
-        const delta =
-            typeof strongValue === 'number' && strongValue !== value
-                ? ` <span style="color:#3b82f6">(+${strongValue})</span>`
-                : '';
-        const background = strong ? '#1e3a5f' : '#374151';
-        const border = strong ? ' border: 1px solid #3b82f6;' : '';
-        const valueColor = strong ? '#60a5fa' : 'white';
-
-        html += `
-            <div style="background: ${background};${border} border-radius: 8px; padding: 12px; text-align: center;">
-                <div style="font-size: 1.5rem;">${field.icon}</div>
-                <div style="font-weight: 600; color: ${valueColor};">${value}${delta}</div>
-                <div style="font-size: 0.7rem; color: #9ca3af;">${field.label}</div>
-            </div>
-        `;
+    html += '<div class="mk-card-preview__actions">';
+    if (sideways.length > 0) {
+        const sidePrimary = primary === 'sideways' && canPlaySideways;
+        html += `<div class="mk-card-preview__sideways"><span class="mk-card-preview__label">${escapeHtml(t('cards.sideways'))}</span>`;
+        html += sideways.map((k) => `<button type="button" data-action="play-sideways" data-effect="${k}"
+            class="${sidePrimary ? 'is-primary' : ''}"${canPlaySideways ? '' : ' disabled'}>${drawnIcon(k)}+1 ${escapeHtml(effectLabel(k))}</button>`).join('');
+        html += '</div>';
     }
+    const playPrimary = primary === 'play' && canPlay;
+    html += '<div class="mk-card-preview__buttons">';
+    html += `<button type="button" data-action="play" class="${playPrimary ? 'is-primary' : ''}"${canPlay ? '' : ' disabled'}>${escapeHtml(t('cards.preview.playBasic'))}</button>`;
+    if (strongEffect && Object.keys(strongEffect).length > 0) {
+        const strongOk = canPlay && canPlayStrong;
+        html += `<button type="button" data-action="play-strong"${strongOk ? '' : ' disabled'}${strongReason ? ` title="${escapeHtml(strongReason)}"` : ''}>${escapeHtml(t('cards.preview.playStrong'))}</button>`;
+    }
+    html += `<button type="button" data-action="close" class="is-quiet">${escapeHtml(t('cards.preview.close'))}</button>`;
+    html += '</div>';
+    if (strongEffect && canPlay && !canPlayStrong && strongReason) {
+        html += `<p class="mk-card-preview__hint">${escapeHtml(strongReason)}</p>`;
+    }
+    html += '</div>';
     return html;
 }
 
-function getColorBorder(color: string | null): string {
-    const colors: Record<string, string> = {
-        red: '#ef4444',
-        blue: '#3b82f6',
-        green: '#10b981',
-        white: '#f9fafb',
-        gold: '#fbbf24',
-        black: '#374151'
-    };
-    return colors[color || ''] || '#3b82f6';
-}
-
-function getEffectIcon(key: string): string {
-    return _effectIcons[key] || '•';
-}
-
-/** Inject preview styles once */
-let previewStylesInjected = false;
+/** Kept for callers that inject styles explicitly; the styles live in Card.css. */
 export function injectCardPreviewStyles(): void {
-    if (previewStylesInjected) return;
-    previewStylesInjected = true;
-
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes mk-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes mk-slide-up {
-            from { opacity: 0; transform: translateY(20px) scale(0.95); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .mk-card-preview__effect-grid button {
-            transition: all 0.15s;
-        }
-        .mk-card-preview__effect-grid button:hover {
-            background: #374151 !important;
-            border-color: #3b82f6 !important;
-            transform: translateY(-2px);
-        }
-        .mk-card-preview__actions button:hover {
-            filter: brightness(1.1);
-            transform: translateY(-1px);
-        }
-        .mk-card-preview__actions button[data-action="close"]:hover {
-            background: #374151 !important;
-            border-color: #6b7280 !important;
-        }
-    `;
-    document.head.appendChild(style);
+    /* no-op: see Card.css (CARD PREVIEW MODAL) */
 }

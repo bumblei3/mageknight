@@ -76,8 +76,10 @@ describe('RenderController', () => {
             expect(typeof args[2]).toBe('function');
             // Exercise the click callbacks -> delegate to interactionController
             args[1](2, { name: 'C' });
+            args[1](4, { name: 'E' }, true);
             args[2](3, { name: 'D' });
-            expect(game.interactionController.handleCardClick).toHaveBeenCalledWith(2, { name: 'C' });
+            expect(game.interactionController.handleCardClick).toHaveBeenCalledWith(2, { name: 'C' }, false);
+            expect(game.interactionController.handleCardClick).toHaveBeenCalledWith(4, { name: 'E' }, true);
             expect(game.interactionController.handleCardRightClick).toHaveBeenCalledWith(3, { name: 'D' });
         });
 

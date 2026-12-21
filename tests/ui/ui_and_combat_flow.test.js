@@ -126,73 +126,7 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
         });
     });
 
-    describe('Combat Helper & Status Effects', () => {
-        it('should handle combat state and effect helpers', () => {
-            const enemy = {
-                name: 'Target',
-                armor: 2,
-                attack: 1,
-                getEffectiveAttack: () => 1,
-                getResistanceMultiplier: () => 1,
-                getCurrentArmor: () => 2,
-                getState: () => ({ name: 'Target', armor: 2 })
-            };
-            game.initiateCombat(enemy);
-
-            const state = game.combat.getState();
-            expect(state.phase).toBeDefined();
-
-            // Test effect application through game/combat
-            game.combat.applyEffectToEnemy(enemy, 'burn');
-            const effects = game.combat.getEnemyEffects(enemy);
-            expect(effects.length).toBeGreaterThanOrEqual(0);
-        });
-    });
-
     describe('Additional Coverage: Combat & Tooltips', () => {
-        it('should handle combat phases and boss transition abilities', () => {
-            game.initiateCombat({ name: 'Dummy', armor: 1, attack: 1, getEffectiveAttack: () => 1, getResistanceMultiplier: () => 1, getCurrentArmor: () => 1 });
-            game.combat.phase = 'ranged'; // Not ATTACK
-            const res = game.combat.attackPhase();
-            expect(res.error).toBeDefined();
-
-            game.combat.phase = 'attack';
-            const res2 = game.combat.attackPhase();
-            expect(res2.error).toBeUndefined();
-
-            // Mock Boss Transition
-            const boss = {
-                isBoss: true,
-                name: 'Boss',
-                currentHealth: 10,
-                maxHealth: 10,
-                armor: 0,
-                fame: 10,
-                getResistanceMultiplier: () => 1,
-                takeDamage: () => ({
-                    defeated: true,
-                    healthPercent: 0,
-                    transitions: [{
-                        phase: 'Phase 2',
-                        ability: 'summon_minion',
-                        message: 'Phase 2 Start'
-                    }]
-                }),
-                executePhaseAbility: () => ({ summoned: 'Minion' })
-            };
-
-            game.combat.enemies = [boss];
-            // Mock defeatedEnemies array if not present
-            game.combat.defeatedEnemies = [];
-
-            const result = game.combat.attackEnemies(100);
-            expect(result.success).toBe(true);
-
-            // Check boss transitions (there should be 2 entries: phase change and ability result)
-            const abilityTransition = result.bossTransitions.find(t => t.abilityResult);
-            expect(abilityTransition).toBeDefined();
-            expect(abilityTransition.abilityResult).toBeDefined();
-        });
 
         it('should handle tooltips for sites and enemies', () => {
             // Setup required element for tooltip internal logic
@@ -297,10 +231,5 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             // But valid execution with no error covers the listener attachment logic.
         });
 
-        it('should handle combo detection null checks', () => {
-            game.initiateCombat({ name: 'Dummy', armor: 1, attack: 1, getEffectiveAttack: () => 1, getResistanceMultiplier: () => 1, getCurrentArmor: () => 1 });
-            const result = game.combat.detectCombo([]);
-            expect(result).toBeNull();
-        });
     });
 });

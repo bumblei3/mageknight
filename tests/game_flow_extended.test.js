@@ -62,16 +62,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
     });
 
     describe('UI Gaps', () => {
-        it('should render boss specific UI elements and enraged status', () => {
-            const boss = {
-                isBoss: true, name: 'Dragon', icon: '🐲', color: 'red', armor: 5, attack: 8,
-                currentHealth: 50, maxHealth: 100, getHealthPercent: () => 0.5,
-                getPhaseName: () => 'Fire Phase', enraged: true, fortified: true
-            };
-            const el = ui.renderEnemy(boss, 'block');
-            expect(el.classList.contains('boss-card')).toBe(true);
-            expect(el.innerHTML.includes('WÜTEND!')).toBe(true);
-        });
 
         it('should handle card formatting with healing', () => {
             const effect = { healing: 2 };

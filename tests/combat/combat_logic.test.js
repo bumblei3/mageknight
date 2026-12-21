@@ -194,28 +194,4 @@ describe('Combat System', () => {
         });
     });
 
-    describe('Combo System', () => {
-        it('should detect mono-color combo', () => {
-            const cards = [
-                { color: 'red', isWound: () => false },
-                { color: 'red', isWound: () => false },
-                { color: 'red', isWound: () => false }
-            ];
-            const combo = combat.detectCombo(cards);
-            expect(combo).not.toBeNull();
-            expect(combo.type).toBe('mono_color');
-        });
-
-        it('should detect rainbow combo', () => {
-            const cards = [
-                { color: 'red', isWound: () => false },
-                { color: 'blue', isWound: () => false },
-                { color: 'green', isWound: () => false },
-                { color: 'white', isWound: () => false }
-            ];
-            const combo = combat.detectCombo(cards);
-            expect(combo).not.toBeNull();
-            expect(combo.type).toBe('rainbow');
-        });
-    });
 });

@@ -119,38 +119,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             expect(result.defeated).toContain(mockEnemy);
         });
 
-        it('handles boss attack differently', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.isBoss = true;
-            mockEnemy.currentHealth = 20;
-            mockEnemy.takeDamage = vi.fn(() => ({ 
-                defeated: false, 
-                healthPercent: 0.5,
-                transitions: []
-            }));
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 5, 0);
-            
-            expect(result.isBoss).toBe(true);
-            expect(result.damage).toBeDefined();
-            expect(result.healthPercent).toBeDefined();
-        });
-
-        it('tracks boss transitions', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.isBoss = true;
-            mockEnemy.takeDamage = vi.fn(() => ({ 
-                defeated: false, 
-                healthPercent: 0.5,
-                transitions: [{ phase: 'Phase 2', ability: 'Rage', message: 'Boss enraged!' }]
-            }));
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 5, 0);
-            
-            expect(result.bossTransitions.length).toBe(1);
-            expect(result.bossTransitions[0].phase).toBe('Phase 2');
-        });
-
         it('handles boss defeated', () => {
             mockCombat.phase = COMBAT_PHASES.RANGED;
             mockEnemy.isBoss = true;
@@ -208,29 +176,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             const result = rangedPhase.executeAttack(mockEnemy, 3, 0);
             
             expect(result.success).toBe(false);
-        });
-
-        it('consumes ranged/siege points correctly for boss', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.isBoss = true;
-            mockEnemy.takeDamage = vi.fn(() => ({ defeated: false, healthPercent: 0.5, transitions: [] }));
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 3, 2);
-            
-            expect(result.consumedRanged).toBe(3);
-            expect(result.consumedSiege).toBe(2);
-        });
-
-        it('consumes siege only for fortified boss', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.isBoss = true;
-            mockEnemy.fortified = true;
-            mockEnemy.takeDamage = vi.fn(() => ({ defeated: false, healthPercent: 0.5, transitions: [] }));
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 3, 2);
-            
-            expect(result.consumedRanged).toBe(0);
-            expect(result.consumedSiege).toBe(2);
         });
 
         it('resets unit manager points for boss non-fortified', () => {

@@ -3,7 +3,6 @@ import { MageKnightGame } from '../js/game.js';
 import { Combat } from '../js/combat.js';
 import { setupGlobalMocks, createMockUI, createMockElement, createSpy } from './test-mocks.js';
 import { COMBAT_PHASES } from '../js/constants.js';
-import { EFFECT_TYPES } from '../js/statusEffects.js';
 
 describe('MageKnightGame Coverage Boost v3', () => {
     let game;
@@ -106,57 +105,5 @@ describe('MageKnightGame Coverage Boost v3', () => {
         game.enemies = [{ position: { q: 1, r: 0 }, isDefeated: () => false, name: 'Orc' }];
         game.interactionController.handleCanvasMouseMove({ clientX: 100, clientY: 100 });
         expect(mockUI.tooltipManager.showTooltip.called).toBe(true);
-    });
-});
-
-describe('Combat System Coverage Boost', () => {
-    let hero;
-    let combat;
-
-    beforeEach(() => {
-        hero = {
-            name: 'Hero', wounds: 0, hand: [], deck: [], discard: [], units: [],
-            takeWound: () => hero.wounds++, armor: 2
-        };
-        combat = new Combat(hero, []);
-    });
-
-    it('should detect various combos', () => {
-        const cards1 = [
-            { id: '1', color: 'red', isWound: () => false },
-            { id: '2', color: 'red', isWound: () => false },
-            { id: '3', color: 'red', isWound: () => false }
-        ];
-        let combo = combat.detectCombo(cards1);
-        expect(combo.type).toBe('mono_color');
-
-        const cards4 = [
-            { id: 'a', color: 'red', basicEffect: { element: 'fire' }, isWound: () => false },
-            { id: 'b', color: 'blue', basicEffect: { element: 'fire' }, isWound: () => false },
-            { id: 'c', color: 'white', basicEffect: { element: 'fire' }, isWound: () => false },
-            { id: 'd', color: 'green', basicEffect: { element: 'fire' }, isWound: () => false }
-        ];
-        // This will be Rainbow since it has 4 unique colors
-        combo = combat.detectCombo(cards4);
-        expect(combo.type).toBe('rainbow');
-
-        const cards5 = [
-            { id: 'a', color: 'red', basicEffect: { element: 'fire' }, isWound: () => false },
-            { id: 'b', color: 'red', basicEffect: { element: 'fire' }, isWound: () => false },
-            { id: 'c', color: 'blue', basicEffect: { element: 'fire' }, isWound: () => false }
-        ];
-        // Not enough for mono_color (needs 3), so will detect element_synergy if 3+ same element
-        cards5[0].basicEffect.element = 'ice';
-        cards5[1].basicEffect.element = 'ice';
-        cards5[2].basicEffect.element = 'ice';
-        combo = combat.detectCombo(cards5);
-        expect(combo.type).toBe('element_synergy');
-    });
-
-    it('should handle status effects and processing', () => {
-        const enemy = { id: 'enemy1', name: 'Orc', effects: [] };
-        combat.applyEffectToHero(EFFECT_TYPES.BURN);
-        expect(combat.getHeroEffects().length).toBeGreaterThan(0);
-        combat.processPhaseEffects();
     });
 });

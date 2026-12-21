@@ -299,26 +299,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
             expect(result.enemiesDefeated.length).toBe(0);
         });
 
-        it('calculates boss defeat by currentHealth', () => {
-            mockCombat.phase = COMBAT_PHASES.ATTACK;
-            mockEnemy = {
-                ...mockEnemy,
-                id: 'boss1',
-                name: 'BossEnemy',
-                armor: 10,
-                isBoss: true,
-                currentHealth: 5,
-                maxHealth: 20,
-                getResistanceMultiplier: () => 1.0
-            };
-            mockCombat.enemies = [mockEnemy];
-            mockCombat.defeatedEnemies = [];
-
-            // Attack equal to currentHealth should defeat
-            const result = CombatPredictor.getPredictedOutcome(mockCombat, 5, 0);
-
-            expect(result.enemiesDefeated).toContain('BossEnemy');
-        });
 
         it('considers combined attack when individual elements insufficient', () => {
             mockCombat.phase = COMBAT_PHASES.ATTACK;

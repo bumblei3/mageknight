@@ -138,18 +138,10 @@ export const ENEMY_TYPES = {
     ROBBER: 'robber',
     NECROMANCER: 'necromancer',
     ELEMENTAL: 'elemental',
-    GOBLIN: 'goblin',
-    BOSS: 'boss'
+    GOBLIN: 'goblin'
 } as const;
 
 export type EnemyType = typeof ENEMY_TYPES[keyof typeof ENEMY_TYPES];
-
-export const BOSS_PHASES = {
-    PHASE_1: 1,
-    PHASE_2: 2,
-    PHASE_3: 3,
-    ENRAGED: 'enraged'
-} as const;
 
 export interface TerrainVisual {
     name: string;
@@ -187,7 +179,6 @@ export interface EnemyDefinition {
     summoner?: boolean;
     summonType?: string;
     attackType?: string;
-    maxHealth?: number;
     arcaneImmune?: boolean;
     defensive?: boolean;
 }
@@ -212,51 +203,6 @@ export const ENEMY_DEFINITIONS: Record<string, EnemyDefinition> = {
     [ENEMY_TYPES.ELEMENTAL]: { name: 'Feuer-Elementar', armor: 6, attack: 5, fame: 6, fireResist: true, attackType: 'fire', icon: '🔥', color: '#f97316', arcaneImmune: true },
     ice_elemental: { name: 'Eis-Elementar', armor: 6, attack: 5, fame: 6, iceResist: true, attackType: 'ice', icon: '❄️', color: '#67e8f9', arcaneImmune: true },
     orc_elite: { name: 'Ork-Elite', armor: 5, attack: 4, fame: 5, fortified: true, brutal: true, icon: '⚔️', color: '#166534' },
-    [ENEMY_TYPES.BOSS]: { name: 'Dunkler Lord', armor: 10, attack: 8, fame: 20, fortified: true, brutal: true, fireResist: true, iceResist: true, physicalResist: true, icon: '👿', color: '#000000' }
-};
-
-export interface BossDefinition extends EnemyDefinition {
-    maxHealth: number;
-    summonCount?: number;
-    phaseAbilities: Record<number | 'enraged', string | null>;
-}
-
-export const BOSS_DEFINITIONS: Record<string, BossDefinition> = {
-    dark_lord: {
-        name: 'Dunkler Lord', armor: 10, attack: 6, fame: 50, maxHealth: 30,
-        fortified: true, brutal: true, fireResist: true, iceResist: true, physicalResist: true,
-        icon: '👿', color: '#000000',
-        summonType: 'phantom', summonCount: 2,
-        phaseAbilities: { 1: null, 2: 'summon', 3: 'heal', enraged: 'double_attack' }
-    },
-    dragon_lord: {
-        name: 'Drachen-König', armor: 12, attack: 8, fame: 60, maxHealth: 40,
-        brutal: true, fireResist: true, attackType: 'fire',
-        icon: '🐲', color: '#dc2626',
-        summonType: 'draconum', summonCount: 1,
-        phaseAbilities: { 1: null, 2: 'summon', 3: null, enraged: 'double_attack' }
-    },
-    lich_king: {
-        name: 'Lich-König', armor: 8, attack: 5, fame: 55, maxHealth: 35,
-        poison: true, iceResist: true, physicalResist: true,
-        icon: '💀', color: '#7c3aed',
-        summonType: 'phantom', summonCount: 3,
-        phaseAbilities: { 1: 'summon', 2: 'heal', 3: 'summon', enraged: 'double_attack' }
-    },
-    volkare: {
-        name: 'Volkare', armor: 10, attack: 7, fame: 70, maxHealth: 50,
-        fortified: true, brutal: true, fireResist: true, iceResist: true, physicalResist: true,
-        attackType: 'cold_fire',
-        icon: '👑', color: '#4b0082',
-        summonType: 'orc_elite', summonCount: 3,
-        phaseAbilities: { 
-            1: 'summon', 
-            2: 'summon', 
-            3: 'heal', 
-            4: 'manaburn', 
-            enraged: 'double_attack' 
-        }
-    }
 };
 
 export const CARD_TYPES = {

@@ -317,24 +317,6 @@ describe('CombatUIManager - Coverage Boost', () => {
             expect(el.querySelector('.blocked-label')?.textContent).toMatch(/\[(GEBLOCKT|BLOCKED)\]/);
         });
 
-        it('should render boss enemy with health bar', () => {
-            const enemy = new MockEnemy({ 
-                id: 'boss1', 
-                name: 'Volkare', 
-                isBoss: true,
-                armor: 10,
-                currentHealth: 30,
-                maxHealth: 50,
-                color: '#ef4444'
-            });
-
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.classList.contains('boss-card')).toBe(true);
-            expect(el.innerHTML).toContain('boss-health-bar');
-            expect(el.innerHTML).toContain('30/50 HP');
-        });
-
         it('should render enemy with Brutal icon', () => {
             const enemy = new MockEnemy({ brutal: true });
             const el = combatUIManager.renderEnemy(enemy, 'attack', null);
@@ -375,13 +357,6 @@ describe('CombatUIManager - Coverage Boost', () => {
             expect(el.innerHTML).toContain('👤');
         });
 
-        it('should render enemy with Boss icon', () => {
-            const enemy = new MockEnemy({ isBoss: true });
-            const el = combatUIManager.renderEnemy(enemy, 'attack', null);
-            
-            expect(el.innerHTML).toContain('data-tooltip-key="boss"');
-            expect(el.innerHTML).toContain('👑');
-        });
     });
 
     describe('getCombatPhaseName', () => {

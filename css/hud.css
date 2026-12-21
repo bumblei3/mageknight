@@ -1295,12 +1295,6 @@
     filter: grayscale(0.5);
 }
 
-.enemy-card.boss-card {
-    border: 2px solid var(--color-gold-400);
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(0, 0, 0, 0.4));
-    box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
-}
-
 .enemy-icon {
     font-size: 3rem;
     width: 60px;
@@ -1351,26 +1345,6 @@
 
 .ability-icon:hover {
     transform: scale(1.2);
-}
-
-.boss-health-section {
-    margin-top: 1rem;
-    padding-top: var(--space-3);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.boss-health-bar {
-    width: 100%;
-    height: var(--space-2);
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: var(--space-1);
-    overflow: hidden;
-    margin-top: 0.4rem;
-}
-
-.boss-health-fill {
-    height: 100%;
-    transition: width 0.3s ease-out;
 }
 
 .block-badge {
@@ -1477,26 +1451,6 @@
     background: rgba(16, 185, 129, 0.1);
     padding: 2px 6px;
     border-radius: var(--space-1);
-}
-
-/* Boss Health Helpers */
-.boss-health-info {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.9rem;
-    margin-bottom: 0.4rem;
-}
-
-.boss-phase-name {
-    color: var(--color-gold-400);
-    font-weight: 600;
-}
-
-.boss-enraged-label {
-    color: var(--color-red-500);
-    font-size: 0.85rem;
-    margin-top: 0.4rem;
-    font-weight: bold;
 }
 
 .blocked-label {

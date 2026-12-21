@@ -206,6 +206,11 @@ const en = {
         none: 'None',
         basic: 'Basic',
         strong: 'Strong',
+        playModal: {
+            title: 'Choose effect',
+            free: 'Free',
+            strongCost: '1 {color} mana'
+        },
         preview: {
             strongLabel: 'Strong (1 mana)',
             playBasic: 'Play basic',
@@ -403,7 +408,7 @@ const en = {
         },
         attack: {
             title: 'Fight: attack',
-            text: 'The orc has armor 3. Click Rage (+2), play a card sideways (+1 attack), then "Attack".',
+            text: 'The orc has armor 3. Rage gives 2 attack, played strong 4. Strong costs one mana of the card\'s colour: click the red die in the mana source, then Rage and "Strong". Then "Attack".',
             notEnough: 'Not enough attack yet ({have} of {need}). Play cards first, or the orc gets away.',
             button: 'Attack ({have} of {need})'
         },
@@ -416,8 +421,8 @@ const en = {
             text: 'Next to the orc lies unknown land ("?"). Click Swiftness (+2 movement), then a glowing "?" hex: exploring costs 2 and reveals the tile.'
         },
         strong: {
-            title: 'For later: strong effects',
-            text: 'Shift+click plays a card strong (March: 4 instead of 2). It costs one mana of the card\'s colour from the source at the top right.'
+            title: 'Remember: strong effects',
+            text: 'Every card has a strong effect (March: 4 instead of 2 movement). It costs one mana of the card\'s colour: one die from the source per turn. Shift+click plays a card strong at once.'
         },
         complete: {
             title: 'Done!',

@@ -77,16 +77,27 @@ export const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => 
 // From the fight on, every earlier step counts as done.
 const fighting = (game: any) => !!game?.combat || orcBeaten(game);
 const inHand = (game: any, id: string) => (game?.hero?.hand || []).some((c: any) => c.id === id);
+/** Red mana taken from the source (for Rage played strong). */
+const hasRed = (game: any) => !!game?.hero?.hasMana?.('red');
+const redDieLeft = (game: any) => !!game?.manaSource?.hasColor?.('red');
 /** Movement still possible this turn: points left, plus what the hand can give (move cards their value, others +1 sideways). */
 const movementLeft = (game: any) => mp(game) + (game?.hero?.hand || []).reduce((sum: number, c: any) => {
     if (c?.isWound?.() || c?.type === 'wound') return sum;
     const move = Number(c?.basicEffect?.movement) || 0;
     return sum + Math.max(move, 1);
 }, 0);
-/** Attack the hand can still add: attack cards their value, others +1 sideways. */
+/** Mana of this colour is held or still in the source (for a strong play). */
+const manaFor = (game: any, color: string) =>
+    !!color && (!!game?.hero?.hasMana?.(color) || !!game?.manaSource?.hasColor?.(color));
+/**
+ * Attack the hand can still add: attack cards their value (strong when its
+ * mana is at hand, e.g. Rage with the red die: 4), others +1 sideways.
+ */
 export const attackLeft = (game: any) => (game?.hero?.hand || []).reduce((sum: number, c: any) => {
     if (c?.isWound?.() || c?.type === 'wound') return sum;
-    return sum + Math.max(Number(c?.basicEffect?.attack) || 0, 1);
+    const basic = Number(c?.basicEffect?.attack) || 0;
+    const strong = basic && manaFor(game, c?.color) ? Number(c?.strongEffect?.attack) || 0 : 0;
+    return sum + Math.max(basic, strong, 1);
 }, 0);
 /** The orc can no longer be beaten in this fight, whatever is played. */
 const cannotBeatOrc = (game: any) => {
@@ -219,6 +230,8 @@ export function buildGuidedSteps(): GuidedStep[] {
             focus: (g) => {
                 if (phase(g) !== 'attack') return { selector: '#execute-attack-btn' };
                 const total = g?.combatOrchestrator?.combatAttackTotal ?? 0;
+                // First the red die, then Rage played strong (4 attack).
+                if (total < 2 && inHand(g, 'rage') && !hasRed(g) && redDieLeft(g)) return { selector: '#mana-source .mana-die.red:not(.used)' };
                 if (total < 2 && inHand(g, 'rage')) return { card: 'rage' };
                 if (total < 3) {
                     const spare = ['tranquility', 'swiftness', 'determination'].find((id) => inHand(g, id));

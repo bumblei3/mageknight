@@ -124,12 +124,27 @@ test.describe('guided tutorial (real input)', () => {
         await expect(page.locator('.toast-message', { hasText: /zu wenig Angriff|Not enough attack/ })).toBeVisible({ timeout: 5000 });
         expect(await page.evaluate(() => window.game.combat?.phase)).toBe('attack');
         expect(await page.evaluate(() => window.game.enemies.length)).toBe(1);
+        // Strong play: the box points at the red die first, then at Rage.
+        // The tutorial's dice are fixed: red, blue, white every turn.
+        expect(await page.evaluate(() => window.game.manaSource.getAvailableDice().map((d) => d.color)))
+            .toEqual(['red', 'blue', 'white']);
+        const redDie = page.locator('#mana-source .mana-die.red:not(.used)');
+        await expect(redDie).toHaveAttribute('data-tutorial-highlight', 'true');
+        await redDie.click();
+        await expect.poll(() => page.evaluate(() => window.game.hero.hasMana('red'))).toBe(true);
+        await settle();
         await card('Rage').click();
-        await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(2);
-        await expect(progress).toHaveText(/(Angriff|Attack): 2 (von|of) 3$/);
-        await sideways('Tranquility', 'attack');
-        await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(3);
-        await expect(progress).toHaveText(/(Angriff|Attack): 3 (von|of) 3 ✓/);
+        const strongBtn = page.locator('#play-strong-btn');
+        await expect(strongBtn).toBeEnabled({ timeout: 5000 });
+        // Same words as the rest of the game: "Stark", the colour by name.
+        await expect(strongBtn.locator('.option-header')).toHaveText(/^(Stark|Strong)$/);
+        await expect(page.locator('#strong-cost-desc')).toHaveText(/^(1 Mana Rot|1 Red mana)$/);
+        await expect(page.locator('#strong-effect-desc')).toContainText('4');
+        await strongBtn.click();
+        await expect.poll(() => page.evaluate(() => window.game.combatOrchestrator.combatAttackTotal)).toBe(4);
+        await expect(progress).toHaveText(/(Angriff|Attack): 4 (von|of) 3 ✓/);
+        // Tranquility stays in the hand: strong Rage alone beats the orc.
+        expect(await page.evaluate(() => window.game.hero.hand.some((c) => c.id === 'tranquility'))).toBe(true);
         await expect(page.locator('#execute-attack-btn')).toHaveText(/Angreifen|Attack/);
         await page.locator('#execute-attack-btn').click();
         const ended = await page.waitForFunction(() => window.game.combat === null, null, { timeout: 4000 })

@@ -89,11 +89,18 @@ export default class TutorialManager {
 
     /** Closes the guide; the game stays and can be played on freely. T starts over. */
     skip(): void {
+        this.freeDice();
         this.close();
+    }
+
+    /** Free play after the guide: the source rolls again. */
+    private freeDice(): void {
+        this.game?.manaSource?.fixDice?.(null);
     }
 
     complete(): void {
         try { localStorage.setItem('mk_tutorial_completed', 'true'); } catch { /* no storage available */ }
+        this.freeDice();
         this.close();
         if (this.game.showToast) {
             this.game.showToast(t('tutorial.completed'), 'success');

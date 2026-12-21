@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import TutorialManager from '../js/tutorialManager.js';
 import { buildGuidedSteps } from '../js/tutorial/tutorialSteps.js';
-import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
+import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, TUTORIAL_DICE, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
 import { TUTORIAL_HILLS, TUTORIAL_ORC, TUTORIAL_UNKNOWN } from '../js/scenarios/Tutorial.js';
 import { MageKnightGame } from '../js/game.js';
 import { eventBus } from '../js/eventBus.js';
@@ -351,6 +351,25 @@ describe('tutorial scenario setup', () => {
         expect(game.volkare?.isActive).toBeFalsy();
     });
 
+    it('fixes the dice for every tutorial turn; free play rolls again', () => {
+        const game = makeGame();
+        vi.useFakeTimers();
+        game.startNewGame();
+        vi.useRealTimers();
+        const colors = () => game.manaSource.getAvailableDice().map((d) => d.color);
+        expect(colors()).toEqual(TUTORIAL_DICE);
+        game.manaSource.takeDie(0);
+        game.manaSource.recharge();
+        expect(colors()).toEqual(TUTORIAL_DICE);
+        // Skipping the guide lets the source roll again from the next turn.
+        const roll = vi.spyOn(game.manaSource, 'rollDie').mockReturnValue('green');
+        game.tutorial.skip();
+        game.manaSource.takeDie(0);
+        game.manaSource.recharge();
+        expect(roll).toHaveBeenCalled();
+        expect(colors()[0]).toBe('green');
+    });
+
     it('explore: hidden tile, 2 movement from next to it, no walking onto it', () => {
         const game = makeGame();
         vi.useFakeTimers();
@@ -448,5 +467,27 @@ describe('tutorial: spent fight cards and a fight that cannot be won', () => {
         expect(s.stuck(g(2, [0]))).toBe(false); // one sideways
         expect(s.stuck(g(0, [2, 0]))).toBe(false); // Rage + sideways
         expect(s.stuck(g(0, [0, 0]))).toBe(true);
+    });
+
+    it('attack counts Rage strong while its red mana is at hand', async () => {
+        const { buildGuidedSteps } = await import('../js/tutorial/tutorialSteps.js');
+        const s = buildGuidedSteps().find((x) => x.id === 'attack');
+        const rage = { id: 'rage', color: 'red', basicEffect: { attack: 2 }, strongEffect: { attack: 4 } };
+        const g = ({ held = false, inSource = false } = {}) => ({
+            hero: { hand: [rage], hasMana: (c) => held && c === 'red' },
+            manaSource: { hasColor: (c) => inSource && c === 'red' },
+            enemies: [{ type: 'orc' }],
+            combat: { phase: 'attack', enemy: { armor: 3 } },
+            combatOrchestrator: { combatAttackTotal: 0 },
+        });
+        // Rage alone: 2 basic is not enough, 4 strong is.
+        expect(s.stuck(g())).toBe(true);
+        expect(s.stuck(g({ held: true }))).toBe(false);
+        expect(s.stuck(g({ inSource: true }))).toBe(false);
+        // The box points at the red die first, then at Rage.
+        expect(s.focus(g({ inSource: true }))).toEqual({ selector: '#mana-source .mana-die.red:not(.used)' });
+        expect(s.focus(g({ held: true }))).toEqual({ card: 'rage' });
+        // No red left anywhere: straight to Rage (basic + sideways).
+        expect(s.focus(g())).toEqual({ card: 'rage' });
     });
 });

@@ -206,6 +206,11 @@ const de = {
         none: 'Keine',
         basic: 'Basis',
         strong: 'Stark',
+        playModal: {
+            title: 'Wirkung wählen',
+            free: 'Kostenlos',
+            strongCost: '1 Mana {color}'
+        },
         preview: {
             strongLabel: 'Stark (1 Mana)',
             playBasic: 'Basis spielen',
@@ -404,7 +409,7 @@ const de = {
         },
         attack: {
             title: 'Kampf: Angreifen',
-            text: 'Der Ork hat Rüstung 3. Klicke auf Rage (+2), spiele eine Karte seitlich (+1 Angriff), dann „Angreifen“.',
+            text: 'Der Ork hat Rüstung 3. Rage gibt 2 Angriff, stark gespielt 4. Stark kostet ein Mana in der Kartenfarbe: Klicke den roten Würfel in der Mana-Quelle, dann Rage und „Stark“. Danach „Angreifen“.',
             notEnough: 'Noch zu wenig Angriff ({have} von {need}). Spiel erst Karten, sonst entkommt der Ork.',
             button: 'Angreifen ({have} von {need})'
         },
@@ -417,8 +422,8 @@ const de = {
             text: 'Neben dem Ork liegt unbekanntes Land („?“). Klicke auf Swiftness (+2 Bewegung), dann auf ein leuchtendes „?“-Feld: Erkunden kostet 2 und deckt das Plättchen auf.'
         },
         strong: {
-            title: 'Für später: stark spielen',
-            text: 'Shift+Klick spielt eine Karte stark (March: 4 statt 2). Das kostet ein Mana in der Kartenfarbe aus der Quelle rechts oben.'
+            title: 'Merke: stark spielen',
+            text: 'Jede Karte hat eine starke Wirkung (March: 4 statt 2 Bewegung). Sie kostet ein Mana in der Kartenfarbe: ein Würfel aus der Quelle pro Zug. Shift+Klick spielt eine Karte direkt stark.'
         },
         complete: {
             title: 'Geschafft!',

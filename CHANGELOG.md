@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Desktop-Version (Tauri)** mit `src-tauri/`, Release-Job und Abhängigkeiten. Das Tutorial läuft im Browser (GitHub Pages, auch als installierbare Web-App).
+
 ### Added
 - **Ladebildschirm im Brettspiel-Look** (Holztisch, goldener Spinner und Ladebalken statt Dunkelblau und Lila); auch der allererste Hintergrund ist Holz.
 - **Tablet-Layout:** Zwischen 769 und 1099 px gilt jetzt das Handy-Layout (Hand über die ganze Breite, Held und Protokoll als Schubladen), passend zum Code, der dort schon nicht mehr mit Desktop-Spalten rechnete.

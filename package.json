@@ -10,17 +10,12 @@
         "lint:fix": "eslint \"*.config.js\" \"scripts/**/*.mjs\" --fix",
         "typecheck": "tsc --noEmit",
         "build": "vite build",
-        "check:bundle": "node scripts/check-bundle-size.mjs",
-        "tauri": "tauri",
-        "tauri:dev": "tauri dev",
-        "tauri:build": "tauri build"
+        "check:bundle": "node scripts/check-bundle-size.mjs"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
         "@eslint/js": "^10.0.1",
         "@playwright/test": "^1.66.0",
-        "@tauri-apps/api": "^2.13.0",
-        "@tauri-apps/cli": "^2.13.1",
         "@types/node": "^26.6.12",
         "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^10.17.0",

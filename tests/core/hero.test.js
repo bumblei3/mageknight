@@ -255,20 +255,6 @@ describe('Hero', () => {
         expect(hero.wounds.length).toBe(1);
     });
 
-    it('should manage units within command limit', () => {
-        const hero = new HeroBuilder().build();
-        const mockUnit = { name: 'Peasant' };
-
-        expect(hero.commandLimit).toBe(1);
-        const added = hero.addUnit(mockUnit);
-        expect(added).toBe(true);
-        expect(hero.units.length).toBe(1);
-
-        const added2 = hero.addUnit({ name: 'Archer' });
-        expect(added2).toBe(false); // Over limit
-        expect(hero.units.length).toBe(1);
-    });
-
     it('should learn spells and advanced actions', () => {
         const hero = new HeroBuilder().withStats({ influencePoints: 10 }).build();
         const spell = { name: 'Fireball', type: 'spell' };

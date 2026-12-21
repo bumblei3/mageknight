@@ -91,13 +91,6 @@ describe('card tooltip — effect rows', () => {
         expect(text).not.toContain('noch nicht implementiert');
     });
 
-    it('describes unit summoning (Summon)', () => {
-        const text = tooltipTextOf('summon_spell');
-
-        expect(text).toContain('Einheiten beschwören');
-        expect(text).not.toContain('noch nicht implementiert');
-    });
-
     it('renders the strong value next to the basic value', () => {
         const text = tooltipTextOf('swiftness');
 

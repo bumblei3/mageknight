@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Combat, { COMBAT_PHASE as COMBAT_PHASES } from '../../js/combat.js';
 import Hero from '../../js/hero.js';
 import { Enemy } from '../../js/enemy.js';
-import { Unit, UNIT_TYPES } from '../../js/unit.js';
 import { Card, CARD_TYPES, CARD_COLORS } from '../../js/card.js';
 import { setupGlobalMocks, resetMocks, createSpy } from '../test-mocks.js';
 
@@ -70,24 +69,6 @@ describe('Combat Robustness & Edge Cases', () => {
         // Siege attack 4 vs Fortified (normal armor) -> 4 vs 4 -> success
         const siegeResult = combat.rangedAttackEnemy(fortifiedEnemy, 0, 4);
         expect(siegeResult.success).toBe(true);
-    });
-
-    it('should fail correctly if Unit is not ready during block assignment', () => {
-        const enemy = new Enemy({ name: 'Orc', attack: 5 });
-        combat = new Combat(hero, [enemy]);
-        combat.start();
-        combat.endRangedPhase();
-
-        const unit = {
-            name: 'Peasants',
-            info: { block: 2 },
-            isReady: () => false,
-            activate: () => false
-        };
-        hero.units.push(unit);
-
-        const activationResult = combat.activateUnit(unit);
-        expect(activationResult.success).toBe(false);
     });
 
     it('should apply excessive damage as wounds to hero', () => {

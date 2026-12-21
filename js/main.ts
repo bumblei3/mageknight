@@ -104,7 +104,7 @@ const startMageKnight = async (): Promise<void> => {
         (window as any).game = game;
         delete (window as any).mk_initializing;
 
-        updateLoading(70, 'Lade Karten und Einheiten...');
+        updateLoading(70, 'Lade Karten...');
         await new Promise((r) => setTimeout(r, 150));
 
         updateLoading(90, 'Bereite HUD vor...');

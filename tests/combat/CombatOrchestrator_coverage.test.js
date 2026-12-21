@@ -342,85 +342,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
         });
     });
 
-    describe('renderUnitsInCombat', () => {
-        it('returns early if no combat or ui', () => {
-            mockGame.combat = null;
-            orchestrator.renderUnitsInCombat();
-            expect(mockUI.renderUnitsInCombat).not.toHaveBeenCalled();
-
-            mockGame.combat = mockCombat;
-            mockGame.ui = null;
-            orchestrator.renderUnitsInCombat();
-            expect(mockUI.renderUnitsInCombat).not.toHaveBeenCalled();
-        });
-
-        it('calls ui.renderUnitsInCombat with hero units and phase', () => {
-            mockGame.combat = mockCombat;
-            mockHero.units = [{ type: 'test_unit' }];
-            orchestrator.renderUnitsInCombat();
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalledWith(
-                mockHero.units,
-                mockCombat.phase,
-                expect.any(Function)
-            );
-        });
-
-        it('routes a damage-phase click to assignDamageToUnit', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.phase = COMBAT_PHASES.DAMAGE;
-            mockCombat.assignDamageToUnit.mockReturnValue({ success: true, message: 'assigned', unitDestroyed: false });
-            const unit = { type: 'guard' };
-            mockHero.units = [unit];
-            orchestrator.renderUnitsInCombat();
-            const onClick = mockUI.renderUnitsInCombat.mock.calls[0][2];
-            onClick(unit);
-            expect(mockCombat.assignDamageToUnit).toHaveBeenCalledWith(unit);
-            expect(mockCombat.activateUnit).not.toHaveBeenCalled();
-        });
-
-        it('routes a block-phase click to activateUnit', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.phase = COMBAT_PHASES.BLOCK;
-            const unit = { type: 'guard' };
-            mockHero.units = [unit];
-            orchestrator.renderUnitsInCombat();
-            const onClick = mockUI.renderUnitsInCombat.mock.calls[0][2];
-            onClick(unit);
-            expect(mockCombat.activateUnit).toHaveBeenCalledWith(unit);
-            expect(mockCombat.assignDamageToUnit).not.toHaveBeenCalled();
-        });
-    });
-
-    describe('activateUnitInCombat', () => {
-        it('returns early if no combat', () => {
-            mockGame.combat = null;
-            orchestrator.activateUnitInCombat({});
-            expect(mockCombat.activateUnit).not.toHaveBeenCalled();
-        });
-
-        it('handles successful unit activation', () => {
-            mockGame.combat = mockCombat;
-            const unit = { type: 'test_unit' };
-            
-            orchestrator.activateUnitInCombat(unit);
-            
-            expect(mockCombat.activateUnit).toHaveBeenCalledWith(unit);
-            expect(mockGame.addLog).toHaveBeenCalledWith('Unit activated', 'combat');
-            expect(mockParticleSystem.buffEffect).toHaveBeenCalled();
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalled();
-            expect(mockGame.updateStats).toHaveBeenCalled();
-        });
-
-        it('handles failed unit activation', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.activateUnit.mockReturnValueOnce({ success: false, message: 'Cannot activate' });
-            
-            orchestrator.activateUnitInCombat({});
-            
-            expect(mockGame.addLog).toHaveBeenCalledWith('Cannot activate', 'info');
-        });
-    });
-
     describe('endBlockPhase', () => {
         it('returns early if no combat', () => {
             mockGame.combat = null;
@@ -442,18 +363,16 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockCombat.endBlockPhase.mockReturnValueOnce({ waitingForAssignment: true, message: 'Assign damage' });
             orchestrator.combatBlockTotal = 5;
             orchestrator.activeBlocks = [{ value: 3, element: 'physical' }];
-            
-            // Spy on updateCombatInfo for this test
+
             const updateCombatInfoSpy = vi.spyOn(orchestrator, 'updateCombatInfo').mockImplementation(() => {});
-            
+
             orchestrator.endBlockPhase();
-            
+
             expect(mockGame.addLog).toHaveBeenCalledWith('Assign damage', 'info');
             expect(orchestrator.combatBlockTotal).toBe(0);
             expect(orchestrator.activeBlocks).toEqual([]);
             expect(mockGame.updatePhaseIndicator).toHaveBeenCalled();
             expect(updateCombatInfoSpy).toHaveBeenCalled();
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalled();
         });
 
         it('handles damage results (non-waiting)', () => {
@@ -471,49 +390,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.particleSystem.damageSplatter).toHaveBeenCalled();
             expect(mockGame.particleSystem.triggerShake).toHaveBeenCalled();
             expect(orchestrator.combatBlockTotal).toBe(0);
-        });
-    });
-
-    describe('assignDamageToUnit', () => {
-        it('returns early if no combat', () => {
-            mockGame.combat = null;
-            orchestrator.assignDamageToUnit({});
-            expect(mockCombat.assignDamageToUnit).not.toHaveBeenCalled();
-        });
-
-        it('handles successful assignment with particle effects', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.assignDamageToUnit.mockReturnValueOnce({ 
-                success: true, 
-                message: 'Damage assigned',
-                unitDestroyed: true 
-            });
-            
-            const unit = { id: 'unit1' };
-            
-            // Spy on updateCombatInfo for this test
-            const updateCombatInfoSpy = vi.spyOn(orchestrator, 'updateCombatInfo').mockImplementation(() => {});
-            
-            orchestrator.assignDamageToUnit(unit);
-            
-            expect(mockGame.addLog).toHaveBeenCalledWith('Damage assigned', 'warning');
-            expect(mockParticleSystem.triggerShake).toHaveBeenCalledWith(8, 0.4);
-            expect(mockParticleSystem.freeze).toHaveBeenCalledWith(0.1);
-            expect(updateCombatInfoSpy).toHaveBeenCalled();
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalled();
-            expect(mockGame.updateStats).toHaveBeenCalled();
-        });
-
-        it('handles failed assignment', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.assignDamageToUnit.mockReturnValueOnce({ 
-                success: false, 
-                message: 'Invalid unit' 
-            });
-            
-            orchestrator.assignDamageToUnit({});
-            
-            expect(mockGame.addLog).toHaveBeenCalledWith('Invalid unit', 'error');
         });
     });
 
@@ -541,7 +417,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(updateCombatInfoSpy).toHaveBeenCalled();
             expect(mockGame.updateStats).toHaveBeenCalled();
             expect(mockGame.updatePhaseIndicator).toHaveBeenCalled();
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalled();
         });
 
         it('returns early if resolveDamagePhase returns falsy', () => {
@@ -692,7 +567,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             orchestrator.endRangedPhase();
             
             expect(mockGame.addLog).toHaveBeenCalledWith('Ranged done', 'combat');
-            expect(mockUI.renderUnitsInCombat).toHaveBeenCalled();
             expect(mockGame.updatePhaseIndicator).toHaveBeenCalled();
             expect(mockGame.updateStats).toHaveBeenCalled();
             expect(updateCombatTotalsSpy).toHaveBeenCalled();

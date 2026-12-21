@@ -37,9 +37,6 @@ describe('Store - Coverage Boost', () => {
             expect(state.handSize).toBe(0);
             expect(state.discardSize).toBe(0);
             expect(state.wounds).toBe(0);
-            expect(state.units).toEqual([]);
-            expect(state.skills).toEqual([]);
-            expect(state.usedSkills).toEqual([]);
         });
 
         it('should have correct initial game state', () => {

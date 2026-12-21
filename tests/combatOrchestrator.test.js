@@ -94,11 +94,6 @@ describe('Combat (orchestrator)', () => {
             expect(combat.resolveDamagePhase()).toBeUndefined();
         });
 
-        it('assignDamageToUnit errors outside DAMAGE', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            const unit = { getName: () => 'Unit' };
-            expect(combat.assignDamageToUnit(unit).success).toBe(false);
-        });
     });
 
     describe('endRangedPhase', () => {
@@ -181,84 +176,6 @@ describe('Combat (orchestrator)', () => {
         it('returns undefined outside DAMAGE phase', () => {
             const combat = newCombat(new MockEnemy(3, 5));
             expect(combat.resolveDamagePhase()).toBeUndefined();
-        });
-    });
-
-    describe('assignDamageToUnit', () => {
-        function unitMock(name = 'Unit') {
-            return {
-                name,
-                getName: () => name,
-                destroyed: false,
-                wounds: 0,
-                getResistances: () => [],
-                takeWound() { this.wounds++; },
-            };
-        }
-
-        it('assigns to first eligible enemy when no id given', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            combat.start();
-            combat.endRangedPhase();
-            combat.endBlockPhase(); // -> DAMAGE, sets unblockedEnemies
-            combat.damagePhase();
-            const unit = unitMock();
-            const result = combat.assignDamageToUnit(unit);
-            expect(result.success).toBe(true);
-            expect(combat.unblockedEnemies[0].damageAssigned).toBe(true);
-        });
-
-        it('assigns to the specific enemy by id', () => {
-            const e1 = new MockEnemy(3, 4);
-            const e2 = new MockEnemy(2, 3);
-            const combat = newCombat([e1, e2]);
-            combat.start();
-            combat.endRangedPhase();
-            combat.endBlockPhase(); // -> DAMAGE, sets unblockedEnemies
-            combat.damagePhase();
-            const unit = unitMock();
-            const result = combat.assignDamageToUnit(unit, e2.id);
-            expect(result.success).toBe(true);
-            expect(e2.damageAssigned).toBe(true);
-            expect(e1.damageAssigned).toBe(false);
-        });
-
-        it('reports alreadyAssigned for a re-assigned enemy', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            combat.start();
-            combat.endRangedPhase();
-            combat.endBlockPhase(); // -> DAMAGE, sets unblockedEnemies
-            combat.damagePhase();
-            const unit = unitMock();
-            combat.assignDamageToUnit(unit);
-            const second = combat.assignDamageToUnit(unitMock('Unit2'));
-            expect(second.success).toBe(false);
-            expect(second.message).toBeTruthy();
-        });
-
-        it('blocks assignment when only an unassigned assassin remains', () => {
-            const combat = newCombat(new MockEnemy(3, 4, { assassin: true }));
-            combat.start();
-            combat.endRangedPhase();
-            combat.endBlockPhase(); // -> DAMAGE, sets unblockedEnemies
-            combat.damagePhase();
-            const unit = unitMock();
-            const result = combat.assignDamageToUnit(unit);
-            expect(result.success).toBe(false);
-            expect(result.message).toContain('Assassin');
-        });
-
-        it('reports noEnemyToAssign when nothing matches', () => {
-            const e1 = new MockEnemy(3, 4);
-            const combat = newCombat([e1]);
-            combat.start();
-            combat.endRangedPhase();
-            combat.endBlockPhase(); // -> DAMAGE, sets unblockedEnemies
-            combat.damagePhase();
-            // mark the only enemy as already assigned
-            e1.damageAssigned = true;
-            const result = combat.assignDamageToUnit(unitMock());
-            expect(result.success).toBe(false);
         });
     });
 
@@ -389,18 +306,4 @@ describe('Combat (orchestrator)', () => {
         });
     });
 
-    describe('compat getters/setters', () => {
-        it('exposes unit point getters through unitManager', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            expect(combat.unitAttackPoints).toBeDefined();
-            expect(combat.unitBlockPoints).toBeDefined();
-            expect(combat.unitRangedPoints).toBeDefined();
-            expect(combat.unitSiegePoints).toBeDefined();
-        });
-
-        it('activatedUnits proxies to unitManager', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            expect(combat.activatedUnits).toBeDefined();
-        });
-    });
 });

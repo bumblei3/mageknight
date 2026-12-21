@@ -355,53 +355,6 @@ describe('TooltipManager - Coverage Boost', () => {
         });
     });
 
-    describe('createUnitTooltipHTML', () => {
-        const createMockUnit = (overrides = {}) => ({
-            name: 'Test Unit',
-            level: 2,
-            armor: 2,
-            getName: vi.fn(() => 'Test Unit'),
-            getAbilities: vi.fn(() => overrides.abilities || [
-                { type: 'attack', value: 3, element: 'fire', text: '3 Feuer-Angriff' },
-                { type: 'block', value: 2, element: 'ice', text: '2 Eis-Block' }
-            ]),
-            ...overrides
-        });
-
-        it('should create tooltip with unit name and level', () => {
-            const unit = createMockUnit();
-            const html = tooltipManager.createUnitTooltipHTML(unit);
-            
-            expect(html).toContain('Test Unit');
-            expect(html).toContain('Level 2');
-            expect(html).toContain('tooltip-unit');
-        });
-
-        it('should show unit armor', () => {
-            const unit = createMockUnit({ armor: 4 });
-            const html = tooltipManager.createUnitTooltipHTML(unit);
-            
-            expect(html).toContain('4');
-        });
-
-        it('should show abilities with element icons', () => {
-            const unit = createMockUnit();
-            const html = tooltipManager.createUnitTooltipHTML(unit);
-            
-            expect(html).toContain('🔥');
-            expect(html).toContain('❄️');
-            expect(html).toContain('Feuer-Angriff');
-            expect(html).toContain('Eis-Block');
-        });
-
-        it('should not show skills section when no abilities', () => {
-            const unit = createMockUnit({ abilities: [] });
-            const html = tooltipManager.createUnitTooltipHTML(unit);
-            
-            expect(html).not.toContain('Skills');
-        });
-    });
-
     describe('createSiteTooltipHTML', () => {
         const createMockSite = (overrides = {}) => ({
             type: 'keep',

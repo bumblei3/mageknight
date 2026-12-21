@@ -486,16 +486,6 @@ export class MageKnightGame {
     }
 
     /**
-     * Renders units available for combat.
-     */
-    renderUnitsInCombat(): void { this.combatOrchestrator.renderUnitsInCombat(); }
-
-    /**
-     * Activates a unit's ability in combat.
-     */
-    activateUnitInCombat(unit: any): void { this.combatOrchestrator.activateUnitInCombat(unit); }
-
-    /**
      * Ends the block phase of combat.
      */
     endBlockPhase(): void { this.combatOrchestrator.endBlockPhase(); }

@@ -7,7 +7,6 @@ import { attackLeft } from '../tutorial/tutorialSteps';
 import { tutorialBlocksCard } from '../tutorial/cardLock';
 import Enemy, { ENEMY_DEFINITIONS } from '../enemy';
 import { Card } from '../card';
-import { Unit } from '../unit';
 
 export interface BlockSource {
     value: number;
@@ -254,7 +253,7 @@ export class CombatOrchestrator {
         const UTILITY_KEYS = [
             'healing', 'heal', 'draw', 'mana', 'manaToken', 'mana_token', 'crystal',
             'handLimitBonus', 'hand_limit', 'enhanceNext', 'enhance_next',
-            'summonUnit', 'summon_unit', 'extraTurn', 'extra_turn',
+            'extraTurn', 'extra_turn',
             'spellEffect', 'spell_effect', 'wish', 'copyCard', 'copy_card'
         ];
         if (UTILITY_KEYS.some((k) => effect[k])) return false;
@@ -333,31 +332,6 @@ export class CombatOrchestrator {
         return result;
     }
 
-    renderUnitsInCombat(): void {
-        if (!this.game.combat || !this.game.ui) return;
-        const units = this.game.hero.units;
-        const onUnitClick = this.game.combat.phase === COMBAT_PHASES.DAMAGE
-            ? (unit: any) => this.assignDamageToUnit(unit)
-            : (unit: any) => this.activateUnitInCombat(unit);
-        this.game.ui.renderUnitsInCombat(units, this.game.combat.phase, onUnitClick);
-    }
-
-    activateUnitInCombat(unit: Unit): void {
-        if (!this.game.combat) return;
-        const result = this.game.combat.activateUnit(unit);
-        if (result.success) {
-            this.game.addLog(result.message, 'combat');
-            if (this.game.hexGrid && this.game.particleSystem) {
-                const heroPixel = this.game.hexGrid.axialToPixel(this.game.hero.position.q, this.game.hero.position.r);
-                this.game.particleSystem.buffEffect(heroPixel.x, heroPixel.y);
-            }
-            this.renderUnitsInCombat();
-            this.game.updateStats();
-        } else {
-            this.game.addLog(result.message, 'info');
-        }
-    }
-
     endBlockPhase(): void {
         if (!this.game.combat) return;
 
@@ -374,7 +348,6 @@ export class CombatOrchestrator {
 
             this.game.updatePhaseIndicator();
             this.updateCombatInfo();
-            this.renderUnitsInCombat();
             return;
         }
 
@@ -382,32 +355,9 @@ export class CombatOrchestrator {
 
         this.combatBlockTotal = 0;
         this.activeBlocks = [];
-        this.renderUnitsInCombat();
         this.game.updatePhaseIndicator();
         this.game.updateStats();
         this.updateCombatTotals();
-    }
-
-    assignDamageToUnit(unit: any): void {
-        if (!this.game.combat) return;
-
-        const result = this.game.combat.assignDamageToUnit(unit);
-
-        if (result.success) {
-            this.game.addLog(result.message, 'warning');
-
-            if (result.unitDestroyed && this.game.particleSystem) {
-                this.game.particleSystem.triggerShake(8, 0.4);
-                this.game.particleSystem.freeze(0.1);
-                if (this.game.haptics) this.game.haptics(80);
-            }
-
-            this.updateCombatInfo();
-            this.renderUnitsInCombat();
-            this.game.updateStats();
-        } else {
-            this.game.addLog(result.message, 'error');
-        }
     }
 
     resolveDamagePhase(): void {
@@ -419,7 +369,6 @@ export class CombatOrchestrator {
             this.updateCombatInfo();
             this.game.updateStats();
             this.game.updatePhaseIndicator();
-            this.renderUnitsInCombat();
         }
     }
 
@@ -598,7 +547,6 @@ export class CombatOrchestrator {
         this.game.addLog(result.message, 'combat');
 
         if (result.phase === COMBAT_PHASES.BLOCK) {
-            this.renderUnitsInCombat();
             this.game.updatePhaseIndicator();
             this.game.updateStats();
             this.updateCombatTotals();
@@ -696,7 +644,7 @@ export class CombatOrchestrator {
     }
 
     /**
-     * True when the player has no ranged/siege card in hand and no unit ranged source.
+     * True when the player has no ranged/siege card in hand.
      * Used to auto-skip the ranged phase so combat starts where action is possible.
      */
     shouldAutoSkipRangedPhase(): boolean {
@@ -707,17 +655,7 @@ export class CombatOrchestrator {
             const s = c.strongEffect || {};
             return !!(b.ranged || s.ranged || b.siege || s.siege);
         });
-        if (hasRangedCard) return false;
-
-        const units = this.game.hero?.units || [];
-        const hasUnitRanged = units.some((u: any) => {
-            if (!u || u.isWounded?.() || u.exhausted) return false;
-            const abilities = typeof u.getAbilities === 'function' ? u.getAbilities() : u.abilities || [];
-            return (abilities as any[]).some(
-                (a: any) => a && (a.type === 'ranged' || a.type === 'siege' || a.ranged || a.siege)
-            );
-        });
-        return !hasUnitRanged;
+        return !hasRangedCard;
     }
 
     handleEnemyClick(enemy: Enemy): void {

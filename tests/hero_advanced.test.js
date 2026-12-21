@@ -158,30 +158,6 @@ describe('Hero Advanced', () => {
         expect(hero.getManaInventory()).toHaveLength(0);
     });
 
-    it('should manage units within command limit', () => {
-        const hero = new Hero('TestHero');
-        const mockUnit = { getName: () => 'TestUnit', refresh: () => { } };
-
-        const added = hero.addUnit(mockUnit);
-
-        expect(added).toBe(true);
-        expect(hero.getUnits()).toHaveLength(1);
-        expect(hero.getUnits()).toContain(mockUnit);
-    });
-
-    it('should not add units beyond command limit', () => {
-        const hero = new Hero('TestHero');
-        hero.commandLimit = 1;
-        const unit1 = { getName: () => 'Unit1', refresh: () => { } };
-        const unit2 = { getName: () => 'Unit2', refresh: () => { } };
-
-        hero.addUnit(unit1);
-        const added = hero.addUnit(unit2);
-
-        expect(added).toBe(false);
-        expect(hero.getUnits()).toHaveLength(1);
-    });
-
     it('should calculate reputation modifier correctly', () => {
         const hero = new Hero('TestHero');
 

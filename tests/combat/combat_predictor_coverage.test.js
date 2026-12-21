@@ -226,38 +226,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
         });
     });
 
-    describe('unitHasResistance', () => {
-        it('returns true for fire resistance', () => {
-            const unit = { getResistances: () => ['fire'] };
-            const result = CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.FIRE);
-            expect(result).toBe(true);
-        });
-
-        it('returns true for ice resistance', () => {
-            const unit = { getResistances: () => ['ice'] };
-            const result = CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.ICE);
-            expect(result).toBe(true);
-        });
-
-        it('returns true for physical resistance', () => {
-            const unit = { getResistances: () => ['physical'] };
-            const result = CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.PHYSICAL);
-            expect(result).toBe(true);
-        });
-
-        it('returns false when no resistance', () => {
-            const unit = { getResistances: () => [] };
-            expect(CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.FIRE)).toBe(false);
-            expect(CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.ICE)).toBe(false);
-            expect(CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.PHYSICAL)).toBe(false);
-        });
-
-        it('returns false when getResistances is not a function', () => {
-            const unit = { getResistances: null };
-            expect(CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.FIRE)).toBe(false);
-        });
-    });
-
     describe('getPredictedOutcome - Block Phase', () => {
         it('returns null for COMPLETE phase', () => {
             mockCombat.phase = COMBAT_PHASES.COMPLETE;
@@ -355,29 +323,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
             expect(result.assassinRestriction).toBe(false);
         });
 
-        it('adds block efficiency warnings for unit blocks', () => {
-            mockCombat.phase = COMBAT_PHASES.BLOCK;
-            mockEnemy = {
-                ...mockEnemy,
-                id: 'e1',
-                getEffectiveAttack: () => 4,
-                attackType: ATTACK_ELEMENTS.FIRE
-            };
-            mockCombat.enemies = [mockEnemy];
-            mockCombat.unblockedEnemies = [mockEnemy];
-            mockCombat.blockedEnemies = new Set();
-
-            // Unit has Physical block (inefficient vs Fire)
-            mockUnitManager.getBlockSources = vi.fn(() => [
-                { value: 3, element: ATTACK_ELEMENTS.PHYSICAL }
-            ]);
-
-            const result = CombatPredictor.getPredictedOutcome(mockCombat, 0, 0);
-
-            expect(result.blockEfficiencyWarnings.length).toBeGreaterThan(0);
-            expect(result.blockEfficiencyWarnings[0]).toContain('50% wirksam');
-        });
-
         it('does not add block efficiency warning when no unitManager', () => {
             mockCombat.unitManager = null;
             mockCombat.enemies = [{ ...mockEnemy, id: 'e1', getEffectiveAttack: () => 4 }];
@@ -456,29 +401,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
             const result = CombatPredictor.getPredictedOutcome(mockCombat, 3, 0);
 
             expect(result.enemiesDefeated.length).toBe(0);
-        });
-
-        it('adds elemental efficiency warnings for resistances', () => {
-            mockCombat.phase = COMBAT_PHASES.ATTACK;
-            mockEnemy = {
-                ...mockEnemy,
-                id: 'e1',
-                armor: 3,
-                fireResist: true,
-                getResistanceMultiplier: (el) => el === ATTACK_ELEMENTS.FIRE ? 0.5 : 1.0
-            };
-            mockCombat.enemies = [mockEnemy];
-            mockCombat.defeatedEnemies = [];
-
-            // Use Fire attack
-            mockUnitManager.getAttackSources = vi.fn(() => [
-                { value: 4, element: ATTACK_ELEMENTS.FIRE }
-            ]);
-
-            const result = CombatPredictor.getPredictedOutcome(mockCombat, 0, 0);
-
-            expect(result.elementalEfficiencyWarnings.length).toBeGreaterThan(0);
-            expect(result.elementalEfficiencyWarnings[0]).toContain('Resistenz');
         });
 
         it('calculates boss defeat by currentHealth', () => {
@@ -701,21 +623,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
             expect(result.blockEfficiencyWarnings.some(w => w.includes('BEFESTIGT'))).toBe(true);
         });
 
-        it('does not add fortified warning when siege available', () => {
-            mockHero.units = [
-                {
-                    isReady: () => true,
-                    getAbilities: () => [{ type: ACTION_TYPES.SIEGE, value: 4 }]
-                }
-            ];
-            const fortifiedEnemy = { ...mockEnemy, fortified: true, getEffectiveAttack: () => 3, armor: 3 };
-            const enemies = [fortifiedEnemy];
-
-            const result = CombatPredictor.getPreCombatPrediction(mockHero, enemies);
-
-            expect(result.blockEfficiencyWarnings.some(w => w.includes('BEFESTIGT'))).toBe(false);
-        });
-
         it('adds swift warning', () => {
             const swiftEnemy = { ...mockEnemy, swift: true, getEffectiveAttack: () => 3, armor: 3 };
             const enemies = [swiftEnemy];
@@ -795,12 +702,6 @@ describe('CombatPredictor - Comprehensive Coverage', () => {
             const result = CombatPredictor.getPredictedOutcome(mockCombat, 5, 0);
 
             expect(result.enemiesDefeated).toContain('TestEnemy');
-        });
-
-        it('handles unit without getResistances', () => {
-            const unit = { getResistances: undefined };
-            const result = CombatPredictor['unitHasResistance'](unit, ATTACK_ELEMENTS.FIRE);
-            expect(result).toBe(false);
         });
 
         it('handles multiple unblocked enemies with different attack types', () => {

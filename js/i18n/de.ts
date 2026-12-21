@@ -32,7 +32,6 @@ const de = {
             movement: 'Bewegung',
             wounds: 'Wunden',
             handLimit: 'Handlimit',
-            units: 'Einheiten',
             skills: 'Fähigkeiten',
             round: 'Runde',
             hero: 'Held',
@@ -40,7 +39,6 @@ const de = {
             log: 'Protokoll',
             ready: 'Bereit',
             exhausted: 'Erschöpft',
-            noUnits: 'Keine Einheiten',
             noSkills: 'Keine Skills'
         },
         actions: {
@@ -104,7 +102,7 @@ const de = {
             attackHint: 'Hervorgehobene Karten = Angriff · Space = ausführen',
             cardPlayHint: 'Linksklick = Basis, Shift+Klick = Stark (+Mana)',
             shortcut: 'Tastenkürzel',
-            damage: 'Ziehe Schaden auf Einheiten oder nimm Wunden',
+            damage: 'Nimm den Schaden als Wunden',
             attack: 'Angriffskarten sind hervorgehoben · Space = ausführen',
             block: 'Blockkarten sind hervorgehoben · dann „Block beenden“'
         },
@@ -167,9 +165,6 @@ const de = {
         blockSuccess: '{enemy} erfolgreich geblockt! {note}',
         blockWeak: 'Block zu schwach ({attack} vs {armor}){note}',
         woundsReceived: '{amount} Verletzungen erhalten!',
-        unitNotReady: 'Einheit nicht bereit',
-        unitAlreadyActivated: 'Einheit bereits aktiviert',
-        unitActivated: '{unit} aktiviert: {applied}',
         enemiesDefeated: '{count} Feinde besiegt!',
         vampiricHeal: '🩸 Vampirismus: {amount} Wunde(n) geheilt!',
         enemiesDestroyed: '{count} Feind(e) vernichtet!',
@@ -181,13 +176,8 @@ const de = {
         heroStatusDamage: 'Held erleidet {amount} Schaden durch Statuseffekte!',
         enemyStatusDamage: '{enemy} erleidet {amount} Schaden!',
         paralyzeEffect: 'Versteinerung! Der Held muss alle Nicht-Wunden-Karten abwerfen.',
-        assassinateRestriction: '{enemy} ist ein Attentäter! Schaden kann nicht auf Einheiten zugewiesen werden.',
-        phaseDamageOnly: 'Schadenszuweisung ist nur in der Schadensphase möglich.',
-        assignDamage: 'Weise den Schaden des Feindes einer Einheit oder dem Helden zu.',
-        noEnemyToAssign: 'Kein Feind, dem Schaden zugewiesen werden kann.',
-        alreadyAssigned: 'Diesem Feind wurde der Schaden bereits zugewiesen.',
+        assignDamage: 'Der Feind trifft: nimm den Schaden als Wunden.',
         damageSkipped: 'Kein Schaden zuzuweisen.',
-        damageAssignedTo: '{unit} übernimmt den Schaden von {enemy}.',
         attackSuccess: 'Angriff erfolgreich!',
         paralyzeDiscard: '{count} Karten durch Versteinerung abgeworfen.',
         cumbersomeUsed: '{enemy} musste {amount} Angriff für Schwerfälligkeit abgeben.',
@@ -225,8 +215,7 @@ const de = {
             physical_vs_ice: 'Physischer Block halbiert gegen Eis-Angriff',
             physical_vs_cold_fire: 'Physischer Block halbiert gegen Kaltes Feuer',
             fire_vs_cold_fire: 'Feuer-Block halbiert gegen Kaltes Feuer',
-            ice_vs_cold_fire: 'Eis-Block halbiert gegen Kaltes Feuer',
-            unit_vs_elemental: 'Einheiten-Block halbiert gegen Elementar-Angriff'
+            ice_vs_cold_fire: 'Eis-Block halbiert gegen Kaltes Feuer'
         },
         autoSkipRanged: 'Keine Fernkampf-Karten — Phase übersprungen',
         ui: {

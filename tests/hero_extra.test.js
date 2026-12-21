@@ -192,55 +192,9 @@ describe('Hero - mana inventory & state', () => {
     });
 });
 
-describe('Hero - units', () => {
-    let hero;
-    beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    const unit = (id) => ({ id, getName: () => id, getState: () => ({ id }), refresh: vi.fn() });
-
-    it('addUnit respects command limit', () => {
-        expect(hero.addUnit(unit('u1'))).toBe(true);
-        expect(hero.units).toHaveLength(1);
-        // commandLimit is 1 by default
-        expect(hero.addUnit(unit('u2'))).toBe(false);
-        expect(hero.units).toHaveLength(1);
-    });
-
-    it('removeUnit by index', () => {
-        hero.addUnit(unit('u1'));
-        const removed = hero.removeUnit(0);
-        expect(removed?.id).toBe('u1');
-        expect(hero.units).toHaveLength(0);
-    });
-
-    it('removeUnit out of range returns null', () => {
-        expect(hero.removeUnit(5)).toBeNull();
-    });
-
-    it('refreshUnits refreshes each unit', () => {
-        const u = unit('u1');
-        hero.addUnit(u);
-        hero.refreshUnits();
-        expect(u.refresh).toHaveBeenCalled();
-    });
-});
-
 describe('Hero - recruit / learn / gain', () => {
     let hero;
     beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    it('recruitUnit fails without influence', () => {
-        const res = hero.recruitUnit({ getName: () => 'Guard', getState: () => ({}) }, 5);
-        expect(res.success).toBe(false);
-    });
-
-    it('recruitUnit succeeds with influence', () => {
-        hero.influencePoints = 5;
-        const res = hero.recruitUnit({ getName: () => 'Guard', getState: () => ({}) }, 3);
-        expect(res.success).toBe(true);
-        expect(hero.units).toHaveLength(1);
-        expect(hero.influencePoints).toBe(2);
-    });
 
     it('learnSpell fails without influence', () => {
         const res = hero.learnSpell(mockCard({ id: 's' }), 3);

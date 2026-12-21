@@ -5,7 +5,6 @@ import { CARD_DEFINITIONS, findCardDefinition } from './card/CardDefinitions';
 import { MANA_COLORS, ManaColor } from './constants';
 import { HeroInventory, Crystals } from './hero/HeroInventory';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY, PRIMARY_EFFECT_ORDER } from './card/effectMeta';
-import { createUnit, UNIT_INFO } from './unit';
 import { store, ACTIONS } from './store';
 
 /** Wish spell values. */
@@ -41,12 +40,6 @@ export interface HeroConfig {
         handLimit?: number;
     };
     starterDeck?: CardData[];
-}
-
-export interface Unit {
-    getName(): string;
-    getState?(): unknown;
-    refresh(): void;
 }
 
 export interface CardEffect {
@@ -86,7 +79,6 @@ export interface HeroStats {
     deckSize: number;
     handSize: number;
     discardSize: number;
-    units: number;
     commandLimit: number;
 }
 
@@ -114,7 +106,6 @@ export interface HeroState {
     wounds: string[];
     crystals: Record<string, number>;
     tempMana: ManaColor[];
-    units: unknown[];
     equippedArtifact: string | null;
 }
 
@@ -154,7 +145,6 @@ export class Hero {
     hand: Card[];
     discard: Card[];
     wounds: Card[];
-    units: Unit[];
     statuses: Set<string>;
 
     // Artifact system
@@ -194,7 +184,6 @@ export class Hero {
         this.hand = [];
         this.discard = [];
         this.wounds = [];
-        this.units = [];
         this.statuses = new Set();
 
         this.movementPoints = 0;
@@ -228,7 +217,6 @@ export class Hero {
             deckSize: this.deck.length,
             handSize: this.hand.length,
             discardSize: this.discard.length,
-            units: [...this.units],
             hand: [...this.hand]
         });
 
@@ -351,19 +339,14 @@ export class Hero {
         if (effect.mana) this.gainManaTokens(card.color, effect.mana as number);
         if (effect.crystal) this.gainCrystals(card.color, effect.crystal as number);
         if (effect.handLimitBonus) this.handLimit += effect.handLimitBonus as number;
-        if (effect.summonUnit) this.summonUnits(effect.summonUnit as number);
         if (effect.extraTurn) this.extraTurns += Number(effect.extraTurn) || 0;
         if (effect.spellEffect) this.freeSpellCasts += Number(effect.spellEffect) || 0;
         if (effect.condition === CONDITION_REPUTATION_LOSS) {
             this.changeReputation(REPUTATION_LOSS_PER_PLAY);
         }
 
-        // Keyword rules that ride along on a primary effect rather than
-        // standing alone: the influence spent recruits units (Call to Arms),
-        // and the heal cleanses a wound (Cure).
-        if (effect.unitRecruitment) {
-            this.recruitUnits(Number(effect.unitRecruitment) || 0);
-        }
+        // Keyword rule that rides along on a primary effect rather than
+        // standing alone: the heal cleanses a wound (Cure).
         if (effect.cleanse) {
             this.cleanseWound();
         }
@@ -371,31 +354,6 @@ export class Hero {
         this.discard.push(card);
         this.syncStore();
         return { card, effect, usedStrong: useStrong };
-    }
-
-    /**
-     * Spend influence to recruit a unit (Call to Arms). The command limit
-     * applies, so a recruit that no longer fits is refused. Returns how many
-     * units joined and why the rest did not.
-     */
-    recruitUnits(count: number): { recruited: number; refused: number; units: Unit[] } {
-        const joined: Unit[] = [];
-        let refused = 0;
-        const wanted = Math.max(0, Math.floor(count) || 0);
-        const types = Object.keys(UNIT_INFO);
-
-        for (let i = 0; i < wanted; i++) {
-            const type = types[Math.floor(Math.random() * types.length)];
-            const unit = createUnit(type);
-            if (!unit || !this.addUnit(unit)) {
-                refused++;
-                continue;
-            }
-            joined.push(unit);
-        }
-
-        if (joined.length > 0) this.syncStore();
-        return { recruited: joined.length, refused, units: joined };
     }
 
     /**
@@ -426,27 +384,6 @@ export class Hero {
             if (this.addMana(manaColor)) granted++;
         }
         return granted;
-    }
-
-    /**
-     * Summon units declared by a card (`type: 'summon_unit'`, value = how many).
-     * Each unit is drawn from UNIT_INFO; the command limit still applies, so a
-     * summon that no longer fits is dropped. Returns the units that joined.
-     */
-    summonUnits(count: number): Unit[] {
-        const units: Unit[] = [];
-        const types = Object.keys(UNIT_INFO);
-        const wanted = Math.max(0, Math.floor(count) || 0);
-
-        for (let i = 0; i < wanted; i++) {
-            const type = types[Math.floor(Math.random() * types.length)];
-            const unit = createUnit(type);
-            if (!unit || !this.addUnit(unit)) break;
-            units.push(unit);
-        }
-
-        if (units.length > 0) this.syncStore();
-        return units;
     }
 
     /**
@@ -869,7 +806,6 @@ export class Hero {
         this.influencePoints = 0;
         this.healingPoints = 0;
         this.wounds = [];
-        this.units = [];
         this.crystals = {} as Record<string, number>;
         this.nextCardBonus = 0;
         this.extraTurns = 0;
@@ -925,7 +861,6 @@ export class Hero {
             wounds: this.wounds.map(w => typeof w === 'string' ? w : w.id),
             crystals: { ...this.crystals },
             tempMana: [...this.tempMana],
-            units: this.units.map(u => (typeof u.getState === 'function' ? u.getState() : u)),
             equippedArtifact: this.equippedArtifact ? this.equippedArtifact.id : null
         };
     }
@@ -974,7 +909,6 @@ export class Hero {
         if (state.wounds) this.wounds = idsToCards(state.wounds);
         if (state.crystals) this.crystals = { ...state.crystals };
         if (state.tempMana) this.tempMana = [...state.tempMana];
-        if (state.units) this.units = state.units as Unit[];
         // Restore equipped artifact. Do NOT re-apply its passive effects:
         // getState() saved the already-boosted stat values above, so
         // applying again here would double-count them on every load
@@ -1016,46 +950,8 @@ export class Hero {
             deckSize: this.deck.length,
             handSize: this.hand.length,
             discardSize: this.discard.length,
-            units: this.units.length,
             commandLimit: this.commandLimit
         };
-    }
-
-    addUnit(unit: Unit): boolean {
-        if (this.units.length < this.commandLimit) {
-            this.units.push(unit);
-            return true;
-        }
-        return false;
-    }
-
-    removeUnit(index: number): Unit | null {
-        if (index >= 0 && index < this.units.length) {
-            return this.units.splice(index, 1)[0];
-        }
-        return null;
-    }
-
-    getUnits(): Unit[] {
-        return this.units;
-    }
-
-    refreshUnits(): void {
-        this.units.forEach(unit => unit.refresh());
-    }
-
-    recruitUnit(unit: Unit, influenceCost: number): RecruitResult {
-        if (this.units.length >= this.commandLimit) {
-            return { success: false, message: 'Kein Platz für weitere Einheiten.' };
-        }
-
-        if (this.influencePoints < influenceCost) {
-            return { success: false, message: 'Nicht genug Einfluss.' };
-        }
-
-        this.influencePoints -= influenceCost;
-        this.units.push(unit);
-        return { success: true, message: `${unit.getName()} rekrutiert!` };
     }
 
     learnSpell(spellCard: Card, influenceCost: number): RecruitResult {

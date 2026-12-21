@@ -62,9 +62,6 @@ describe('effectMeta coverage', () => {
         const fireAttack = EFFECT_FLAGS.find((f) => f.key === 'fireAttack');
         expect(fireAttack?.matches?.(2)).toBe(true);
         expect(fireAttack?.matches?.(0)).toBe(false);
-        const unitRec = EFFECT_FLAGS.find((f) => f.key === 'unitRecruitment');
-        expect(unitRec?.matches?.(3)).toBe(true);
-        expect(unitRec?.matches?.(0)).toBe(false);
         const iceBlock = EFFECT_FLAGS.find((f) => f.key === 'iceBlock');
         expect(iceBlock?.matches?.(true)).toBe(true);
         expect(iceBlock?.matches?.(false)).toBe(false);

@@ -32,14 +32,7 @@ export class RangedPhase {
         }
 
         const multiplier = enemy.getResistanceMultiplier(element);
-        const unitManager = this.combat.unitManager;
-
-        let combinedAttack = 0;
-        if (enemy.fortified) {
-            combinedAttack = siegeValue + unitManager.totalSiegePoints;
-        } else {
-            combinedAttack = rangedValue + siegeValue + unitManager.totalRangedPoints + unitManager.totalSiegePoints;
-        }
+        const combinedAttack = enemy.fortified ? siegeValue : rangedValue + siegeValue;
 
         if (enemy.isBoss) {
             return this._handleBossAttack(enemy, rangedValue, siegeValue, combinedAttack, multiplier);
@@ -51,19 +44,15 @@ export class RangedPhase {
     private _handleBossAttack(enemy: any, rangedValue: number, siegeValue: number, combinedAttack: number, multiplier: number): any {
         const effectiveDamage = Math.floor(combinedAttack * multiplier);
         const damageResult = enemy.takeDamage(effectiveDamage);
-        const unitManager = this.combat.unitManager;
 
         let consumedRanged = 0;
         let consumedSiege = 0;
 
         if (enemy.fortified) {
             consumedSiege = siegeValue;
-            unitManager.unitSiegePoints = 0;
         } else {
             consumedRanged = rangedValue;
             consumedSiege = siegeValue;
-            unitManager.unitRangedPoints = { physical: 0, fire: 0, ice: 0, cold_fire: 0 };
-            unitManager.unitSiegePoints = 0;
         }
 
         const result: any = {
@@ -101,7 +90,6 @@ export class RangedPhase {
     private _handleRegularEnemyAttack(enemy: any, rangedValue: number, siegeValue: number, combinedAttack: number, multiplier: number): any {
         const currentArmor = typeof enemy.getCurrentArmor === 'function' ? enemy.getCurrentArmor() : enemy.armor;
         const effectiveArmor = currentArmor / multiplier;
-        const unitManager = this.combat.unitManager;
 
         logger.debug(`Ranged attack: ${combinedAttack} vs ${effectiveArmor} (Armor: ${enemy.armor}, Multiplier: ${multiplier})`);
 
@@ -112,15 +100,9 @@ export class RangedPhase {
             let consumedSiege = 0;
 
             if (enemy.fortified) {
-                consumedSiege = Math.max(0, effectiveArmor - unitManager.totalSiegePoints);
-                unitManager.unitSiegePoints = 0;
+                consumedSiege = Math.max(0, effectiveArmor);
             } else {
                 let remaining = effectiveArmor;
-
-                const unitTotal = unitManager.totalRangedPoints + unitManager.totalSiegePoints;
-                remaining = Math.max(0, remaining - unitTotal);
-                unitManager.unitRangedPoints = { physical: 0, fire: 0, ice: 0, cold_fire: 0 };
-                unitManager.unitSiegePoints = 0;
 
                 if (remaining > 0) {
                     const siegeUsed = Math.min(siegeValue, remaining);

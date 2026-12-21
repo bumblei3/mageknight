@@ -13,13 +13,11 @@ export class EntityManager {
     private game: any;
     public hero: Hero | null;
     public enemies: Enemy[];
-    public units: any[];
 
     constructor(game: any) {
         this.game = game;
         this.hero = null;
         this.enemies = [];
-        this.units = [];
     }
 
     setHero(hero: Hero): void {
@@ -65,16 +63,11 @@ export class EntityManager {
         }
     }
 
-    getUnits(): any[] {
-        return this.hero ? this.hero.units : [];
-    }
-
     /**
      * Resets the entity state
      */
     reset(): void {
         this.enemies = [];
-        this.units = [];
         if (this.game) this.game.enemies = [];
     }
 }

@@ -121,16 +121,6 @@ export const CARD_DEFINITIONS: Record<string, any> = {
         advancedEffect: { type: 'influence', value: 4 },
         image: 'noble_manners.png'
     },
-    'unit_1': {
-        id: 'unit_1',
-        name: 'Call to Arms',
-        type: CARD_TYPES.ACTION,
-        color: CARD_COLORS.WHITE,
-        cost: 0,
-        basicEffect: { type: 'influence', value: 2, unitRecruitment: 1 },
-        advancedEffect: { type: 'influence', value: 5, unitRecruitment: 2 },
-        image: 'call_to_arms.png'
-    },
     'atk_cha': {
         id: 'atk_cha',
         name: 'Savage Bite',
@@ -187,22 +177,6 @@ export const GOLDYX_STARTER_DECK = [
     'rage', 'determination', 'swiftness', 'march', 'stamina',
     'tranquility', 'promise', 'threaten', 'crystallize', 'mana_draw',
     'concentrate', 'march', 'swiftness', 'determination', 'rage' // 15 cards usually, adding some duplicates for filler
-];
-
-export const NOROWAS_STARTER_DECK = [
-    'rage', 'determination', 'swiftness', 'march', 'stamina',
-    'tranquility', 'promise', 'threaten', 'crystallize', 'mana_draw',
-    'inf_2', 'unit_1', 'march', 'swiftness', 'determination' // Includes unique cards
-];
-export const ARYTHEA_STARTER_DECK = [
-    'rage', 'determination', 'swiftness', 'march', 'stamina',
-    'tranquility', 'promise', 'threaten', 'crystallize', 'mana_draw',
-    'atk_cha', 'chaos_1', 'march', 'swiftness', 'determination' // Includes unique cards
-];
-export const TOVAK_STARTER_DECK = [
-    'rage', 'determination', 'swiftness', 'march', 'stamina',
-    'tranquility', 'promise', 'threaten', 'crystallize', 'mana_draw',
-    'blk_tac', 'tac_1', 'march', 'swiftness', 'determination' // Includes unique cards
 ];
 
 export const SAMPLE_SPELLS: any[] = [
@@ -305,16 +279,6 @@ export const SAMPLE_SPELLS: any[] = [
         basicEffect: { type: 'attack', value: 5, element: 'cold_fire', area: true },
         advancedEffect: { type: 'attack', value: 8, element: 'cold_fire', area: true },
         image: 'disenchant.png'
-    },
-    {
-        id: 'summon_spell',
-        name: 'Summon',
-        type: CARD_TYPES.SPELL,
-        color: CARD_COLORS.GREEN,
-        cost: 1,
-        basicEffect: { type: 'summon_unit', value: 1 },
-        advancedEffect: { type: 'summon_unit', value: 2 },
-        image: 'summon.png'
     },
     {
         id: 'time_walk',

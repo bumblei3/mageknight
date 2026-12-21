@@ -238,7 +238,6 @@ export class UndoManager {
                 orch.combatSiegeTotal = snapshot.orchestrator.siegeTotal;
 
                 orch.updateCombatInfo?.();
-                orch.renderUnitsInCombat?.();
             }
 
             // Full UI re-render

@@ -7,7 +7,6 @@ import { ModalManager } from './ui/ModalManager';
 import { CombatUIManager } from './ui/CombatUIManager';
 import { HandRenderer } from './ui/HandRenderer';
 import { ManaRenderer } from './ui/ManaRenderer';
-import { UnitRenderer } from './ui/UnitRenderer';
 import { StatsRenderer } from './ui/StatsRenderer';
 import { store, ACTIONS } from './store';
 import { eventBus } from './eventBus';
@@ -54,8 +53,6 @@ export interface UIElements {
     gameLog: HTMLElement | null;
     combatPanel: HTMLElement | null;
     combatInfo: HTMLElement | null;
-    combatUnits: HTMLElement | null;
-    heroUnits: HTMLElement | null;
     healBtn: HTMLElement | null;
     gameBoard: HTMLElement | null;
     // The choice dialog (card effects that need a decision) reuses the site modal markup.
@@ -80,7 +77,6 @@ export class UI {
     public combatUI: any;
     public statsRenderer: any;
     public manaRenderer: any;
-    public unitRenderer: any;
     public handRenderer: any;
     public settingsModal: any = null;
     public shortcutsModal: any = null;
@@ -106,7 +102,6 @@ export class UI {
         // Initialize renderers
         this.statsRenderer = new StatsRenderer(this.elements, this);
         this.manaRenderer = new ManaRenderer(this.elements, this.tooltipManager, this);
-        this.unitRenderer = new UnitRenderer(this.elements, this);
         this.handRenderer = new HandRenderer(this.elements, this.tooltipManager, this);
 
         // Visual effects
@@ -323,8 +318,6 @@ export class UI {
             gameLog: document.getElementById('game-log'),
             combatPanel: document.getElementById('combat-panel'),
             combatInfo: document.getElementById('combat-info'),
-            combatUnits: document.getElementById('combat-units'),
-            heroUnits: document.getElementById('hero-units'),
             healBtn: document.getElementById('heal-btn'),
             gameBoard: document.getElementById('game-board'),
             siteModal: document.getElementById('site-modal'),
@@ -541,14 +534,6 @@ export class UI {
         return this.combatUI.renderEnemy(enemy, phase, onClick);
     }
 
-    public renderUnitsInCombat(units: any[], phase: string, onUnitActivate: (unit: any) => void): void {
-        this.combatUI.renderUnitsInCombat(units, phase, onUnitActivate);
-    }
-
-    public renderUnits(units: any[]): void {
-        this.unitRenderer.renderUnits(units);
-    }
-
     public async showSettings(): Promise<void> {
         if (!this.settingsModal) {
             const { SettingsModal } = await import('./ui/SettingsModal').catch(handleImportError) as any;
@@ -624,7 +609,6 @@ export class UI {
         this.notifications.clearLog();
         this.handRenderer.hidePlayArea();
         if (this.elements.handCards) this.elements.handCards.innerHTML = '';
-        this.unitRenderer.reset();
         this.combatUI.reset();
         this.manaRenderer.reset();
         this.statsRenderer.reset();

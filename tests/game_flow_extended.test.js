@@ -73,21 +73,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
             expect(el.innerHTML.includes('WÜTEND!')).toBe(true);
         });
 
-        it('should handle unit activation and hover in combat UI', () => {
-            const unit = {
-                isReady: () => true, getIcon: () => '🛡️', getName: () => 'Guards',
-                getAbilities: () => [{ type: 'block', text: 'Block 3' }], level: 1, armor: 2
-            };
-            const onActivate = createSpy();
-            ui.renderUnitsInCombat([unit], 'block', onActivate);
-            const unitEl = ui.elements.combatUnits.querySelector('.unit-combat-card');
-
-            unitEl.dispatchEvent({ type: 'mouseenter' });
-            unitEl.dispatchEvent({ type: 'mouseleave' });
-            unitEl.click();
-            expect(onActivate.called).toBe(true);
-        });
-
         it('should handle card formatting with healing', () => {
             const effect = { healing: 2 };
             const formatted = ui.formatEffect(effect);

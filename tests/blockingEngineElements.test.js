@@ -126,76 +126,10 @@ describe('BlockingEngine', () => {
         });
     });
 
-    describe('unit block sources', () => {
-        it('unit blocks contribute to effective total', () => {
-            const enemy = makeEnemy();
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 2, element: E.PHYSICAL }]);
-            expect(r.blocked).toBe(true);
-            expect(r.totalBlock).toBe(4);
-        });
-
-        it('unit cold_fire vs fire enemy is full efficiency (but card physical makes overall inefficient)', () => {
-            const enemy = makeEnemy({ attackType: E.FIRE });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.COLD_FIRE }]);
-            // card: 2*0.5=1 (physical vs fire); unit: 4*1.0=4 (cold_fire wildcard) -> 5
-            expect(r.totalBlock).toBe(5);
-            // isInefficient is global flag: card physical-vs-fire already set it true
-            expect(r.isInefficient).toBe(true);
-        });
-
-        it('unit fire block vs fire enemy is inefficient (0.5)', () => {
-            const enemy = makeEnemy({ attackType: E.FIRE });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.FIRE }]);
-            expect(r.isInefficient).toBe(true);
-        });
-
-        it('unit ice block vs fire enemy is full efficiency for the unit (overall still inefficient from card)', () => {
-            const enemy = makeEnemy({ attackType: E.FIRE });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.ICE }]);
-            // card physical-vs-fire (0.5) makes overall inefficient; unit ice is full
-            expect(r.totalBlock).toBe(5); // 1 + 4
-            expect(r.isInefficient).toBe(true);
-        });
-
-        it('unit blocks vs ice enemy can be inefficient', () => {
-            const enemy = makeEnemy({ attackType: E.ICE });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.FIRE }]);
-            expect(r.isInefficient).toBe(true);
-        });
-
-        it('unit blocks vs cold_fire enemy can be inefficient', () => {
-            const enemy = makeEnemy({ attackType: E.COLD_FIRE });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.PHYSICAL }]);
-            expect(r.isInefficient).toBe(true);
-        });
-    });
-
-    describe('unitPointsConsumed', () => {
-        it('consumes unit points only when card-only block is insufficient', () => {
-            // requirement 4, card block 2 (full), unit 4 -> card-only 2 < 4 -> unit consumed
-            const enemy = makeEnemy({ getBlockRequirement: () => 6 });
-            const r = engine.calculateBlock(enemy, { value: 2, element: E.PHYSICAL }, [{ value: 4, element: E.PHYSICAL }]);
-            expect(r.blocked).toBe(true); // 2 + 4 = 6 >= 6
-            expect(r.unitPointsConsumed).toBe(4);
-        });
-
-        it('does not consume unit points when card-only block suffices', () => {
-            const enemy = makeEnemy({ getBlockRequirement: () => 4 });
-            const r = engine.calculateBlock(enemy, { value: 4, element: E.PHYSICAL }, [{ value: 4, element: E.PHYSICAL }]);
-            expect(r.blocked).toBe(true);
-            expect(r.unitPointsConsumed).toBe(0);
-        });
-
-        it('is 0 when no unit sources provided', () => {
-            const r = engine.calculateBlock(makeEnemy(), { value: 4, element: E.PHYSICAL });
-            expect(r.unitPointsConsumed).toBe(0);
-        });
-    });
-
     describe('cumbersome enemies', () => {
         it('reduces block requirement by movement spent', () => {
             const enemy = makeEnemy({ cumbersome: true, getBlockRequirement: () => 6 });
-            const r = engine.calculateBlock(enemy, { value: 4, element: E.PHYSICAL }, [], 2);
+            const r = engine.calculateBlock(enemy, { value: 4, element: E.PHYSICAL }, 2);
             // requirement 6 - 2 = 4; block 4 >= 4 -> blocked
             expect(r.blocked).toBe(true);
         });

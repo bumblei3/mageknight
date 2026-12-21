@@ -537,48 +537,6 @@ export class TooltipManager {
         `;
     }
 
-    /**
-     * Create HTML for unit tooltip
-     * @param {any} unit - Unit object
-     * @returns {string} HTML string
-     */
-    public createUnitTooltipHTML(unit: any): string {
-        const unitName = typeof unit.getName === 'function' ? unit.getName() : unit.name || 'Unit';
-        const unitLevel = unit.level || 1;
-        const abilities = typeof unit.getAbilities === 'function' ? unit.getAbilities() : [];
-        const abilityText = (abilities as any[])
-            .map((a) => {
-                const elementIcon = this.getElementIcon(a.element);
-                return `<div class="tooltip-ability">${elementIcon} ${a.text || a}</div>`;
-            })
-            .join('');
-
-        return `
-            <div class="tooltip-unit">
-                <div class="tooltip-header">
-                    <span class="tooltip-name">${unitName}</span>
-                    <span class="tooltip-level">Level ${unitLevel}</span>
-                </div>
-                <div class="tooltip-divider"></div>
-                <div class="tooltip-stats">
-                    <div class="tooltip-stat-row">
-                        <span>🛡️ ${t('ui.labels.armor')}:</span>
-                        <span class="value">${unit.armor || 0}</span>
-                    </div>
-                </div>
-                ${
-                    abilityText
-                        ? `
-                <div class="tooltip-section">
-                    <strong>${t('ui.labels.skills')}:</strong>
-                    <div style="margin-top: 0.25rem;">${abilityText}</div>
-                </div>`
-                        : ''
-                }
-            </div>
-        `;
-    }
-
     // Helper method to get element icon
     private getElementIcon(element?: string): string {
         const icons: Record<string, string> = {

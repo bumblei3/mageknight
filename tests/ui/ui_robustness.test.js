@@ -46,23 +46,6 @@ describe('UI Robustness', () => {
         }
     });
 
-    it('should handle renderUnits with units missing methods', () => {
-        const brokenUnit = {
-            name: 'Broken Unit'
-            // Missing isReady, getIcon, etc.
-        };
-
-        const hero = { units: [brokenUnit] };
-
-        // Should not throw
-        expect(() => ui.renderUnits(hero.units)).not.toThrow();
-
-        // Check if it rendered something
-        if (ui.elements.heroUnits) {
-            expect(ui.elements.heroUnits.children.length).toBeGreaterThan(0);
-        }
-    });
-
     it('should handle multiple rapid notifications without overlapping', () => {
         // This tests logic if toast container handles multiple appends
         ui.showNotification('Message 1', 'info');

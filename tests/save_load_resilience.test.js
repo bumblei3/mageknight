@@ -98,18 +98,6 @@ describe('MageKnightGame Coverage Boost v3', () => {
         expect(game.combatBlockTotal).toBe(0);
     });
 
-    it('should handle unit activation in combat', () => {
-        game.combat = new Combat(game.hero, []);
-        game.combat.phase = 'attack';
-        const unit = {
-            name: 'Guards', isReady: () => true, activate: () => { }, type: 'guards',
-            getAbilities: () => [{ type: 'attack', value: 2 }], getName: () => 'Guards'
-        };
-        game.hero.units = [unit];
-        game.activateUnitInCombat(unit);
-        expect(mockUI.renderUnitsInCombat.called).toBe(true);
-    });
-
     it('should handle canvas mouse move exhaustively', () => {
         game.hexGrid.pixelToAxial = () => ({ q: 1, r: 0 });
         game.hexGrid.axialToPixel = () => ({ x: 100, y: 100 });

@@ -32,7 +32,6 @@ export interface CardEffect {
     area?: boolean;
     target?: string;
     destroyEnemy?: number;
-    summonUnit?: number;
     enhanceNext?: number;
     /** Set on the copy handed to the log when Concentrate boosted this play. */
     enhancedBy?: number;

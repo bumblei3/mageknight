@@ -34,57 +34,7 @@ export class RangedPhase {
         const multiplier = enemy.getResistanceMultiplier(element);
         const combinedAttack = enemy.fortified ? siegeValue : rangedValue + siegeValue;
 
-        if (enemy.isBoss) {
-            return this._handleBossAttack(enemy, rangedValue, siegeValue, combinedAttack, multiplier);
-        }
-
         return this._handleRegularEnemyAttack(enemy, rangedValue, siegeValue, combinedAttack, multiplier);
-    }
-
-    private _handleBossAttack(enemy: any, rangedValue: number, siegeValue: number, combinedAttack: number, multiplier: number): any {
-        const effectiveDamage = Math.floor(combinedAttack * multiplier);
-        const damageResult = enemy.takeDamage(effectiveDamage);
-
-        let consumedRanged = 0;
-        let consumedSiege = 0;
-
-        if (enemy.fortified) {
-            consumedSiege = siegeValue;
-        } else {
-            consumedRanged = rangedValue;
-            consumedSiege = siegeValue;
-        }
-
-        const result: any = {
-            success: true,
-            isBoss: true,
-            damage: effectiveDamage,
-            consumedRanged,
-            consumedSiege,
-            healthPercent: damageResult.healthPercent,
-            bossTransitions: [],
-            message: t('combat.rangedAttack', { enemy: enemy.name, amount: effectiveDamage, current: enemy.currentHealth, max: enemy.maxHealth })
-        };
-
-        if (damageResult.transitions && damageResult.transitions.length > 0) {
-            damageResult.transitions.forEach((transition: any) => {
-                result.bossTransitions.push({
-                    boss: enemy,
-                    phase: transition.phase,
-                    ability: transition.ability,
-                    message: transition.message || `${enemy.name} erreicht ${transition.phase}!`
-                });
-            });
-        }
-
-        if (damageResult.defeated) {
-            this._handleEnemyDefeated(enemy);
-            result.defeated = [enemy];
-            result.fameGained = enemy.fame;
-            result.message = t('combat.bossDefeated', { enemy: enemy.name, amount: enemy.fame });
-        }
-
-        return result;
     }
 
     private _handleRegularEnemyAttack(enemy: any, rangedValue: number, siegeValue: number, combinedAttack: number, multiplier: number): any {

@@ -1,16 +1,13 @@
-import { StatusEffectManager } from './statusEffects';
 import { COMBAT_PHASES } from './constants';
 import { logger } from './logger';
 import { t } from './i18n/index';
 import { BlockingEngine } from './combat/BlockingEngine';
 import { DamageSystem } from './combat/DamageSystem';
-import { CombatCombos } from './combat/CombatCombos';
 import { CombatPredictor } from './combat/CombatPredictor';
 import { RangedPhase } from './combat/RangedPhase';
 import { AttackPhase } from './combat/AttackPhase';
 import { Hero } from './hero';
 import { Enemy } from './enemy';
-import { Card } from './card';
 
 export const COMBAT_PHASE = COMBAT_PHASES;
 
@@ -46,7 +43,6 @@ export interface PhaseResult {
     defeatedEnemies?: Enemy[];
     remainingEnemies?: Enemy[];
     fameGained?: number;
-    poisonWounds?: number;
 }
 
 export interface BlockResult {
@@ -68,7 +64,6 @@ export class Combat {
     woundsReceived: number;
     paralyzeTriggered: boolean = false;
 
-    statusEffects: any;
     blockingEngine: any;
     damageSystem: any;
     rangedPhaseController: any;
@@ -87,8 +82,6 @@ export class Combat {
         this.blockedEnemies = new Set();
         this.totalDamage = 0;
         this.woundsReceived = 0;
-
-        this.statusEffects = new StatusEffectManager();
 
         this.blockingEngine = new BlockingEngine();
         this.damageSystem = new DamageSystem();
@@ -253,68 +246,7 @@ export class Combat {
         return this.attackPhaseController.executeAttack(attackValue, attackElement, targetEnemies);
     }
 
-    detectCombo(playedCards: Card[]): any {
-        return (CombatCombos as any).detectCombo(playedCards);
-    }
-
-    calculateCriticalHit(baseAttack: number, critChance = 0.15): number {
-        return (CombatCombos as any).calculateCriticalHit(baseAttack, critChance);
-    }
-
-    applyComboBonus(baseValue: number, combo: any): number {
-        return (CombatCombos as any).applyComboBonus(baseValue, combo);
-    }
-
-    applyEffectToHero(effectType: string, source: any = null): any {
-        return this.statusEffects.applyToHero(this.hero, effectType, source);
-    }
-
-    applyEffectToEnemy(enemy: Enemy, effectType: string, source: any = null): any {
-        return this.statusEffects.applyToEnemy(enemy, effectType, source);
-    }
-
-    getHeroEffects(): any {
-        return this.statusEffects.getHeroEffects();
-    }
-
-    getEnemyEffects(enemy: Enemy): any {
-        return this.statusEffects.getEnemyEffects(enemy);
-    }
-
-    processPhaseEffects(): any {
-        const results: any = {
-            heroDamage: 0,
-            enemyDamage: [],
-            messages: []
-        };
-
-        const heroResult = this.statusEffects.processHeroPhaseStart(this.hero);
-        if (heroResult && heroResult.damage) {
-            results.heroDamage = heroResult.damage;
-            results.messages.push(t('combat.heroStatusDamage', { amount: heroResult.damage }));
-        }
-
-        const enemyResults = this.statusEffects.processEnemyPhaseStart(this.enemies);
-        for (const result of enemyResults) {
-            if (result.damage) {
-                results.enemyDamage.push({ enemy: result.enemy, damage: result.damage });
-                results.messages.push(t('combat.enemyStatusDamage', { enemy: result.enemy.name, amount: result.damage }));
-            }
-        }
-
-        return results;
-    }
-
     endCombat(): PhaseResult {
-        const endResult = this.statusEffects.processCombatEnd(this.hero);
-        if (endResult.wounds > 0) {
-            for (let i = 0; i < endResult.wounds; i++) {
-                this.hero.takeWound();
-            }
-            this.woundsReceived += endResult.wounds;
-        }
-
-        this.statusEffects.clear();
         this.phase = COMBAT_PHASES.COMPLETE;
         const allDefeated = this.enemies.length === 0;
         // Mage Knight core rule: a hero whose wounds fill the hand limit is
@@ -327,7 +259,6 @@ export class Combat {
             remainingEnemies: this.enemies,
             woundsReceived: this.woundsReceived,
             fameGained: this.defeatedEnemies.reduce((sum, e) => sum + e.fame, 0),
-            poisonWounds: endResult.wounds,
             message: allDefeated ? t('game.victory') : t('combat.combatEnded')
         };
 

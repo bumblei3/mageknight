@@ -312,10 +312,6 @@ export class CombatUIManager {
             el.style.opacity = '0.6';
         }
 
-        if (enemy.isBoss) {
-            el.classList.add('boss-card');
-        }
-
         if ((phase === COMBAT_PHASES.RANGED || phase === COMBAT_PHASES.BLOCK) && onClick && !isBlocked) {
             el.style.cursor = 'crosshair';
             el.title = phase === COMBAT_PHASES.RANGED ? 'Klicken für Fernkampf-Angriff' : 'Klicken zum Blocken';
@@ -326,7 +322,7 @@ export class CombatUIManager {
             );
             el.addEventListener(
                 'mouseleave',
-                () => (el.style.boxShadow = enemy.isBoss ? '0 0 8px rgba(251, 191, 36, 0.5)' : 'none')
+                () => (el.style.boxShadow = 'none')
             );
         }
 
@@ -342,26 +338,6 @@ export class CombatUIManager {
             cold_fire: '🔥❄️'
         };
         const typeIcon = typeIcons[attackType] || typeIcons.physical;
-
-        let bossHealthHTML = '';
-        if (enemy.isBoss) {
-            const healthPercent = (typeof enemy.getHealthPercent === 'function' ? enemy.getHealthPercent() : 1) * 100;
-            const healthColor = healthPercent > 60 ? '#10b981' : healthPercent > 30 ? '#fbbf24' : '#ef4444';
-            const phaseName = typeof enemy.getPhaseName === 'function' ? enemy.getPhaseName() : 'Boss';
-
-            bossHealthHTML = `
-                <div class="boss-health-section">
-                    <div class="boss-health-info">
-                        <span class="boss-phase-name">👿 ${phaseName}</span>
-                        <span class="boss-hp-value" style="color: ${healthColor}">${enemy.currentHealth}/${enemy.maxHealth} HP</span>
-                    </div>
-                    <div class="boss-health-bar">
-                        <div class="boss-health-fill" style="width: ${healthPercent}%; background: linear-gradient(90deg, ${healthColor}, ${healthColor}aa);"></div>
-                    </div>
-                    ${enemy.enraged ? '<div class="boss-enraged-label">🔥 WÜTEND!</div>' : ''}
-                </div>
-            `;
-        }
 
         // The block need is already the "Block x/y" total above: no second
         // "Benötigt" badge on the enemy (it also sat on the enemy's name).
@@ -393,7 +369,6 @@ export class CombatUIManager {
                         <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="${attackType}">${typeIcon}</span> <span>${attackValue}</span>
                     </div>
                 </div>
-                ${bossHealthHTML}
                 <div class="enemy-traits">
                     ${traitChip('fortified', '🏰', !!enemy.fortified, t('combat.traits.fortifiedShort') || 'nur Belagerung')}
                     ${traitChip('swift', '💨', !!enemy.swift, t('combat.traits.swiftShort') || '2× Block')}
@@ -405,7 +380,6 @@ export class CombatUIManager {
                     ${traitChip('assassin', '🗡️', !!enemy.assassin, t('combat.traits.assassinShort') || 'nur Held')}
                     ${traitChip('summoner', '🦇', !!enemy.summoner, t('combat.traits.summonerShort') || 'ruft herbei')}
                     ${traitChip('elusive', '👤', !!enemy.elusive, t('combat.traits.elusiveShort') || 'hohe Rüstung')}
-                    ${traitChip('boss', '👑', !!enemy.isBoss, t('combat.traits.bossShort') || 'Boss')}
                 </div>
             </div>
             ${blockBadge}
@@ -422,10 +396,9 @@ export class CombatUIManager {
             // can inspect armor/attack/abilities without a separate click.
             const tm = this.ui.tooltipManager;
             el.setAttribute('tabindex', '0');
-            const ariaName = enemy.isBoss ? `Boss ${enemy.name}` : enemy.name;
             el.setAttribute(
                 'aria-label',
-                `${ariaName}, Rüstung ${enemy.armor}, Angriff ${attackValue}` +
+                `${enemy.name}, Rüstung ${enemy.armor}, Angriff ${attackValue}` +
                     (enemy.fortified ? ', befestigt' : '') +
                     (enemy.poison ? ', Gift' : '')
             );

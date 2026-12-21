@@ -106,20 +106,6 @@ describe('RangedPhase', () => {
             expect(r.message).toBeTruthy();
         });
 
-        it('handles a boss enemy with transition', () => {
-            const enemy = makeEnemy({
-                isBoss: true,
-                armor: 4,
-                fame: 5,
-                takeDamage: () => ({ healthPercent: 0.5, defeated: false, transitions: [{ phase: 'enraged', ability: 'x', message: 'wütend' }] }),
-            });
-            phase.combat.unitManager = makeUnitManager({ totalRangedPoints: 5 });
-            const r = phase.executeAttack(enemy, 4, 0);
-            expect(r.isBoss).toBe(true);
-            expect(r.bossTransitions.length).toBe(1);
-            expect(r.bossTransitions[0].phase).toBe('enraged');
-        });
-
         it('handles a boss enemy defeat', () => {
             const enemy = makeEnemy({
                 isBoss: true,

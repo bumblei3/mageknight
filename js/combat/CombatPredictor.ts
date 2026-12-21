@@ -111,9 +111,7 @@ export class CombatPredictor {
                     if (attackValue <= 0) return;
                     
                     const multiplier = this.getEnemyResistanceMultiplier(enemy, element);
-                    const requiredArmor = enemy.isBoss 
-                        ? enemy.currentHealth 
-                        : (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / multiplier;
+                    const requiredArmor = (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / multiplier;
                     
                     if (attackValue >= requiredArmor) {
                         canDefeat = true;
@@ -132,9 +130,7 @@ export class CombatPredictor {
                 if (!canDefeat && combinedAttack > 0) {
                     // Simplified: if player can group all attack on this enemy
                     const avgMultiplier = Object.keys(attackByElement).length > 1 ? 0.75 : 1.0; // approximation
-                    const requiredArmor = enemy.isBoss 
-                        ? enemy.currentHealth 
-                        : (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / avgMultiplier;
+                    const requiredArmor = (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / avgMultiplier;
                     if (combinedAttack >= requiredArmor) {
                         canDefeat = true;
                     }
@@ -262,9 +258,7 @@ export class CombatPredictor {
             
             // Check each element
             const multiplier = enemy.getResistanceMultiplier ? enemy.getResistanceMultiplier('physical') : 1.0;
-            const requiredArmor = enemy.isBoss 
-                ? enemy.maxHealth 
-                : Math.ceil((enemy.armor || 0) / multiplier);
+            const requiredArmor = Math.ceil((enemy.armor || 0) / multiplier);
             
             if (attackPower >= requiredArmor) {
                 prediction.enemiesDefeated.push(enemy.name);

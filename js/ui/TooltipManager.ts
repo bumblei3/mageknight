@@ -531,7 +531,6 @@ export class TooltipManager {
                     ${enemy.assassin ? `<div class="tooltip-ability">🗡️ ${t('mana.assassin')}</div>` : ''}
                     ${enemy.summoner ? `<div class="tooltip-ability">🦇 ${t('mana.summoner')}</div>` : ''}
                     ${enemy.elusive ? `<div class="tooltip-ability">👤 ${t('mana.elusive')}</div>` : ''}
-                    ${enemy.isBoss ? `<div class="tooltip-ability">👑 ${t('mana.boss')}</div>` : ''}
                 </div>
             </div>
         `;

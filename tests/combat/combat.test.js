@@ -242,69 +242,6 @@ describe('Combat', () => {
         expect(result2.success).toBe(true);
     });
 
-    it('should calculate critical hits correctly', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(10, 5);
-        const combat = new Combat(hero, enemy);
-
-        // Test critical (manually set high crit chance)
-        const crit = combat.calculateCriticalHit(10, 1.0); // Always crit
-        expect(crit.isCrit).toBe(true);
-        expect(crit.damage).toBe(15); // 10 * 1.5
-
-        // Test non-critical
-        const normal = combat.calculateCriticalHit(10, 0.0); // Never crit
-        expect(normal.isCrit).toBe(false);
-        expect(normal.damage).toBe(10);
-    });
-
-    it('should detect mono-color combos', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(5, 3);
-        const combat = new Combat(hero, enemy);
-
-        const redCards = [
-            { color: 'red', isWound: () => false },
-            { color: 'red', isWound: () => false },
-            { color: 'red', isWound: () => false }
-        ];
-
-        const combo = combat.detectCombo(redCards);
-        expect(combo).not.toBe(null);
-        expect(combo.type).toBe('mono_color');
-        expect(combo.color).toBe('red');
-        expect(combo.multiplier).toBeGreaterThan(1);
-    });
-
-    it('should detect rainbow combos', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(5, 3);
-        const combat = new Combat(hero, enemy);
-
-        const rainbowCards = [
-            { color: 'red', isWound: () => false },
-            { color: 'blue', isWound: () => false },
-            { color: 'green', isWound: () => false },
-            { color: 'white', isWound: () => false }
-        ];
-
-        const combo = combat.detectCombo(rainbowCards);
-        expect(combo).not.toBe(null);
-        expect(combo.type).toBe('rainbow');
-        expect(combo.multiplier).toBe(2.0);
-    });
-
-    it('should apply combo bonuses to attack', () => {
-        const hero = new Hero('TestHero');
-        const enemy = new MockEnemy(5, 3);
-        const combat = new Combat(hero, enemy);
-
-        const combo = { multiplier: 1.5 };
-        const boostedAttack = combat.applyComboBonus(10, combo);
-
-        expect(boostedAttack).toBe(15);
-    });
-
     it('should handle zero damage scenario', () => {
         const hero = new Hero('TestHero');
         hero.armor = 10; // Very high armor
@@ -370,23 +307,4 @@ describe('Combat', () => {
         });
     });
 
-    describe('Boss Battle Mechanics', () => {
-        it('should handle boss phase transitions', () => {
-            const hero = new Hero('TestHero');
-            const boss = new MockEnemy(10, 5);
-            boss.isBoss = true;
-            boss.takeDamage = (dmg) => ({
-                defeated: false,
-                healthPercent: 0.5,
-                transitions: [{ phase: 'Phase 2', ability: 'enrage', message: 'Boss Enrages!' }]
-            });
-            boss.executePhaseAbility = () => ({ success: true });
-
-            const combat = new Combat(hero, boss);
-            combat.phase = COMBAT_PHASE.ATTACK;
-
-            const result = combat.attackEnemies(5);
-            expect(result.bossTransitions.length).toBeGreaterThan(0);
-        });
-    });
 });

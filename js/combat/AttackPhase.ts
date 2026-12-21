@@ -27,25 +27,17 @@ export class AttackPhase {
         const targets = targetEnemies || this.combat.enemies;
         const totalAttack = attackValue;
 
-        const bosses = targets.filter((e: any) => e.isBoss);
-        const regularEnemies = targets.filter((e: any) => !e.isBoss);
-
         const result: any = {
             success: false,
             defeated: [],
             damaged: [],
-            bossTransitions: [],
             fameGained: 0,
             totalAttack: totalAttack,
             messages: []
         };
 
-        if (regularEnemies.length > 0) {
-            this._handleRegularEnemies(regularEnemies, totalAttack, attackElement, result);
-        }
-
-        if (bosses.length > 0) {
-            this._handleBosses(bosses, totalAttack, attackElement, result);
+        if (targets.length > 0) {
+            this._handleRegularEnemies(targets, totalAttack, attackElement, result);
         }
 
         result.message = result.messages.join(' ');
@@ -165,52 +157,5 @@ export class AttackPhase {
             }
         }
         return result;
-    }
-
-    private _handleBosses(bosses: any[], totalAttack: number, attackElement: string, result: any): void {
-        bosses.forEach(boss => {
-            const multiplier = boss.getResistanceMultiplier(attackElement);
-            const effectiveDamage = Math.floor(totalAttack * multiplier);
-
-            const damageResult = boss.takeDamage(effectiveDamage);
-            result.damaged.push({
-                boss: boss,
-                damage: effectiveDamage,
-                healthPercent: damageResult.healthPercent
-            });
-
-            if (damageResult.transitions && damageResult.transitions.length > 0) {
-                damageResult.transitions.forEach((transition: any) => {
-                    result.bossTransitions.push({
-                        boss: boss,
-                        phase: transition.phase,
-                        ability: transition.ability,
-                        message: transition.message || `${boss.name} erreicht ${transition.phase}!`
-                    });
-
-                    if (transition.ability && transition.ability !== 'enrage' && typeof boss.executePhaseAbility === 'function') {
-                        const abilityResult = boss.executePhaseAbility(transition.ability);
-                        if (abilityResult) {
-                            result.bossTransitions.push({
-                                boss: boss,
-                                abilityResult: abilityResult
-                            });
-                        }
-                    }
-                });
-            }
-
-            result.messages.push(t('combat.bossDamaged', { enemy: boss.name, amount: effectiveDamage, current: boss.currentHealth, max: boss.maxHealth }));
-
-            if (damageResult.defeated) {
-                this.combat.defeatedEnemies.push(boss);
-                result.defeated.push(boss);
-                result.fameGained += boss.fame;
-                this.combat.enemies = this.combat.enemies.filter((e: any) => e.id !== boss.id);
-                result.messages.push(t('combat.bossDefeatedAttack', { enemy: boss.name, amount: boss.fame }));
-            }
-
-            result.success = true;
-        });
     }
 }

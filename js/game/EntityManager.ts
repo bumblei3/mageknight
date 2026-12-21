@@ -32,22 +32,6 @@ export class EntityManager {
         return createEnemy(type);
     }
 
-    /**
-     * Appends the guards of a newly placed map tile without rebuilding the board.
-     */
-    spawnTileEnemies(list: { type: string; q: number; r: number }[]): Enemy[] {
-        const spawned: Enemy[] = [];
-        list.forEach((entry, index) => {
-            const enemy = createEnemy(entry.type, { q: entry.q, r: entry.r });
-            if (!enemy) return;
-            enemy.id = `tile_${entry.q}_${entry.r}_${index}_${entry.type}`;
-            this.enemies.push(enemy);
-            spawned.push(enemy);
-        });
-        if (this.game) this.game.enemies = this.enemies;
-        return spawned;
-    }
-
     getEnemyAt(q: number, r: number): Enemy | undefined {
         return this.enemies.find((e: any) => {
             const pos = e.position || e; // Handle both Enemy class and legacy objects

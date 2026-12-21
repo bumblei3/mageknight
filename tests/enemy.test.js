@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Enemy, BossEnemy, createEnemy, createEnemies, createBoss } from '../js/enemy.js';
+import { Enemy, createEnemy } from '../js/enemy.js';
 
 describe('Enemy', () => {
     describe('constructor defaults', () => {
@@ -118,12 +118,11 @@ describe('Enemy', () => {
 
     describe('getState / loadState', () => {
         it('serializes core fields', () => {
-            const e = new Enemy({ type: 'goblin', armor: 4, attack: 3, fame: 2, isBoss: false });
+            const e = new Enemy({ type: 'goblin', armor: 4, attack: 3, fame: 2 });
             const s = e.getState();
             expect(s.type).toBe('goblin');
             expect(s.armor).toBe(4);
             expect(s.fame).toBe(2);
-            expect(s.isBoss).toBe(false);
         });
         it('returns early on null state', () => {
             const e = new Enemy({ type: 'x' });
@@ -153,176 +152,6 @@ describe('Enemy', () => {
     });
 });
 
-describe('BossEnemy', () => {
-    function makeBoss(overrides = {}) {
-        return new BossEnemy({ type: 'dragon', maxHealth: 30, currentHealth: 30, ...overrides });
-    }
-
-    it('sets boss flag and default phases', () => {
-        const b = makeBoss();
-        expect(b.isBoss).toBe(true);
-        expect(b.maxHealth).toBe(30);
-        expect(b.phases.length).toBeGreaterThan(0);
-        expect(b.enraged).toBe(false);
-        expect(b.enrageThreshold).toBe(0.25);
-        expect(b.enrageMultiplier).toBe(1.5);
-    });
-
-    it('uses volkare 5-phase layout', () => {
-        const b = new BossEnemy({ type: 'volkare', maxHealth: 40 });
-        // 4 phases + enraged
-        expect(b.phases.length).toBe(5);
-    });
-
-    describe('takeDamage', () => {
-        it('reduces health and reports defeated at zero', () => {
-            const b = makeBoss({ currentHealth: 5 });
-            const r = b.takeDamage(10);
-            expect(r.currentHealth).toBe(0);
-            expect(r.defeated).toBe(true);
-            expect(r.healthPercent).toBe(0);
-        });
-
-        it('triggers enrage transition at threshold', () => {
-            const b = makeBoss({ currentHealth: 10 }); // 10/30 = 0.33 > 0.25
-            b.takeDamage(3); // 7/30 = 0.23 <= 0.25
-            expect(b.enraged).toBe(true);
-            expect(b.currentPhase).toBe('enraged');
-        });
-
-        it('triggers phase transitions in order', () => {
-            const b = makeBoss({ currentHealth: 30 });
-            const r = b.takeDamage(23); // 7/30 -> below phase thresholds
-            expect(r.transitions.length).toBeGreaterThan(0);
-        });
-
-        it('does not re-trigger an already-triggered phase', () => {
-            const b = makeBoss({ currentHealth: 30 });
-            b.takeDamage(25); // 5/30
-            const first = b.phases.filter(p => p.triggered).length;
-            b.takeDamage(1); // 4/30, no new threshold crossed necessarily
-            const second = b.phases.filter(p => p.triggered).length;
-            expect(second).toBeGreaterThanOrEqual(first);
-        });
-    });
-
-    describe('getPhaseAbility', () => {
-        it('looks up by phase name from map', () => {
-            const b = makeBoss();
-            expect(b.getPhaseAbility('Phase 2')).toBe('summon');
-            expect(b.getPhaseAbility('Phase 3')).toBe('heal');
-            expect(b.getPhaseAbility('Enraged')).toBe('double_attack');
-        });
-        it('returns null for unknown phase', () => {
-            const b = makeBoss();
-            expect(b.getPhaseAbility('Nope')).toBeNull();
-        });
-    });
-
-    describe('getEffectiveAttack (overridden)', () => {
-        it('applies enrage multiplier', () => {
-            const b = makeBoss({ attack: 4, brutal: false });
-            expect(b.getEffectiveAttack()).toBe(4);
-            b.enraged = true;
-            expect(b.getEffectiveAttack()).toBe(Math.floor(4 * 1.5)); // 6
-        });
-        it('stacks with brutal', () => {
-            const b = makeBoss({ attack: 4, brutal: true });
-            b.enraged = true;
-            // super = 4*2=8; enraged floor(8*1.5)=12
-            expect(b.getEffectiveAttack()).toBe(12);
-        });
-    });
-
-    describe('isDefeated (overridden)', () => {
-        it('is based on health', () => {
-            const b = makeBoss();
-            b.currentHealth = 0;
-            expect(b.isDefeated()).toBe(true);
-            const b2 = makeBoss();
-            b2.currentHealth = 5;
-            expect(b2.isDefeated()).toBe(false);
-        });
-    });
-
-    describe('getState / loadState', () => {
-        it('serializes boss-specific fields', () => {
-            const b = makeBoss();
-            const s = b.getState();
-            expect(s.maxHealth).toBe(30);
-            expect(s.summonType).toBe('weakling');
-            expect(s.summonCount).toBe(2);
-        });
-        it('restores currentHealth and phase', () => {
-            const b = makeBoss();
-            b.loadState({ currentHealth: 12, phase: 'enraged' });
-            expect(b.currentHealth).toBe(12);
-            expect(b.currentPhase).toBe('enraged');
-        });
-    });
-
-    describe('getPhaseName', () => {
-        it('returns enraged when enraged', () => {
-            const b = makeBoss();
-            b.enraged = true;
-            expect(b.getPhaseName()).toContain('Enraged');
-        });
-        it('returns volkare phase names by health', () => {
-            const b = new BossEnemy({ type: 'volkare', maxHealth: 100, currentHealth: 80 });
-            expect(b.getPhaseName()).toContain('Phase 1');
-            b.currentHealth = 55;
-            expect(b.getPhaseName()).toContain('Phase 2');
-            b.currentHealth = 35;
-            expect(b.getPhaseName()).toContain('Phase 3');
-            b.currentHealth = 20;
-            // volkare has a 4th phase; the German dictionary now has it
-            expect(b.getPhaseName()).toBe('Phase 4');
-            b.currentHealth = 5;
-            expect(b.getPhaseName()).toContain('Enraged');
-        });
-        it('returns non-volkare phase names by health', () => {
-            const b = makeBoss({ maxHealth: 100, currentHealth: 80 });
-            expect(b.getPhaseName()).toContain('Phase 1');
-            b.currentHealth = 50;
-            expect(b.getPhaseName()).toContain('Phase 2');
-            b.currentHealth = 20;
-            expect(b.getPhaseName()).toContain('Phase 3');
-        });
-    });
-
-    describe('executePhaseAbility', () => {
-        it('summons enemies', () => {
-            const b = makeBoss({ summonType: 'goblin', summonCount: 3 });
-            const r = b.executePhaseAbility('summon');
-            expect(r.type).toBe('summon');
-            expect(r.enemyType).toBe('goblin');
-            expect(r.count).toBe(3);
-        });
-        it('heals and caps at maxHealth', () => {
-            const b = makeBoss({ maxHealth: 30, currentHealth: 25 });
-            const r = b.executePhaseAbility('heal');
-            expect(r.type).toBe('heal');
-            expect(b.currentHealth).toBe(28); // +10% of 30
-        });
-        it('manaburns 2-4', () => {
-            const b = makeBoss();
-            const r = b.executePhaseAbility('manaburn');
-            expect(r.type).toBe('manaburn');
-            expect(r.amount).toBeGreaterThanOrEqual(2);
-            expect(r.amount).toBeLessThanOrEqual(4);
-        });
-        it('enrage / double_attack return buff', () => {
-            const b = makeBoss();
-            expect(b.executePhaseAbility('enrage').type).toBe('buff');
-            expect(b.executePhaseAbility('double_attack').type).toBe('buff');
-        });
-        it('returns null for unknown ability', () => {
-            const b = makeBoss();
-            expect(b.executePhaseAbility('nonsense')).toBeNull();
-        });
-    });
-});
-
 describe('enemy factories', () => {
     it('createEnemy returns an Enemy from a known definition', () => {
         // goblin is a core enemy type in the definitions
@@ -338,24 +167,4 @@ describe('enemy factories', () => {
         spy.mockRestore();
     });
 
-    it('createEnemies maps a list and drops unknown types', () => {
-        const list = createEnemies([
-            { type: 'goblin', position: { q: 0, r: 0 } },
-        ]);
-        expect(list.length).toBe(1);
-        expect(list[0]).not.toBeNull();
-    });
-
-    it('createBoss returns a BossEnemy from a known definition', () => {
-        const b = createBoss('volkare', { q: 2, r: 2 });
-        expect(b).not.toBeNull();
-        expect(b.isBoss).toBe(true);
-        expect(b.type).toBe('volkare');
-    });
-
-    it('createBoss returns null for unknown boss', () => {
-        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-        expect(createBoss('nonexistent_boss_xyz')).toBeNull();
-        spy.mockRestore();
-    });
 });

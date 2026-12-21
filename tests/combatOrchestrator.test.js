@@ -227,15 +227,6 @@ describe('Combat (orchestrator)', () => {
             expect(result.remainingEnemies).toHaveLength(2);
         });
 
-        it('applies status-effect end wounds to hero', () => {
-            const hero = makeHero();
-            const combat = newCombat(new MockEnemy(3, 4), hero);
-            combat.start();
-            combat.statusEffects.processCombatEnd = vi.fn(() => ({ wounds: 2 }));
-            combat.endCombat();
-            expect(hero.takeWound).toHaveBeenCalledTimes(2);
-            expect(combat.woundsReceived).toBe(2);
-        });
     });
 
     describe('state persistence', () => {

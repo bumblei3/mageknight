@@ -12,12 +12,6 @@ export interface BlockSource {
     element: string;
 }
 
-interface CombatResult {
-    victory: boolean;
-    enemy?: Enemy;
-    defeat?: boolean;
-}
-
 export interface EnemyData {
     id: string;
     name: string;

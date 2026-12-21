@@ -1,6 +1,6 @@
 // Enemy system for Mage Knight
 
-import { ENEMY_TYPES, BOSS_PHASES, ENEMY_DEFINITIONS, BOSS_DEFINITIONS, EnemyDefinition } from './constants';
+import { ENEMY_TYPES, BOSS_PHASES, ENEMY_DEFINITIONS, BOSS_DEFINITIONS } from './constants';
 import { type EnemyType } from './constants';
 import { t } from './i18n/index';
 

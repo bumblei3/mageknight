@@ -78,7 +78,6 @@ export class HexGridLogic {
         // Let's implement generically based on cube co-ords difference.
         // Or cleaner: range(rad) minus range(rad-1).
         // Optimization: just walk the ring.
-        const results: HexUtils.HexCoord[] = [];
         if (radius === 0) return [{ q, r }];
 
         // Simple walk: start at neighbor 4 * radius, then walk 6 directions * radius steps?
@@ -378,7 +377,7 @@ export class HexGridLogic {
             );
         }
         // Re-instantiate Site objects to restore methods (getInfo, getIcon, etc.)
-        for (const [key, hex] of this.hexes.entries()) {
+        for (const hex of this.hexes.values()) {
             if (hex.site && hex.site.type && typeof hex.site.getInfo !== 'function') {
                 const site = new Site(hex.site.type);
                 // Restore properties

@@ -2,9 +2,9 @@
  * HexGridRenderer - Rendering functions for hex grid
  * Handles all canvas drawing, textures, highlighting, and visual effects
  */
-import { HexGridLogic, HexData } from './HexGridLogic';
+import { HexGridLogic } from './HexGridLogic';
 import { SITE_INFO } from '../sites';
-import { TERRAIN_VISUALS, TERRAIN_TYPES } from '../constants';
+import { TERRAIN_VISUALS } from '../constants';
 import { TERRAIN_ART, hasTerrainArt, drawTerrainArt, drawHeroToken, drawEnemyToken, drawTileBack } from './terrainArt';
 
 interface HexDrawOptions {

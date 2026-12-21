@@ -1,7 +1,7 @@
 // Hero class for Mage Knight
 
 import { createDeck, shuffleDeck, createWoundCard, GOLDYX_STARTER_DECK, Card, CardData } from './card';
-import { CARD_DEFINITIONS, findCardDefinition } from './card/CardDefinitions';
+import { findCardDefinition } from './card/CardDefinitions';
 import { MANA_COLORS, ManaColor } from './constants';
 import { HeroInventory, Crystals } from './hero/HeroInventory';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY, PRIMARY_EFFECT_ORDER } from './card/effectMeta';

@@ -3,9 +3,7 @@ import { isCombatOnlyEffect } from './card/combatOnly';
 import { tutorialBlocksCard, tutorialLockMessage } from './tutorial/cardLock';
 import { t } from './i18n/index';
 import { MageKnightGame } from './game';
-import { HexData } from './hexgrid/HexGridLogic';
 import { Card } from './card/CardFactory';
-import { Enemy } from './enemy';
 
 export class InteractionController {
     private game: MageKnightGame;

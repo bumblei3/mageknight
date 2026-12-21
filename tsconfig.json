@@ -11,6 +11,7 @@
         "allowJs": true,
         "checkJs": false,
         "strict": true,
+        "noUnusedLocals": true,
         "noEmit": true,
         "skipLibCheck": true,
         "esModuleInterop": true,

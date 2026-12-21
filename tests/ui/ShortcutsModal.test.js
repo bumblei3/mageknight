@@ -74,7 +74,6 @@ describe('ShortcutsModal', () => {
         keyEl.click();
 
         expect(modal.isListening).toBe(true);
-        expect(modal.listeningAction).toBe('move');
         expect(keyEl.textContent).toBe('Taste drücken...');
         expect(keyEl.classList.contains('listening')).toBe(true);
     });
@@ -152,10 +151,10 @@ describe('ShortcutsModal', () => {
         keys[0].click();
 
         expect(modal.isListening).toBe(true);
-        expect(modal.listeningAction).toBe('move');
 
-        // Clicking another shouldn't change listeningAction
+        // Clicking another key does not start a second listener
         keys[1].click();
-        expect(modal.listeningAction).toBe('move');
+        expect(keys[0].classList.contains('listening')).toBe(true);
+        expect(keys[1].classList.contains('listening')).toBe(false);
     });
 });

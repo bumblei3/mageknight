@@ -1,6 +1,5 @@
 import { logger } from '../logger';
 import { t } from '../i18n/index';
-import { ATTACK_ELEMENTS } from '../constants';
 
 export interface DamageResult {
     totalDamage: number;

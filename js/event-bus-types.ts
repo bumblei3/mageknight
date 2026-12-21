@@ -4,7 +4,6 @@
  */
 
 import { Enemy } from './enemy';
-import { Hero } from './hero';
 
 /**
  * Generic event data

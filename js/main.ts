@@ -5,26 +5,6 @@ import { initErrorBoundary } from './errorBoundary';
 import { showLoadingError } from './loadingError';
 import { registerServiceWorker } from './swUpdate';
 
-/**
- * Handles dynamic import errors (common after new deployments due to hash mismatch)
- */
-const handleImportError = (error: any) => {
-    console.error('Dynamic import failed:', error);
-    // If it's a fetch error for a chunk, it might be due to a new deployment
-    if (error.message?.includes('Failed to fetch dynamically imported module') || error.message?.includes('chunk')) {
-        const lastReload = localStorage.getItem('mk_last_import_reload');
-        const now = Date.now();
-        // Only auto-reload once every 30 seconds to avoid loops
-        if (!lastReload || now - parseInt(lastReload) > 30000) {
-            localStorage.setItem('mk_last_import_reload', now.toString());
-            console.warn('Chunk mismatch detected, reloading page...');
-            window.location.reload();
-            return;
-        }
-    }
-    throw error;
-};
-
 // Import all CSS for Vite bundling
 // Design tokens (single source of truth)
 import '../css/tokens.css';

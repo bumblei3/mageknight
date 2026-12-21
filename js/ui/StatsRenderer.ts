@@ -1,7 +1,6 @@
 import { animator, animateCounter } from '../animator';
 import { store, ACTIONS } from '../store';
 import { UIElements } from '../ui';
-import { findCardDefinition } from '../card/CardDefinitions';
 import { heroTokenUrl } from './components/drawnIcons';
 
 export class StatsRenderer {

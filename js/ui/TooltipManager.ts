@@ -537,23 +537,6 @@ export class TooltipManager {
         `;
     }
 
-    // Helper method to get element icon
-    private getElementIcon(element?: string): string {
-        const icons: Record<string, string> = {
-            fire: '🔥',
-            ice: '❄️',
-            cold_fire: '🔥❄️',
-            physical: '⚔️',
-            holy: '✨',
-            healing: '❤️',
-            influence: '💬',
-            movement: '🌿',
-            ranged: '🏹',
-            siege: '🎯'
-        };
-        return icons[element || 'physical'] || '⚔️';
-    }
-
     /**
      * Get color icon for card type
      */

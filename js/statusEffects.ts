@@ -93,8 +93,6 @@ export class StatusEffectManager {
         // Arcane Immunity: Immune to non-attack/non-block effects
         if (enemy.arcaneImmune) {
             // Define which effects are attack/block related (allowed)
-            const allowedEffects = ['stun']; // Stun can be considered attack-related
-            // Actually, let's be more precise - only effects that directly modify attack/block
             
             // Arcane Immunity blocks: poison, burn, freeze, weaken, shield, enrage
             // But allows: direct damage, stun (combat effect)

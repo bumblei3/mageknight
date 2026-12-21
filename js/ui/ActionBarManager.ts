@@ -50,7 +50,6 @@ export class ActionBarManager {
     private phaseStepper: HTMLElement | null = null;
     private registeredActions: Map<string, ActionButton> = new Map();
     private firstTimeHints: Map<string, boolean> = new Map();
-    private currentPhase: string = 'exploration';
     private lastCoachAction: CoachAction = 'none';
     private coachClickBound = false;
 
@@ -80,10 +79,7 @@ export class ActionBarManager {
             this.refreshHandHighlights();
         };
         eventBus.on('game:stateChanged', refresh);
-        eventBus.on('game:phaseChanged', (data: unknown) => {
-            this.currentPhase = data as string;
-            refresh();
-        });
+        eventBus.on('game:phaseChanged', refresh);
         eventBus.on(GAME_EVENTS.PHASE_CHANGED, refresh);
         eventBus.on('hero:statsChanged', refresh);
         eventBus.on('combat:phaseChanged', refresh);

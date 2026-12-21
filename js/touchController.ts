@@ -4,8 +4,6 @@ import { GAME_EVENTS } from './constants';
 export default class TouchController {
     private game: any;
     private abortController = new AbortController();
-    private touchStartX: number = 0;
-    private touchStartY: number = 0;
     private longPressTimer: any = null;
     public isLongPress: boolean = false;
 
@@ -27,8 +25,6 @@ export default class TouchController {
     private draggedCardIndex: number | null = null;
     private draggedCardElement: HTMLElement | null = null;
     private dragGhost: HTMLElement | null = null;
-    private dragStartX: number = 0;
-    private dragStartY: number = 0;
     private validDropZones: HTMLElement[] = [];
 
     constructor(game: any) {
@@ -52,8 +48,6 @@ export default class TouchController {
 
     handleTouchStart(e: any) {
         if (e.touches && e.touches.length > 0) {
-            this.touchStartX = e.touches[0].clientX;
-            this.touchStartY = e.touches[0].clientY;
         }
 
         // Check for pinch zoom (2 fingers)
@@ -82,8 +76,6 @@ export default class TouchController {
         if (cardEl && !this.isWoundCard(cardEl)) {
             this.draggedCardIndex = parseInt(cardEl.dataset.index || '-1');
             this.draggedCardElement = cardEl;
-            this.dragStartX = touch.clientX;
-            this.dragStartY = touch.clientY;
             
             // Create drag ghost
             this.createDragGhost(cardEl, touch.clientX, touch.clientY);
@@ -217,8 +209,6 @@ export default class TouchController {
         if (!canvas) return;
 
         const rect = canvas.getBoundingClientRect();
-        const offsetX = (center.x - rect.left) * (1 - scale);
-        const offsetY = (center.y - rect.top) * (1 - scale);
 
         canvas.style.transform = `scale(${scale}) translate(${this.panOffsetX / scale}px, ${this.panOffsetY / scale}px)`;
         canvas.style.transformOrigin = `${center.x - rect.left}px ${center.y - rect.top}px`;

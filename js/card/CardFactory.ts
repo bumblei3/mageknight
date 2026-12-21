@@ -2,7 +2,7 @@
  * CardFactory - Card creation functions and Card class
  */
 import { CARD_TYPES } from '../constants';
-import { CARD_DEFINITIONS, findCardDefinition } from './CardDefinitions';
+import { findCardDefinition } from './CardDefinitions';
 import { EFFECT_TYPE_TO_KEY } from './effectMeta';
 
 export interface CardEffect {

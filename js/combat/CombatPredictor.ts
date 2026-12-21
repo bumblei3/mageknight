@@ -1,4 +1,4 @@
-import { COMBAT_PHASES, ATTACK_ELEMENTS, ACTION_TYPES } from '../constants';
+import { COMBAT_PHASES, ATTACK_ELEMENTS } from '../constants';
 
 export interface CombatPrediction {
     expectedWounds: number;
@@ -13,44 +13,6 @@ export interface CombatPrediction {
 }
 
 export class CombatPredictor {
-    /**
-     * Calculates block efficiency based on element matching
-     */
-    private static getBlockEfficiency(attackElement: string, blockElement: string): number {
-        if (attackElement === ATTACK_ELEMENTS.FIRE) {
-            // Ice and Cold Fire block Fire fully
-            if (blockElement === ATTACK_ELEMENTS.ICE || blockElement === ATTACK_ELEMENTS.COLD_FIRE) return 1.0;
-            if (blockElement === ATTACK_ELEMENTS.FIRE) return 0.5; // Fire vs Fire = inefficient
-            return 0.5; // Physical vs Fire = inefficient
-        }
-        if (attackElement === ATTACK_ELEMENTS.ICE) {
-            // Fire and Cold Fire block Ice fully
-            if (blockElement === ATTACK_ELEMENTS.FIRE || blockElement === ATTACK_ELEMENTS.COLD_FIRE) return 1.0;
-            if (blockElement === ATTACK_ELEMENTS.ICE) return 0.5; // Ice vs Ice = inefficient
-            return 0.5; // Physical vs Ice = inefficient
-        }
-        if (attackElement === ATTACK_ELEMENTS.COLD_FIRE) {
-            // Only Cold Fire blocks Cold Fire fully
-            if (blockElement === ATTACK_ELEMENTS.COLD_FIRE) return 1.0;
-            return 0.5; // Everything else = inefficient
-        }
-        if (attackElement === ATTACK_ELEMENTS.PHYSICAL) {
-            // Physical blocks Physical fully
-            if (blockElement === ATTACK_ELEMENTS.PHYSICAL) return 1.0;
-            // Elemental blocks block Physical with penalty
-            return 0.5;
-        }
-        return 1.0; // Holy etc.
-    }
-
-    /**
-     * Calculates effective block value considering element
-     */
-    private static getEffectiveBlockValue(value: number, attackElement: string, blockElement: string): number {
-        const efficiency = this.getBlockEfficiency(attackElement, blockElement);
-        return Math.floor(value * efficiency);
-    }
-
     /**
      * Gets resistance multiplier for an attack element against an enemy
      */
@@ -128,7 +90,6 @@ export class CombatPredictor {
         if (combat.phase === COMBAT_PHASES.ATTACK || combat.phase === COMBAT_PHASES.BLOCK || combat.phase === COMBAT_PHASES.RANGED) {
             // Calculate total attack by element
             const attackByElement: Record<string, number> = {};
-            const rangesByElement: Record<string, number> = {};
             
             // Current card attack (assumed physical for simplicity, but could be extended)
             if (currentAttack > 0) {
@@ -184,15 +145,6 @@ export class CombatPredictor {
                 }
             });
         }
-
-        // Helper: get element display name
-        const elementNames: Record<string, string> = {
-            [ATTACK_ELEMENTS.PHYSICAL]: 'Physisch',
-            [ATTACK_ELEMENTS.FIRE]: 'Feuer',
-            [ATTACK_ELEMENTS.ICE]: 'Eis',
-            [ATTACK_ELEMENTS.COLD_FIRE]: 'Kaltes Feuer',
-            [ATTACK_ELEMENTS.HOLY]: 'Heilig'
-        };
 
         // Add unique warnings only
         prediction.elementalEfficiencyWarnings = [...new Set(prediction.elementalEfficiencyWarnings)];

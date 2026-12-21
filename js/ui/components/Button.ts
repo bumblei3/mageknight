@@ -122,8 +122,6 @@ export function setButtonState(btn: HTMLButtonElement, state: Partial<{
         // Refresh content to show/hide spinner
         if (state.loading) {
             btn.dataset.originalContent = btn.innerHTML;
-            const variant = getVariant(btn);
-            const size = getSize(btn);
             btn.innerHTML = `
                 <span class="mk-btn__spinner" aria-hidden="true"></span>
                 <span class="mk-btn__text">${btn.dataset.loadingText || 'Loading...'}</span>
@@ -142,16 +140,6 @@ export function setButtonState(btn: HTMLButtonElement, state: Partial<{
         btn.classList.remove('mk-btn--primary', 'mk-btn--secondary', 'mk-btn--danger', 'mk-btn--ghost', 'mk-btn--success');
         btn.classList.add(`mk-btn--${state.variant}`);
     }
-}
-
-function getVariant(btn: HTMLButtonElement): ButtonProps['variant'] {
-    const match = btn.className.match(/mk-btn--(primary|secondary|danger|ghost|success)/);
-    return (match?.[1] as ButtonProps['variant']) || 'primary';
-}
-
-function getSize(btn: HTMLButtonElement): ButtonProps['size'] {
-    const match = btn.className.match(/mk-btn--(sm|md|lg|xl)/);
-    return (match?.[1] as ButtonProps['size']) || 'md';
 }
 
 function escapeHtml(text: string): string {

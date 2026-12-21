@@ -167,9 +167,11 @@ export function createCard(props: CardProps): HTMLElement {
         });
 
         // Touch long press
+        let longPressed = false;
         wrapper.addEventListener('touchstart', (e) => {
+            longPressed = false;
             pressTimer = window.setTimeout(() => {
-                e.preventDefault(); // Prevent scroll
+                longPressed = true;
                 const touch = e.touches[0];
                 showPreview(touch.clientX, touch.clientY);
                 // Haptic feedback
@@ -177,7 +179,15 @@ export function createCard(props: CardProps): HTMLElement {
             }, 500);
         }, { passive: false });
 
-        wrapper.addEventListener('touchend', () => clearTimeout(pressTimer));
+        // Lifting the finger after a long press must not click whatever the
+        // preview now shows under it (e.g. "Basis spielen").
+        wrapper.addEventListener('touchend', (e) => {
+            clearTimeout(pressTimer);
+            if (longPressed) {
+                longPressed = false;
+                if (e.cancelable) e.preventDefault();
+            }
+        });
         wrapper.addEventListener('touchmove', () => clearTimeout(pressTimer));
 
         // Keyboard

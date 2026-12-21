@@ -32,6 +32,20 @@ describe('registerServiceWorker', () => {
         expect(e.reg.update).toHaveBeenCalled();
     });
 
+    it('keeps a failed update check quiet (Pages 503 mid-deploy, offline)', async () => {
+        const e = fakeEnv();
+        const failed = Promise.reject(new Error('A bad HTTP response code (503)'));
+        const caught = vi.spyOn(failed, 'catch');
+        e.reg.update = vi.fn(() => failed);
+        registerServiceWorker(e.nav, e.win, '/sw.js', '/');
+        await Promise.resolve(); await Promise.resolve();
+        e.docListeners.visibilitychange();
+        expect(e.reg.update).toHaveBeenCalled();
+        // The rejection is handled, so it never reaches the game log.
+        expect(caught).toHaveBeenCalled();
+        await failed.catch(() => {});
+    });
+
     it('reloads once when a new version takes over an open page', () => {
         const e = fakeEnv({ controller: {} });
         registerServiceWorker(e.nav, e.win, '/sw.js', '/');

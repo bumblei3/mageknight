@@ -621,11 +621,12 @@ export default class TutorialManager {
         const below = rectOf('.movement-panel');
         const column = rectOf('.hud-left');
         if (!below || !column) return false;
+        // Only what lies under the left column limits the box.
         const roomFrom = (top: number) => {
             let bottom = window.innerHeight;
-            for (const sel of ['#action-bar', '#played-cards']) {
+            for (const sel of ['#action-bar', '#played-cards', '#hand-cards']) {
                 const r = rectOf(sel);
-                if (r && r.top > top) bottom = Math.min(bottom, r.top);
+                if (r && r.top > top && r.left < column.right) bottom = Math.min(bottom, r.top);
             }
             return bottom - 12 - top;
         };
@@ -637,10 +638,11 @@ export default class TutorialManager {
         }
         if (room < 220) return false;
         box.classList.add('tutorial-box--docked');
-        box.style.left = '12px';
+        // Same width as the hero window above it.
+        box.style.left = `${Math.round(below.left)}px`;
         box.style.top = `${top}px`;
         box.style.transform = 'none';
-        box.style.maxWidth = '360px';
+        box.style.maxWidth = `${Math.round(below.width)}px`;
         box.style.maxHeight = `${room}px`;
         box.style.overflowY = 'auto';
         return true;

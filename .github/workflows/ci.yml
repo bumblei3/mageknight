@@ -5,6 +5,10 @@ on:
     branches: [main, master, develop]
   pull_request:
     branches: [main, master, develop]
+  # Manual re-run of the whole pipeline (e.g. after a transient Pages outage:
+  # re-running only the failed deploy job trips over the first attempt's
+  # "github-pages" artifact).
+  workflow_dispatch:
 
 # Least privilege by default; the deploy job adds pages/id-token itself.
 permissions:
@@ -29,7 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install dependencies
@@ -52,7 +56,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install dependencies
@@ -72,7 +76,7 @@ jobs:
   build:
     name: Build Production
     runs-on: ubuntu-24.04
-    needs: [lint-and-typecheck, test]
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -80,7 +84,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install dependencies
@@ -114,7 +118,9 @@ jobs:
   e2e:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-24.04
-    needs: build
+    # Starts right away: the tests run against their own Vite dev server, not
+    # the build artifact, so waiting for lint/unit/build only made the
+    # pipeline longer (72 s + 14 s before the 3-minute E2E job).
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -123,7 +129,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           cache: 'npm'
 
       - name: Cache Playwright browsers
@@ -174,20 +180,18 @@ jobs:
           echo "Tests: ${{ needs.test.result }}"
           echo "Build: ${{ needs.build.result }}"
           echo "E2E: ${{ needs.e2e.result }}"
-          if [ "${{ needs.lint-and-typecheck.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ]; then
+          if [ "${{ needs.lint-and-typecheck.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.e2e.result }}" != "success" ]; then
             echo "❌ Some jobs failed"
             exit 1
           fi
-          if [ "${{ needs.e2e.result }}" != "success" ] && [ "${{ needs.e2e.result }}" != "skipped" ]; then
-            echo "⚠️ E2E tests failed (non-blocking)"
-          fi
-          echo "✅ All blocking jobs passed"
+          echo "✅ All jobs passed"
 
   deploy:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-24.04
-    needs: [lint-and-typecheck, test, build]
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    # The tutorial playthrough is an E2E test: never ship when it is red.
+    needs: [lint-and-typecheck, test, build, e2e]
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     timeout-minutes: 10
     permissions:
       pages: write

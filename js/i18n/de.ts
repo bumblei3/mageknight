@@ -30,14 +30,10 @@ const de = {
             movement: 'Bewegung',
             wounds: 'Wunden',
             handLimit: 'Handlimit',
-            skills: 'Fähigkeiten',
             round: 'Runde',
             hero: 'Held',
             manaSource: 'Mana-Quelle',
             log: 'Protokoll',
-            ready: 'Bereit',
-            exhausted: 'Erschöpft',
-            noSkills: 'Keine Skills'
         },
         actions: {
             confirmMove: 'Bewegung bestätigen',
@@ -50,15 +46,12 @@ const de = {
         coach: {
             movement: 'Bewegung: klicke ein erreichbares Hex ({points} MP) · Zahl = Kosten',
             movementCombat: 'Bewegung ({points} MP) — rote Hexes: Kampf gegen {enemy}',
-            combatStarts: 'Kampf gegen {enemy}!',
             enemyFallback: 'Feind',
             ranged: 'Fernkampf: Fern-/Belagerungskarten oder Phase überspringen',
-            rangedFortified: 'Fernkampf: 🏰 Befestigt braucht Belagerung — sonst Phase überspringen',
             block: 'Block: spiele Block-Karten (hervorgehoben), dann Block beenden',
             blockProgress: 'Block {have}/{need}{outcome}',
             blockSafe: ' · sicher',
             blockWounds: ' · sonst {wounds} Wunden',
-            swiftNote: ' · 💨 2× Block',
             damage: 'Schaden wird verrechnet…',
             attackProgress: 'Angriff {attack} — spiele Angriffskarten, dann ausführen',
             attackCanDefeat: 'Angriff {attack} — besiegbar: {names}',
@@ -110,11 +103,6 @@ const de = {
             block: 'Blocken',
             attack: 'Angreifen',
             damage: 'Schadensphase',
-            phase1: 'Phase 1',
-            phase2: 'Phase 2',
-            phase3: 'Phase 3',
-            phase4: 'Phase 4',
-            enraged: 'Wütend'
         },
         tooltips: {
             armor: {
@@ -149,12 +137,8 @@ const de = {
     },
     // Combat
     combat: {
-        summoning: '{summoner} beschwört {summoned}!',
         phaseRanged: 'Fernkampf-Phase',
-        rangedAttack: '{enemy} erleidet {amount} Fernkampf-Schaden! ({current}/{max} HP)',
-        bossDefeated: '🏆 {enemy} im Fernkampf besiegt! +{amount} Ruhm!',
         defeatedInCombat: '{enemy} im {type} besiegt!',
-        fortifiedImmunity: '{enemy} ist befestigt und kann nur mit Belagerung angegriffen werden!',
         rangedWeak: 'Fernkampf zu schwach ({attack} vs {armor})',
         blockStarted: 'Block-Phase begonnen.',
         totalDamage: 'Gesamtschaden: {amount}',
@@ -164,17 +148,9 @@ const de = {
         woundsReceived: '{amount} Verletzungen erhalten!',
         enemiesDefeated: '{count} Feinde besiegt!',
         attackWeak: 'Angriff zu schwach für normale Feinde ({attack} vs {armor})',
-        bossDamaged: '{enemy} erleidet {amount} Schaden! ({current}/{max} HP)',
-        bossDefeatedAttack: '🏆 {enemy} wurde besiegt! +{amount} Ruhm!',
-        critHit: '💥 KRITISCHER TREFFER!',
-        heroStatusDamage: 'Held erleidet {amount} Schaden durch Statuseffekte!',
-        enemyStatusDamage: '{enemy} erleidet {amount} Schaden!',
-        paralyzeEffect: 'Versteinerung! Der Held muss alle Nicht-Wunden-Karten abwerfen.',
         assignDamage: 'Der Feind trifft: nimm den Schaden als Wunden.',
         damageSkipped: 'Kein Schaden zuzuweisen.',
         attackSuccess: 'Angriff erfolgreich!',
-        paralyzeDiscard: '{count} Karten durch Versteinerung abgeworfen.',
-        cumbersomeUsed: '{enemy} musste {amount} Angriff für Schwerfälligkeit abgeben.',
         cardPlayed: 'Karte gespielt: {card}',
         wrongPhaseCard: '{card} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand. Rechtsklick: seitlich spielen.',
         sidewaysWrongPhase: 'Seitlich ist in dieser Phase nur {expected} möglich — Karte bleibt auf der Hand.',
@@ -188,60 +164,24 @@ const de = {
             executeAttack: 'Angreifen',
             endCombat: 'Kampf beenden'
         },
-        boss: {
-            enraged: '{name} wird wütend! Angriff erhöht!',
-            summons: '{name} beschwört {count} {enemy}!',
-            heals: '{name} heilt sich um {amount}!',
-            doubleAttack: '{name} greift nun doppelt an!',
-            manaburn: '{name} verbrennt {amount} Mana des Helden!'
-        },
         fightAgainst: 'Kampf gegen {enemy}!',
         victoryOver: 'Sieg über {enemy}!',
         fameReward: '+{amount} Ruhm für den Sieg.',
-        defensiveJoin: '{count} verteidigende Feinde schließen sich dem Kampf an!',
         defeatAgainst: 'Niederlage gegen {enemy}.',
         retreatFrom: 'Rückzug aus dem Kampf gegen {enemy}.',
-        efficiency: {
-            generic: 'Ineffzienter Block',
-            fire_vs_fire: 'Feuer-Block halbiert gegen Feuer-Angriff',
-            physical_vs_fire: 'Physischer Block halbiert gegen Feuer-Angriff',
-            ice_vs_ice: 'Eis-Block halbiert gegen Eis-Angriff',
-            physical_vs_ice: 'Physischer Block halbiert gegen Eis-Angriff',
-            physical_vs_cold_fire: 'Physischer Block halbiert gegen Kaltes Feuer',
-            fire_vs_cold_fire: 'Feuer-Block halbiert gegen Kaltes Feuer',
-            ice_vs_cold_fire: 'Eis-Block halbiert gegen Kaltes Feuer'
-        },
         autoSkipRanged: 'Keine Fernkampf-Karten — Phase übersprungen',
         ui: {
             totalBlock: 'Block',
             totalAttack: 'Angriff',
             ranged: 'Fernkampf',
             siege: 'Belagerung',
-            prediction: 'Vorschau',
             woundsExpected: 'Wunden erwartet',
-            poison: '+ GIFT!',
             noDamage: 'Kein Schaden erwartet',
             defeatable: 'Besiegbar',
             notEnoughAttack: 'Noch nicht genug Angriff für einen Kill',
-            assassin: 'Attentäter!',
-            assassinHint: 'Schaden muss der Held nehmen.',
-            needsBlock: 'Benötigt',
             blocked: 'GEBLOCKT',
             attack: 'Angriff'
         },
-        traits: {
-            fortifiedShort: 'nur Belagerung',
-            swiftShort: '2× Block',
-            poisonShort: 'Gift-Wunden',
-            vampiricShort: '+Rüstung',
-            brutalShort: '2× Schaden',
-            paralyzeShort: 'Lähmung',
-            cumbersomeShort: 'MP senkt Block',
-            assassinShort: 'nur Held',
-            summonerShort: 'ruft herbei',
-            elusiveShort: 'hohe Rüstung',
-            bossShort: 'Boss'
-        }
     },
     // Cards
     cards: {
@@ -287,17 +227,6 @@ const de = {
         armor: 'Rüstung',
         attack: 'Angriff',
         fame: 'Ruhm',
-        fortified: 'befestigt',
-        brutal: 'Brutal',
-        swift: 'Schnell',
-        poison: 'Gift',
-        vampiric: 'Vampirismus',
-        paralyze: 'Lähmung',
-        cumbersome: 'Schwerfällig',
-        assassin: 'Attentäter',
-        summoner: 'Beschwörer',
-        elusive: 'Ausweichend',
-        boss: 'Boss',
         none: 'Kein Mana',
         collected: 'Gesammelt',
         tooltips: {
@@ -400,104 +329,14 @@ const de = {
     // Enemies
     enemies: {
         orc: 'Ork',
-        weakling: 'Schwächling',
-        guard: 'Wächter',
-        draconum: 'Drakonium',
-        robber: 'Räuber',
-        mage: 'Magier',
-        dragon: 'Drache',
-        phantom: 'Phantom',
-        golem: 'Golem',
-        vampire: 'Vampir',
-        necromancer: 'Nekromant',
-        elemental: 'Feuer-Elementar',
-        boss: 'Dunkler Lord',
-        dark_lord: 'Dunkler Lord',
-        dragon_lord: 'Drachen-König',
-        lich_king: 'Lich-König',
-        dragonlord: 'Drachen-König',
-        volkare: 'Volkare',
         abilities: {
             descriptions: {
-                fortified: 'Befestigt: Immun gegen Fernkampf (außer Belagerung).',
-                vampiric: 'Vampirismus: Erhält Rüstung gleich den zugefügten Wunden.',
-                poison: 'Gift: Wunden kommen auf den Ablagestapel. Fügt Einheiten doppelte Wunden zu.',
-                swift: 'Flink: Benötigt doppelten Blockwert für effizientes Blocken.',
-                brutal: 'Brutal: Verursacht doppelten Schaden, wenn ungeblockt.',
-                paralyze: 'Lähmung: Bei Wunde muss der Held Nicht-Wunden-Karten abwerfen. Zerstört Einheiten.',
-                cumbersome: 'Schwerfällig: Bewegungspunkte reduzieren Block-Anforderung.',
-                assassin: 'Attentäter: Schaden kann nicht auf Einheiten zugewiesen werden.',
-                fire: 'Feuer-Angriff: Ineffizient mit nicht-Eis/Kaltem Feuer zu blocken.',
-                ice: 'Eis-Angriff: Ineffizient mit nicht-Feuer/Kaltem Feuer zu blocken.',
-                cold_fire: 'Kaltes Feuer: Nur effizient mit Kaltem Feuer blockbar.',
                 physical: 'Physischer Angriff: Ein Standardangriff ohne besondere elementare Eigenschaften.',
-                summoner: 'Beschwörer: Ruft vor der Blockphase einen Gegner herbei.',
-                elusive: 'Ausweichend: Höhere Rüstung gegen Fernkampf.',
-                arcane_immune: 'Arkane Immunität: Immun gegen Nicht-Angriffs- und Nicht-Blockwirkungen (Gift, Brennen, Frost, Schwächung, Schild, Wut). Direkte Angriffe und Betäubung wirken normal.',
-                defensive: 'Verteidigend: Feinde mit dieser Fähigkeit unterstützen sich gegenseitig. Wenn du einen verteidigenden Feind an einer Stadt oder Burg angriffst, schließen sich benachbarte verteidigende Feinde an Stadt- und Burgstandorten dem Kampf an.',
-                manaburn: 'Manabrand: Verbrennt Mana des Helden (2-4 Kristalle).',
-                boss: 'Boss: Ein mächtiger Gegner mit mehreren Phasen und einzigartigen Mechaniken.'
             }
         }
     },
     // Glossary (Game Terms)
     glossary: {
-        vampirism: {
-            name: 'Vampirismus',
-            desc: 'Wenn dieser Feind Wunden zufügt, erhält er Rüstung in gleicher Höhe.'
-        },
-        fortified: {
-            name: 'Befestigt',
-            desc: 'Immun gegen Fernkampf-Angriffe (außer Belagerung).'
-        },
-        paralyze: {
-            name: 'Lähmung',
-            desc: 'Zerstört Einheiten sofort, wenn sie verwundet werden. Zwingt den Helden, Karten abzuwerfen.'
-        },
-        swift: {
-            name: 'Flink',
-            desc: 'Benötigt die doppelte Menge an Block, um effizient geblockt zu werden.'
-        },
-        brutal: {
-            name: 'Brutal',
-            desc: 'Verursacht doppelten Schaden, wenn er nicht geblockt wird.'
-        },
-        poison: {
-            name: 'Gift',
-            desc: 'Wunden kommen direkt auf den Ablagestapel (statt Hand). Fügt Einheiten 2 Wunden zu.'
-        },
-        cumbersome: {
-            name: 'Schwerfällig',
-            desc: 'Du kannst Bewegungspunkte ausgeben, um den Angriff dieses Feindes zu reduzieren. Jeder Punkt reduziert Angriff um 1.'
-        },
-        assassin: {
-            name: 'Attentäter',
-            desc: 'Schaden von diesem Feind kann nicht Einheiten zugewiesen werden. Muss vom Helden genommen werden.'
-        },
-        summoner: {
-            name: 'Beschwörer',
-            desc: 'Beschwört vor der Block-Phase einen zusätzlichen Gegner.'
-        },
-        elusive: {
-            name: 'Ausweichend',
-            desc: 'Hat höhere Rüstung gegen Fernkampf-Angriffe.'
-        },
-        arcane_immune: {
-            name: 'Arkane Immunität',
-            desc: 'Immun gegen Nicht-Angriffs- und Nicht-Blockwirkungen wie Gift, Brennen, Frost, Schwächung, Schild, Wut. Direkte Angriffe und Betäubung wirken normal.'
-        },
-        defensive: {
-            name: 'Verteidigend',
-            desc: 'Feinde mit dieser Fähigkeit unterstützen sich gegenseitig. Wenn du einen verteidigenden Feind an einer Stadt oder Burg angriffst, schließen sich benachbarte verteidigende Feinde an Stadt- und Burgstandorten dem Kampf an.'
-        },
-        manaburn: {
-            name: 'Manabrand',
-            desc: 'Verbrennt 2-4 Mana-Kristalle des Helden.'
-        },
-        resistance: {
-            name: 'Resistenz',
-            desc: 'Halbiert Schaden/Block von nicht-passenden Elementen (z.B. Feuer gegen Feuer).'
-        },
         block: {
             name: 'Block',
             desc: 'Verhindert den Angriff des Feindes. Muss gleich oder höher als der Angriffswert sein.'
@@ -509,10 +348,6 @@ const de = {
         armor: {
             name: 'Rüstung',
             desc: 'Wert, der überwunden werden muss, um Schaden zu nehmen oder den Feind zu besiegen.'
-        },
-        attack: {
-            name: 'Angriff',
-            desc: 'Offensiver Wert. Wird gegen Rüstung gerechnet.'
         },
         ranged: {
             name: 'Fernkampf',

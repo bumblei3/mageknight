@@ -158,22 +158,4 @@ describe('Hero Advanced', () => {
         expect(hero.getManaInventory()).toHaveLength(0);
     });
 
-    it('should calculate reputation modifier correctly', () => {
-        const hero = new Hero('TestHero');
-
-        hero.reputation = 3;
-        expect(hero.getReputationModifier()).toBe(2);
-
-        hero.reputation = 1;
-        expect(hero.getReputationModifier()).toBe(1);
-
-        hero.reputation = 0;
-        expect(hero.getReputationModifier()).toBe(0);
-
-        hero.reputation = -2;
-        expect(hero.getReputationModifier()).toBe(-1);
-
-        hero.reputation = -5;
-        expect(hero.getReputationModifier()).toBe(-2);
-    });
 });

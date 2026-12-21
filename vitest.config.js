@@ -34,7 +34,6 @@ export default defineConfig({
                 'js/ui/**',
                 'js/game/HeroController.ts',
                 'js/game/InputController.ts',
-                'js/siteInteraction.ts',
                 'js/particles.ts',
                 'js/touchController.ts',
                 'tests/**',

@@ -90,11 +90,10 @@ describe('Hero - fame & leveling', () => {
         expect(hero.fame).toBe(5);
     });
 
-    it('levelUp increases commandLimit/armor on odd levels', () => {
+    it('levelUp increases armor on odd levels', () => {
         hero.level = 2;
         hero.levelUp();
         expect(hero.level).toBe(3);
-        expect(hero.commandLimit).toBe(2);
         expect(hero.armor).toBe(3);
     });
 
@@ -117,13 +116,6 @@ describe('Hero - reputation', () => {
         expect(hero.reputation).toBe(-7);
     });
 
-    it('getReputationModifier maps ranges', () => {
-        hero.reputation = 3; expect(hero.getReputationModifier()).toBe(2);
-        hero.reputation = 1; expect(hero.getReputationModifier()).toBe(1);
-        hero.reputation = -5; expect(hero.getReputationModifier()).toBe(-2);
-        hero.reputation = -2; expect(hero.getReputationModifier()).toBe(-1);
-        hero.reputation = 0; expect(hero.getReputationModifier()).toBe(0);
-    });
 });
 
 describe('Hero - reset & new round', () => {
@@ -138,16 +130,6 @@ describe('Hero - reset & new round', () => {
         expect(hero.fame).toBe(0);
         expect(hero.wounds).toHaveLength(0);
         expect(hero.hand.length).toBeGreaterThan(0);
-    });
-
-    it('prepareNewRound reshuffles discard into deck', () => {
-        // play all hand into discard
-        const hand = [...hero.hand];
-        hero.discard.push(...hand);
-        hero.hand = [];
-        hero.prepareNewRound();
-        // deck should now contain the previously-discarded cards
-        expect(hero.deck.length).toBeGreaterThan(0);
     });
 
 });
@@ -183,46 +165,6 @@ describe('Hero - mana inventory & state', () => {
         expect(h.fame).toBe(99);
     });
 
-    it('addCardToDeck unshifts a clone', () => {
-        const card = mockCard({ id: 'x' });
-        const len = hero.deck.length;
-        hero.addCardToDeck(card);
-        expect(hero.deck.length).toBe(len + 1);
-        expect(hero.deck[0].id).toBe('x');
-    });
-});
-
-describe('Hero - recruit / learn / gain', () => {
-    let hero;
-    beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    it('learnSpell fails without influence', () => {
-        const res = hero.learnSpell(mockCard({ id: 's' }), 3);
-        expect(res.success).toBe(false);
-    });
-
-    it('learnSpell succeeds and discards the card', () => {
-        hero.influencePoints = 3;
-        const card = mockCard({ id: 's' });
-        const res = hero.learnSpell(card, 2);
-        expect(res.success).toBe(true);
-        expect(hero.discard).toContain(card);
-    });
-
-    it('learnAdvancedAction discards the card on success', () => {
-        hero.influencePoints = 5;
-        const card = mockCard({ id: 'aa' });
-        const res = hero.learnAdvancedAction(card, 2);
-        expect(res.success).toBe(true);
-        expect(hero.discard).toContain(card);
-    });
-
-    it('gainCardToHand pushes onto hand', () => {
-        const card = mockCard({ id: 'c' });
-        const res = hero.gainCardToHand(card);
-        expect(res.success).toBe(true);
-        expect(hero.hand).toContain(card);
-    });
 });
 
 describe('Hero - crystals & mana', () => {
@@ -270,7 +212,7 @@ describe('Hero - crystals & mana', () => {
     });
 
     it('canAffordMana checks card color in tempMana', () => {
-        const costly = mockCard({ color: 'blue', type: 'spell' });
+        const costly = mockCard({ color: 'blue', type: 'action' });
         hero.tempMana = [MANA_COLORS.RED];
         expect(hero.canAffordMana(costly)).toBe(false);
         hero.tempMana = [MANA_COLORS.BLUE];
@@ -295,117 +237,6 @@ describe('Hero - crystals & mana', () => {
         expect(hero.tempMana).toHaveLength(0);
     });
 
-    it('awardRandomArtifact pushes a card to discard', () => {
-        const spy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
-        const before = hero.discard.length;
-        hero.awardRandomArtifact();
-        expect(hero.discard.length).toBe(before + 1);
-        spy.mockRestore();
-    });
-});
-
-describe('Hero - artifacts', () => {
-    let hero;
-    beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    it('equipArtifact requires an artifact card', () => {
-        const notArtifact = mockCard({ isArtifact: () => false });
-        hero.hand.push(notArtifact);
-        expect(hero.equipArtifact(hero.hand.length - 1)).toBe(false);
-    });
-
-    it('equipArtifact applies passive effect and returns true', () => {
-        const art = mockCard({
-            id: 'a1', isArtifact: () => true,
-            basicEffect: { attack: 2 }, strongEffect: { block: 3 },
-        });
-        hero.hand.push(art);
-        const idx = hero.hand.length - 1;
-        const atkBefore = hero.attackPoints;
-        expect(hero.equipArtifact(idx)).toBe(true);
-        expect(hero.getEquippedArtifact()).toBe(art);
-        expect(hero.attackPoints).toBe(atkBefore + 2);
-        expect(hero.hand).not.toContain(art);
-    });
-
-    it('equipArtifact unequips previously equipped first', () => {
-        const art1 = mockCard({ id: 'a1', isArtifact: () => true, basicEffect: { attack: 1 }, strongEffect: {} });
-        const art2 = mockCard({ id: 'a2', isArtifact: () => true, basicEffect: { block: 1 }, strongEffect: {} });
-        hero.hand.push(art1);
-        hero.equipArtifact(hero.hand.length - 1);
-        hero.hand.push(art2);
-        hero.equipArtifact(hero.hand.length - 1);
-        // art1 should be back in hand
-        expect(hero.hand).toContain(art1);
-        expect(hero.getEquippedArtifact()).toBe(art2);
-    });
-
-    it('useArtifactStrongEffect requires an equipped artifact', () => {
-        const res = hero.useArtifactStrongEffect();
-        expect(res.success).toBe(false);
-        expect(res.message).toContain('Kein');
-    });
-
-    it('useArtifactStrongEffect requires a strong effect', () => {
-        const art = mockCard({ id: 'a1', isArtifact: () => true, basicEffect: { attack: 1 }, strongEffect: {} });
-        hero.hand.push(art);
-        hero.equipArtifact(hero.hand.length - 1);
-        const res = hero.useArtifactStrongEffect();
-        expect(res.success).toBe(false);
-        expect(res.message).toContain('starken');
-    });
-
-    it('useArtifactStrongEffect applies strong effect and unequips', () => {
-        const art = mockCard({ id: 'a1', name: 'Amulet', isArtifact: () => true, basicEffect: { attack: 1 }, strongEffect: { block: 5 } });
-        hero.hand.push(art);
-        hero.equipArtifact(hero.hand.length - 1);
-        const res = hero.useArtifactStrongEffect();
-        expect(res.success).toBe(true);
-        expect(res.message).toContain('Amulet');
-        expect(hero.getEquippedArtifact()).toBeNull();
-        expect(hero.blockPoints).toBe(5);
-    });
-
-    it('useArtifactStrongEffect consumes the artifact to discard (no re-equip loop)', () => {
-        const art = mockCard({ id: 'a1', name: 'Amulet', isArtifact: () => true, basicEffect: { attack: 1 }, strongEffect: { block: 5 } });
-        hero.hand.push(art);
-        hero.equipArtifact(hero.hand.length - 1);
-        hero.useArtifactStrongEffect();
-        expect(hero.discard).toContain(art);
-        expect(hero.hand).not.toContain(art);
-        expect(hero.getEquippedArtifact()).toBeNull();
-    });
-
-    it('loadState restores the equipped artifact without re-applying passives', () => {
-        // getState saves the already-boosted stats; re-applying the
-        // passive on load would double-count it (13 -> 16 influence).
-        const art = mockCard({ id: 'banner_of_glory', name: 'Banner of Glory', isArtifact: () => true, basicEffect: { influence: 3 }, strongEffect: { influence: 6 } });
-        hero.influencePoints = 10;
-        hero.hand.push(art);
-        hero.equipArtifact(hero.hand.length - 1);
-        expect(hero.influencePoints).toBe(13);
-        const state = hero.getState();
-        const restored = new Hero('Goldyx');
-        restored.loadState(state);
-        expect(restored.getEquippedArtifact()?.id).toBe('banner_of_glory');
-        expect(restored.influencePoints).toBe(13);
-    });
-
-    it('unequipArtifact returns null when nothing equipped', () => {
-        expect(hero.unequipArtifact()).toBeNull();
-    });
-
-    it('unequipArtifact returns artifact to hand and removes effects', () => {
-        const art = mockCard({ id: 'a1', isArtifact: () => true, basicEffect: { attack: 2 }, strongEffect: {} });
-        hero.hand.push(art);
-        hero.equipArtifact(hero.hand.length - 1);
-        const atkWith = hero.attackPoints;
-        const returned = hero.unequipArtifact();
-        expect(returned).toBe(art);
-        expect(hero.getEquippedArtifact()).toBeNull();
-        expect(hero.attackPoints).toBe(atkWith - 2);
-        expect(hero.hand).toContain(art);
-    });
 });
 
 describe('Hero - card play', () => {
@@ -497,21 +328,3 @@ describe('Hero - card play', () => {
     });
 });
 
-describe('Hero - status', () => {
-    let hero;
-    beforeEach(() => { hero = new Hero('Goldyx'); });
-
-    it('add/remove/has status', () => {
-        hero.addStatus('blessed');
-        expect(hero.hasStatus('blessed')).toBe(true);
-        hero.removeStatus('blessed');
-        expect(hero.hasStatus('blessed')).toBe(false);
-    });
-
-    it('getStats returns a snapshot', () => {
-        const stats = hero.getStats();
-        expect(stats.name).toBe('Goldyx');
-        expect(stats.armor).toBeGreaterThanOrEqual(0);
-        expect(stats.deckSize).toBe(hero.deck.length);
-    });
-});

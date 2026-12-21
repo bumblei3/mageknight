@@ -31,7 +31,6 @@ export interface HeroState {
     reputation: number;
     armor: number;
     handLimit: number;
-    commandLimit: number;
     movementPoints: number;
     attackPoints: number;
     blockPoints: number;
@@ -94,7 +93,6 @@ class Store {
                 reputation: 0,
                 armor: 2,
                 handLimit: 5,
-                commandLimit: 1,
                 movementPoints: 0,
                 attackPoints: 0,
                 blockPoints: 0,
@@ -171,7 +169,7 @@ class Store {
                 // Prevents corrupt dispatch (e.g. string) from poisoning hero state
                 // used in arithmetic downstream (movementPoints - cost, etc.).
                 const numFields: (keyof HeroState)[] = [
-                    'level', 'fame', 'reputation', 'armor', 'handLimit', 'commandLimit',
+                    'level', 'fame', 'reputation', 'armor', 'handLimit',
                     'movementPoints', 'attackPoints', 'blockPoints', 'influencePoints', 'healingPoints'
                 ];
                 for (const f of numFields) {

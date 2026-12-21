@@ -1,22 +1,16 @@
 /**
- * Special card effects: "boost the next card" (Concentrate)
- * (Summon spell / site spell reward).
+ * Special card effect: "boost the next card" (Concentrate).
  *
  * Both were declared in the card data and shown as "noch nicht implementiert"
  * in the tooltip — playing them did nothing at all.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Card, createDeck } from '../../js/card/CardFactory';
-import {
-    CARD_DEFINITIONS,
-    SAMPLE_ADVANCED_ACTIONS,
-    SAMPLE_SPELLS
-} from '../../js/card/CardDefinitions';
+import { CARD_DEFINITIONS } from '../../js/card/CardDefinitions';
 import { HeroBuilder } from '../test-helpers.js';
 
 function definitionById(id) {
-    if (CARD_DEFINITIONS[id]) return CARD_DEFINITIONS[id];
-    return [...SAMPLE_SPELLS, ...SAMPLE_ADVANCED_ACTIONS].find((def) => def && def.id === id);
+    return CARD_DEFINITIONS[id];
 }
 
 function cardOf(id) {

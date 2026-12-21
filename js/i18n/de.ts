@@ -15,8 +15,7 @@ const de = {
         cardsDrawn: '{count} Karte(n) gezogen',
         manaRecharged: 'Mana-Quelle aufgefrischt',
         timeAdvanced: 'Tageszeit wechselt zu {time}',
-        nextTurn: 'Nächster Zug!',
-        extraTurn: 'Zeitreise: zusätzlicher Zug (noch {left} übrig)'
+        nextTurn: 'Nächster Zug!'
     },
     // UI Elements
     ui: {
@@ -164,9 +163,6 @@ const de = {
         blockWeak: 'Block zu schwach ({attack} vs {armor}){note}',
         woundsReceived: '{amount} Verletzungen erhalten!',
         enemiesDefeated: '{count} Feinde besiegt!',
-        vampiricHeal: '🩸 Vampirismus: {amount} Wunde(n) geheilt!',
-        enemiesDestroyed: '{count} Feind(e) vernichtet!',
-        destroyBossImmune: '{enemy} ist ein Boss und kann nicht vernichtet werden — die Karte verpufft.',
         attackWeak: 'Angriff zu schwach für normale Feinde ({attack} vs {armor})',
         bossDamaged: '{enemy} erleidet {amount} Schaden! ({current}/{max} HP)',
         bossDefeatedAttack: '🏆 {enemy} wurde besiegt! +{amount} Ruhm!',
@@ -250,23 +246,6 @@ const de = {
     // Cards
     cards: {
         combatOnly: '{name} gibt Angriff oder Block – das zählt nur im Kampf. Spiel sie im Kampf (oder seitlich für +1 Bewegung).',
-        wish: {
-            title: 'Wunsch',
-            pick: 'Wähle einen Effekt',
-            remaining: '{count} Wünsche offen',
-            heal: '❤️ {amount} Wunden heilen',
-            attack: '⚔️ +{amount} Angriff',
-            artifact: '💎 Artefakt erhalten'
-        },
-        copy: {
-            title: 'Improvisation',
-            pickOne: 'Wähle eine Karte aus dem Ablagestapel',
-            remaining: '{count} Karten wählen',
-            pick: '📋 {card} zurückholen',
-            copied: '{cards} aus der Ablage geholt',
-            missing: 'Karte nicht gefunden',
-            empty: 'Der Ablagestapel ist leer'
-        },
         basicEffect: 'Basis-Effekt',
         sideways: 'Seitlich spielen',
         sidewaysHint: '+1 Bewegung/Angriff/Block/Einfluss',

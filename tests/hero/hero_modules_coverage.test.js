@@ -112,15 +112,6 @@ describe('HeroInventory - Coverage Boost', () => {
         });
     });
 
-    describe('Artifacts', () => {
-        it('should award random artifact to discard pile', () => {
-            const discardPile = [];
-            const artifact = inventory.awardRandomArtifact(discardPile);
-            expect(artifact).toBeDefined();
-            expect(discardPile.length).toBe(1);
-        });
-    });
-
     describe('State Persistence', () => {
         it('should get state', () => {
             inventory.addCrystal('red');

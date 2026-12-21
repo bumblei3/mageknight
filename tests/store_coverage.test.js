@@ -25,7 +25,6 @@ describe('Store - Coverage Boost', () => {
             expect(state.reputation).toBe(0);
             expect(state.armor).toBe(2);
             expect(state.handLimit).toBe(5);
-            expect(state.commandLimit).toBe(1);
             expect(state.movementPoints).toBe(0);
             expect(state.attackPoints).toBe(0);
             expect(state.blockPoints).toBe(0);

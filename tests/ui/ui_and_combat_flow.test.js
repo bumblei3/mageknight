@@ -149,21 +149,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
         });
     });
 
-    describe('Hero Card Acquisition & Units', () => {
-        it('should handle learning spells and advanced actions', () => {
-            game.hero.influencePoints = 10;
-            const spell = { name: 'Fireball' };
-            const res1 = game.hero.learnSpell(spell, 5);
-            expect(res1.success).toBe(true);
-            expect(game.hero.discard[game.hero.discard.length - 1].name).toBe('Fireball');
-
-            const action = { name: 'Diplomacy' };
-            const res2 = game.hero.learnAdvancedAction(action, 2);
-            expect(res2.success).toBe(true);
-            expect(game.hero.discard[game.hero.discard.length - 1].name).toBe('Diplomacy');
-        });
-    });
-
     describe('Additional Coverage: Combat & Tooltips', () => {
         it('should handle combat phases and boss transition abilities', () => {
             game.initiateCombat({ name: 'Dummy', armor: 1, attack: 1, getEffectiveAttack: () => 1, getResistanceMultiplier: () => 1, getCurrentArmor: () => 1 });

@@ -415,13 +415,9 @@ export class HandRenderer {
         if (effect.block) parts.push(`+${effect.block} 🛡️`);
         if (effect.influence) parts.push(`+${effect.influence} 💬`);
         if (effect.healing) parts.push(`+${effect.healing} ❤️`);
-        if (effect.draw) parts.push(`+${effect.draw} 🎴`);
         if (effect.mana) parts.push(`+${effect.mana} 💎`);
         if (effect.crystal) parts.push(`+${effect.crystal} 💠`);
-        if (effect.handLimitBonus) parts.push(`+${effect.handLimitBonus} 🖐️`);
         if (effect.enhanceNext) parts.push(`+${effect.enhanceNext} 🚀 nächste Karte`);
-        if (effect.destroyEnemy) parts.push(`✨ ${effect.destroyEnemy} vernichten`);
-        if (effect.area || effect.target === 'all') parts.push('🎯 alle Feinde');
         if (effect.enhancedBy) parts.push(`+${effect.enhancedBy} 🚀 Bonus`);
         if (effect.condition === CONDITION_REPUTATION_LOSS) {
             parts.push(`${REPUTATION_LOSS_PER_PLAY} ⚖️`);

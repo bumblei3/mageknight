@@ -1,8 +1,7 @@
 /**
- * HeroInventory - Manages hero's mana, crystals, and artifacts
+ * HeroInventory - Manages hero's mana and crystals
  */
 import { MANA_COLORS } from '../mana';
-import { createDeck, SAMPLE_ARTIFACTS } from '../card';
 
 export interface Crystals {
     red: number;
@@ -100,15 +99,6 @@ export class HeroInventory {
             inventory[color] = (inventory[color] || 0) + 1;
         });
         return inventory;
-    }
-
-    // ========== Artifacts ==========
-
-    public awardRandomArtifact(discardPile: any[]): any {
-        const randomArt = SAMPLE_ARTIFACTS[Math.floor(Math.random() * SAMPLE_ARTIFACTS.length)];
-        const card = createDeck([randomArt])[0];
-        discardPile.push(card);
-        return card;
     }
 
     // ========== State Persistence ==========

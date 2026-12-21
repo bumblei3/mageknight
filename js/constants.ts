@@ -261,11 +261,7 @@ export const BOSS_DEFINITIONS: Record<string, BossDefinition> = {
 
 export const CARD_TYPES = {
     ACTION: 'action',
-    SPELL: 'spell',
-    UNIT: 'unit',
-    ARTIFACT: 'artifact',
-    WOUND: 'wound',
-    TACTIC: 'tactic'
+    WOUND: 'wound'
 } as const;
 
 export type CardType = typeof CARD_TYPES[keyof typeof CARD_TYPES];

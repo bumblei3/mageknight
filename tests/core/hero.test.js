@@ -168,7 +168,6 @@ describe('Hero', () => {
 
         hero.levelUp(); // Level 3 (odd)
         expect(hero.level).toBe(3);
-        expect(hero.commandLimit).toBe(2);
         expect(hero.armor).toBe(initialArmor + 1);
     });
 
@@ -180,19 +179,6 @@ describe('Hero', () => {
 
         hero.changeReputation(-20);
         expect(hero.reputation).toBe(-7);
-    });
-
-    it('should calculate reputation modifier correctly', () => {
-        const hero = new HeroBuilder().build();
-
-        hero.reputation = 0;
-        expect(hero.getReputationModifier()).toBe(0);
-
-        hero.reputation = 3;
-        expect(hero.getReputationModifier()).toBe(2);
-
-        hero.reputation = -5;
-        expect(hero.getReputationModifier()).toBe(-2);
     });
 
     it('should handle mana management', () => {
@@ -253,28 +239,6 @@ describe('Hero', () => {
         const healed = hero.healWound();
         expect(healed).toBe(false);
         expect(hero.wounds.length).toBe(1);
-    });
-
-    it('should learn spells and advanced actions', () => {
-        const hero = new HeroBuilder().withStats({ influencePoints: 10 }).build();
-        const spell = { name: 'Fireball', type: 'spell' };
-
-        const result = hero.learnSpell(spell, 7);
-        expect(result.success).toBe(true);
-        expect(hero.discard.length).toBe(1);
-        expect(hero.influencePoints).toBe(3);
-
-        const action = { name: 'Stamina', type: 'advanced' };
-        hero.learnAdvancedAction(action, 3);
-        expect(hero.discard.length).toBe(2);
-    });
-
-    it('should fail learnSpell if influence is too low', () => {
-        const hero = new HeroBuilder().withStats({ influencePoints: 2 }).build();
-        const spell = { name: 'Fireball', type: 'spell' };
-        const result = hero.learnSpell(spell, 5);
-        expect(result.success).toBe(false);
-        expect(result.message).toBe('Nicht genug Einfluss.');
     });
 
     it('should manage crystals with limits', () => {

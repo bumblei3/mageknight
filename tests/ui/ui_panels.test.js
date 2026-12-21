@@ -125,12 +125,6 @@ describe('UI Element References', () => {
         });
     });
 
-    describe('Modal Elements', () => {
-        it('should have reference to site modal', () => {
-            expect(ui.elements.siteModal).toBeDefined();
-        });
-    });
-
     describe('Renderer Instances', () => {
         it('should have stats renderer', () => {
             expect(ui.statsRenderer).toBeDefined();
@@ -150,10 +144,6 @@ describe('UI Element References', () => {
 
         it('should have notification manager', () => {
             expect(ui.notifications).toBeDefined();
-        });
-
-        it('should have modal manager', () => {
-            expect(ui.modals).toBeDefined();
         });
 
         it('should have combat UI manager', () => {

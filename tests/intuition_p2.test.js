@@ -3,7 +3,6 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { HexGridLogic } from '../js/hexgrid/HexGridLogic.js';
-import { ModalManager } from '../js/ui/ModalManager.js';
 
 describe('Intuition P2 — path within movement', () => {
     let grid;
@@ -41,68 +40,5 @@ describe('Intuition P2 — path within movement', () => {
         const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 4, true, false);
         expect(reachable.length).toBeGreaterThan(0);
         expect(reachable.every((h) => typeof h.cost === 'number')).toBe(true);
-    });
-});
-
-describe('Intuition P2 — site primary CTA', () => {
-    it('renders recommended primary button and more section', () => {
-        document.body.innerHTML = `<div id="site-options"></div>`;
-        const elements = {
-            siteOptions: document.getElementById('site-options'),
-            siteModal: null
-        };
-        const ui = {
-            game: { sound: { click: vi.fn() } },
-            showNotification: vi.fn()
-        };
-        const mm = new ModalManager(elements, ui);
-
-        mm.renderSiteOptions([
-            {
-                id: 'heal',
-                label: 'Heilen',
-                enabled: true,
-                action: () => ({ success: true, message: 'ok' })
-            },
-            {
-                id: 'recruit',
-                label: 'Rekrutieren',
-                enabled: true,
-                action: () => ({ success: true, message: 'ok' })
-            },
-            {
-                id: 'shop',
-                label: 'Laden',
-                subItems: [
-                    {
-                        type: 'card',
-                        data: { name: 'Karte', color: 'red' },
-                        cost: 2,
-                        action: () => ({ success: true, message: 'bought' })
-                    }
-                ]
-            }
-        ]);
-
-        const root = elements.siteOptions;
-        expect(root.querySelector('.site-option-primary')).toBeTruthy();
-        expect(root.querySelector('.site-primary-btn')?.textContent).toBe('Heilen');
-        expect(root.querySelector('.site-options-more')).toBeTruthy();
-        expect(root.querySelector('.site-options-more-summary')?.textContent).toMatch(/Weitere/);
-    });
-
-    it('opens more when only shop options (no simple primary)', () => {
-        document.body.innerHTML = `<div id="site-options"></div>`;
-        const elements = { siteOptions: document.getElementById('site-options') };
-        const mm = new ModalManager(elements, { showNotification: vi.fn() });
-        mm.renderSiteOptions([
-            {
-                id: 'shop',
-                label: 'Einheiten',
-                subItems: [{ type: 'unit', data: { name: 'U', icon: '👤', armor: 2 }, cost: 3, action: () => ({}) }]
-            }
-        ]);
-        expect(elements.siteOptions.querySelector('.site-option-primary')).toBeFalsy();
-        expect(elements.siteOptions.querySelector('.site-options-more')?.open).toBe(true);
     });
 });

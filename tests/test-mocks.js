@@ -168,7 +168,6 @@ export function createMockUI() {
         addPlayedCard: createSpy(),
         showPlayArea: createSpy(),
         reset: createSpy(),
-        showSiteModal: createSpy(), // Added
         showSiteInteraction: createSpy(),
         updateCombatTotals: createSpy(), // Added
         updateMovementPoints: createSpy(),
@@ -969,30 +968,6 @@ export function setupStandardGameDOM() {
         canvas.width = 800;
         canvas.height = 600;
     }
-
-    // Site Modal Structure
-    const siteModal = global.document.getElementById('site-modal') || global.document.createElement('div');
-    siteModal.id = 'site-modal';
-    siteModal.innerHTML = `
-        <div id="site-close"></div>
-        <div id="site-modal-icon"></div>
-        <h2 id="site-modal-title"></h2>
-        <p id="site-modal-description"></p>
-        <div id="site-options"></div>
-        <button id="site-close-btn"></button>
-    `;
-    global.document.body.appendChild(siteModal);
-
-    // Level Up Modal Structure
-    const levelUpModal = global.document.getElementById('level-up-modal') || global.document.createElement('div');
-    levelUpModal.id = 'level-up-modal';
-    levelUpModal.innerHTML = `
-        <div id="new-level-display"></div>
-        <div id="skill-choices"></div>
-        <div id="card-choices"></div>
-        <button id="confirm-level-up"></button>
-    `;
-    global.document.body.appendChild(levelUpModal);
 
     // Card Play Modal Structure
     const cardPlayModal = global.document.getElementById('card-play-modal') || global.document.createElement('div');

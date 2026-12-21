@@ -13,8 +13,6 @@ import { t } from '../../i18n/index';
 import { cardIconFor } from './cardArt';
 import {
     EFFECT_FIELDS,
-    EFFECT_FLAGS,
-    UNHANDLED_EFFECT_LABELS,
     CONDITION_REPUTATION_LOSS,
     REPUTATION_LOSS_PER_PLAY
 } from '../../card/effectMeta';
@@ -248,10 +246,6 @@ function buildCardHTML(params: {
 
     const typeLabels: Record<string, string> = {
         action: 'Aktion',
-        spell: 'Zauber',
-        artifact: 'Artefakt',
-        unit: 'Einheit',
-        tactic: 'Taktik',
         wound: 'Wunde'
     };
     const typeLabel = typeLabels[type] || type;
@@ -376,34 +370,10 @@ function effectRowsHTML(effect: any, strongEffect?: any, showStrongDelta = false
                 </div>`;
     }
 
-    for (const flag of EFFECT_FLAGS) {
-        const value = effect[flag.key];
-        if (!value) continue;
-        if (flag.matches && !flag.matches(value)) continue;
-        const shown =
-            flag.key === 'element'
-                ? flagValueLabel(value)
-                : typeof value === 'number' && flag.valueUnit
-                    ? `${value} ${flag.valueUnit}`
-                    : '✓';
-        html += `<div class="effect-row">
-                    <span class="effect-label">${flag.icon} ${flag.label}</span>
-                    <span class="effect-value">${shown}</span>
-                </div>`;
-    }
-
     if (effect.condition === CONDITION_REPUTATION_LOSS) {
         html += `<div class="effect-row">
                     <span class="effect-label">⚖️ Ansehen</span>
                     <span class="effect-value">${REPUTATION_LOSS_PER_PLAY}</span>
-                </div>`;
-    }
-
-    const todo = effect.type ? UNHANDLED_EFFECT_LABELS[effect.type] : undefined;
-    if (todo) {
-        html += `<div class="effect-row">
-                    <span class="effect-label">🚧 ${todo}</span>
-                    <span class="effect-value">noch nicht implementiert</span>
                 </div>`;
     }
 
@@ -462,10 +432,6 @@ function getManaSymbol(color: string): string {
 function getCardArt(type: string, color: string | null): string {
     const art: Record<string, string> = {
         action: '⚡',
-        spell: '✨',
-        artifact: '💎',
-        unit: '👥',
-        tactic: '📜',
         wound: '🩸'
     };
     return art[type] || '?';
@@ -628,10 +594,6 @@ function buildPreviewHTML(params: {
 
     const typeLabels: Record<string, string> = {
         action: 'Aktion',
-        spell: 'Zauber',
-        artifact: 'Artefakt',
-        unit: 'Einheit',
-        tactic: 'Taktik',
         wound: 'Wunde'
     };
 

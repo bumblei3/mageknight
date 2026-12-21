@@ -5,8 +5,6 @@ import { t } from '../i18n/index';
 export interface BlockSource {
     value: number;
     element: string;
-    /** Ice Block (Cold Toughness): counts as cold fire, full efficiency on any element. */
-    iceBlock?: boolean;
 }
 
 export interface BlockResult {
@@ -15,8 +13,6 @@ export interface BlockResult {
     totalBlock: number;
     consumedPoints: number;
     isInefficient: boolean;
-    /** True when an elemental block acted as cold fire (full efficiency, any element). */
-    elementalWildcard?: boolean;
     message: string;
 }
 
@@ -59,7 +55,6 @@ export class BlockingEngine {
         let totalEffectiveBlock = 0;
         let totalInputBlock = 0;
         let isInefficient = false;
-        let elementalWildcard = false;
         const inefficiencyReasons = new Set<string>();
 
         cardBlocks.forEach(block => {
@@ -98,14 +93,6 @@ export class BlockingEngine {
                 }
             }
 
-            // Ice Block (Cold Toughness): the block acts as cold fire, i.e. it
-            // keeps full efficiency whatever element the enemy attacks with.
-            if (block.iceBlock) {
-                efficiency = 1.0;
-                blockInefficient = false;
-                elementalWildcard = true;
-            }
-
             if (blockInefficient) isInefficient = true;
 
             totalEffectiveBlock += Math.floor(val * efficiency);
@@ -126,7 +113,6 @@ export class BlockingEngine {
                 totalBlock: totalEffectiveBlock,
                 consumedPoints: totalInputBlock,
                 isInefficient: isInefficient,
-                elementalWildcard,
                 message: t('combat.blockSuccess', { enemy: enemy.name, note: limitNote })
             };
         }
@@ -137,7 +123,6 @@ export class BlockingEngine {
             totalBlock: totalEffectiveBlock,
             consumedPoints: totalInputBlock,
             isInefficient: isInefficient,
-            elementalWildcard,
             message: t('combat.blockWeak', { attack: totalEffectiveBlock, armor: blockRequired, note: limitNote })
         };
     }

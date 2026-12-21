@@ -298,9 +298,6 @@ export class TooltipManager {
         }
 
         const icons: Record<string, string> = {
-            fire: '🔥',
-            ice: '❄️',
-            cold_fire: '🔥❄️',
             physical: '⚔️'
         };
 

@@ -17,15 +17,8 @@ export class CombatEffects {
         } as any); // using as any or extending interface for 'speed' if we missed it
     }
 
-    combatClashEffect(x: number, y: number, attackType: string = 'physical'): void {
-        const colors: Record<string, string[]> = {
-            physical: ['#cbd5e1', '#94a3b8', '#64748b'],
-            fire: ['#fca5a5', '#ef4444', '#b91c1c'],
-            ice: ['#bae6fd', '#38bdf8', '#0284c7'],
-            cold_fire: ['#c4b5fd', '#8b5cf6', '#4c1d95']
-        };
-
-        const palette = colors[attackType] || colors.physical;
+    combatClashEffect(x: number, y: number): void {
+        const palette = ['#cbd5e1', '#94a3b8', '#64748b'];
         const speed = 7;
 
         for (let i = 0; i < 25; i++) {

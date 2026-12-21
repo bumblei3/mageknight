@@ -66,7 +66,7 @@ describe('sideways play in combat', () => {
 
         expect(result).toBeTruthy();
         expect(orchestrator.combatBlockTotal).toBe(1);
-        expect(orchestrator.activeBlocks).toEqual([{ value: 1, element: 'physical' }]);
+        expect(orchestrator.activeBlocks).toEqual([{ value: 1 }]);
         expect(hero.hand.length).toBe(0);
         expect(hero.discard.length).toBe(1);
     });
@@ -81,7 +81,6 @@ describe('sideways play in combat', () => {
 
         expect(result).toBeTruthy();
         expect(orchestrator.combatAttackTotal).toBe(1);
-        expect(orchestrator.combatAttackElements).toEqual({ physical: 1 });
         expect(hero.hand.length).toBe(0);
     });
 
@@ -95,7 +94,6 @@ describe('sideways play in combat', () => {
 
         expect(result).toBeTruthy();
         expect(orchestrator.combatRangedTotal).toBe(1);
-        expect(orchestrator.combatRangedElements).toEqual({ physical: 1 });
     });
 
     it('rejects sideways types that do not apply to the phase, without consuming', () => {

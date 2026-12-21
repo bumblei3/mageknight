@@ -13,16 +13,6 @@ export const MANA_COLORS = {
 
 export type ManaColor = typeof MANA_COLORS[keyof typeof MANA_COLORS];
 
-export const ATTACK_ELEMENTS = {
-    PHYSICAL: 'physical',
-    FIRE: 'fire',
-    ICE: 'ice',
-    COLD_FIRE: 'cold_fire',
-    HOLY: 'holy'
-} as const;
-
-export type AttackElement = typeof ATTACK_ELEMENTS[keyof typeof ATTACK_ELEMENTS];
-
 export const ACTION_TYPES = {
     MOVEMENT: 'movement',
     ATTACK: 'attack',

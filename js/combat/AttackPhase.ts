@@ -19,7 +19,7 @@ export class AttackPhase {
         };
     }
 
-    public executeAttack(attackValue: number, attackElement: string = 'physical', targetEnemies: any[] | null = null): any {
+    public executeAttack(attackValue: number, targetEnemies: any[] | null = null): any {
         if (this.combat.phase !== COMBAT_PHASES.ATTACK) {
             return { error: t('ui.phases.attack') };
         }

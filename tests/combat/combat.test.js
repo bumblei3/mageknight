@@ -163,7 +163,7 @@ describe('Combat', () => {
         combat.endBlockPhase();
         combat.resolveDamagePhase();
         // Attack only enemy1 by targeting it specifically
-        combat.attackEnemies(2, 'physical', [enemy1]); // Only target enemy1
+        combat.attackEnemies(2, [enemy1]); // Only target enemy1
 
         expect(combat.enemies.length).toBe(1);
         expect(combat.defeatedEnemies.length).toBe(1);

@@ -27,9 +27,9 @@ describe('Combat Robustness & Edge Cases', () => {
         resetMocks();
     });
 
-    it('should handle multiple enemies with mixed resistances correctly', () => {
-        const fireEnemy = new Enemy({ name: 'Fire Orc', attack: 3, armor: 3, fireResist: true, physicalResist: true });
-        const iceEnemy = new Enemy({ name: 'Ice Orc', attack: 3, armor: 3, iceResist: true });
+    it('attacks only the chosen target, one enemy after the other', () => {
+        const fireEnemy = new Enemy({ name: 'First Orc', attack: 3, armor: 3 });
+        const iceEnemy = new Enemy({ name: 'Second Orc', attack: 3, armor: 3 });
 
         combat = new Combat(hero, [fireEnemy, iceEnemy]);
         combat.start();
@@ -44,13 +44,11 @@ describe('Combat Robustness & Edge Cases', () => {
         // Attack Phase
         combat.attackPhase();
 
-        // Attack Fire Enemy with Fire 
-        const resultFire = combat.attackEnemies(6, 'fire', [fireEnemy]);
+        const resultFire = combat.attackEnemies(3, [fireEnemy]);
         expect(resultFire.defeated.length).toBe(1);
         expect(resultFire.defeated[0]).toBe(fireEnemy);
 
-        // Attack Ice Enemy with Fire (efficiency 1)
-        const resultIce = combat.attackEnemies(3, 'fire', [iceEnemy]);
+        const resultIce = combat.attackEnemies(3, [iceEnemy]);
         expect(resultIce.defeated.length).toBe(1);
     });
 

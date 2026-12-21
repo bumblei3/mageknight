@@ -46,9 +46,12 @@ export default class TutorialManager {
     /** Dim the hand cards the current step does not use. */
     private markLockedCards(): void {
         const hand: any[] = this.game?.hero?.hand || [];
+        // A step about the hand itself shows the cards in colour (clicks are
+        // still refused through currentAllow, the class is only the look).
+        const showCards = !!this.steps[this.currentStep]?.showCards;
         document.querySelectorAll<HTMLElement>('#hand-cards .mk-card[data-index]').forEach((el) => {
             const card = hand[Number(el.dataset.index)];
-            el.classList.toggle('mk-card--locked', !!card && !tutorialCardUsable(this.game, card));
+            el.classList.toggle('mk-card--locked', !showCards && !!card && !tutorialCardUsable(this.game, card));
         });
     }
 

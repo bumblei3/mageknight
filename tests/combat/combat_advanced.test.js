@@ -49,10 +49,14 @@ describe('Advanced Combat Coverage', () => {
             game.particleSystem.iceAttackEffect = () => { };
             game.particleSystem.lightningAttackEffect = () => { };
             game.combat.enemy = { attackType: 'physical' };
+            let handRenders = 0;
+            game.renderHand = () => { handRenders++; };
 
             game.combatOrchestrator.endBlockPhase();
 
             expect(game.combatBlockTotal).toBe(0);
+            // The hand's recommended/dimmed look follows the new phase.
+            expect(handRenders).toBe(1);
         });
 
         it('should handle executeAttackAction variants', () => {

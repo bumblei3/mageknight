@@ -302,6 +302,7 @@ export class CombatOrchestrator {
 
             this.game.updatePhaseIndicator();
             this.updateCombatInfo();
+            this.game.renderHand();
             return;
         }
 
@@ -312,6 +313,10 @@ export class CombatOrchestrator {
         this.game.updatePhaseIndicator();
         this.game.updateStats();
         this.updateCombatTotals();
+        // The hand's look (recommended / dimmed) depends on the phase; no
+        // event repaints it, so the attack cards stayed dimmed with the
+        // block phase's "this card does not block" until the next play.
+        this.game.renderHand();
     }
 
     resolveDamagePhase(): void {
@@ -323,6 +328,7 @@ export class CombatOrchestrator {
             this.updateCombatInfo();
             this.game.updateStats();
             this.game.updatePhaseIndicator();
+            this.game.renderHand();
         }
     }
 
@@ -450,6 +456,7 @@ export class CombatOrchestrator {
             this.game.updatePhaseIndicator();
             this.game.updateStats();
             this.updateCombatTotals();
+            this.game.renderHand();
         } else if (result.victory) {
             this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy, fameGained: result.fameGained });
         }

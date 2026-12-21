@@ -37,6 +37,11 @@ export interface GuidedStep {
     stuck?: (game: any) => boolean;
     /** Cards the step lets the player use; none given = every card is free. */
     allow?: CardAllow;
+    /**
+     * The step is about looking at the hand (the colour legend): cards stay
+     * locked for clicks but are shown in full colour, not greyed out.
+     */
+    showCards?: boolean;
 }
 
 export interface StepProgress {
@@ -106,6 +111,7 @@ export function buildGuidedSteps(): GuidedStep[] {
         {
             id: 'hand',
             allow: { cards: [], sideways: [], readFirst: true },
+            showCards: true,
             titleKey: 'tutorial.hand.title',
             textKey: 'tutorial.hand.text',
             tutorialBoxPosition: 'top',
@@ -175,7 +181,10 @@ export function buildGuidedSteps(): GuidedStep[] {
             tutorialBoxPosition: 'top',
             doneWhen: (g) => fighting(g),
             focus: () => ({ hexes: [TUTORIAL_ORC] }),
-            offTrack: (g) => !fighting(g) && !at(g, TUTORIAL_HILLS),
+            // On the orc hex the fight is only waiting for the move
+            // animation (combat starts a moment later): that is the goal,
+            // not a different move.
+            offTrack: (g) => !fighting(g) && !at(g, TUTORIAL_HILLS) && !at(g, TUTORIAL_ORC),
         },
         {
             id: 'block',

@@ -211,6 +211,30 @@ describe('TutorialManager (guided tutorial)', () => {
         // Move step: a hex other than start or hills.
         expect(step('move').offTrack(g([], { position: { q: 0, r: 1 } }), entry)).toBe(true);
         expect(step('move').offTrack(g([], { position: { q: 0, r: 0 } }), entry)).toBe(false);
+        // Fight step: on the orc hex the fight only waits for the move
+        // animation; that is the goal, not a different move.
+        const fight = { ...g([], { position: { ...TUTORIAL_ORC } }), enemies: [{ type: 'orc' }], combat: null };
+        expect(step('enter_fight').offTrack(fight, entry)).toBe(false);
+        expect(step('enter_fight').offTrack({ ...fight, hero: { ...fight.hero, position: { q: 0, r: 1 } } }, entry)).toBe(true);
+        expect(step('enter_fight').offTrack({ ...fight, hero: { ...fight.hero, position: { ...TUTORIAL_HILLS } } }, entry)).toBe(false);
+    });
+
+    it('shows the hand in colour in the card step, locked for clicks elsewhere', () => {
+        const hand = document.getElementById('hand-cards');
+        game.hero.hand = TUTORIAL_HAND.map((id) => ({ id }));
+        TUTORIAL_HAND.forEach((id, i) => {
+            const el = document.createElement('div');
+            el.className = 'mk-card';
+            el.dataset.index = String(i);
+            hand.appendChild(el);
+        });
+        game.tutorial = tm; // cardLock asks the game's tutorial what is allowed
+        tm.start();
+        tm.showStep(ids.indexOf('hand'));
+        expect(document.querySelectorAll('.mk-card--locked').length).toBe(0);
+        expect(tm.currentAllow()).toMatchObject({ cards: [], readFirst: true });
+        tm.showStep(ids.indexOf('welcome'));
+        expect(document.querySelectorAll('.mk-card--locked').length).toBe(TUTORIAL_HAND.length);
     });
 
     it('shows the off-track note while off the path, hides it when back', () => {

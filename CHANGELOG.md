@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aufgeräumt:** alter handgeschriebener `sw.js` und doppeltes `manifest.json` (Vite erzeugt beides), doppelte Ordner `icons/` und `assets/`, leere Platzhalter-Bilder, ungenutzte Porträt-Varianten (852 KB PNG). Logo und App-Icons sind echte, kleine PNGs (Favicon 425 KB → 5 KB). Tauri-Version auf 2.0.0.
 
 ### Fixed
+- **Tutorial: Karten zeigen, was der Text sagt.** Im Schritt „Deine Karten“ (Grün = Bewegung, Rot = Angriff, Blau = Block) waren alle fünf Karten gesperrt und grau, die Farben also nicht zu sehen; jetzt sind sie farbig (Klicks bleiben gesperrt, neues Schritt-Feld `showCards`). Nach „Block beenden“ stand Rage, die Karte, die der Angriffs-Schritt nennt, noch gedimmt mit „diese Karte blockt nicht“ da, bis zur nächsten gespielten Karte: Die Hand wird jetzt bei jedem Phasenwechsel im Kampf neu gezeichnet (`CombatOrchestrator.endBlockPhase`/`endRangedPhase`/`resolveDamagePhase`). Beim Betreten des Ork-Felds blinkte kurz „Das war ein anderer Zug … Mach ihn rückgängig“, weil der Kampf erst nach der Laufanimation beginnt; das Ork-Feld zählt jetzt als richtig. Test: `tests/e2e/tutorial_card_states.spec.js` (echte Klicks), dazu `tests/tutorialManager.test.js` und `tests/combat/combat_advanced.test.js`.
 - **Englische Log- und Hinweistexte.** Karte gespielt, Feld ausgewählt, Zug beendet, Rückgängig und Bewegungs-Hinweise waren auch auf Englisch deutsch.
 
 ## [2.0.0] - 2026-12-20

@@ -1,9 +1,9 @@
 /**
  * Lightweight Global Event Bus for Mage Knight
  */
-import { EventCallback, EventData, ToastData, NotificationData, HeroMoveStepData, CombatBlockData, CombatDamageData, CombatStartedData, CombatEndedData, CardPlayedData, HeroStatsUpdatedData, ManaSourceUpdatedData, TurnEndedData, HeroMovedData, AchievementUnlockedData, NotificationShowData, TimeChangedData, CardPlayedDetailData, TurnStartedData, VisualEffectData, ParticleEventData } from './event-bus-types';
+import { EventCallback, EventData, ToastData, NotificationData, HeroMoveStepData, CombatBlockData, CombatDamageData, CombatStartedData, CombatEndedData, CardPlayedData, HeroStatsUpdatedData, ManaSourceUpdatedData, TurnEndedData, HeroMovedData, AchievementUnlockedData, NotificationShowData, CardPlayedDetailData, TurnStartedData, VisualEffectData, ParticleEventData } from './event-bus-types';
 
-export type { EventCallback, EventData, ToastData, NotificationData, HeroMoveStepData, CombatBlockData, CombatDamageData, CombatStartedData, CombatEndedData, CardPlayedData, HeroStatsUpdatedData, ManaSourceUpdatedData, TurnEndedData, HeroMovedData, AchievementUnlockedData, NotificationShowData, TimeChangedData, CardPlayedDetailData, TurnStartedData, VisualEffectData, ParticleEventData };
+export type { EventCallback, EventData, ToastData, NotificationData, HeroMoveStepData, CombatBlockData, CombatDamageData, CombatStartedData, CombatEndedData, CardPlayedData, HeroStatsUpdatedData, ManaSourceUpdatedData, TurnEndedData, HeroMovedData, AchievementUnlockedData, NotificationShowData, CardPlayedDetailData, TurnStartedData, VisualEffectData, ParticleEventData };
 
 class EventBus {
     private listeners: Map<string, EventCallback[]>;

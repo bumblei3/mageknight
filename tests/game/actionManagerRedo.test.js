@@ -39,7 +39,6 @@ function makeGame() {
             highlightHexes: vi.fn(),
             clearSelection: vi.fn()
         },
-        timeManager: { getState: () => ({ round: 1 }) },
         animator: null,
         statisticsManager: null,
         particleSystem: null,

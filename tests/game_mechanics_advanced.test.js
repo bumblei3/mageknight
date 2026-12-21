@@ -24,26 +24,6 @@ describe('Deep Game Mechanics', () => {
         if (game.destroy) game.destroy();
     });
 
-    describe('Day/Night Cycle and Transitions', () => {
-        it('should count up the round', () => {
-            const before = game.timeManager.getState().round;
-            game.timeManager.advanceRound();
-            expect(game.timeManager.getState().round).toBe(before + 1);
-        });
-
-        it('should refresh offers on new round', () => {
-            // Mock offers
-            game.unitOffer = { refresh: createSpy() };
-            game.spellOffer = { refresh: createSpy() };
-            game.advancedActionOffer = { refresh: createSpy() };
-
-            if (game.startNextRound) {
-                game.startNextRound();
-                expect(game.unitOffer.refresh.called).toBe(true);
-            }
-        });
-    });
-
     describe('Hero Exhaustion / Knockout', () => {
         it('should handle knockout if implemented', () => {
             const handLimit = game.hero.handLimit || 5;

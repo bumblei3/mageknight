@@ -132,13 +132,6 @@ export interface NotificationShowData {
 }
 
 /**
- * Time changed event data
- */
-export interface TimeChangedData {
-    round: number;
-}
-
-/**
  * Card played event data
  */
 export interface CardPlayedDetailData {

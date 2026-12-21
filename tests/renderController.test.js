@@ -30,7 +30,6 @@ function makeGame(overrides = {}) {
             handleCardRightClick: vi.fn(),
             handleManaClick: vi.fn(),
         },
-        timeManager: { getState: () => ({ round: 1 }) },
         achievementManager: {
             getProgress: () => ({ unlocked: 2, total: 16, percentage: 12 }),
             achievements: {

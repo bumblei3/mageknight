@@ -13,7 +13,6 @@ class MockGame {
         this.hero = new Hero('Test Hero');
         this.hero.hand = []; // Clear default starter
         this.manaSource = new ManaSource();
-        this.timeManager = { getState: () => ({ round: 1 }) };
         this.ui = {
             updateCombatInfo: () => { },
             renderUnitsInCombat: () => { },

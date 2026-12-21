@@ -4,7 +4,7 @@ import { GAME_EVENTS } from '../constants';
 import { store, ACTIONS } from '../store';
 
 /**
- * Manages game phases, turns and the round display.
+ * Manages game phases and the turn display.
  */
 export class PhaseManager {
     private game: any;
@@ -33,6 +33,7 @@ export class PhaseManager {
      * Updates the UI phase indicator.
      */
     updatePhaseIndicator(): void {
+        this.updateTurnUI();
         const phaseText = document.querySelector('.phase-text') as HTMLElement;
         const phaseHint = document.getElementById('phase-hint') as HTMLElement;
 
@@ -76,7 +77,7 @@ export class PhaseManager {
             document.querySelector('.movement-panel')?.classList.add('phase-highlight-movement');
             document.querySelector('.action-panel')?.classList.add('phase-highlight-movement');
         } else {
-            phaseText.textContent = `${t('ui.phases.exploration') || 'Dein Zug'} ☀️`;
+            phaseText.textContent = t('ui.phases.exploration') || 'Dein Zug';
             phaseHint.textContent = '🎴 Spiele Karten oder bewege dich (1-5)';
         }
 
@@ -103,24 +104,9 @@ export class PhaseManager {
         }
     }
 
-    /** Shows the round number and logs each new round. */
-    setupTimeListener(): void {
-        if (!this.game.timeManager) return;
-        let prevRound = this.game.timeManager.getState().round;
-        this.game.timeManager.addListener((state: { round: number }) => {
-            this.updateTimeUI();
-            // loadState() also notifies: only a new round goes to the log.
-            if (state.round !== prevRound) {
-                this.game.addLog(`${t('ui.labels.round') || 'Runde'} ${state.round}`, 'info');
-            }
-            prevRound = state.round;
-        });
-    }
-
-    /** Puts the round number into the top bar. */
-    updateTimeUI(): void {
-        if (!this.game.timeManager) return;
-        const roundNum = document.getElementById('round-number');
-        if (roundNum) roundNum.textContent = String(this.game.timeManager.getState().round);
+    /** Puts the current turn ("Zug 1" for the first) into the top bar. */
+    updateTurnUI(): void {
+        const el = document.getElementById('turn-number');
+        if (el) el.textContent = String((this.game.turnManager?.turnNumber ?? 0) + 1);
     }
 }

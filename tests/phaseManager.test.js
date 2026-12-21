@@ -5,14 +5,13 @@ function makeGame(overrides = {}) {
     return {
         gameState: 'playing',
         turnNumber: 1,
-        turnManager: { endTurn: vi.fn() },
+        turnManager: { endTurn: vi.fn(), turnNumber: 0 },
         statisticsManager: { increment: vi.fn() },
         checkAndShowAchievements: vi.fn(),
         addLog: vi.fn(),
         saveGame: vi.fn(),
         combat: null,
         movementMode: false,
-        timeManager: null,
         hero: { movementPoints: 5, rest: vi.fn() },
         render: vi.fn(),
         setGameTimeout: vi.fn((fn) => fn && fn()),
@@ -76,12 +75,19 @@ describe('PhaseManager', () => {
             expect(document.querySelector('#phase-hint').textContent).toContain('5 Punkte');
         });
 
-        it('updates exploration phase with day icon', () => {
-            game.timeManager = { getState: () => ({ round: 1 }) };
-            document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
+        it('updates exploration phase and the turn number', () => {
+            game.turnManager.turnNumber = 2; // two turns ended: this is turn 3
+            document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div><span id="turn-number"></span>';
             pm.updatePhaseIndicator();
-            expect(document.querySelector('.phase-text').textContent).toMatch(/Dein Zug|Your turn/);
-            expect(document.querySelector('.phase-text').textContent).toContain('☀️');
+            expect(document.querySelector('.phase-text').textContent).toMatch(/^(Dein Zug|Your turn)$/);
+            expect(document.getElementById('turn-number').textContent).toBe('3');
+        });
+
+        it('shows turn 1 before any turn has ended', () => {
+            game.turnManager = undefined;
+            document.body.innerHTML = '<span id="turn-number"></span>';
+            pm.updateTurnUI();
+            expect(document.getElementById('turn-number').textContent).toBe('1');
         });
 
         it('returns early when phase elements missing (no throw)', () => {
@@ -90,47 +96,4 @@ describe('PhaseManager', () => {
         });
     });
 
-    describe('setupTimeListener', () => {
-        it('returns early without timeManager', () => {
-            pm.setupTimeListener();
-            expect(game.timeManager).toBeNull();
-        });
-
-        it('shows the new round and logs it once', () => {
-            let listener;
-            let round = 3;
-            game.addLog = vi.fn();
-            game.timeManager = {
-                addListener: (cb) => { listener = cb; },
-                getState: () => ({ round }),
-            };
-            document.body.innerHTML = '<div id="round-number"></div>';
-            pm.setupTimeListener();
-
-            round = 4;
-            listener({ round: 4 });
-            expect(document.getElementById('round-number').textContent).toBe('4');
-            expect(game.addLog).toHaveBeenCalledTimes(1);
-            expect(game.addLog.mock.calls[0][0]).toMatch(/4$/);
-
-            // loadState() notifies with an unchanged round: no second log line
-            listener({ round: 4 });
-            expect(game.addLog).toHaveBeenCalledTimes(1);
-        });
-    });
-
-    describe('updateTimeUI', () => {
-        it('returns early without timeManager', () => {
-            pm.updateTimeUI();
-            expect(game.timeManager).toBeNull();
-        });
-
-        it('shows the round number', () => {
-            game.timeManager = { getState: () => ({ round: 2 }) };
-            document.body.innerHTML = '<div id="round-number"></div>';
-            pm.updateTimeUI();
-            expect(document.getElementById('round-number').textContent).toBe('2');
-        });
-
-    });
 });

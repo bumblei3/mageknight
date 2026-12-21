@@ -27,7 +27,7 @@ const de = {
             movement: 'Bewegung',
             wounds: 'Wunden',
             handLimit: 'Handlimit',
-            round: 'Runde',
+            turn: 'Zug',
             hero: 'Held',
             manaSource: 'Mana-Quelle',
             log: 'Protokoll',

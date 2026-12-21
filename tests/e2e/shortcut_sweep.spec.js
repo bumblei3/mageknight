@@ -28,13 +28,13 @@ test.describe('keyboard shortcuts + drag&drop sweep (real input)', () => {
     test('R does nothing: there is no resting in the tutorial', async ({ page }) => {
         const before = await page.evaluate(() => ({
             hand: window.game.hero.hand.length,
-            round: window.game.timeManager?.getState?.().round
+            turn: window.game.turnManager.turnNumber
         }));
         await page.keyboard.press('r');
         await page.waitForTimeout(300);
         const after = await page.evaluate(() => ({
             hand: window.game.hero.hand.length,
-            round: window.game.timeManager?.getState?.().round
+            turn: window.game.turnManager.turnNumber
         }));
         expect(after).toEqual(before);
         expect(await page.locator('.modal.show').count()).toBe(0);

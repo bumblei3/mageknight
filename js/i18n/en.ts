@@ -27,7 +27,7 @@ const en = {
             movement: 'Movement',
             wounds: 'Wounds',
             handLimit: 'Hand limit',
-            round: 'Round',
+            turn: 'Turn',
             hero: 'Hero',
             manaSource: 'Mana Source',
             log: 'Log',

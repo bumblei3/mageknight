@@ -26,7 +26,6 @@ function makeGame(overrides = {}) {
         },
         hexGrid: { getHex: () => null },
         manaPool: [],
-        timeManager: { getState: () => ({ round: 1 }) },
         ...overrides
     };
 }

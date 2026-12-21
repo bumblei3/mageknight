@@ -11,7 +11,6 @@ export const ACTIONS = {
 
     // Game State Actions
     SET_GAME_PHASE: 'SET_GAME_PHASE',
-    SET_GAME_ROUND: 'SET_GAME_ROUND',
 
     // Combat Actions
     SET_COMBAT_STATE: 'SET_COMBAT_STATE',
@@ -45,7 +44,6 @@ export interface HeroState {
 
 export interface GameState {
     phase: string;
-    round: number;
     scenario: string;
 }
 
@@ -105,7 +103,6 @@ class Store {
             },
             game: {
                 phase: 'EXPLORATION',
-                round: 1,
                 scenario: 'default'
             },
             combat: {
@@ -182,10 +179,6 @@ class Store {
             }
             case ACTIONS.SET_GAME_PHASE:
                 this.state.game = { ...this.state.game, phase: payload as string };
-                stateChanged = true;
-                break;
-            case ACTIONS.SET_GAME_ROUND:
-                this.state.game = { ...this.state.game, round: Math.max(0, Number(payload) || 0) };
                 stateChanged = true;
                 break;
             case ACTIONS.SET_COMBAT_STATE:

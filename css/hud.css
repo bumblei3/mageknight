@@ -842,7 +842,7 @@
 }
 
 /* HUD / Time Indicator Polish */
-.time-indicator-container {
+.turn-indicator-container {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -854,26 +854,7 @@
     margin-left: var(--space-6);
 }
 
-.time-icon {
-    font-size: 1.2rem;
-    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.6));
-    animation: pulse-glow 3s infinite;
-}
-
-@keyframes pulse-glow {
-    0%,
-    100% {
-        filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.6));
-        transform: scale(1);
-    }
-
-    50% {
-        filter: drop-shadow(0 0 var(--space-3) rgba(251, 191, 36, 0.9));
-        transform: scale(1.1);
-    }
-}
-
-.round-display {
+.turn-display {
     font-family: var(--font-heading);
     font-weight: 600;
     color: var(--color-text-secondary);
@@ -882,7 +863,7 @@
     letter-spacing: 0.1em;
 }
 
-.round-number {
+.turn-number {
     color: var(--color-accent-primary);
     font-size: 1.1rem;
     margin-left: 0.2rem;

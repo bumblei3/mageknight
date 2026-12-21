@@ -45,9 +45,6 @@ describe('RenderController', () => {
             hexGrid: {
                 getHex: vi.fn().mockReturnValue({ site: null })
             },
-            timeManager: {
-                getState: vi.fn().mockReturnValue({ round: 1 })
-            },
             interactionController: {
                 handleCardClick: vi.fn(),
                 handleCardRightClick: vi.fn()

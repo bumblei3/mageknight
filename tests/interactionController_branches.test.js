@@ -60,7 +60,6 @@ function makeMockGame() {
         elements: { playedCards: null, handCards: null },
         createCardElement: vi.fn(() => ({ style: {}, classList: { add: vi.fn(), remove: vi.fn() } })),
     };
-    const timeManager = { getState: vi.fn(() => ({ round: 1 })) };
     const sound = { error: vi.fn(), cardPlay: vi.fn(), cardPlaySideways: vi.fn() };
     const game = {
         canvas,
@@ -70,7 +69,6 @@ function makeMockGame() {
         combatOrchestrator,
         actionManager,
         ui,
-        timeManager,
         sound,
         terrain: { getName: vi.fn((t) => `Terrain:${t}`) },
         addLog: vi.fn(),

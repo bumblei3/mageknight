@@ -42,7 +42,6 @@ describe('Store - Coverage Boost', () => {
             const state = store.getGame();
             
             expect(state.phase).toBe('EXPLORATION');
-            expect(state.round).toBe(1);
             expect(state.scenario).toBe('default');
         });
 
@@ -162,21 +161,14 @@ describe('Store - Coverage Boost', () => {
             expect(state.phase).toBe('COMBAT');
         });
 
-        it('should update game round', () => {
-            store.dispatch(ACTIONS.SET_GAME_ROUND, 3);
-            
-            const state = store.getGame();
-            expect(state.round).toBe(3);
-        });
-
         it('should notify subscribers on game update', () => {
             const callback = vi.fn();
             unsubscribe = store.subscribe(callback);
             
-            store.dispatch(ACTIONS.SET_GAME_ROUND, 2);
+            store.dispatch(ACTIONS.SET_GAME_PHASE, 'COMBAT');
             
             expect(callback).toHaveBeenCalledTimes(1);
-            expect(callback.mock.calls[0][1]).toBe(ACTIONS.SET_GAME_ROUND);
+            expect(callback.mock.calls[0][1]).toBe(ACTIONS.SET_GAME_PHASE);
         });
     });
 
@@ -374,7 +366,6 @@ describe('Store - Coverage Boost', () => {
             expect(ACTIONS.SET_HERO_RESOURCES).toBe('SET_HERO_RESOURCES');
             expect(ACTIONS.SET_HERO_INVENTORY).toBe('SET_HERO_INVENTORY');
             expect(ACTIONS.SET_GAME_PHASE).toBe('SET_GAME_PHASE');
-            expect(ACTIONS.SET_GAME_ROUND).toBe('SET_GAME_ROUND');
             expect(ACTIONS.SET_COMBAT_STATE).toBe('SET_COMBAT_STATE');
             expect(ACTIONS.SET_LOADING).toBe('SET_LOADING');
             expect(ACTIONS.SET_LANGUAGE).toBe('SET_LANGUAGE');

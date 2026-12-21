@@ -78,8 +78,9 @@ describe('Particles Coverage Boost', () => {
 
     describe('ParticleSystem effects', () => {
         it('victoryRainEffect should add particles', () => {
+            const before = particleSystem.particles.length;
             particleSystem.victoryRainEffect(800, 600);
-            // Particles are added via setTimeout, so just verify no crash
+            expect(particleSystem.particles.length).toBeGreaterThan(before);
         });
 
         it('damageSplatter should add particles', () => {

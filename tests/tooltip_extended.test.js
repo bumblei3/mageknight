@@ -1,5 +1,5 @@
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import TooltipManager from '../js/ui/TooltipManager.js';
 import { setupGlobalMocks, resetMocks, setupStandardGameDOM, createMockElement } from './test-mocks.js';
 
@@ -29,9 +29,14 @@ describe('TooltipManager Extended Coverage', () => {
     });
 
     describe('hideTooltip', () => {
-        it('should hide tooltip', () => {
+        it('should hide tooltip (fade out, then display none)', () => {
+            vi.useFakeTimers();
+            tooltipManager.showTooltip(createMockElement('div'), '<div>Test</div>');
             tooltipManager.hideTooltip(0);
-            // Should not throw
+            expect(tooltipManager.tooltip.style.opacity).toBe('0');
+            vi.advanceTimersByTime(250);
+            expect(tooltipManager.tooltip.style.display).toBe('none');
+            vi.useRealTimers();
         });
     });
 

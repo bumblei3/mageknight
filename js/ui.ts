@@ -42,7 +42,6 @@ export interface UIElements {
     heroWounds: HTMLElement | null;
     movementPoints: HTMLElement | null;
     endTurnBtn: HTMLElement | null;
-    restBtn: HTMLElement | null;
     newGameBtn: HTMLElement | null;
     languageBtn: HTMLElement | null;
     settingsBtn: HTMLElement | null;
@@ -307,7 +306,6 @@ export class UI {
             heroWounds: document.getElementById('hero-wounds'),
             movementPoints: document.getElementById('movement-points'),
             endTurnBtn: document.getElementById('end-turn-btn'),
-            restBtn: document.getElementById('rest-btn'),
             newGameBtn: document.getElementById('new-game-btn'),
             languageBtn: document.getElementById('language-btn'),
             settingsBtn: document.getElementById('settings-btn'),

@@ -21,7 +21,7 @@ describe('ShortcutManager', () => {
     describe('Loading & Saving', () => {
         it('should load default bindings when no storage exists', () => {
             expect(shortcutManager.bindings['END_TURN'].key).toBe(' ');
-            expect(shortcutManager.bindings['REST'].key).toBe('r');
+            expect(shortcutManager.bindings['MANA_PANEL'].key).toBe('m');
         });
 
         it('should save custom bindings to localStorage', () => {
@@ -39,7 +39,7 @@ describe('ShortcutManager', () => {
             const newManager = new ShortcutManager();
             expect(newManager.bindings['END_TURN'].key).toBe('Enter');
             // Should still have other defaults
-            expect(newManager.bindings['REST'].key).toBe('r');
+            expect(newManager.bindings['MANA_PANEL'].key).toBe('m');
         });
 
         it('should handle corrupted localStorage gracefully', () => {
@@ -57,8 +57,8 @@ describe('ShortcutManager', () => {
 
     describe('Action Resolution', () => {
         it('should resolve actions from keys case-insensitively', () => {
-            expect(shortcutManager.getAction({ key: 'r' })).toBe('REST');
-            expect(shortcutManager.getAction({ key: 'R' })).toBe('REST');
+            expect(shortcutManager.getAction({ key: 'm' })).toBe('MANA_PANEL');
+            expect(shortcutManager.getAction({ key: 'M' })).toBe('MANA_PANEL');
         });
 
         it('should handle Space key variations', () => {
@@ -71,27 +71,27 @@ describe('ShortcutManager', () => {
         });
 
         it('should resolve updated keys', () => {
-            shortcutManager.updateBinding('REST', 'x');
-            expect(shortcutManager.getAction({ key: 'x' })).toBe('REST');
-            expect(shortcutManager.getAction({ key: 'r' })).toBeNull();
+            shortcutManager.updateBinding('MANA_PANEL', 'x');
+            expect(shortcutManager.getAction({ key: 'x' })).toBe('MANA_PANEL');
+            expect(shortcutManager.getAction({ key: 'm' })).toBeNull();
         });
     });
 
     describe('Management', () => {
         it('should reset to defaults', () => {
-            shortcutManager.updateBinding('REST', 'z');
-            expect(shortcutManager.bindings['REST'].key).toBe('z');
+            shortcutManager.updateBinding('MANA_PANEL', 'z');
+            expect(shortcutManager.bindings['MANA_PANEL'].key).toBe('z');
 
             shortcutManager.resetDefaults();
-            expect(shortcutManager.bindings['REST'].key).toBe('r');
+            expect(shortcutManager.bindings['MANA_PANEL'].key).toBe('m');
 
             // Check persistence of reset
             const saved = JSON.parse(global.localStorage.getItem('mk_shortcuts'));
-            expect(saved['REST']).toBe('r');
+            expect(saved['MANA_PANEL']).toBe('m');
         });
 
         it('should return true when updating valid action', () => {
-            expect(shortcutManager.updateBinding('REST', 'x')).toBe(true);
+            expect(shortcutManager.updateBinding('MANA_PANEL', 'x')).toBe(true);
         });
 
         it('should return false when updating invalid action', () => {

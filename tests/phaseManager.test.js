@@ -59,28 +59,6 @@ describe('PhaseManager', () => {
         });
     });
 
-    describe('rest', () => {
-        it('ends turn on successful rest', () => {
-            game.hero.rest = vi.fn().mockReturnValue({ success: true, message: 'Ruhst dich aus' });
-            pm.rest();
-            expect(game.addLog).toHaveBeenCalledWith('Ruhst dich aus', 'success');
-            expect(game.turnManager.endTurn).toHaveBeenCalledOnce();
-        });
-
-        it('logs error and does not end turn on failed rest', () => {
-            game.hero.rest = vi.fn().mockReturnValue({ success: false, message: 'Kann nicht' });
-            pm.rest();
-            expect(game.addLog).toHaveBeenCalledWith('Kann nicht', 'error');
-            expect(game.turnManager.endTurn).not.toHaveBeenCalled();
-        });
-
-        it('does nothing when gameState is not playing', () => {
-            game.gameState = 'combat';
-            pm.rest();
-            expect(game.hero.rest).not.toHaveBeenCalled();
-        });
-    });
-
     describe('updatePhaseIndicator', () => {
         it('updates combat phase text and hint', () => {
             game.combat = { phase: 'block' };

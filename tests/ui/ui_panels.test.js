@@ -122,7 +122,6 @@ describe('UI Element References', () => {
 
         it('should have reference to action buttons', () => {
             expect(ui.elements.endTurnBtn).toBeDefined();
-            expect(ui.elements.restBtn).toBeDefined();
         });
     });
 

@@ -29,7 +29,6 @@ export type CoachAction =
     | 'highlight-cards-move'
     | 'highlight-end-turn'
     | 'highlight-heal'
-    | 'highlight-rest'
     | 'highlight-board'
     | 'advance-ranged'
     | 'advance-block'
@@ -225,17 +224,6 @@ export class ActionBarManager {
                 !this.game.combat && !this.game.movementMode && this.game.canEndTurn !== false,
             order: 100
         });
-
-        this.registerAction({
-            id: 'rest',
-            label: t('ui.buttons.rest'),
-            icon: '🏕️',
-            shortcut: 'R',
-            onClick: () => this.game.rest?.(),
-            showCondition: () =>
-                !this.game.combat && !this.game.movementMode && this.game.canRest !== false,
-            order: 110
-        });
     }
 
     private registerDefaultHints(): void {
@@ -244,7 +232,6 @@ export class ActionBarManager {
         this.firstTimeHints.set('combat', false);
         this.firstTimeHints.set('mana', false);
         this.firstTimeHints.set('sideways', false);
-        this.firstTimeHints.set('rest', false);
         this.firstTimeHints.set('end-turn', false);
     }
 
@@ -483,15 +470,6 @@ export class ActionBarManager {
             };
         }
 
-        if (this.woundCount() > 0) {
-            return {
-                icon: '🏕️',
-                text: t('ui.coach.rest') || 'Wunden? Rasten heilt und erneuert die Hand',
-                tone: 'warn',
-                action: 'highlight-rest'
-            };
-        }
-
         return {
             icon: '⏭️',
             text: t('ui.coach.endTurn') || 'Keine weiteren Züge? Zug beenden für neue Karten',
@@ -539,11 +517,6 @@ export class ActionBarManager {
                     document.getElementById('action-bar-heal') ||
                         document.querySelector('[data-action-id="heal"]') ||
                         this.game.ui?.elements?.healBtn
-                );
-                break;
-            case 'highlight-rest':
-                this.pulseElement(
-                    document.querySelector('[data-action-id="rest"]') || this.game.ui?.elements?.restBtn
                 );
                 break;
             case 'highlight-board':

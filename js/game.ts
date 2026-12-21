@@ -536,11 +536,6 @@ export class MageKnightGame {
     applyHealing(): boolean { return this.heroController.applyHealing(); }
 
     /**
-     * Executes the rest action.
-     */
-    rest(): void { this.phaseManager.rest(); }
-
-    /**
      * Count how many hand cards are playable with current mana
      * Delegates to ManaSource.getPlayableCardsCount()
      */

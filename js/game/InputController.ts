@@ -27,13 +27,6 @@ export class InputController {
             }, { signal });
         }
 
-        if (this.game.ui.elements.restBtn) {
-            this.game.ui.elements.restBtn.addEventListener('click', () => {
-                if (this.isUIBlocked()) return;
-                this.game.rest();
-            }, { signal });
-        }
-
         if (this.game.ui.elements.healBtn) {
             this.game.ui.elements.healBtn.addEventListener('click', () => {
                 if (this.isUIBlocked()) return;
@@ -243,10 +236,6 @@ export class InputController {
                         e.preventDefault();
                         break;
                     }
-                    case 'REST':
-                        this.game.rest();
-                        e.preventDefault();
-                        break;
                     case 'TUTORIAL':
                         if (typeof this.game.showTutorial === 'function') this.game.showTutorial();
                         e.preventDefault();

@@ -22,8 +22,7 @@ const de = {
     ui: {
         buttons: {
             endTurn: 'Zug beenden',
-            heal: 'Heilen',
-            rest: 'Rasten'
+            heal: 'Heilen'
         },
         labels: {
             fame: 'Ruhm',
@@ -69,7 +68,6 @@ const de = {
             heal: 'Heilung bereit — nutze „Heilen“',
             hasMp: '{points} MP — klicke ein erreichbares Hex · Zahl = Kosten',
             playCards: 'Spiele Karten: 🟢 Bewegung · 🔴 Angriff · 🔵 Block · Rechtsklick = seitlich',
-            rest: 'Wunden? Rasten heilt und erneuert die Hand',
             endTurn: 'Keine Züge mehr? Zug beenden für neue Karten',
             clickHint: 'Klicken zum Hervorheben / Ausführen'
         },

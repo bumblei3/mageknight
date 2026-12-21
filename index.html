@@ -332,7 +332,6 @@
                             <button class="btn btn-primary action-btn-legacy" id="end-turn-btn" data-i18n="ui.buttons.endTurn">
                                 Zug beenden
                             </button>
-                            <button class="btn btn-secondary action-btn-legacy" id="rest-btn" data-i18n="ui.buttons.rest">Rasten</button>
                             <button
                                 class="btn btn-success"
                                 id="heal-btn"
@@ -419,7 +418,6 @@
                 </div>
                 <div class="shortcut-item"><kbd>1-5</kbd> Karten spielen</div>
                 <div class="shortcut-item"><kbd>Space</kbd> Zug beenden</div>
-                <div class="shortcut-item"><kbd>R</kbd> Rasten</div>
                 <div class="shortcut-item"><kbd>T</kbd> Tutorial neu starten</div>
                 <div class="shortcut-item"><kbd>H</kbd> Hilfe</div>
                 <div class="shortcut-item"><kbd>?</kbd> Dieses Menü</div>
@@ -474,7 +472,7 @@
                             <li><strong>1–5</strong> - Karte der Position spielen</li>
                             <li><strong>Space</strong> - Kampfphase vorrücken bzw. Zug beenden</li>
                             <li><strong>Enter / Esc</strong> - Bewegungsfolge bestätigen / abbrechen (Position wird zurückgesetzt)</li>
-                            <li><strong>R / M</strong> - Rasten / Mana-Panel hervorheben</li>
+                            <li><strong>M</strong> - Mana-Panel hervorheben</li>
                             <li><strong>T / H / ?</strong> - Tutorial neu starten / Hilfe / Tastaturübersicht</li>
                         </ul>
 
@@ -611,7 +609,7 @@
                             <li>Blocke starke Gegner wenn möglich</li>
                             <li>Spare Angriffskarten für schwere Feinde auf</li>
                             <li>Kombiniere mehrere Karten für große Wirkungen</li>
-                            <li>Verletzungen können nur durch Rasten/Heilung entfernt werden</li>
+                            <li>Verletzungen können nur durch Heilung entfernt werden</li>
                         </ul>
                     </div>
 
@@ -656,28 +654,6 @@
 
                 <div class="help-footer">
                     <p><strong>Tipp:</strong> Drücke <kbd>Esc</kbd> oder klicke außerhalb, um die Hilfe zu schließen</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rest Modal -->
-        <div class="modal" id="rest-modal">
-            <div class="modal-content rest-modal-content">
-                <span class="modal-close" id="rest-close" aria-label="Schließen">&times;</span>
-                <h2>💤 Rasten</h2>
-
-                <p class="rest-explanation">
-                    Wähle Karten aus, die du ablegen möchtest. Du ziehst dann neue Karten bis zu deinem Handlimit.
-                    <strong>Hinweis:</strong> Beim Rasten erhältst du keine neuen Mana-Würfel.
-                </p>
-
-                <div class="rest-cards" id="rest-cards">
-                    <!-- Cards will be dynamically added here -->
-                </div>
-
-                <div class="rest-actions">
-                    <button class="btn btn-secondary" id="rest-cancel">Abbrechen</button>
-                    <button class="btn btn-primary" id="rest-confirm">Rasten bestätigen</button>
                 </div>
             </div>
         </div>

@@ -615,8 +615,7 @@
         font-size: 0.9rem;
     }
 
-    /* Rest/Site/Scenario Modals */
-    .rest-content,
+    /* Site/Scenario Modals */
     .site-content,
     .scenario-content {
         max-height: 85vh;

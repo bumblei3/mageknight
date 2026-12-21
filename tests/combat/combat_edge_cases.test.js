@@ -185,7 +185,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
             .mockImplementation(() => { console.log('Mock handleCardClick called'); });
 
         const endTurnSpy = vi.spyOn(game.turnManager, 'endTurn').mockImplementation(() => { });
-        const restSpy = vi.spyOn(game.phaseManager, 'rest').mockImplementation(() => { });
         const showTutorialSpy = vi.spyOn(game, 'showTutorial').mockImplementation(() => { });
 
         // Mock sound explicitly for this test to prevent unhandled errors
@@ -226,10 +225,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
         // Trigger H
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' }));
         expect(helpClickSpy).toHaveBeenCalled();
-
-        // Trigger R
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r' }));
-        expect(restSpy).toHaveBeenCalled();
 
         // Trigger E
 

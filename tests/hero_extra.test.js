@@ -485,18 +485,6 @@ describe('Hero - card play', () => {
         expect(hero.hand).not.toContain(normal);
     });
 
-    it('rest discards given cards and redraws', () => {
-        const c1 = mockCard({ id: 'r1' });
-        const c2 = mockCard({ id: 'r2' });
-        hero.hand.push(c1, c2);
-        const idx1 = hero.hand.indexOf(c1);
-        const idx2 = hero.hand.indexOf(c2);
-        hero.rest([idx1, idx2]);
-        expect(hero.discard).toContain(c1);
-        expect(hero.discard).toContain(c2);
-        expect(hero.hand.length).toBeGreaterThan(0);
-    });
-
     it('endTurn discards hand, resets points, redraws', () => {
         const e1 = mockCard({ id: 'e1' });
         hero.hand.push(e1);

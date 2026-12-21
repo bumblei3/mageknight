@@ -22,8 +22,7 @@ const en = {
     ui: {
         buttons: {
             endTurn: 'End Turn',
-            heal: 'Heal',
-            rest: 'Rest'
+            heal: 'Heal'
         },
         labels: {
             fame: 'Fame',
@@ -69,7 +68,6 @@ const en = {
             heal: 'Healing ready — use Heal',
             hasMp: '{points} MP — click a reachable hex · number = cost',
             playCards: 'Play cards: 🟢 move · 🔴 attack · 🔵 block · right-click = sideways',
-            rest: 'Wounds? Rest heals and refreshes your hand',
             endTurn: 'Nothing left? End turn for new cards',
             clickHint: 'Click to highlight / execute'
         },

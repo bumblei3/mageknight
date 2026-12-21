@@ -268,7 +268,14 @@ const en = {
         sidewaysAction: 'Right-click: Sideways (+1)',
         none: 'None',
         basic: 'Basic',
-        strong: 'Strong'
+        strong: 'Strong',
+        preview: {
+            strongLabel: 'Strong (1 mana)',
+            playBasic: 'Play basic',
+            playStrong: 'Play strong',
+            close: 'Close',
+            needMana: 'Strong play needs 1 {color} mana: take a matching die from the mana source first.'
+        }
     },
     // Mana
     mana: {

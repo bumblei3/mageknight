@@ -96,9 +96,15 @@ test.describe('guided tutorial: off track (real input)', () => {
         await expect.poll(() => page.evaluate(() => window.game.combat?.phase), { timeout: 10000 }).toBe('block');
 
         // A wrong block card: Rage sideways is locked, it is kept for the attack.
+        // The card window offers no way to play it and says what is due.
         const inFight = await hand();
-        await sideways('Rage', 'block');
-        await expect(page.locator('.toast-message', { hasText: /Determination/ }).last()).toBeVisible({ timeout: 5000 });
+        await settle();
+        await card('Rage').click({ button: 'right' });
+        await expect(page.locator('.mk-card-preview [data-action="play-sideways"][data-effect="block"]')).toBeDisabled({ timeout: 5000 });
+        await expect(page.locator('.mk-card-preview__note')).toContainText(/Determination/);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.mk-card-preview')).toHaveCount(0);
+        await waitStep('block');
         expect(await hand()).toEqual(inFight);
         await expect(note).toBeHidden();
 

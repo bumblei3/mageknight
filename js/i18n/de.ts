@@ -269,6 +269,13 @@ const de = {
         none: 'Keine',
         basic: 'Basis',
         strong: 'Stark',
+        preview: {
+            strongLabel: 'Stark (1 Mana)',
+            playBasic: 'Basis spielen',
+            playStrong: 'Stark spielen',
+            close: 'Schließen',
+            needMana: 'Stark spielen braucht 1 Mana der Farbe {color}: Nimm zuerst einen passenden Würfel aus der Mana-Quelle.'
+        },
         sidewaysModal: {
             title: 'Karte seitlich spielen',
             subtitle: 'Wähle einen Effekt (+1)',

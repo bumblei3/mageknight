@@ -9,6 +9,9 @@ import { createCard, showCardPreview, injectCardPreviewStyles } from './componen
 import type { CardData } from './components';
 import { COMBAT_PHASES } from '../constants';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY } from '../card/effectMeta';
+import { isCombatOnlyEffect } from '../card/combatOnly';
+import { tutorialAllows, tutorialLockMessage } from '../tutorial/cardLock';
+import type { CardPreviewChoices } from './components/Card';
 
 export interface CardPlayContext {
     disabled: boolean;
@@ -23,7 +26,7 @@ export class HandRenderer {
     private ui: any;
     /** Public so ActionBarManager can refresh highlights without re-wiring clicks */
     public callbacks: {
-        onCardClick: ((index: number, card: any) => void) | null;
+        onCardClick: ((index: number, card: any, useStrong?: boolean) => void) | null;
         onCardRightClick: ((index: number, card: any) => void) | null;
     };
     private animatedCards: WeakMap<any, boolean> = new WeakMap(); // Track if a card instance has been animated
@@ -151,6 +154,45 @@ export class HandRenderer {
     }
 
     /**
+     * What the card window offers for this card right now: the sideways
+     * bonus that counts (movement on the map, block / attack by fight
+     * phase), what the tutorial step allows, and whether strong play has
+     * its mana. The main way is gold and gets the focus.
+     */
+    public previewChoices(card: any, game: any = this.ui?.game, strongAffordable: boolean | null = null): CardPreviewChoices {
+        const combat = game?.combat;
+        let sideways: string[] = ['movement'];
+        if (combat) {
+            const phase = String(combat.phase || '').toLowerCase();
+            sideways = phase === COMBAT_PHASES.BLOCK ? ['block']
+                : [COMBAT_PHASES.RANGED, COMBAT_PHASES.ATTACK, COMBAT_PHASES.DAMAGE].includes(phase as any) ? ['attack'] : [];
+        }
+
+        let canPlay = tutorialAllows(game, card, 'play');
+        const canPlaySideways = tutorialAllows(game, card, 'sideways');
+        let note = '';
+        if (canPlay && !combat && isCombatOnlyEffect(card?.basicEffect)) {
+            // Attack/block points are lost outside a fight.
+            canPlay = false;
+            note = t('cards.combatOnly', { name: card?.name });
+        } else if (canPlay && combat && game?.combatOrchestrator?.isWastedInPhase?.(card, false)) {
+            canPlay = false;
+        }
+        if (!tutorialAllows(game, card, 'play') && !canPlaySideways) note = tutorialLockMessage(game);
+
+        const colorName = card?.color ? t(`cards.colors.${card.color}`) : '';
+        return {
+            sideways,
+            canPlay,
+            canPlaySideways,
+            canPlayStrong: strongAffordable !== false,
+            strongReason: strongAffordable === false ? t('cards.preview.needMana', { color: colorName }) : undefined,
+            primary: !canPlay && canPlaySideways && sideways.length > 0 ? 'sideways' : 'play',
+            note: note || undefined
+        };
+    }
+
+    /**
      * Render hand cards
      * @param {any[]} hand - List of card objects
      * @param {Function} onCardClick - Callback for card click
@@ -158,7 +200,7 @@ export class HandRenderer {
      */
     public renderHandCards(
         hand: any[],
-        onCardClick: (index: number, card: any) => void,
+        onCardClick: (index: number, card: any, useStrong?: boolean) => void,
         onCardRightClick?: (index: number, card: any) => void
     ): void {
         if (!this.elements || !this.elements.handCards) return;
@@ -224,16 +266,19 @@ export class HandRenderer {
                     if (this.ui && this.ui.game && this.ui.game.sound) {
                         this.ui.game.sound[useStrong ? 'cardPlayStrong' : 'cardPlay']();
                     }
-                    onCardClick(index, card);
+                    // Shift+click means strong: pass it on (it was dropped,
+                    // so Shift+click played the basic effect).
+                    onCardClick(index, card, useStrong);
                 },
                 onPreview: (cardData: CardData) => {
                     showCardPreview({
                         card: cardData,
+                        choices: this.previewChoices(card, game, strongAffordable),
                         onPlay: (useStrong: boolean) => {
                             if (this.ui && this.ui.game && this.ui.game.sound) {
                                 this.ui.game.sound[useStrong ? 'cardPlayStrong' : 'cardPlay']();
                             }
-                            onCardClick(index, card);
+                            onCardClick(index, card, useStrong);
                         },
                         onPlaySideways: (effectType: string) => {
                             const combatGame: any = this.ui?.game;
@@ -254,12 +299,6 @@ export class HandRenderer {
                             }
                         }
                     });
-                },
-                onKeySelect: (cardData: CardData, useStrong: boolean) => {
-                    if (this.ui && this.ui.game && this.ui.game.sound) {
-                        this.ui.game.sound[useStrong ? 'cardPlayStrong' : 'cardPlay']();
-                    }
-                    onCardClick(index, card);
                 }
             });
 

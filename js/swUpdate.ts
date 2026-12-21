@@ -31,8 +31,13 @@ export function registerServiceWorker(
         Promise.resolve(sw.register(url, { scope }))
             .then((reg: any) => {
                 // Look for a new version when the player comes back to the tab.
+                // A failed check (offline, or Pages answering 503 mid-deploy)
+                // is no game error: stay quiet, the next visit tries again.
                 win.document?.addEventListener?.('visibilitychange', () => {
-                    if (win.document.visibilityState === 'visible') reg?.update?.();
+                    if (win.document.visibilityState !== 'visible') return;
+                    try {
+                        Promise.resolve(reg?.update?.()).catch(() => {});
+                    } catch { /* same: try again next time */ }
                 });
             })
             .catch(() => { /* offline or blocked: the page works without it */ });

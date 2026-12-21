@@ -43,6 +43,8 @@ import '../css/floating-text.css';
 import '../css/rewards.css';
 // Board-game look last: it overrides the older dark theme.
 import '../css/boardgame.css';
+// Layout last: positions the windows of the board-game look.
+import '../css/layout.css';
 
 // Expose i18n globally for easy access
 (window as any).i18n = i18n;

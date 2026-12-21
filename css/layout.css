@@ -1,0 +1,150 @@
+/*
+ * Layout: one row at the bottom (hand in the middle, the "what now" block
+ * with Zug beenden on the right), one slim left column (hero + movement +
+ * tutorial box, all the same width), a short log on the right. The map
+ * gets the free middle (Game.fitMap). Loaded last.
+ */
+
+/* ---------- Desktop ---------- */
+@media (min-width: 1100px) {
+    .bottom-dock {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(300px, 1fr);
+        align-items: end;
+    }
+    .bottom-dock > #hand-cards {
+        grid-column: 2;
+        grid-row: 1;
+        /* contain: strict (cards.css) gives the hand no intrinsic width,
+           which collapses the auto grid track; keep layout/paint only. */
+        contain: layout paint;
+        width: max-content;
+        max-width: calc(100vw - 2 * 300px);
+        height: 204px;
+        border-radius: 16px 16px 0 0;
+        border: 2px solid var(--gold-dark, #8a6a14) !important;
+        border-bottom: none !important;
+    }
+    .bottom-dock > #action-bar {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        align-self: end;
+        width: 300px;
+        margin: 0 12px 12px 0;
+        padding: 10px 12px;
+        gap: 8px;
+        border: 2px solid var(--gold-dark, #8a6a14) !important;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    /* "Zug beenden" is the one big button of the block. */
+    #action-bar-content {
+        justify-content: stretch;
+    }
+    #action-bar-content > .action-btn,
+    #action-bar-end-turn {
+        flex: 1 1 100%;
+        justify-content: center;
+        padding: 10px 14px;
+        font-size: 1rem;
+    }
+    #coach-strip {
+        justify-content: flex-start;
+        text-align: left;
+        line-height: 1.35;
+    }
+    #action-bar-hint {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    /* Left column: hero and movement read as one window. */
+    .hud-left {
+        gap: 0;
+        padding: 8px 0 0 12px;
+        width: 260px;
+    }
+    .hud-left > .hero-panel {
+        border-radius: 12px 12px 0 0 !important;
+        border-bottom-width: 1px !important;
+    }
+    .hud-left > .movement-panel {
+        border-radius: 0 0 12px 12px !important;
+        border-top: none !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* Right column: mana on top, a short log below it. */
+    .hud-right {
+        padding: 8px 12px 0 0;
+        width: 260px;
+        justify-self: end;
+    }
+    .hud-sidebar > .log-panel {
+        flex: 0 1 auto;
+        max-height: 220px;
+    }
+}
+
+@media (min-width: 1100px) {
+    /* Warning list inside the block: no bullets hanging outside the rim. */
+    .action-bar-hint--endturn ul {
+        margin: 2px 0;
+        padding-left: 16px;
+    }
+    /* Tutorial fight: the combat window has the button, the block would
+       stand empty. */
+    body.tutorial-running #action-bar:not(:has(#action-bar-content > :not([data-action-id^='combat-']))) {
+        visibility: hidden;
+    }
+}
+
+/* ---------- Phone ---------- */
+@media screen and (max-width: 768px) {
+    /* Hand over the whole width (swipe), below it one row: hint + button. */
+    .bottom-dock {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+    }
+    .bottom-dock > #hand-cards {
+        order: 1;
+        width: 100%;
+        max-width: none;
+        height: 196px;
+        flex: 0 0 auto;
+        border-radius: 14px 14px 0 0;
+    }
+    .bottom-dock > #action-bar {
+        order: 2;
+        width: 100%;
+        max-width: none;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        min-height: 52px;
+        border-top: none !important;
+    }
+    #coach-strip {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+        font-size: 0.8rem;
+    }
+    #action-bar-content {
+        flex: 0 0 auto;
+    }
+    /* Keyboard and end-turn hints need room the phone does not have;
+       the end-turn guard still asks before a wasteful end. */
+    #action-bar-hint {
+        display: none !important;
+    }
+}

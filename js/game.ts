@@ -323,11 +323,11 @@ export class MageKnightGame {
         if (!grid?.fitToMap || typeof window === 'undefined') return;
         const desktop = window.innerWidth >= 1100;
         grid.fitToMap({
-            left: desktop ? 400 : 16,
-            right: desktop ? 280 : 16,
-            top: 80,
-            bottom: 240,
-        });
+            left: desktop ? 284 : 16,
+            right: desktop ? 284 : 16,
+            top: 76,
+            bottom: 220,
+        }, 40, 130);
     }
 
     /**

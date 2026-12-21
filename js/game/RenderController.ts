@@ -40,6 +40,8 @@ export class RenderController {
      * Updates the phase indicator text and hint.
      */
     updatePhaseIndicator(): void {
+        // The turn number in the top bar ("Zug N") follows every update.
+        this.game.phaseManager?.updateTurnUI?.();
         const phaseText = document.querySelector('.phase-text') as HTMLElement;
         const phaseHint = document.getElementById('phase-hint') as HTMLElement;
 

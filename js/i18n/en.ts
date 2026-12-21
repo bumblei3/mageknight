@@ -346,7 +346,6 @@ const en = {
         cardPlayedStrong: '{name} played (strong): {effect}',
         cardSideways: '{name} played sideways: {effect}',
         cardKey: 'Card {key} played (keyboard)',
-        turnEnded: 'Turn ended.',
         nothingToUndo: 'Nothing to undo.',
         undoAcrossFight: 'Cannot undo across a fight.',
         undone: 'Action undone.',

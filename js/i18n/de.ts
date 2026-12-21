@@ -347,7 +347,6 @@ const de = {
         cardPlayedStrong: '{name} gespielt (Verstärkt): {effect}',
         cardSideways: '{name} seitlich gespielt: {effect}',
         cardKey: 'Karte {key} gespielt (Tastatur)',
-        turnEnded: 'Zug beendet.',
         nothingToUndo: 'Nichts zum Rückgängig machen.',
         undoAcrossFight: 'Kann nicht über Kampf-Grenzen hinweg rückgängig machen.',
         undone: 'Aktion rückgängig gemacht.',

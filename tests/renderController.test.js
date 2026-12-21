@@ -128,6 +128,13 @@ describe('RenderController', () => {
             expect(document.getElementById('phase-hint').textContent).toBeTruthy();
         });
 
+        it('updates the turn number in the top bar, even without phase elements', () => {
+            document.body.innerHTML = '';
+            game.phaseManager = { updateTurnUI: vi.fn() };
+            rc.updatePhaseIndicator();
+            expect(game.phaseManager.updateTurnUI).toHaveBeenCalledOnce();
+        });
+
         it('shows exploration phase by default', () => {
             document.body.innerHTML = '<div class="phase-text"></div><div id="phase-hint"></div>';
             rc.updatePhaseIndicator();

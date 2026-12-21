@@ -12,7 +12,7 @@
     justify-content: flex-start;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1100px) {
     #hand-cards .mk-card:first-child {
         margin-left: auto;
     }
@@ -582,7 +582,7 @@ button.mana-die {
     overflow: hidden;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1100px) {
     .play-area {
         /* Fixed slice of the dock: the hand (flex 1 1 auto, scrollable)
            absorbs shrinkage instead of squeezing the pile shut. */

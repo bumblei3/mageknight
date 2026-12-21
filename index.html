@@ -30,7 +30,7 @@
 
             body {
                 margin: 0;
-                background: #050510;
+                background: #2a1d13;
                 color: #fff;
                 font-family: 'Inter', sans-serif;
                 overflow: hidden;
@@ -41,7 +41,7 @@
                 inset: 0;
                 display: grid;
                 grid-template-rows: 1fr;
-                background: #050510;
+                background: #2a1d13;
             }
 
             .hud-layer {
@@ -68,6 +68,11 @@
                 contain: strict;
             }
 
+            /* Invisible from the first paint (its stylesheet arrives later). */
+            .day-night-overlay {
+                opacity: 0;
+                pointer-events: none;
+            }
             .loading-spinner-container {
                 position: relative;
                 width: 120px;
@@ -79,7 +84,7 @@
                 position: absolute;
                 inset: 0;
                 border: 3px solid transparent;
-                border-top-color: #a855f7;
+                border-top-color: #c9a227;
                 border-radius: 50%;
                 animation: spin 1.5s linear infinite;
             }
@@ -106,7 +111,7 @@
             .loading-progress-bar {
                 height: 100%;
                 width: 0%;
-                background: linear-gradient(90deg, #a855f7, #ec4899, #fbbf24);
+                background: linear-gradient(90deg, #8a6a14, #e2bf4f, #c9a227);
                 transition: width 0.3s ease;
             }
 

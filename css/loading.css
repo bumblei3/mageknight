@@ -1,5 +1,5 @@
 /* ============================================
-   Loading Screen - Premium Fantasy Theme
+   Loading Screen - the same wooden table as the game
    ============================================ */
 
 .loading-screen {
@@ -10,10 +10,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg,
-            var(--color-gray-950) 0%,
-            var(--color-bg-surface) 50%,
-            var(--color-gray-900) 100%);
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 220, 160, 0.1), transparent 60%),
+        repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 9px, rgba(255, 255, 255, 0.025) 9px 11px, transparent 11px 23px),
+        linear-gradient(180deg, #3a2a1c, #2a1d13);
     transition: opacity var(--transition-slow) ease, visibility var(--transition-slow) ease;
 }
 
@@ -29,9 +29,7 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.05) 0%, transparent 60%);
+        radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.12) 0%, transparent 60%);
     animation: bgPulse 4s ease-in-out infinite;
 }
 
@@ -94,14 +92,14 @@
     position: absolute;
     inset: 0;
     border: 3px solid transparent;
-    border-top-color: var(--color-purple-400);
+    border-top-color: #c9a227;
     border-radius: 50%;
     animation: spin 1.5s linear infinite;
 }
 
 .loading-ring:nth-child(2) {
     inset: 10px;
-    border-top-color: #ec4899;
+    border-top-color: #8a6a14;
     animation-duration: 2s;
     animation-direction: reverse;
 }
@@ -162,7 +160,7 @@
 .loading-progress-bar {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--color-purple-400), #ec4899, var(--color-gold-400));
+    background: linear-gradient(90deg, #8a6a14, #e2bf4f, #c9a227);
     background-size: 200% auto;
     border-radius: 3px;
     animation: progressShimmer 2s linear infinite;

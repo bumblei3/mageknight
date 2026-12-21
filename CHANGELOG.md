@@ -8,11 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Ladebildschirm im Brettspiel-Look** (Holztisch, goldener Spinner und Ladebalken statt Dunkelblau und Lila); auch der allererste Hintergrund ist Holz.
+- **Tablet-Layout:** Zwischen 769 und 1099 px gilt jetzt das Handy-Layout (Hand über die ganze Breite, Held und Protokoll als Schubladen), passend zum Code, der dort schon nicht mehr mit Desktop-Spalten rechnete.
 - **Aufgeräumtes Layout.** Unten eine Reihe: die Hand mittig, rechts daneben ein Block mit Hinweis und großem „Zug beenden“. Links eine schmale Spalte, in der Held und Bewegung ein Fenster sind und der Tutorial-Kasten gleich breit darunter steht. Rechts die Mana-Quelle und ein kurzes Protokoll. Das Spielfeld nutzt den freien Platz und wächst auf großen Bildschirmen mit (bis Feldgröße 130 statt 90). Auf dem Handy liegt die Hand über die ganze Breite, darunter eine Zeile mit Hinweis und „Zug beenden“. Neue Datei `css/layout.css`.
 - **Brettspiel-Optik.** Das Spielfeld liegt auf einem Holztisch, alle Fenster (Kopfleiste, Held, Tutorial, Mana, Kampf, Protokoll, Hilfe, Einstellungen) sind Pergament mit Goldrand und dunkler Schrift, die Hand liegt in einem Leder-Tablett, die Knöpfe sind gold, die Hervorhebung golden statt blau. Goldyx im Heldenfenster ist derselbe gezeichnete Marker wie auf der Karte. Die Auswahl „Design“ in den Einstellungen ist weg (es gibt einen Look). Neue Datei `css/boardgame.css`, zuletzt geladen.
 - **Keine Emoji-Reste neben gezeichneter Grafik.** Im Kampf-Fenster steht der Ork als derselbe gezeichnete Marker wie auf der Karte (statt 👹), Rüstung und Angriff mit Schild- und Schwert-Symbol; die Mana-Würfel zeigen einen gezeichneten Kristall (statt 🔥💧⭐💀); bei „Bewegung“ und „+1 Bewegung“ steht der Stiefel der Karten.
 
 ### Fixed
+- **Spielfeld auf Tablets** lag fast ganz rechts außerhalb des Bildes (bis 1024 px wurde der Spiel-Container zum Dreispalten-Raster, das Canvas rutschte in die rechte Spalte).
+- **Spielfeld auf Handy und Tablet** saß 60 px zu tief und lag unten halb unter der Hand (das Canvas hatte eine eigene Rasterzeile unter der Kopfleiste).
 - **Langer Druck auf eine Karte (Handy)** öffnet die Vorschau, ohne dass das Loslassen den Knopf darunter auslöst (vorher wurde die Karte ganz links sofort normal gespielt).
 - **Keine „Fehler: Failed to update a ServiceWorker …“-Zeile mehr im Protokoll**, wenn die Suche nach einer neuen Version scheitert (offline, oder GitHub Pages antwortet während eines Deploys mit 503).
 

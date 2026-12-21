@@ -101,8 +101,16 @@
     }
 }
 
-/* ---------- Phone ---------- */
-@media screen and (max-width: 768px) {
+/* ---------- Phone and tablet (below the desktop layout) ---------- */
+@media screen and (max-width: 1099px) {
+    /* The board canvas covers the whole screen like on desktop: the old
+       stacked grid put it in a row of its own, 60px under the top bar,
+       so the map (fitted to the window) sank half under the hand. */
+    .canvas-layer {
+        position: fixed;
+        inset: 0;
+    }
+
     /* Hand over the whole width (swipe), below it one row: hint + button. */
     .bottom-dock {
         flex-direction: column;

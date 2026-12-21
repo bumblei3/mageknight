@@ -154,4 +154,21 @@ test.describe('card window and strong play (real input)', () => {
 
         expect(pageErrors).toEqual([]);
     });
+
+    test('Tab walks through the hand and off it without playing a card', async ({ page }) => {
+        await new GameFlow(page).ensureGameStarted();
+        const handSize = () => page.evaluate(() => window.game.hero.hand.length);
+        const before = await handSize();
+        await page.locator('#hand-cards .mk-card[tabindex="0"]').first().focus();
+
+        const seen = [];
+        for (let i = 0; i < 8; i++) {
+            await page.keyboard.press('Tab');
+            seen.push(await page.evaluate(() => !!document.activeElement?.closest('#hand-cards')));
+            if (!seen[seen.length - 1]) break;
+        }
+        // Focus left the hand (it used to stay stuck on the first card).
+        expect(seen[seen.length - 1]).toBe(false);
+        expect(await handSize()).toBe(before);
+    });
 });

@@ -71,6 +71,6 @@ test.describe('Sideways play in combat (real UI)', () => {
         }));
         expect(afterSideways.hand).toBe(0);
         expect(afterSideways.block).toBe(1);
-        expect(afterSideways.activeBlocks).toEqual([{ value: 1, element: 'physical' }]);
+        expect(afterSideways.activeBlocks).toEqual([{ value: 1 }]);
     });
 });

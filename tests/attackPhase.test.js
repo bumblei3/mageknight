@@ -96,7 +96,7 @@ describe('AttackPhase - executeAttack (regular enemies)', () => {
     it('defaults to all combat enemies when no targets passed', () => {
         const enemy = makeEnemy({ id: 'e1', armor: 1 });
         ctx.enemies = [enemy];
-        const res = phase.executeAttack(5, 'physical');
+        const res = phase.executeAttack(5);
         expect(res.success).toBe(true);
     });
 });

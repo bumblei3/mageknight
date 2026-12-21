@@ -6,11 +6,7 @@ import { attackLeft } from '../tutorial/tutorialSteps';
 import { tutorialBlocksCard } from '../tutorial/cardLock';
 import Enemy from '../enemy';
 import { Card } from '../card';
-
-export interface BlockSource {
-    value: number;
-    element: string;
-}
+import type { BlockSource } from '../combat/BlockingEngine';
 
 export interface EnemyData {
     id: string;
@@ -28,10 +24,6 @@ export class CombatOrchestrator {
     public activeBlocks: BlockSource[];
     public combatRangedTotal: number;
     public combatSiegeTotal: number;
-    /** Attack value per element from the cards played this fight (element keys). */
-    public combatAttackElements: Record<string, number>;
-    /** Attack value per element from ranged/siege cards of this fight. */
-    public combatRangedElements: Record<string, number>;
     /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
     public pendingFameGained: number = 0;
 
@@ -42,38 +34,6 @@ export class CombatOrchestrator {
         this.activeBlocks = [];
         this.combatRangedTotal = 0;
         this.combatSiegeTotal = 0;
-        this.combatAttackElements = {};
-        this.combatRangedElements = {};
-    }
-
-    /**
-     * Element of the biggest attack contribution this fight. Cards without an
-     * `element` count as physical, so a fight without elemental cards behaves
-     * exactly as before.
-     */
-    getDominantAttackElement(): string {
-        let best = 'physical';
-        let bestValue = 0;
-        for (const [element, value] of Object.entries(this.combatAttackElements)) {
-            if (value > bestValue) {
-                best = element;
-                bestValue = value;
-            }
-        }
-        return best;
-    }
-
-    /** Element of the biggest ranged/siege contribution this fight. */
-    getDominantRangedElement(): string {
-        let best = 'physical';
-        let bestValue = 0;
-        for (const [element, value] of Object.entries(this.combatRangedElements)) {
-            if (value > bestValue) {
-                best = element;
-                bestValue = value;
-            }
-        }
-        return best;
     }
 
     /**
@@ -100,8 +60,6 @@ export class CombatOrchestrator {
         this.combatBlockTotal = 0;
         this.combatRangedTotal = 0;
         this.combatSiegeTotal = 0;
-        this.combatAttackElements = {};
-        this.combatRangedElements = {};
         this.activeBlocks = [];
         this.pendingFameGained = 0;
     }
@@ -140,23 +98,15 @@ export class CombatOrchestrator {
         const phase = this.game.combat.phase;
         if (phase === COMBAT_PHASES.BLOCK && result.effect.block) {
             this.combatBlockTotal += result.effect.block;
-            this.activeBlocks.push({
-                value: result.effect.block,
-                element: result.effect.element || 'physical'
-            });
+            this.activeBlocks.push({ value: result.effect.block });
         } else if (phase === COMBAT_PHASES.RANGED) {
-            const element = (result.effect.element as string) || 'physical';
             if (result.effect.siege) {
                 this.combatSiegeTotal += (result.effect.attack || 0);
             } else if (result.effect.ranged) {
                 this.combatRangedTotal += (result.effect.attack || 0);
             }
-            this.combatRangedElements[element] =
-                (this.combatRangedElements[element] || 0) + (result.effect.attack || 0);
         } else if ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && result.effect.attack) {
-            const element = (result.effect.element as string) || 'physical';
             this.combatAttackTotal += result.effect.attack;
-            this.combatAttackElements[element] = (this.combatAttackElements[element] || 0) + result.effect.attack;
         }
 
         this.game.addLog(t('combat.cardPlayed', { card: result.card.name }), 'combat');
@@ -253,13 +203,11 @@ export class CombatOrchestrator {
 
         if (phase === COMBAT_PHASES.BLOCK) {
             this.combatBlockTotal += 1;
-            this.activeBlocks.push({ value: 1, element: 'physical' });
+            this.activeBlocks.push({ value: 1 });
         } else if (phase === COMBAT_PHASES.RANGED) {
             this.combatRangedTotal += 1;
-            this.combatRangedElements['physical'] = (this.combatRangedElements['physical'] || 0) + 1;
         } else {
             this.combatAttackTotal += 1;
-            this.combatAttackElements['physical'] = (this.combatAttackElements['physical'] || 0) + 1;
         }
 
         this.game.addLog(
@@ -388,13 +336,11 @@ export class CombatOrchestrator {
 
         if (this.game.actionManager) this.game.actionManager.clearHistory();
 
-        const attackElement = this.getDominantAttackElement();
-
         const totalAttack = this.combatAttackTotal;
 
         if (this.game.hexGrid && this.game.particleSystem) {
             const pixelPos = this.game.hexGrid.axialToPixel(this.game.combat.enemy.position.q, this.game.combat.enemy.position.r);
-            this.game.particleSystem.combatClashEffect(pixelPos.x, pixelPos.y, attackElement);
+            this.game.particleSystem.combatClashEffect(pixelPos.x, pixelPos.y);
 
             if (totalAttack > 0) {
                 this.game.particleSystem.createDamageNumber(pixelPos.x, pixelPos.y, totalAttack, totalAttack >= 5);
@@ -407,7 +353,7 @@ export class CombatOrchestrator {
         }
 
         let fameGainedTotal = 0;
-        const attackResult = this.game.combat.attackEnemies(totalAttack, attackElement);
+        const attackResult = this.game.combat.attackEnemies(totalAttack);
         fameGainedTotal += attackResult?.fameGained || 0;
 
         if (totalAttack > 0) {

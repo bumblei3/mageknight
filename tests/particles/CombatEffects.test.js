@@ -40,46 +40,9 @@ describe('CombatEffects', () => {
 
     describe('combatClashEffect', () => {
         it('should add particles for physical attack', () => {
-            effects.combatClashEffect(100, 200, 'physical');
+            effects.combatClashEffect(100, 200);
 
             expect(mockEngine.addParticle).toHaveBeenCalledTimes(25);
-        });
-
-        it('should use fire colors for fire attack', () => {
-            effects.combatClashEffect(100, 200, 'fire');
-
-            const calls = mockEngine.addParticle.mock.calls;
-            const fireColors = ['#fca5a5', '#ef4444', '#b91c1c'];
-
-            // At least one call should use a fire color
-            const hasFireColor = calls.some(call =>
-                fireColors.includes(call[2].color)
-            );
-            expect(hasFireColor).toBe(true);
-        });
-
-        it('should use ice colors for ice attack', () => {
-            effects.combatClashEffect(100, 200, 'ice');
-
-            const calls = mockEngine.addParticle.mock.calls;
-            const iceColors = ['#bae6fd', '#38bdf8', '#0284c7'];
-
-            const hasIceColor = calls.some(call =>
-                iceColors.includes(call[2].color)
-            );
-            expect(hasIceColor).toBe(true);
-        });
-
-        it('should default to physical colors for unknown type', () => {
-            effects.combatClashEffect(100, 200, 'unknown');
-
-            const calls = mockEngine.addParticle.mock.calls;
-            const physicalColors = ['#cbd5e1', '#94a3b8', '#64748b'];
-
-            const hasPhysicalColor = calls.some(call =>
-                physicalColors.includes(call[2].color)
-            );
-            expect(hasPhysicalColor).toBe(true);
         });
     });
 

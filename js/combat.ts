@@ -221,8 +221,8 @@ export class Combat {
         return this.attackPhaseController.update(this.enemies);
     }
 
-    attackEnemies(attackValue: number, attackElement = 'physical', targetEnemies: Enemy[] | null = null): any {
-        return this.attackPhaseController.executeAttack(attackValue, attackElement, targetEnemies);
+    attackEnemies(attackValue: number, targetEnemies: Enemy[] | null = null): any {
+        return this.attackPhaseController.executeAttack(attackValue, targetEnemies);
     }
 
     endCombat(): PhaseResult {

@@ -107,7 +107,7 @@ function buildPhaseHTML(params: {
             icon: '🛡',
             label: l.block,
             color: '#10b981',
-            description: 'Blocke Feindangriffe. Element beachten: Feuer→Eis, Eis→Feuer.'
+            description: 'Blocke Feindangriffe: Der Block muss den Angriff erreichen.'
         },
         [COMBAT_PHASES.DAMAGE]: {
             icon: '💥',
@@ -225,7 +225,7 @@ export function updatePhaseIndicator(
 ): void {
     const phaseInfo: Record<string, { icon: string; label: string; color: string; description: string }> = {
         [COMBAT_PHASES.RANGED]: { icon: '🏹', label: 'Fernkampf', color: '#3b82f6', description: 'Spiele Angriffs- & Belagerungskarten. Feinde können nicht kontern.' },
-        [COMBAT_PHASES.BLOCK]: { icon: '🛡', label: 'Blocken', color: '#10b981', description: 'Blocke Feindangriffe. Element beachten: Feuer→Eis, Eis→Feuer.' },
+        [COMBAT_PHASES.BLOCK]: { icon: '🛡', label: 'Blocken', color: '#10b981', description: 'Blocke Feindangriffe: Der Block muss den Angriff erreichen.' },
         [COMBAT_PHASES.DAMAGE]: { icon: '💥', label: 'Schaden', color: '#ef4444', description: 'Weise Schaden zu. Ungeblockte Feinde verletzen dich.' },
         [COMBAT_PHASES.ATTACK]: { icon: '⚔', label: 'Angriff', color: '#fbbf24', description: 'Greife an! Spiele Angriffskarten um Feinde zu besiegen.' },
         [COMBAT_PHASES.NOT_IN_COMBAT]: { icon: '✌', label: 'Erkundung', color: '#6b7280', description: 'Kein Kampf. Bewege dich, erkunde, interagiere mit Orten.' }

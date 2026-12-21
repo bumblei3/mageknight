@@ -42,7 +42,7 @@ describe('Combat Integration Tests', () => {
         expect(combat.phase).toBe(COMBAT_PHASE.ATTACK);
 
         // Attack phase
-        const attackResult = combat.attackEnemies(10, 'physical');
+        const attackResult = combat.attackEnemies(10);
         console.log('Attack result:', attackResult.message, 'Success:', attackResult.success);
 
         // End combat

@@ -247,16 +247,13 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             };
             mockHero.playCard.mockReturnValueOnce({
                 card: { name: 'Block Card', color: 'blue' },
-                effect: { block: 4, element: 'physical' }
+                effect: { block: 4 }
             });
 
             orchestrator.playCardInCombat(0, blockCard);
             
             expect(orchestrator.combatBlockTotal).toBe(4);
-            expect(orchestrator.activeBlocks).toContainEqual({
-                value: 4,
-                element: 'physical'
-            });
+            expect(orchestrator.activeBlocks).toContainEqual({ value: 4 });
         });
 
         it('handles RANGED phase - siege attack', () => {
@@ -359,7 +356,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockGame.combat = mockCombat;
             mockCombat.endBlockPhase.mockReturnValueOnce({ waitingForAssignment: true, message: 'Assign damage' });
             orchestrator.combatBlockTotal = 5;
-            orchestrator.activeBlocks = [{ value: 3, element: 'physical' }];
+            orchestrator.activeBlocks = [{ value: 3 }];
 
             const updateCombatInfoSpy = vi.spyOn(orchestrator, 'updateCombatInfo').mockImplementation(() => {});
 
@@ -688,7 +685,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockCombat.phase = COMBAT_PHASES.BLOCK;
             const enemy = createMockEnemy({ cumbersome: true, attack: 5 });
             mockHero.movementPoints = 3;
-            orchestrator.activeBlocks = [{ value: 3, element: 'physical' }];
+            orchestrator.activeBlocks = [{ value: 3 }];
             
             orchestrator.handleEnemyClick(enemy);
             
@@ -704,7 +701,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockCombat.phase = COMBAT_PHASES.BLOCK;
             const enemy = createMockEnemy({ cumbersome: false });
             mockCombat.blockEnemy.mockReturnValueOnce({ success: true, blocked: true, totalBlock: 4 });
-            orchestrator.activeBlocks = [{ value: 4, element: 'physical' }];
+            orchestrator.activeBlocks = [{ value: 4 }];
             
             orchestrator.handleEnemyClick(enemy);
             

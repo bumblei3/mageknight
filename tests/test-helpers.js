@@ -190,7 +190,6 @@ export function simulateCombatTurn(combat, actions = {}) {
     const {
         blockActions = [],
         attackValue = 0,
-        attackElement = 'physical',
         targetEnemies = null
     } = actions;
 
@@ -203,7 +202,7 @@ export function simulateCombatTurn(combat, actions = {}) {
 
     // Attack phase
     if (attackValue > 0) {
-        combat.attackEnemies(attackValue, attackElement, targetEnemies);
+        combat.attackEnemies(attackValue, targetEnemies);
     }
 }
 

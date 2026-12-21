@@ -105,7 +105,7 @@ export class ParticleSystem {
     playCardEffect(x: number, y: number, color: string): void { this.magicEffects.playCardEffect(x, y, color); }
 
     impactEffect(x: number, y: number, color: string): void { this.combatEffects.impactEffect(x, y, color); }
-    combatClashEffect(x: number, y: number, type: string): void { this.combatEffects.combatClashEffect(x, y, type); }
+    combatClashEffect(x: number, y: number): void { this.combatEffects.combatClashEffect(x, y); }
     shieldBlockEffect(x: number, y: number): void { this.combatEffects.shieldBlockEffect(x, y); }
     damageSplatter(x: number, y: number, amount: number): void { this.combatEffects.damageSplatter(x, y, amount); }
     fireAttackEffect(x: number, y: number): void { this.combatEffects.fireAttackEffect(x, y); }

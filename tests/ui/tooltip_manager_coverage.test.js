@@ -40,21 +40,6 @@ describe('TooltipManager - Coverage Boost', () => {
     });
 
     describe('createAbilityTooltipHTML', () => {
-        it('should create tooltip for fire ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('fire');
-            expect(html).toContain('🔥');
-            expect(html).toContain('tooltip-ability-desc');
-        });
-
-        it('should create tooltip for ice ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('ice');
-            expect(html).toContain('❄️');
-        });
-
-        it('should create tooltip for cold_fire ability', () => {
-            const html = tooltipManager.createAbilityTooltipHTML('cold_fire');
-            expect(html).toContain('🔥❄️');
-        });
 
         it('should create tooltip for physical ability', () => {
             const html = tooltipManager.createAbilityTooltipHTML('physical');
@@ -720,7 +705,7 @@ describe('TooltipManager - Coverage Boost', () => {
         it('should auto-detect ability tooltip from data attributes', () => {
             const element = document.createElement('div');
             element.dataset.tooltipType = 'ability';
-            element.dataset.tooltipKey = 'fire';
+            element.dataset.tooltipKey = 'physical';
             element.getBoundingClientRect = () => ({
                 left: 100, top: 100, width: 50, height: 50
             });
@@ -730,7 +715,7 @@ describe('TooltipManager - Coverage Boost', () => {
             
             element.dispatchEvent(new Event('mouseenter'));
             
-            expect(tooltipManager.tooltip.innerHTML).toContain('🔥');
+            expect(tooltipManager.tooltip.innerHTML).toContain('⚔️');
         });
 
         it('should hide tooltip on mouseleave', () => {

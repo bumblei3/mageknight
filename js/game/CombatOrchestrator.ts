@@ -1,6 +1,5 @@
 import { Combat } from '../combat';
 import { eventBus } from '../eventBus';
-import { resolveCardChoice } from './cardChoiceFlow';
 import { GAME_EVENTS, COMBAT_PHASES } from '../constants';
 import { t } from '../i18n/index';
 import { attackLeft } from '../tutorial/tutorialSteps';
@@ -11,8 +10,6 @@ import { Card } from '../card';
 export interface BlockSource {
     value: number;
     element: string;
-    /** Ice Block (Cold Toughness): counts as cold fire, full efficiency on any element. */
-    iceBlock?: boolean;
 }
 
 interface CombatResult {
@@ -41,14 +38,8 @@ export class CombatOrchestrator {
     public combatSiegeTotal: number;
     /** Attack value per element from the cards played this fight (element keys). */
     public combatAttackElements: Record<string, number>;
-    /** Area attacks (`area` / `target: 'all'`): resolved against every enemy on its own. */
-    public combatAreaStrikes: Array<{ value: number; element: string }>;
     /** Attack value per element from ranged/siege cards of this fight. */
     public combatRangedElements: Record<string, number>;
-    /** Enemies to destroy outright at attack resolution (Disintegrate). */
-    public pendingDestroyEnemies: number;
-    /** Burning Shield fire attacks, resolved as their own attack pass. */
-    public pendingFireAttacks: number[];
     /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
     public pendingFameGained: number = 0;
 
@@ -60,10 +51,7 @@ export class CombatOrchestrator {
         this.combatRangedTotal = 0;
         this.combatSiegeTotal = 0;
         this.combatAttackElements = {};
-        this.combatAreaStrikes = [];
         this.combatRangedElements = {};
-        this.pendingDestroyEnemies = 0;
-        this.pendingFireAttacks = [];
     }
 
     /**
@@ -121,10 +109,7 @@ export class CombatOrchestrator {
         this.combatRangedTotal = 0;
         this.combatSiegeTotal = 0;
         this.combatAttackElements = {};
-        this.combatAreaStrikes = [];
         this.combatRangedElements = {};
-        this.pendingDestroyEnemies = 0;
-        this.pendingFireAttacks = [];
         this.activeBlocks = [];
         this.pendingFameGained = 0;
     }
@@ -165,54 +150,27 @@ export class CombatOrchestrator {
             this.combatBlockTotal += result.effect.block;
             this.activeBlocks.push({
                 value: result.effect.block,
-                element: result.effect.element || 'physical',
-                // Cold Toughness: the block counts as cold fire (full efficiency).
-                iceBlock: !!result.effect.iceBlock
+                element: result.effect.element || 'physical'
             });
         } else if (phase === COMBAT_PHASES.RANGED) {
             const element = (result.effect.element as string) || 'physical';
             if (result.effect.siege) {
                 this.combatSiegeTotal += (result.effect.attack || 0);
-            } else if (result.card.type === 'spell' || result.effect.ranged) {
+            } else if (result.effect.ranged) {
                 this.combatRangedTotal += (result.effect.attack || 0);
             }
             this.combatRangedElements[element] =
                 (this.combatRangedElements[element] || 0) + (result.effect.attack || 0);
         } else if ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && result.effect.attack) {
             const element = (result.effect.element as string) || 'physical';
-            if (result.effect.area || result.effect.target === 'all') {
-                // Area attacks are resolved against each enemy separately instead
-                // of pooling their value into one strike.
-                this.combatAreaStrikes.push({ value: result.effect.attack, element });
-            } else {
-                this.combatAttackTotal += result.effect.attack;
-            }
+            this.combatAttackTotal += result.effect.attack;
             this.combatAttackElements[element] = (this.combatAttackElements[element] || 0) + result.effect.attack;
-        }
-
-        // Burning Shield: a fire attack that rides along on the block, not on
-        // the attack pool. Resolved in its own attack pass, after the main one.
-        if (result.effect.fireAttack) {
-            const fireValue = Number(result.effect.fireAttack) || 0;
-            if (fireValue > 0 && (phase === COMBAT_PHASES.BLOCK || phase === COMBAT_PHASES.ATTACK)) {
-                this.pendingFireAttacks.push(fireValue);
-            }
-        }
-
-        if (
-            (phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) &&
-            result.effect.destroyEnemy
-        ) {
-            this.pendingDestroyEnemies += Number(result.effect.destroyEnemy) || 0;
         }
 
         this.game.addLog(t('combat.cardPlayed', { card: result.card.name }), 'combat');
         if (this.game.ui) {
             this.game.ui.addPlayedCard(result.card, result.effect);
         }
-
-        // Wish / Improvisation ask the player before they resolve
-        resolveCardChoice(this.game, result);
 
         eventBus.emit(GAME_EVENTS.CARD_PLAYED, { combat: true });
 
@@ -251,19 +209,15 @@ export class CombatOrchestrator {
         if (!phase) return false;
         const effect = this.previewEffect(card, useStrong);
         const UTILITY_KEYS = [
-            'healing', 'heal', 'draw', 'mana', 'manaToken', 'mana_token', 'crystal',
-            'handLimitBonus', 'hand_limit', 'enhanceNext', 'enhance_next',
-            'extraTurn', 'extra_turn',
-            'spellEffect', 'spell_effect', 'wish', 'copyCard', 'copy_card'
+            'healing', 'heal', 'mana', 'manaToken', 'mana_token', 'crystal',
+            'enhanceNext', 'enhance_next'
         ];
         if (UTILITY_KEYS.some((k) => effect[k])) return false;
 
         const applies =
-            (phase === COMBAT_PHASES.BLOCK && (!!effect.block || !!effect.fireAttack)) ||
-            (phase === COMBAT_PHASES.RANGED &&
-                (!!effect.siege || !!effect.ranged || ((card as any)?.type === 'spell' && !!effect.attack))) ||
-            ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) &&
-                (!!effect.attack || !!effect.destroyEnemy));
+            (phase === COMBAT_PHASES.BLOCK && !!effect.block) ||
+            (phase === COMBAT_PHASES.RANGED && (!!effect.siege || !!effect.ranged)) ||
+            ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && !!effect.attack);
         if (applies) return false;
 
         const POOL_KEYS = ['attack', 'block', 'ranged', 'siege', 'movement', 'move', 'influence'];
@@ -443,7 +397,7 @@ export class CombatOrchestrator {
             // Only while the hand can still make it: otherwise let the fight
             // end (the tutorial then offers to start over), never a dead end.
             const canStillReach = have + attackLeft(this.game) >= need;
-            if (need > 0 && have < need && canStillReach && this.pendingDestroyEnemies <= 0) {
+            if (need > 0 && have < need && canStillReach) {
                 this.game.sound?.error?.();
                 this.game.showToast(t('tutorial.attack.notEnough', { have, need }), 'warning');
                 return;
@@ -470,29 +424,7 @@ export class CombatOrchestrator {
             }
         }
 
-        // Disintegrate: destroy enemies outright, ignoring armor
         let fameGainedTotal = 0;
-        if (this.pendingDestroyEnemies > 0) {
-            const destroyResult = this.game.combat.destroyEnemies(this.pendingDestroyEnemies);
-            fameGainedTotal += destroyResult?.fameGained || 0;
-            if (destroyResult && destroyResult.message) {
-                this.game.addLog(destroyResult.message, destroyResult.success ? 'success' : 'warning');
-            }
-            this.pendingDestroyEnemies = 0;
-        }
-
-        // Area attacks (area / target: 'all') hit every enemy on its own
-        this.combatAreaStrikes.forEach((strike) => {
-            [...this.game.combat.enemies].forEach((enemy: any) => {
-                const strikeResult = this.game.combat.attackEnemies(strike.value, strike.element, [enemy]);
-                fameGainedTotal += strikeResult?.fameGained || 0;
-                if (strikeResult && strikeResult.message) {
-                    this.game.addLog(strikeResult.message, strikeResult.success ? 'success' : 'warning');
-                }
-            });
-        });
-        this.combatAreaStrikes = [];
-
         const attackResult = this.game.combat.attackEnemies(totalAttack, attackElement);
         fameGainedTotal += attackResult?.fameGained || 0;
 
@@ -505,38 +437,6 @@ export class CombatOrchestrator {
         }
 
         this.game.addLog(attackResult.message, attackResult.success ? 'success' : 'warning');
-
-        // Burning Shield: the fire attack rides along on the block, so it hits
-        // after the main attack pass and before combat ends.
-        const fireAttacks = this.pendingFireAttacks;
-        this.pendingFireAttacks = [];
-
-        // Soul Stealer: a vampiric artifact heals the hero for each enemy the
-        // attack pass defeated.
-        if (this.game.hero.vampirism > 0 && this.game.combat) {
-            const defeated = this.game.combat.defeatedEnemies.length;
-            if (defeated > 0) {
-                const healed = this.game.hero.vampiricHeal(defeated);
-                if (healed > 0) {
-                    this.game.addLog(t('combat.vampiricHeal', { amount: healed }), 'success');
-                }
-            }
-        }
-
-        if (fireAttacks.length > 0 && this.game.combat && this.game.combat.phase === COMBAT_PHASES.ATTACK) {
-            fireAttacks.forEach((value) => {
-                const fireResult = this.game.combat.attackEnemies(value, 'fire');
-                fameGainedTotal += fireResult?.fameGained || 0;
-                if (fireResult && fireResult.message) {
-                    this.game.addLog(fireResult.message, fireResult.success ? 'success' : 'warning');
-                }
-            });
-            // A fire attack alone can end the fight
-            if (this.game.combat.enemies.length === 0) {
-                this.onCombatEnd({ victory: true, enemy: this.game.combat.enemy, fameGained: fameGainedTotal });
-                return;
-            }
-        }
 
         this.onCombatEnd({ victory: attackResult.success, enemy: this.game.combat.enemy, fameGained: fameGainedTotal });
     }

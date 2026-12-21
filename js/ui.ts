@@ -3,7 +3,6 @@ import { TooltipManager } from './ui/TooltipManager';
 import i18n from './i18n/index';
 const { t } = i18n as any;
 import { NotificationManager } from './ui/NotificationManager';
-import { ModalManager } from './ui/ModalManager';
 import { CombatUIManager } from './ui/CombatUIManager';
 import { HandRenderer } from './ui/HandRenderer';
 import { ManaRenderer } from './ui/ManaRenderer';
@@ -54,13 +53,6 @@ export interface UIElements {
     combatInfo: HTMLElement | null;
     healBtn: HTMLElement | null;
     gameBoard: HTMLElement | null;
-    // The choice dialog (card effects that need a decision) reuses the site modal markup.
-    siteModal: HTMLElement | null;
-    siteClose: HTMLElement | null;
-    siteModalIcon: HTMLElement | null;
-    siteModalTitle: HTMLElement | null;
-    siteModalDescription: HTMLElement | null;
-    siteOptions: HTMLElement | null;
 }
 
 /**
@@ -72,7 +64,6 @@ export class UI {
     public game: any;
     public tooltipManager: any;
     public notifications: any;
-    public modals: any;
     public combatUI: any;
     public statsRenderer: any;
     public manaRenderer: any;
@@ -95,7 +86,6 @@ export class UI {
         // Initialize specialized managers
         this.tooltipManager = new TooltipManager();
         this.notifications = new NotificationManager(this.elements, this.tooltipManager);
-        this.modals = new ModalManager(this.elements, this);
         this.combatUI = new CombatUIManager(this.elements, this);
 
         // Initialize renderers
@@ -317,13 +307,7 @@ export class UI {
             combatPanel: document.getElementById('combat-panel'),
             combatInfo: document.getElementById('combat-info'),
             healBtn: document.getElementById('heal-btn'),
-            gameBoard: document.getElementById('game-board'),
-            siteModal: document.getElementById('site-modal'),
-            siteClose: document.getElementById('site-close'),
-            siteModalIcon: document.getElementById('site-modal-icon'),
-            siteModalTitle: document.getElementById('site-modal-title'),
-            siteModalDescription: document.getElementById('site-modal-description'),
-            siteOptions: document.getElementById('site-options')
+            gameBoard: document.getElementById('game-board')
         };
     }
 
@@ -336,12 +320,6 @@ export class UI {
             }
         }, { passive: true });
 
-        if (this.elements.siteClose) {
-            this.elements.siteClose.addEventListener('click', () => {
-                this.modals.hideSiteModal();
-                if (this.game && this.game.sound) this.game.sound.click();
-            });
-        }
 
         if (this.elements.languageBtn) {
             this.elements.languageBtn.addEventListener('click', () => {
@@ -571,27 +549,6 @@ export class UI {
         if (hexGrid && typeof hexGrid.selectHex === 'function') {
             hexGrid.selectHex(q, r);
         }
-    }
-
-    /** The choice dialog (site modal markup): show / hide. */
-    public showSiteModal(interactionData: any): void {
-        this.modals.showSiteModal(interactionData);
-    }
-
-    public hideSiteModal(): void {
-        this.modals.hideSiteModal();
-    }
-
-    public showCardChoice(config: any): void {
-        this.modals.showCardChoice(config);
-    }
-
-    public renderSiteOptions(options: any[]): void {
-        this.modals.renderSiteOptions(options);
-    }
-
-    public showEventModal(eventData: any): void {
-        this.modals.showEventModal(eventData);
     }
 
     public getColorName(color: string): string { return this.handRenderer.getColorName(color); }

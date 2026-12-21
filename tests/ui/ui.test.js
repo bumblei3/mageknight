@@ -303,21 +303,6 @@ describe('UI', () => {
         });
     });
 
-    it('should show and hide site modal', () => {
-        const data = {
-            icon: '🏠',
-            name: 'Village',
-            color: 'green',
-            description: 'A quiet village',
-            options: []
-        };
-        ui.showSiteModal(data);
-        expect(ui.elements.siteModal.classList.contains('show')).toBe(true);
-
-        ui.hideSiteModal();
-        expect(ui.elements.siteModal.classList.contains('show')).toBe(false);
-    });
-
     it('should show toast notifications', () => {
         ui.notifications.toastContainer = document.createElement('div');
         ui.showToast('Test Toast', 'info');

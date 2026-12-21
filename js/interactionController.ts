@@ -1,5 +1,4 @@
 import { logger } from './logger';
-import { resolveCardChoice } from './game/cardChoiceFlow';
 import { isCombatOnlyEffect } from './card/combatOnly';
 import { tutorialBlocksCard, tutorialLockMessage } from './tutorial/cardLock';
 import { t } from './i18n/index';
@@ -334,9 +333,6 @@ export class InteractionController {
             this.game.addLog(t(useStrong ? 'log.cardPlayedStrong' : 'log.cardPlayed', { name: result.card.name, effect: this.game.ui.formatEffect(result.effect) }), 'info');
             this.game.ui.addPlayedCard(result.card, result.effect);
             this.game.ui.showPlayArea();
-
-            // Wish / Improvisation ask the player before they resolve
-            resolveCardChoice(this.game, result);
 
             if (this.game.particleSystem && this.game.ui.elements.playedCards) {
                 const rect = this.game.ui.elements.playedCards.getBoundingClientRect();

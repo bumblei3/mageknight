@@ -1,7 +1,7 @@
 /**
  * Card tooltips must describe effects, not internal bookkeeping.
  *
- * The raw effect object carries `type`, `value`, `type2`, `condition`, … .
+ * The raw effect object carries `type`, `value`, `condition`, … .
  * The tooltip used to iterate it blindly, so every hand card showed rows like
  * "• type influence (+influence)" and "• condition reputation_loss" — junk
  * keys plus a nonsensical "(+influence)" delta.
@@ -9,17 +9,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCard } from '../../js/ui/components/Card';
 import { Card as CardClass } from '../../js/card';
-import {
-    CARD_DEFINITIONS,
-    SAMPLE_ADVANCED_ACTIONS,
-    SAMPLE_SPELLS
-} from '../../js/card/CardDefinitions';
+import { CARD_DEFINITIONS } from '../../js/card/CardDefinitions';
 
 function cardFor(id) {
-    const def =
-        CARD_DEFINITIONS[id] ||
-        [...SAMPLE_SPELLS, ...SAMPLE_ADVANCED_ACTIONS].find((card) => card && card.id === id);
-    return new CardClass(def);
+    return new CardClass(CARD_DEFINITIONS[id]);
 }
 
 function tooltipTextOf(id) {
@@ -49,39 +42,11 @@ describe('card tooltip — effect rows', () => {
         expect(text).toContain('-1');
     });
 
-    it('shows the movement row a raw-key card used to hide (Agility strong)', () => {
-        const html = createCard({ card: cardFor('blk_tac') }).outerHTML;
-
-        expect(html).toContain('Bewegung');
-        expect(html).toContain('Block');
-    });
-
     it('labels a crystal card instead of rendering an empty effect list (Crystallize)', () => {
         const text = tooltipTextOf('crystallize');
 
         expect(text).toContain('Manakristall');
         expect(text).not.toContain('• crystal');
-    });
-
-    it('marks effect types without an engine handler as not implemented', () => {
-        const text = tooltipTextOf('spell_mastery'); // spell_effect
-
-        expect(text).toContain('Freie Zauberwürfe');
-        expect(text).not.toContain('noch nicht implementiert');
-    });
-
-    it('describes Wish as a player choice', () => {
-        const text = tooltipTextOf('wish');
-
-        expect(text).toContain('Wunsch (Auswahl)');
-        expect(text).not.toContain('noch nicht implementiert');
-    });
-
-    it('describes Improvisation as fetching a card from the discard pile', () => {
-        const text = tooltipTextOf('improvisation');
-
-        expect(text).toContain('Karte aus der Ablage');
-        expect(text).not.toContain('noch nicht implementiert');
     });
 
     it('describes a next-card bonus instead of calling it unimplemented (Concentrate)', () => {

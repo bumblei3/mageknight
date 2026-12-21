@@ -615,14 +615,6 @@
         font-size: 0.9rem;
     }
 
-    /* Site/Scenario Modals */
-    .site-content,
-    .scenario-content {
-        max-height: 85vh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
     /* Buttons in modals */
     .modal-content .btn,
     .modal-content button {

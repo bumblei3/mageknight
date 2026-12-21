@@ -103,7 +103,6 @@ export function createHeroWithStats(stats = {}) {
     if (stats.reputation !== undefined) hero.reputation = stats.reputation;
     if (stats.armor !== undefined) hero.armor = stats.armor;
     if (stats.handLimit !== undefined) hero.handLimit = stats.handLimit;
-    if (stats.commandLimit !== undefined) hero.commandLimit = stats.commandLimit;
     if (stats.movementPoints !== undefined) hero.movementPoints = stats.movementPoints;
     if (stats.attackPoints !== undefined) hero.attackPoints = stats.attackPoints;
     if (stats.blockPoints !== undefined) hero.blockPoints = stats.blockPoints;

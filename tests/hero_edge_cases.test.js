@@ -44,40 +44,6 @@ describe('Hero Edge Cases', () => {
         // Command tokens start at 2. Level 3 gives +1. Level 2 gives skill/card.
     });
 
-    it('should handle hand limit overflow during gainCardToHand', () => {
-        hero.handLimit = 5;
-        // Fill hand
-        for (let i = 0; i < 5; i++) {
-            hero.hand.push(new Card({ id: `c${i}` }));
-        }
-
-        const newCard = new Card({ id: 'new' });
-        hero.gainCardToHand(newCard);
-
-        // Should be in hand, exceeding limit temporarily?
-        // Or discarded?
-        // Rules: You can exceed hand limit during turn, discard at end of turn.
-        expect(hero.hand.length).toBe(6);
-        expect(hero.hand).toContain(newCard);
-    });
-
-    it('should correctly calculate reputation modifier', () => {
-        // Reputation 0 -> 0
-        hero.reputation = 0;
-        expect(hero.getReputationModifier()).toBe(0);
-
-        // Positive
-        hero.changeReputation(1); // +1 range
-        expect(hero.getReputationModifier()).toBeGreaterThanOrEqual(0);
-
-        // Negative
-        hero.changeReputation(-5);
-        expect(hero.getReputationModifier()).toBeLessThan(0);
-
-        // Max/Min checking
-        // Assuming implementation clamps or strictly maps
-    });
-
     it('should reset properly for new game', () => {
         hero.level = 5;
         hero.fame = 100;

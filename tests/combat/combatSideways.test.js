@@ -163,23 +163,6 @@ describe('wrong-phase upright plays in combat', () => {
         expect(hero.hand.length).toBe(1);
     });
 
-    it('utility card (draw) still resolves in combat', () => {
-        const drawCard = makeCard({ type: 'draw', value: 1 }, { name: 'Concentration' });
-        const deckCard = makeCard({ type: 'attack', value: 2 }, { id: 'deck_atk', name: 'Deck Rage' });
-        const { hero, orchestrator } = makeFight({
-            hand: [drawCard],
-            deck: [deckCard],
-            phase: COMBAT_PHASES.BLOCK
-        });
-
-        orchestrator.playCardInCombat(0, hero.hand[0]);
-
-        // Played Concentration consumed, replacement drawn from deck.
-        expect(hero.hand.length).toBe(1);
-        expect(hero.hand[0].name).toBe('Deck Rage');
-        expect(hero.discard.length).toBe(1);
-    });
-
     it('block card still counts in BLOCK phase', () => {
         const { hero, orchestrator } = makeFight({
             hand: [makeCard({ type: 'block', value: 3 }, { name: 'Shieldwall' })],

@@ -15,8 +15,7 @@ const en = {
         cardsDrawn: 'Drew {count} card(s)',
         manaRecharged: 'Mana source recharged',
         timeAdvanced: 'Time of day changes to {time}',
-        nextTurn: 'Next turn!',
-        extraTurn: 'Time Walk: extra turn ({left} left)'
+        nextTurn: 'Next turn!'
     },
     // UI Elements
     ui: {
@@ -164,9 +163,6 @@ const en = {
         blockWeak: 'Block too weak ({attack} vs {armor}){note}',
         woundsReceived: 'Received {amount} wounds!',
         enemiesDefeated: '{count} enemies defeated!',
-        vampiricHeal: '🩸 Vampirism: healed {amount} wound(s)!',
-        enemiesDestroyed: '{count} enemy(ies) destroyed!',
-        destroyBossImmune: '{enemy} is a boss and cannot be destroyed — the card is wasted.',
         attackWeak: 'Attack too weak for normal enemies ({attack} vs {armor})',
         bossDamaged: '{enemy} takes {amount} damage! ({current}/{max} HP)',
         bossDefeatedAttack: '🏆 {enemy} defeated! +{amount} Fame!',
@@ -250,23 +246,6 @@ const en = {
     // Cards
     cards: {
         combatOnly: '{name} gives attack or block, which only counts in a fight. Play it in combat (or sideways for +1 movement).',
-        wish: {
-            title: 'Wish',
-            pick: 'Choose one effect',
-            remaining: '{count} wishes left',
-            heal: '❤️ Heal {amount} wounds',
-            attack: '⚔️ +{amount} Attack',
-            artifact: '💎 Gain an artifact'
-        },
-        copy: {
-            title: 'Improvisation',
-            pickOne: 'Choose a card from the discard pile',
-            remaining: 'Choose {count} cards',
-            pick: '📋 Bring back {card}',
-            copied: 'Recovered {cards} from the discard pile',
-            missing: 'Card not found',
-            empty: 'The discard pile is empty'
-        },
         basicEffect: 'Basic Effect',
         sideways: 'Play Sideways',
         sidewaysHint: '+1 Movement/Attack/Block/Influence',

@@ -275,7 +275,7 @@ export class InputController {
     /** Any modal currently open, however it is shown. */
     hasOpenModal(): boolean {
         // Class-based visibility (.modal is display:none until .show/.active)
-        const activeModals = document.querySelectorAll('.modal.active, .modal.show, .site-modal.active, .level-up-modal.active');
+        const activeModals = document.querySelectorAll('.modal.active, .modal.show');
         if (activeModals.length > 0) return true;
 
         const helpModal = document.getElementById('help-modal');

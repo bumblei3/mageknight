@@ -3,14 +3,7 @@
  * Re-exports from modular components for backward compatibility
  */
 
-// Re-export definitions
-// Re-export definitions
-export {
-    GOLDYX_STARTER_DECK,
-    SAMPLE_SPELLS,
-    SAMPLE_ARTIFACTS,
-    SAMPLE_ADVANCED_ACTIONS
-} from './card/CardDefinitions';
+export { GOLDYX_STARTER_DECK } from './card/CardDefinitions';
 
 export {
     CARD_COLORS,

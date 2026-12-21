@@ -1,0 +1,258 @@
+/*
+ * Board-game look: the board lies on a wooden table, the windows are
+ * parchment with a gold rim, the hand sits in a leather tray and the
+ * buttons are gold. Loaded last so it wins over the older dark theme.
+ */
+:root {
+    --bg-wood-1: #3a2a1c;
+    --bg-wood-2: #2a1d13;
+    --parch-1: #f3e7c9;
+    --parch-2: #e6d4a8;
+    --ink: #3b2a1a;
+    --ink-soft: #6b5235;
+    --gold: #c9a227;
+    --gold-dark: #8a6a14;
+    --leather: #5a3b22;
+}
+
+/* Wooden table */
+body,
+body.night-mode {
+    background-color: var(--bg-wood-2) !important;
+    background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 220, 160, 0.1), transparent 60%),
+        repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 9px, rgba(255, 255, 255, 0.025) 9px 11px, transparent 11px 23px),
+        linear-gradient(180deg, var(--bg-wood-1), var(--bg-wood-2)) !important;
+}
+body::before {
+    display: none !important;
+}
+#game-container,
+.game-container {
+    background: transparent !important;
+}
+/* The map tiles lie on the table. */
+#game-board {
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55));
+}
+
+/* Parchment windows */
+.panel,
+.hud-top-bar,
+#tutorial-box,
+.modal-content {
+    background: linear-gradient(180deg, var(--parch-1), var(--parch-2)) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--gold-dark) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
+}
+.panel *,
+.modal-content *:not(button):not(.btn):not(kbd),
+.hud-top-bar *:not(svg):not(path):not(circle),
+#tutorial-box *:not(button) {
+    color: var(--ink) !important;
+}
+.hud-top-bar {
+    border-width: 0 0 2px 0 !important;
+    border-radius: 0 !important;
+}
+.game-logo,
+.game-logo * {
+    background: none !important;
+    -webkit-text-fill-color: var(--leather) !important;
+    color: var(--leather) !important;
+    text-shadow: none !important;
+}
+#tutorial-title,
+.panel h2,
+.panel h3,
+.panel-title,
+.modal-content h2,
+.modal-content h3 {
+    color: var(--leather) !important;
+}
+#tutorial-progress {
+    color: #8a4b0f !important;
+}
+.hud-top-bar button,
+.hud-top-bar .btn-icon,
+.stat-pill,
+.round-pill {
+    background: rgba(90, 59, 34, 0.12) !important;
+    border: 1px solid rgba(90, 59, 34, 0.35) !important;
+    color: var(--ink) !important;
+}
+.hud-top-bar svg {
+    color: var(--ink) !important;
+    stroke: currentColor;
+}
+#phase-indicator,
+#phase-indicator * {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: var(--leather) !important;
+    -webkit-text-fill-color: var(--leather) !important;
+    text-shadow: none !important;
+}
+.modal-content kbd {
+    background: var(--leather) !important;
+    color: var(--parch-1) !important;
+    border-color: var(--gold-dark) !important;
+}
+
+/* Mana crystals keep their own colours on parchment. */
+.panel .mana-die .mana-gem {
+    color: rgba(255, 255, 255, 0.92) !important;
+}
+.panel .mana-die.white .mana-gem {
+    color: #6b7280 !important;
+}
+.panel .mana-die.gold .mana-gem {
+    color: #fff7d6 !important;
+}
+.panel .mana-die .mana-gem * {
+    color: inherit !important;
+}
+
+/* Combat window */
+.combat-panel .enemy-card,
+.combat-panel .enemy-item {
+    background: rgba(255, 255, 255, 0.35) !important;
+    border-color: rgba(90, 59, 34, 0.35) !important;
+}
+.combat-panel [class*='prediction'],
+.combat-panel .wound-prediction {
+    background: rgba(155, 44, 44, 0.12) !important;
+    border-color: rgba(155, 44, 44, 0.4) !important;
+}
+.combat-panel [class*='prediction'] * {
+    color: #8b1e1e !important;
+}
+
+/* Leather tray for the hand and the action bar */
+.hand-cards-container,
+#hand-area,
+.hand-dock,
+#action-bar,
+.action-bar {
+    background: linear-gradient(180deg, #4a3220, #33221a) !important;
+    border-top: 2px solid var(--gold-dark) !important;
+}
+
+/* Gold buttons instead of neon */
+#action-bar-end-turn,
+.btn-primary,
+#execute-attack-btn,
+[data-action-id='move-confirm'] {
+    background: linear-gradient(180deg, #e2bf4f, var(--gold)) !important;
+    color: #2b1d0e !important;
+    border: 1px solid var(--gold-dark) !important;
+    box-shadow: 0 2px 0 var(--gold-dark), 0 4px 10px rgba(0, 0, 0, 0.35) !important;
+    text-shadow: none !important;
+}
+#action-bar-end-turn * {
+    color: #2b1d0e !important;
+}
+.modal-content .btn-secondary {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink-soft) !important;
+}
+#tutorial-next-btn {
+    background: var(--gold) !important;
+    color: #2b1d0e !important;
+    border: 1px solid var(--gold-dark) !important;
+}
+#tutorial-prev-btn {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink-soft) !important;
+}
+#tutorial-skip-btn {
+    background: transparent !important;
+    color: var(--ink-soft) !important;
+    border: 1px solid rgba(107, 82, 53, 0.5) !important;
+}
+#tutorial-offtrack {
+    background: rgba(201, 162, 39, 0.18) !important;
+    border-color: var(--gold-dark) !important;
+}
+#tutorial-undo-btn,
+#tutorial-restart-btn {
+    background: var(--leather) !important;
+    color: var(--parch-1) !important;
+}
+
+/* Focus: gold, not blue */
+[data-tutorial-highlight='true'] {
+    outline-color: var(--gold) !important;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(201, 162, 39, 0.6) !important;
+}
+
+/* Behind an open window: dimmed wood, not navy */
+.modal {
+    background-color: rgba(26, 17, 10, 0.72) !important;
+}
+
+/* Tabs in the help and settings windows */
+.help-tab,
+.settings-tab-btn,
+.tab-btn {
+    color: var(--ink-soft) !important;
+}
+.help-tab.active,
+.settings-tab-btn.active,
+.tab-btn.active {
+    background: rgba(201, 162, 39, 0.25) !important;
+    color: var(--leather) !important;
+    border-color: var(--gold-dark) !important;
+}
+
+/* Form fields on parchment */
+.modal-content select,
+.modal-content input:not([type='range']):not([type='checkbox']) {
+    background: #fbf4e0 !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink-soft) !important;
+}
+.modal-content input[type='range'],
+.modal-content input[type='checkbox'] {
+    accent-color: var(--gold-dark);
+}
+.modal-content .secondary-btn,
+.modal-content button.button:not(.btn-primary) {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink-soft) !important;
+}
+
+/* Hint strips in the action bar (free play after the tutorial) */
+.coach-strip,
+.action-bar-hint--endturn .endturn-list,
+.action-bar-hint .hint-chip,
+#action-bar-hint > * {
+    background: rgba(243, 231, 201, 0.12) !important;
+    border: 1px solid rgba(201, 162, 39, 0.45) !important;
+    color: var(--parch-1) !important;
+    border-radius: 8px;
+}
+.coach-strip *,
+.action-bar-hint * {
+    color: var(--parch-1) !important;
+}
+.endturn-dismiss {
+    background: transparent !important;
+    color: var(--parch-1) !important;
+    border: 1px solid rgba(243, 231, 201, 0.5) !important;
+    border-radius: 6px;
+    padding: 2px 8px;
+    cursor: pointer;
+}
+
+/* Mobile drawer buttons */
+.hud-drawer-toggle {
+    background: linear-gradient(180deg, var(--parch-1), var(--parch-2)) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--gold-dark) !important;
+}

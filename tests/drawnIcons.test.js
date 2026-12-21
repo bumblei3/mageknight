@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { MANA_GEM_SVG, inlineIcon, enemyTokenImg, applyDrawnIcons } from '../js/ui/components/drawnIcons.js';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { MANA_GEM_SVG, inlineIcon, enemyTokenImg, heroTokenUrl, applyDrawnIcons } from '../js/ui/components/drawnIcons.js';
 
 describe('drawn HUD icons', () => {
     beforeEach(() => { document.body.innerHTML = ''; });
@@ -23,5 +23,27 @@ describe('drawn HUD icons', () => {
         expect(other.textContent).toBe('x');
         applyDrawnIcons();
         expect(boot.querySelectorAll('svg').length).toBe(1);
+    });
+
+    it('draws the hero portrait as the map token, cached per size', () => {
+        const calls = [];
+        const ctx = new Proxy({}, {
+            get: (_t, k) => (typeof k === 'string' && k !== 'then'
+                ? (...a) => { calls.push(k); return ctx; }
+                : undefined),
+            set: () => true
+        });
+        const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+        const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,HERO');
+        expect(heroTokenUrl(40)).toBe('data:image/png;base64,HERO');
+        expect(calls).toContain('arc');
+        expect(heroTokenUrl(40)).toBe('data:image/png;base64,HERO');
+        expect(toDataURL).toHaveBeenCalledTimes(1);
+        getContext.mockRestore();
+        toDataURL.mockRestore();
+    });
+
+    it('gives no hero token where the browser cannot draw (caller keeps the portrait)', () => {
+        expect(heroTokenUrl(30)).toBe('');
     });
 });

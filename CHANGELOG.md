@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Brettspiel-Optik.** Das Spielfeld liegt auf einem Holztisch, alle Fenster (Kopfleiste, Held, Tutorial, Mana, Kampf, Protokoll, Hilfe, Einstellungen) sind Pergament mit Goldrand und dunkler Schrift, die Hand liegt in einem Leder-Tablett, die Knöpfe sind gold, die Hervorhebung golden statt blau. Goldyx im Heldenfenster ist derselbe gezeichnete Marker wie auf der Karte. Die Auswahl „Design“ in den Einstellungen ist weg (es gibt einen Look). Neue Datei `css/boardgame.css`, zuletzt geladen.
 - **Keine Emoji-Reste neben gezeichneter Grafik.** Im Kampf-Fenster steht der Ork als derselbe gezeichnete Marker wie auf der Karte (statt 👹), Rüstung und Angriff mit Schild- und Schwert-Symbol; die Mana-Würfel zeigen einen gezeichneten Kristall (statt 🔥💧⭐💀); bei „Bewegung“ und „+1 Bewegung“ steht der Stiefel der Karten.
 
 ### Removed

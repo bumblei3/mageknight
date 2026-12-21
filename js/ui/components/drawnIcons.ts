@@ -3,7 +3,7 @@
  * enemy token (same drawing as on the map), a mana crystal for the dice,
  * and the card symbols for small labels. No emoji next to drawn things.
  */
-import { drawEnemyToken } from '../../hexgrid/terrainArt';
+import { drawEnemyToken, drawHeroToken } from '../../hexgrid/terrainArt';
 import { CARD_ICONS } from './cardArt';
 
 /** A faceted crystal in currentColor, for mana dice. */
@@ -45,6 +45,31 @@ export function enemyTokenImg(enemy: any, px = 56): string {
         tokenCache.set(key, url);
     }
     return url ? `<img class="enemy-token" src="${url}" width="${px}" height="${px}" alt="">` : '';
+}
+
+/**
+ * The hero as the same drawn token the map shows, as a PNG data URL for the
+ * hero panel. '' when there is no canvas (the caller keeps its fallback).
+ */
+export function heroTokenUrl(px = 48): string {
+    const key = `hero:${px}`;
+    let url = tokenCache.get(key);
+    if (url === undefined) {
+        url = '';
+        try {
+            const canvas = document.createElement('canvas');
+            const scale = 2;
+            canvas.width = canvas.height = px * scale;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                drawHeroToken(ctx, px, px, px * 0.92);
+                url = String(canvas.toDataURL('image/png') || '');
+            }
+        } catch { url = ''; }
+        if (!url.startsWith('data:image/png')) url = '';
+        tokenCache.set(key, url);
+    }
+    return url;
 }
 
 /** Fill every [data-icon="…"] placeholder with its drawn symbol. */

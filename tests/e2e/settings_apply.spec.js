@@ -41,26 +41,6 @@ test.describe('settings apply (real UI)', () => {
         expect(speed).toBe(2);
     });
 
-    test('theme select switches data-theme tokens and preserves body classes', async ({ page }) => {
-        // Setup: night-mode is toggled on <body> by PhaseManager classList.
-        await page.evaluate(() => document.body.classList.add('night-mode'));
-
-        await openSettings(page);
-        await page.locator('#setting-theme').selectOption('classic');
-        await page.locator('#settings-save-btn').click();
-        await expect(page.locator('#settings-modal')).toBeHidden({ timeout: 5000 });
-
-        const state = await page.evaluate(() => ({
-            theme: document.documentElement.dataset.theme,
-            bg: getComputedStyle(document.documentElement).getPropertyValue('--color-bg-base').trim(),
-            bodyClass: document.body.className,
-        }));
-        expect(state.theme).toBe('light');
-        expect(state.bg).toBe('#f8fafc');
-        expect(state.bodyClass).toContain('theme-classic');
-        expect(state.bodyClass).toContain('night-mode');
-    });
-
     test('tooltips toggle off stops hover tooltips', async ({ page }) => {
         const tooltip = page.locator('.game-tooltip');
 

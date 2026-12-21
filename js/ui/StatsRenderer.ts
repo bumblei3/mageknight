@@ -2,6 +2,7 @@ import { animator, animateCounter } from '../animator';
 import { store, ACTIONS } from '../store';
 import { UIElements } from '../ui';
 import { findCardDefinition } from '../card/CardDefinitions';
+import { heroTokenUrl } from './components/drawnIcons';
 
 export class StatsRenderer {
     private elements: UIElements;
@@ -78,9 +79,11 @@ export class StatsRenderer {
                 img.height = 48;
                 this.elements.heroAvatar.appendChild(img);
             }
-            const thumbPath = hero.portrait.replace(/\.(png|jpg|jpeg|webp)$/, '_thumb.webp');
-            if (img.src !== thumbPath) {
-                img.src = thumbPath;
+            // The drawn hero token (same as on the map); the painted
+            // portrait only where no canvas is available.
+            const src = heroTokenUrl(48) || hero.portrait.replace(/\.(png|jpg|jpeg|webp)$/, '_thumb.webp');
+            if (img.src !== src) {
+                img.src = src;
                 img.alt = stats.name;
             }
         }

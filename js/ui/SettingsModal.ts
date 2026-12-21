@@ -114,7 +114,9 @@ export class SettingsModal {
 
         this.settings = {
             language: langEl.value,
-            theme: themeEl.value,
+            // One look (the board-game style): the Design select is gone,
+            // the stored value is kept as is.
+            theme: themeEl?.value ?? this.settings.theme,
             soundEnabled: soundEl.checked,
             volume: parseInt(volumeEl.value),
             animSpeed: parseFloat(speedEl.value),

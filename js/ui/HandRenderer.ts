@@ -27,7 +27,6 @@ export class HandRenderer {
     /** Public so ActionBarManager can refresh highlights without re-wiring clicks */
     public callbacks: {
         onCardClick: ((index: number, card: any, useStrong?: boolean) => void) | null;
-        onCardRightClick: ((index: number, card: any) => void) | null;
     };
     private animatedCards: WeakMap<any, boolean> = new WeakMap(); // Track if a card instance has been animated
 
@@ -36,8 +35,7 @@ export class HandRenderer {
         this.tooltipManager = tooltipManager;
         this.ui = ui;
         this.callbacks = {
-            onCardClick: null,
-            onCardRightClick: null
+            onCardClick: null
         };
         this.setupSubscriptions();
     }
@@ -51,11 +49,7 @@ export class HandRenderer {
         (store as any).subscribe((state: any, action: string) => {
             if (action === (ACTIONS as any).SET_HERO_STATS || action === (ACTIONS as any).SET_LANGUAGE) {
                 if (state.hero.hand && this.callbacks.onCardClick) {
-                    this.renderHandCards(
-                        state.hero.hand,
-                        this.callbacks.onCardClick,
-                        this.callbacks.onCardRightClick || undefined
-                    );
+                    this.renderHandCards(state.hero.hand, this.callbacks.onCardClick);
                 }
             }
         });
@@ -194,17 +188,14 @@ export class HandRenderer {
     /**
      * Render hand cards
      * @param {any[]} hand - List of card objects
-     * @param {Function} onCardClick - Callback for card click
-     * @param {Function} [onCardRightClick] - Optional callback for right click
+     * @param {Function} onCardClick - Callback for card click (right click opens the card window)
      */
     public renderHandCards(
         hand: any[],
-        onCardClick: (index: number, card: any, useStrong?: boolean) => void,
-        onCardRightClick?: (index: number, card: any) => void
+        onCardClick: (index: number, card: any, useStrong?: boolean) => void
     ): void {
         if (!this.elements || !this.elements.handCards) return;
         if (onCardClick) this.callbacks.onCardClick = onCardClick;
-        if (onCardRightClick) this.callbacks.onCardRightClick = onCardRightClick;
 
         // Inject styles once
         this.elements.handCards.innerHTML = '';
@@ -288,7 +279,12 @@ export class HandRenderer {
                             // Handle sideways play via existing right-click or new system
                             const actionManager = this.ui?.game?.actionManager;
                             if (actionManager && typeof actionManager.playCardSideways === 'function') {
-                                actionManager.playCardSideways(index, effectType);
+                                const result = actionManager.playCardSideways(index, effectType);
+                                if (result) {
+                                    this.ui.game.addLog?.(t('log.cardSideways', {
+                                        name: result.card?.name, effect: this.ui.game.ui?.formatEffect?.(result.effect) ?? ''
+                                    }), 'info');
+                                }
                             }
                         }
                     });

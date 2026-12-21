@@ -350,6 +350,7 @@ const en = {
         cardPlayed: '{name} played: {effect}',
         cardPlayedStrong: '{name} played (strong): {effect}',
         cardSideways: '{name} played sideways: {effect}',
+        manaTaken: 'Mana taken: {color}',
         cardKey: 'Card {key} played (keyboard)',
         nothingToUndo: 'Nothing to undo.',
         undoAcrossFight: 'Cannot undo across a fight.',

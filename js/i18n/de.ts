@@ -351,6 +351,7 @@ const de = {
         cardPlayed: '{name} gespielt: {effect}',
         cardPlayedStrong: '{name} gespielt (Verstärkt): {effect}',
         cardSideways: '{name} seitlich gespielt: {effect}',
+        manaTaken: 'Mana genommen: {color}',
         cardKey: 'Karte {key} gespielt (Tastatur)',
         nothingToUndo: 'Nichts zum Rückgängig machen.',
         undoAcrossFight: 'Kann nicht über Kampf-Grenzen hinweg rückgängig machen.',

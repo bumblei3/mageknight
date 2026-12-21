@@ -31,8 +31,7 @@ describe('UI Hand Rendering', () => {
             new Card({ id: 2, name: 'Card 2', type: 'movement', color: 'green' })
         ];
 
-        // correct method signature: renderHandCards(hand, onCardClick, onCardRightClick)
-        ui.renderHandCards(mockHand, () => { }, () => { });
+        ui.renderHandCards(mockHand, () => { });
 
         expect(ui.elements.handCards.children.length).toBe(2);
     });

@@ -39,17 +39,6 @@ describe('InteractionController Coverage', () => {
                 <button id="card-play-close"></button>
                 <div id="card-play-preview"></div>
             </div>
-            <div id="sideways-modal" style="display: none;" class="modal">
-                 <button id="sideways-close">&times;</button>
-                 <button id="sideways-cancel">Cancel</button>
-                 <div class="sideways-options">
-                    <button class="sideways-btn movement" data-type="movement"></button>
-                    <button class="sideways-btn attack" data-type="attack"></button>
-                    <button class="sideways-btn block" data-type="block"></button>
-                    <button class="sideways-btn influence" data-type="influence"></button>
-                 </div>
-                 <div id="sideways-card-preview"></div>
-            </div>
             <div class="board-wrapper"></div>
         `;
         game = new MageKnightGame();
@@ -241,45 +230,4 @@ describe('InteractionController Coverage', () => {
         expect(modal.style.display).toBe('none');
     });
 
-    it('should prevent right-click actions in combat or on wounds', () => {
-        const wound = { isWound: () => true, name: 'Wound' };
-        const normal = { isWound: () => false, name: 'Normal' };
-
-        // Wound check
-        expect(controller.handleCardRightClick(0, wound)).toBeUndefined();
-
-        // Combat check
-        game.combat = {};
-        expect(controller.handleCardRightClick(0, normal)).toBeUndefined();
-    });
-
-    it('should handle sideways card play via modal', () => {
-        const card = {
-            isWound: () => false,
-            name: 'Normal',
-            basicEffect: {},
-            strongEffect: {},
-            color: 'red'
-        };
-        game.hero.hand = [card];
-
-        let sidewaysCalled = false;
-        game.actionManager.playCardSideways = (index, type) => {
-            if (type === 'movement') sidewaysCalled = true;
-            return { card, effect: { movement: 1, color: 'white' } }; // Mock result
-        };
-
-        // Open modal
-        controller.handleCardRightClick(0, card);
-
-        const modal = document.getElementById('sideways-modal');
-        expect(modal.style.display).toBe('flex');
-
-        // Simulate clicking movement button
-        const movementBtn = modal.querySelector('.sideways-btn.movement');
-        movementBtn.click(); // This should trigger handleChoice('movement')
-
-        expect(sidewaysCalled).toBe(true);
-        expect(modal.style.display).toBe('none'); // Should close after choice
-    });
 });

@@ -120,28 +120,17 @@
         <!-- Import Main Styles (Vite will bundle these) -->
         <script type="module" src="./js/main.ts"></script>
 
-        <noscript>
-            <link rel="stylesheet" href="css/reset.css" />
-            <link rel="stylesheet" href="css/hud.css" />
-            <link rel="stylesheet" href="css/cards.css" />
-            <link rel="stylesheet" href="css/loading.css" />
-            <link rel="stylesheet" href="css/modals.css" />
-            <link rel="stylesheet" href="css/tooltips.css" />
-            <link rel="stylesheet" href="css/tutorial.css" />
-            <link rel="stylesheet" href="css/effects.css" />
-            <link rel="stylesheet" href="css/mobile.css" />
-            <link rel="stylesheet" href="css/icons.css" />
-            <link rel="stylesheet" href="css/floating-text.css" />
-            <link rel="stylesheet" href="css/rewards.css" />
-            <link rel="stylesheet" href="css/boardgame.css" />
-            <link rel="stylesheet" href="css/layout.css" />
-        </noscript>
         <link rel="manifest" href="manifest.webmanifest" />
         <meta name="theme-color" content="#2a1d13" />
         <link rel="apple-touch-icon" href="icons/icon-192.png" />
     </head>
 
     <body>
+        <noscript>
+            <p style="position:fixed;inset:0;z-index:100000;margin:0;display:flex;align-items:center;justify-content:center;padding:2rem;background:#2b1d12;color:#f3e6c8;font:1.2rem/1.5 sans-serif;text-align:center">
+                Mage Knight braucht JavaScript. Bitte aktiviere es im Browser. / Mage Knight needs JavaScript: please enable it.
+            </p>
+        </noscript>
         <!-- Loading Screen -->
         <div id="loading-screen" class="loading-screen">
             <div class="loading-particles">
@@ -681,48 +670,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Sideways Play Modal -->
-        <div class="modal" id="sideways-modal">
-            <div class="modal-content sideways-content">
-                <span class="modal-close" id="sideways-close" aria-label="Schließen">&times;</span>
-                <h2 data-i18n="cards.sidewaysModal.title">Karte seitlich spielen</h2>
-                <p class="modal-subtitle" data-i18n="cards.sidewaysModal.subtitle">Wähle einen Effekt (+1)</p>
-
-                <div id="sideways-card-preview" class="sideways-card-preview"></div>
-
-                <div class="sideways-options">
-                    <button class="sideways-btn movement" data-type="movement" aria-label="Als +1 Bewegung spielen">
-                        <span class="btn-icon" data-icon="movement" aria-hidden="true">👣</span>
-                        <span class="btn-label">+1 Bewegung</span>
-                    </button>
-                    <button class="sideways-btn attack" data-type="attack" aria-label="Als +1 Angriff spielen">
-                        <span class="btn-icon">⚔️</span>
-                        <span class="btn-label">+1 Angriff</span>
-                    </button>
-                    <button class="sideways-btn block" data-type="block" aria-label="Als +1 Block spielen">
-                        <span class="btn-icon">🛡️</span>
-                        <span class="btn-label">+1 Block</span>
-                    </button>
-                    <button class="sideways-btn influence" data-type="influence" aria-label="Als +1 Einfluss spielen">
-                        <span class="btn-icon">💬</span>
-                        <span class="btn-label">+1 Einfluss</span>
-                    </button>
-                </div>
-
-                <button
-                    class="btn btn-secondary sideways-cancel"
-                    id="sideways-cancel"
-                    data-i18n="cards.sidewaysModal.cancel"
-                >
-                    Abbrechen
-                </button>
-            </div>
-        </div>
-
-
-
-
 
         <!-- Scripts -->
 

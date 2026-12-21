@@ -1,7 +1,8 @@
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TooltipManager } from '../js/ui/TooltipManager.js';
 import { NotificationManager } from '../js/ui/NotificationManager.js';
+import { setLanguage, getLanguage } from '../js/i18n/index.ts';
 
 // Mock UI elements
 const mockElements = {
@@ -19,6 +20,24 @@ describe('Interactive Tooltips', () => {
         tooltipManager = new TooltipManager();
         notificationManager = new NotificationManager(mockElements, tooltipManager);
         mockElements.gameLog.innerHTML = '';
+    });
+
+    // The terms below are German; the jsdom default language is English.
+    let prevLang;
+    beforeEach(() => { prevLang = getLanguage(); setLanguage('de'); });
+    afterEach(() => setLanguage(prevLang));
+
+    it('should use the English term names in English', () => {
+        setLanguage('en');
+        const result = tooltipManager.injectKeywords('A Wound and some Armor, but no Wunde.');
+        expect(result).toContain('data-term="wound">Wound</span>');
+        expect(result).toContain('data-term="armor">Armor</span>');
+        expect(result).toContain('no Wunde.');
+    });
+
+    it('should not wrap terms inside an earlier span', () => {
+        const result = tooltipManager.injectKeywords('Block und Wunde');
+        expect(result.match(/glossary-term/g)).toHaveLength(2);
     });
 
     it('should inject keywords into text', () => {

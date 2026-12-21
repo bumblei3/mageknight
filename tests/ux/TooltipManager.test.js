@@ -10,6 +10,8 @@ vi.mock('../../js/i18n/index.js', () => {
         if (key === 'enemies.abilities.descriptions.swift') return 'Swift: Requires double block.';
         if (key === 'cards.basicEffect') return 'Basic Effect';
         if (key === 'cards.actions.movement') return 'Movement';
+        if (key === 'glossary.armor.name') return 'Armor';
+        if (key === 'glossary.block.name') return 'Block';
         return key;
     });
     return {
@@ -73,7 +75,7 @@ describe('TooltipManager', () => {
         });
 
         it('should inject glossary terms into description', () => {
-            const input = "Dieser Feind hat Rüstung und braucht Block.";
+            const input = "This enemy has Armor and needs Block.";
             const output = tooltipManager.injectKeywords(input);
 
             expect(output).toContain('data-term="armor"');

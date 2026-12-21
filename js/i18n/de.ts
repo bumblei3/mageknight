@@ -213,11 +213,6 @@ const de = {
             close: 'Schließen',
             needMana: 'Stark spielen braucht 1 Mana der Farbe {color}: Nimm zuerst einen passenden Würfel aus der Mana-Quelle.'
         },
-        sidewaysModal: {
-            title: 'Karte seitlich spielen',
-            subtitle: 'Wähle einen Effekt (+1)',
-            cancel: 'Abbrechen'
-        }
     },
     // Mana
     mana: {
@@ -287,10 +282,6 @@ const de = {
             name: 'Wasser',
             desc: 'Tiefes Wasser. Ohne Boot oder Magie unpassierbar.',
         },
-        unknown: {
-            name: 'Unbekannt',
-            desc: 'Unbekanntes Terrain.',
-        }
     },
     // Sites
     sites: {
@@ -328,7 +319,7 @@ const de = {
     glossary: {
         block: {
             name: 'Block',
-            desc: 'Verhindert den Angriff des Feindes. Muss gleich oder höher als der Angriffswert sein.'
+            desc: 'Wehrt den Angriff eines Feindes ab. Der Block muss mindestens so hoch sein wie der Angriff.'
         },
         wound: {
             name: 'Wunde',
@@ -336,15 +327,15 @@ const de = {
         },
         armor: {
             name: 'Rüstung',
-            desc: 'Wert, der überwunden werden muss, um Schaden zu nehmen oder den Feind zu besiegen.'
+            desc: 'Erreicht dein Angriff die Rüstung eines Feindes, ist er besiegt.'
         },
         ranged: {
             name: 'Fernkampf',
-            desc: 'Phase vor dem Blocken. Erlaubt Angriffe ohne Gegenwehr, aber viele Feinde sind immun.'
+            desc: 'Angriff in der Phase vor dem Blocken. Besiegst du den Feind schon hier, greift er gar nicht erst an.'
         },
         siege: {
             name: 'Belagerung',
-            desc: 'Starker Angriff, der befestigte Feinde ignorieren kann.'
+            desc: 'Zählt in der Fernkampf-Phase genauso wie Fernkampf.'
         },
     },
     // Tutorial

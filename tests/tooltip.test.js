@@ -96,7 +96,7 @@ describe('TooltipManager', () => {
     it('should handle unknown terrain type', () => {
         const html = tooltipManager.createTerrainTooltipHTML('unknown', {});
 
-        expect(html).toContain('Unbekannt');
+        expect(html).toContain('Unknown'); // capitalized type as fallback name
         expect(html).toContain('❓');
     });
 

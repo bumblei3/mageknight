@@ -315,6 +315,28 @@ const en = {
             }
         }
     },
+    glossary: {
+        block: {
+            name: 'Block',
+            desc: "Stops an enemy's attack. The block must be at least as high as the attack."
+        },
+        wound: {
+            name: 'Wound',
+            desc: 'A useless card that clogs your hand. It cannot be played (except when resting).'
+        },
+        armor: {
+            name: 'Armor',
+            desc: "When your attack reaches an enemy's armor, the enemy is defeated."
+        },
+        ranged: {
+            name: 'Ranged',
+            desc: 'An attack in the phase before blocking. Defeat the enemy here and it never strikes.'
+        },
+        siege: {
+            name: 'Siege',
+            desc: 'Counts just like ranged in the ranged phase.'
+        },
+    },
     // Tutorial
     log: {
         enemyFound: 'Enemy found: {name} (armor: {armor}, attack: {attack})',

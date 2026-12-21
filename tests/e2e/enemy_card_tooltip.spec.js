@@ -21,8 +21,6 @@ test.describe('Enemy Card Intel Tooltip', () => {
             enemy.position = { q: 1, r: 0 };
             enemy.armor = 4;
             enemy.attack = 7;
-            enemy.fortified = true;
-            enemy.poison = true;
             game.enemies.push(enemy);
 
             let hex = game.hexGrid.getHex(1, 0);

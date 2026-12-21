@@ -34,7 +34,6 @@ export interface PhaseResult {
     blockedEnemies?: string[];
     unblockedEnemies?: any[];
     woundsReceived?: number;
-    paralyzeTriggered?: boolean;
     error?: string;
     nextPhase?: string;
     waitingForAssignment?: boolean;
@@ -62,14 +61,12 @@ export class Combat {
     unblockedEnemies: Enemy[] = [];
     totalDamage: number;
     woundsReceived: number;
-    paralyzeTriggered: boolean = false;
 
     blockingEngine: any;
     damageSystem: any;
     rangedPhaseController: any;
     attackPhaseController: any;
 
-    summonedEnemies: Map<string, Enemy>;
     onComplete?: (result: PhaseResult) => void;
 
     constructor(hero: Hero, enemies: Enemy | Enemy[], onComplete?: (result: PhaseResult) => void) {
@@ -89,12 +86,10 @@ export class Combat {
         this.rangedPhaseController = new RangedPhase(this);
         this.attackPhaseController = new AttackPhase(this);
 
-        this.summonedEnemies = new Map();
     }
 
     start(): CombatStartResult {
         logger.info(`Combat started against ${this.enemies.length} enemies`);
-        this.damageSystem.reset();
         this.phase = COMBAT_PHASES.RANGED;
         return {
             phase: this.phase,
@@ -107,8 +102,8 @@ export class Combat {
         return this.rangedPhaseController.update(this.enemies);
     }
 
-    rangedAttackEnemy(enemy: Enemy, rangedValue: number, siegeValue: number, element = 'physical'): any {
-        return this.rangedPhaseController.executeAttack(enemy, rangedValue, siegeValue, element);
+    rangedAttackEnemy(enemy: Enemy, rangedValue: number, siegeValue: number): any {
+        return this.rangedPhaseController.executeAttack(enemy, rangedValue, siegeValue);
     }
 
     endRangedPhase(): PhaseResult {
@@ -120,17 +115,11 @@ export class Combat {
             return this.endCombat();
         }
 
-        this.handleSummoning();
-
         this.phase = COMBAT_PHASES.BLOCK;
         return {
             phase: this.phase,
             message: t('combat.blockStarted')
         };
-    }
-
-    handleSummoning(): void {
-        this.rangedPhaseController.handleSummoning(this.enemies, this.defeatedEnemies);
     }
 
     blockPhase(): PhaseResult {
@@ -152,7 +141,7 @@ export class Combat {
         };
     }
 
-    blockEnemy(enemy: Enemy, blockInput: any, movementPoints = 0): BlockResult {
+    blockEnemy(enemy: Enemy, blockInput: any): BlockResult {
         if (this.phase !== COMBAT_PHASES.BLOCK) {
             return { success: false, error: t('ui.phases.block') };
         }
@@ -161,7 +150,7 @@ export class Combat {
             return { success: false, message: t('combat.alreadyBlocked') };
         }
 
-        const result = this.blockingEngine.calculateBlock(enemy, blockInput, movementPoints);
+        const result = this.blockingEngine.calculateBlock(enemy, blockInput);
 
         if (result.success && result.blocked) {
             this.blockedEnemies.add(enemy.id);
@@ -217,25 +206,15 @@ export class Combat {
 
         this.totalDamage = result.totalDamage;
         this.woundsReceived = result.woundsReceived;
-        this.paralyzeTriggered = result.paralyzeTriggered;
 
         this.phase = COMBAT_PHASES.ATTACK;
 
         return {
             totalDamage: this.totalDamage,
             woundsReceived: this.woundsReceived,
-            paralyzeTriggered: this.paralyzeTriggered,
             message: result.message,
             nextPhase: COMBAT_PHASES.ATTACK
         };
-    }
-
-    handleParalyzeEffect(): number {
-        if (!this.paralyzeTriggered) return 0;
-
-        const discarded = this.hero.discardNonWoundCards(this.woundsReceived);
-        this.paralyzeTriggered = false;
-        return discarded;
     }
 
     attackPhase(): any {

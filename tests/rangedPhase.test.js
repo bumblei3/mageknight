@@ -72,13 +72,6 @@ describe('RangedPhase', () => {
             expect(r.error).toBeTruthy();
         });
 
-        it('returns fortified immunity when fortified and no siege', () => {
-            const enemy = makeEnemy({ fortified: true });
-            const r = phase.executeAttack(enemy, 4, 0);
-            expect(r.success).toBe(false);
-            expect(r.message).toBeTruthy();
-        });
-
         it('defeats a regular non-fortified enemy', () => {
             const enemy = makeEnemy({ armor: 4, fame: 3 });
             phase.combat.unitManager = makeUnitManager({ totalRangedPoints: 5, totalSiegePoints: 0 });
@@ -121,41 +114,4 @@ describe('RangedPhase', () => {
         });
     });
 
-    describe('handleSummoning', () => {
-        it('does nothing when no summoners present', () => {
-            const enemies = [makeEnemy({ summoner: false })];
-            expect(() => phase.handleSummoning(enemies, [])).not.toThrow();
-        });
-
-        it('summons a minion via constructor when available', () => {
-            const summoner = createEnemy('orc');
-            summoner.summoner = true;
-            const combat = makeCombat({ enemies: [summoner] });
-            const p = new RangedPhase(combat);
-            p.handleSummoning([summoner], []);
-            expect(combat.summonedEnemies.has(`summoned_${summoner.id}_`)).toBe(false); // id suffix varies by time
-            // The summoned enemy should have replaced the summoner in combat.enemies
-            expect(combat.enemies.length).toBe(1);
-            expect(combat.enemies[0].summoned).toBe(true);
-        });
-
-        it('uses fallback object when constructor unavailable', () => {
-            const summoner = { id: 's1', name: 'S', summoner: true, constructor: null };
-            const combat = makeCombat({ enemies: [summoner] });
-            const p = new RangedPhase(combat);
-            p.handleSummoning([summoner], []);
-            expect(combat.enemies[0].summoned).toBe(true);
-            expect(combat.enemies[0].getResistanceMultiplier()).toBe(1);
-        });
-
-        it('skips already-defeated summoners', () => {
-            const summoner = createEnemy('orc');
-            summoner.summoner = true;
-            const combat = makeCombat({ enemies: [summoner] });
-            const p = new RangedPhase(combat);
-            p.handleSummoning([summoner], [summoner]);
-            // Not summoned because it is in defeatedEnemies
-            expect(combat.enemies[0]).toBe(summoner);
-        });
-    });
 });

@@ -54,23 +54,6 @@ describe('Combat Robustness & Edge Cases', () => {
         expect(resultIce.defeated.length).toBe(1);
     });
 
-    it('should handle Siege Attacks efficiently in Ranged Phase', () => {
-        // Fortified enemy
-        const fortifiedEnemy = new Enemy({ name: 'Castle Guard', armor: 4, fortified: true });
-        combat = new Combat(hero, [fortifiedEnemy]);
-        combat.start();
-
-        expect(combat.phase).toBe(COMBAT_PHASES.RANGED);
-
-        // Ranged attack 4 (no siege) vs Fortified -> fails
-        const rangedResult = combat.rangedAttackEnemy(fortifiedEnemy, 4, 0);
-        expect(rangedResult.success).toBe(false);
-
-        // Siege attack 4 vs Fortified (normal armor) -> 4 vs 4 -> success
-        const siegeResult = combat.rangedAttackEnemy(fortifiedEnemy, 0, 4);
-        expect(siegeResult.success).toBe(true);
-    });
-
     it('should apply excessive damage as wounds to hero', () => {
         const heavyHitter = new Enemy({ name: 'Dragon', attack: 10 });
         combat = new Combat(hero, [heavyHitter]);

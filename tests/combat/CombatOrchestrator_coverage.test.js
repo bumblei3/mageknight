@@ -448,21 +448,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.addLog).toHaveBeenCalledWith('You took 3 wounds', 'combat');
         });
 
-        it('handles paralyze effect', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.handleParalyzeEffect.mockReturnValueOnce(2);
-            
-            const result = {
-                woundsReceived: 1,
-                paralyzeTriggered: true,
-                message: 'Damage'
-            };
-            
-            orchestrator.handleDamageResults(result);
-            
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Versteinerung'), 'warning');
-            expect(mockParticleSystem.createFloatingText).toHaveBeenCalled();
-        });
     });
 
     describe('executeAttackAction', () => {
@@ -598,33 +583,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.combat).toBeNull();
         });
 
-        it('handles summoner enemies', () => {
-            const summoner = createMockEnemy({ 
-                summoner: true,
-                name: 'Necromancer'
-            });
-            
-            orchestrator.initiateCombat(summoner);
-            
-            expect(mockGame.combat).toBeTruthy();
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('beschwört'), 'warning');
-        });
-
-        it('finds defensive allies at city/keep sites', () => {
-            mockHexGrid.getHex.mockReturnValueOnce({ site: { type: 'keep' } });
-            mockEntityManager.getEnemyAt.mockReturnValueOnce(createMockEnemy({ defensive: true, id: 'ally1' }));
-            
-            const defensiveEnemy = createMockEnemy({ 
-                defensive: true, 
-                position: { q: 0, r: 0 },
-                name: 'Keep Guard'
-            });
-            
-            orchestrator.initiateCombat(defensiveEnemy);
-            
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('verteidigende'), 'warning');
-        });
-
         it('sets up combat state correctly', () => {
             const enemy = createMockEnemy();
             
@@ -661,9 +619,8 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(enemy.armor).toBe(6);
             expect(enemy.attack).toBe(4);
             expect(enemy.fame).toBe(5);
-            expect(enemy.fortified).toBe(true);
             expect(enemy.getEffectiveAttack()).toBe(4);
-            expect(enemy.getBlockRequirement()).toBe(8);
+            expect(enemy.getBlockRequirement()).toBe(4);
 
             if (mockGame.combat.phase === COMBAT_PHASES.RANGED) {
                 mockGame.combat.endRangedPhase();
@@ -671,22 +628,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             const result = mockGame.combat.endBlockPhase();
             expect(result.waitingForAssignment).toBe(true);
             expect(result.totalDamage).toBe(4);
-        });
-
-        it('still replaces a plain summoner object', () => {
-            orchestrator.initiateCombat({
-                name: 'Ruinen-Beschwörer',
-                armor: 4,
-                attack: 3,
-                fame: 5,
-                type: 'necromancer',
-                summoner: true,
-            });
-
-            const enemy = mockGame.combat.enemies[0];
-            expect(enemy.name).not.toBe('Ruinen-Beschwörer');
-            expect(typeof enemy.getEffectiveAttack).toBe('function');
-            expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruinen-Beschwörer'), 'warning');
         });
 
         it('leaves an enemy that already has combat methods unchanged', () => {
@@ -882,8 +823,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockCombat.rangedAttackEnemy).toHaveBeenCalledWith(
                 enemy,
                 4,
-                0,
-                'physical'
+                0
             );
         });
 
@@ -951,63 +891,4 @@ describe('CombatOrchestrator - Coverage Boost', () => {
         });
     });
 
-    describe('findDefensiveAllies', () => {
-        it('returns empty array if no hexGrid', () => {
-            mockGame.hexGrid = null;
-            const allies = orchestrator.findDefensiveAllies([], []);
-            expect(allies).toEqual([]);
-        });
-
-        it('returns empty if not city/keep site', () => {
-            mockGame.hexGrid.getHex.mockReturnValue({ site: { type: 'mine' } });
-            const allies = orchestrator.findDefensiveAllies(
-                [{ position: { q: 0, r: 0 }, defensive: true }],
-                []
-            );
-            expect(allies).toEqual([]);
-        });
-
-        it('finds defensive allies at neighboring city/keep sites', () => {
-            mockGame.hexGrid.getHex
-                .mockReturnValueOnce({ site: { type: 'keep' } })  // Original enemy site
-                .mockReturnValueOnce({ site: { type: 'city' } });  // Neighbor site
-            
-            mockEntityManager.getEnemyAt.mockReturnValueOnce(
-                createMockEnemy({ defensive: true, id: 'ally1', position: { q: 1, r: 1 } })
-            );
-            
-            const defensiveEnemies = [{
-                position: { q: 0, r: 0 },
-                defensive: true,
-                id: 'enemy1'
-            }];
-            
-            const allies = orchestrator.findDefensiveAllies(defensiveEnemies, defensiveEnemies);
-            
-            expect(allies.length).toBeGreaterThan(0);
-            expect(allies[0].defensive).toBe(true);
-        });
-
-        it('avoids duplicate allies', () => {
-            mockGame.hexGrid.getHex
-                .mockReturnValueOnce({ site: { type: 'keep' } })
-                .mockReturnValueOnce({ site: { type: 'keep' } });
-            
-            // Only return ally for the FIRST neighbor check
-            mockEntityManager.getEnemyAt
-                .mockReturnValueOnce(createMockEnemy({ defensive: true, id: 'ally1', position: { q: 1, r: 1 } }))
-                .mockReturnValue(null);
-            
-            const defensiveEnemies = [{
-                position: { q: 0, r: 0 },
-                defensive: true,
-                id: 'enemy1'
-            }];
-            
-            const allies = orchestrator.findDefensiveAllies(defensiveEnemies, defensiveEnemies);
-            
-            // Should only add once since only one neighbor has an ally
-            expect(allies.length).toBe(1);
-        });
-    });
 });

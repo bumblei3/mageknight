@@ -4,7 +4,7 @@ import { GAME_EVENTS, COMBAT_PHASES } from '../constants';
 import { t } from '../i18n/index';
 import { attackLeft } from '../tutorial/tutorialSteps';
 import { tutorialBlocksCard } from '../tutorial/cardLock';
-import Enemy, { ENEMY_DEFINITIONS } from '../enemy';
+import Enemy from '../enemy';
 import { Card } from '../card';
 
 export interface BlockSource {
@@ -15,11 +15,9 @@ export interface BlockSource {
 export interface EnemyData {
     id: string;
     name: string;
-    defensive?: boolean;
     position?: { q: number; r: number };
     attack?: number;
     getBlockRequirement?: () => number;
-    cumbersome?: boolean;
     [key: string]: unknown;
 }
 
@@ -344,22 +342,6 @@ export class CombatOrchestrator {
             targetType: 'hero'
         });
 
-        if (result.paralyzeTriggered) {
-            const discarded = this.game.combat.handleParalyzeEffect();
-            if (discarded > 0) {
-                this.game.addLog(t('combat.paralyzeDiscard', { count: discarded }), 'warning');
-                if (this.game.hexGrid && this.game.particleSystem) {
-                    const heroPixel = this.game.hexGrid.axialToPixel(this.game.hero.position.q, this.game.hero.position.r);
-                    this.game.particleSystem.createFloatingText(
-                        heroPixel.x,
-                        heroPixel.y,
-                        `-${discarded} Karten (Versteinert)`,
-                        '#ef4444'
-                    );
-                }
-            }
-        }
-
         this.game.addLog(result.message, 'combat');
     }
 
@@ -466,43 +448,7 @@ export class CombatOrchestrator {
 
         if (this.game.gameState !== 'playing' && !this.game.isTestEnvironment) return;
 
-        const processedEnemies = enemies.map((raw: any) => {
-            const enemy = this.asCombatEnemy(raw);
-            if (enemy.summoner) {
-                let summonKey = 'orc';
-                const candidates = Object.keys(ENEMY_DEFINITIONS).filter((k: string) => {
-                    const def = ENEMY_DEFINITIONS[k];
-                    return !def.summoner && !def.fortified && k !== 'weakling';
-                });
-
-                if (candidates.length > 0) {
-                    summonKey = candidates[Math.floor(Math.random() * candidates.length)];
-                }
-
-                const summonDef = ENEMY_DEFINITIONS[summonKey] || ENEMY_DEFINITIONS['orc'];
-                const summonedEnemy = new (Enemy as any)({
-                    ...summonDef,
-                    id: 'summoned_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
-                });
-
-                this.game.addLog(t('combat.summoning', { summoner: enemy.name, summoned: summonedEnemy.name }), 'warning');
-                return summonedEnemy;
-            }
-            return enemy;
-        });
-
-        enemies = processedEnemies;
-
-        // Defensive trait: If any enemy is defensive and at a city/keep site, 
-        // nearby defensive enemies join the fight
-        const defensiveEnemies = enemies.filter((e: any) => e.defensive);
-        if (defensiveEnemies.length > 0 && this.game.hexGrid) {
-            const additionalEnemies = this.findDefensiveAllies(defensiveEnemies, enemies);
-            if (additionalEnemies.length > 0) {
-                enemies.push(...additionalEnemies.map((ally: any) => this.asCombatEnemy(ally)));
-                this.game.addLog(t('combat.defensiveJoin', { count: additionalEnemies.length }), 'warning');
-            }
-        }
+        enemies = enemies.map((raw: any) => this.asCombatEnemy(raw));
 
         const names = enemies.map((e: any) => e.name).join(' & ');
 
@@ -570,24 +516,9 @@ export class CombatOrchestrator {
         } else if (this.game.combat.phase === COMBAT_PHASES.BLOCK) {
             // Save checkpoint before block assignment
             if (this.game.actionManager) this.game.actionManager.saveCheckpoint();
-            const movementPoints = this.game.hero.movementPoints;
-            let movementToSpend = movementPoints;
-
-            const result = this.game.combat.blockEnemy(enemy, this.activeBlocks, movementToSpend);
+            const result = this.game.combat.blockEnemy(enemy, this.activeBlocks);
 
             if (result.success && result.blocked) {
-                if (enemy.cumbersome && movementPoints > 0) {
-                    const rawReq = typeof enemy.getBlockRequirement === 'function' ? enemy.getBlockRequirement() : enemy.attack;
-                    const effectiveFromCardsAndUnits = result.totalBlock;
-                    const neededMove = Math.max(0, rawReq - effectiveFromCardsAndUnits);
-                    const actualSpent = Math.min(movementPoints, neededMove);
-
-                    if (actualSpent > 0) {
-                        this.game.hero.movementPoints = Math.max(0, this.game.hero.movementPoints - actualSpent);
-                        this.game.addLog(t('combat.cumbersomeUsed', { enemy: enemy.name, amount: actualSpent }), 'info');
-                    }
-                }
-
                 eventBus.emit(GAME_EVENTS.COMBAT_BLOCK, {
                     enemyPos: enemy.position,
                     blocked: true
@@ -681,8 +612,7 @@ export class CombatOrchestrator {
         const attackResult = this.game.combat.rangedAttackEnemy(
             enemy,
             this.combatRangedTotal || 0,
-            this.combatSiegeTotal || 0,
-            this.getDominantRangedElement()
+            this.combatSiegeTotal || 0
         );
 
         const damageDealt = (this.combatRangedTotal || 0) + (this.combatSiegeTotal || 0);
@@ -739,50 +669,4 @@ export class CombatOrchestrator {
         });
     }
 
-    findDefensiveAllies(defensiveEnemies: EnemyData[], allEnemies: EnemyData[]): EnemyData[] {
-        const allies: EnemyData[] = [];
-        const processedPositions: Record<string, boolean> = {};
-
-        for (let i = 0; i < defensiveEnemies.length; i++) {
-            const enemy = defensiveEnemies[i];
-            if (!enemy.position) continue;
-
-            const siteHex = this.game.hexGrid.getHex(enemy.position.q, enemy.position.r);
-            if (!siteHex || !siteHex.site) continue;
-            
-            const siteType = siteHex.site.type;
-            if (siteType !== 'city' && siteType !== 'keep') continue;
-
-            const neighbors = this.game.hexGrid.getNeighbors(enemy.position.q, enemy.position.r);
-            
-            for (let j = 0; j < neighbors.length; j++) {
-                const neighbor = neighbors[j];
-                const key = neighbor.q + ',' + neighbor.r;
-                if (processedPositions[key]) continue;
-
-                const neighborHex = this.game.hexGrid.getHex(neighbor.q, neighbor.r);
-                if (!neighborHex || !neighborHex.site) continue;
-                
-                const neighborSiteType = neighborHex.site.type;
-                if (neighborSiteType !== 'city' && neighborSiteType !== 'keep') continue;
-
-                const allyEnemy = this.game.entityManager.getEnemyAt(neighbor.q, neighbor.r);
-                if (allyEnemy && allyEnemy.defensive) {
-                    let alreadyInCombat = false;
-                    for (let k = 0; k < allEnemies.length; k++) {
-                        if (allEnemies[k].id === allyEnemy.id) {
-                            alreadyInCombat = true;
-                            break;
-                        }
-                    }
-                    if (!alreadyInCombat) {
-                        allies.push(allyEnemy);
-                        processedPositions[key] = true;
-                    }
-                }
-            }
-        }
-
-        return allies;
-    }
 }

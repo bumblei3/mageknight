@@ -179,28 +179,6 @@ describe('Combat (orchestrator)', () => {
         });
     });
 
-    describe('handleParalyzeEffect', () => {
-        it('returns 0 when no paralyze triggered', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            combat.start();
-            expect(combat.handleParalyzeEffect()).toBe(0);
-            expect(combat.paralyzeTriggered).toBe(false);
-        });
-
-        it('discards non-wound cards and clears flag', () => {
-            const hero = makeHero();
-            hero.discardNonWoundCards = vi.fn(() => 3);
-            const combat = newCombat(new MockEnemy(3, 4), hero);
-            combat.start();
-            combat.paralyzeTriggered = true;
-            combat.woundsReceived = 3;
-            const discarded = combat.handleParalyzeEffect();
-            expect(discarded).toBe(3);
-            expect(hero.discardNonWoundCards).toHaveBeenCalledWith(3);
-            expect(combat.paralyzeTriggered).toBe(false);
-        });
-    });
-
     describe('endCombat', () => {
         it('marks complete and reports victory when all enemies defeated', () => {
             const onComplete = vi.fn();

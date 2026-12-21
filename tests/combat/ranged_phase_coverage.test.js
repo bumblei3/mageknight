@@ -75,17 +75,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             expect(result.error).toBeDefined();
         });
 
-        it('fails against fortified enemy without siege', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.fortified = true;
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 5, 0);
-            
-            expect(result.success).toBe(false);
-            // Actual message from i18n
-            expect(result.message).toContain('fortified');
-        });
-
         it('succeeds against fortified enemy with siege', () => {
             mockCombat.phase = COMBAT_PHASES.RANGED;
             mockEnemy.fortified = true;
@@ -211,64 +200,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             const result = rangedPhase.executeAttack(mockEnemy, 3, 0);
             
             expect(result.success).toBe(true); // Uses getCurrentArmor=3, attack=3 >= 3
-        });
-    });
-
-    describe('handleSummoning', () => {
-        let mockSummoner;
-        let mockEnemies;
-
-        beforeEach(() => {
-            mockSummoner = {
-                id: 'summoner1',
-                name: 'Summoner',
-                summoner: true,
-                constructor: class MockEnemy {
-                    constructor(def) { Object.assign(this, def); }
-                }
-            };
-            
-            mockEnemies = [mockSummoner];
-            mockCombat.enemies = mockEnemies;
-        });
-
-        it('does nothing when no summoners', () => {
-            mockCombat.enemies = [];
-            mockCombat.summonedEnemies = new Map();
-            
-            rangedPhase.handleSummoning([], []);
-            
-            expect(mockCombat.summonedEnemies.size).toBe(0);
-        });
-
-        it('summons enemy for each summoner', () => {
-            mockCombat.summonedEnemies = new Map();
-            mockCombat.enemies = [mockSummoner];
-            
-            rangedPhase.handleSummoning([mockSummoner], []);
-            
-            expect(mockCombat.summonedEnemies.size).toBe(1);
-        });
-
-        it('replaces summoner in enemies list', () => {
-            const originalEnemy = { ...mockSummoner, summoner: true };
-            mockCombat.enemies = [originalEnemy];
-            mockCombat.summonedEnemies = new Map();
-            
-            rangedPhase.handleSummoning([originalEnemy], []);
-            
-            // Should have summoned enemy in place of original
-            expect(mockCombat.enemies[0].summoned).toBe(true);
-        });
-
-        it('skips defeated enemies', () => {
-            const defeatedSummoner = { ...mockSummoner, id: 'defeated', summoner: true };
-            mockCombat.enemies = [defeatedSummoner];
-            mockCombat.summonedEnemies = new Map();
-            
-            rangedPhase.handleSummoning([defeatedSummoner], [defeatedSummoner]);
-            
-            expect(mockCombat.summonedEnemies.size).toBe(0);
         });
     });
 

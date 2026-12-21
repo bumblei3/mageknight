@@ -1,285 +1,45 @@
-import { COMBAT_PHASES, ATTACK_ELEMENTS } from '../constants';
+import { COMBAT_PHASES } from '../constants';
 
 export interface CombatPrediction {
+    /** Wounds if the block phase ended now. */
     expectedWounds: number;
-    poisonWounds: number;
-    isPoisoned: boolean;
+    /** Names of the enemies the current attack points would defeat. */
     enemiesDefeated: string[];
+    /** Attack of the enemies not blocked. */
     totalEnemyAttack: number;
-    // Extended predictions
-    assassinRestriction: boolean;
-    elementalEfficiencyWarnings: string[];
-    blockEfficiencyWarnings: string[];
 }
 
+/** "What happens if I end this phase?" for the combat panel and the coach line. */
 export class CombatPredictor {
-    /**
-     * Gets resistance multiplier for an attack element against an enemy
-     */
-    private static getEnemyResistanceMultiplier(enemy: any, attackElement: string): number {
-        if (attackElement === ATTACK_ELEMENTS.FIRE && enemy.fireResist) return 0.5;
-        if (attackElement === ATTACK_ELEMENTS.ICE && enemy.iceResist) return 0.5;
-        if (attackElement === ATTACK_ELEMENTS.PHYSICAL && enemy.physicalResist) return 0.5;
-        if (attackElement === ATTACK_ELEMENTS.COLD_FIRE) {
-            // Cold Fire is resisted by Fire OR Ice resistance
-            if (enemy.fireResist || enemy.iceResist) return 0.5;
-        }
-        return 1.0;
-    }
-
-    /**
-     * Calculates the predicted outcome based on current actions
-     * @param {any} combat - The combat instance
-     * @param {number} currentAttack - Player's accumulated attack points
-     * @param {number} currentBlock - Player's accumulated block points (not yet assigned)
-     * @returns {CombatPrediction | null} Prediction details
-     */
     public static getPredictedOutcome(combat: any, currentAttack: number = 0, currentBlock: number = 0): CombatPrediction | null {
         if (combat.phase === COMBAT_PHASES.COMPLETE) return null;
 
-        const prediction: CombatPrediction = {
-            expectedWounds: 0,
-            poisonWounds: 0,
-            isPoisoned: false,
-            enemiesDefeated: [],
-            totalEnemyAttack: 0,
-            assassinRestriction: false,
-            elementalEfficiencyWarnings: [],
-            blockEfficiencyWarnings: []
-        };
+        const prediction: CombatPrediction = { expectedWounds: 0, enemiesDefeated: [], totalEnemyAttack: 0 };
 
-        // 1. BLOCK PHASE PREDICTION
         if (combat.phase === COMBAT_PHASES.BLOCK || combat.phase === COMBAT_PHASES.RANGED) {
-            let predDamage = 0;
-            let predIsPoison = false;
-
             // Block points played but not assigned yet go to combat.enemy when
             // the block phase ends (CombatOrchestrator.endBlockPhase): count
             // that enemy as blocked if they are enough, as blockEnemy would.
-            let pendingBlocked: string | null = null;
             const target = combat.enemy;
-            if (combat.phase === COMBAT_PHASES.BLOCK && currentBlock > 0 && target && !combat.blockedEnemies.has(target.id)) {
-                try {
-                    const r = combat.blockingEngine?.calculateBlock?.(target, currentBlock);
-                    if (r?.success && r.blocked) pendingBlocked = target.id;
-                } catch { /* a guess only: fall back to "not blocked" */ }
-            }
+            const pendingBlocked = combat.phase === COMBAT_PHASES.BLOCK && currentBlock > 0 && target
+                && !combat.blockedEnemies.has(target.id) && currentBlock >= target.getBlockRequirement()
+                ? target.id : null;
 
-            combat.enemies.forEach((enemy: any) => {
-                // If it's already blocked, it contributes nothing
-                if (combat.blockedEnemies.has(enemy.id) || enemy.id === pendingBlocked) return;
-
-                predDamage += enemy.getEffectiveAttack();
-                if (enemy.poison || (enemy.abilities && enemy.abilities.includes('poison'))) {
-                    predIsPoison = true;
-                }
-                if (enemy.assassin && !enemy.damageAssigned) {
-                    prediction.assassinRestriction = true;
-                }
-            });
-
-            prediction.totalEnemyAttack = predDamage;
-
-            const effectiveArmor = Math.max(1, combat.hero.armor || 1);
-            prediction.expectedWounds = Math.ceil(predDamage / effectiveArmor);
-            prediction.isPoisoned = predIsPoison;
-            prediction.poisonWounds = predIsPoison ? prediction.expectedWounds : 0;
+            const damage = combat.enemies
+                .filter((e: any) => !combat.blockedEnemies.has(e.id) && e.id !== pendingBlocked)
+                .reduce((sum: number, e: any) => sum + e.getEffectiveAttack(), 0);
+            prediction.totalEnemyAttack = damage;
+            prediction.expectedWounds = Math.ceil(damage / Math.max(1, combat.hero.armor || 1));
         }
 
-        // 2. ATTACK PHASE PREDICTION
-        if (combat.phase === COMBAT_PHASES.ATTACK || combat.phase === COMBAT_PHASES.BLOCK || combat.phase === COMBAT_PHASES.RANGED) {
-            // Calculate total attack by element
-            const attackByElement: Record<string, number> = {};
-            
-            // Current card attack (assumed physical for simplicity, but could be extended)
-            if (currentAttack > 0) {
-                attackByElement[ATTACK_ELEMENTS.PHYSICAL] = (attackByElement[ATTACK_ELEMENTS.PHYSICAL] || 0) + currentAttack;
-            }
-
-            // Total attack across all elements
-            const combinedAttack = Object.values(attackByElement).reduce((sum, val) => sum + val, 0);
-
-            // For prediction: show which enemies can be defeated
-            const targetableEnemies = combat.enemies.filter((e: any) => !combat.defeatedEnemies.includes(e));
-
+        const attackPhases: string[] = [COMBAT_PHASES.ATTACK, COMBAT_PHASES.BLOCK, COMBAT_PHASES.RANGED];
+        if (currentAttack > 0 && attackPhases.includes(combat.phase)) {
             // Blocked enemies stay targets: a block only stops their damage.
-            targetableEnemies.forEach((enemy: any) => {
-                let canDefeat = false;
-                
-                // Check each element of our attack against enemy
-                Object.entries(attackByElement).forEach(([element, attackValue]) => {
-                    if (attackValue <= 0) return;
-                    
-                    const multiplier = this.getEnemyResistanceMultiplier(enemy, element);
-                    const requiredArmor = (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / multiplier;
-                    
-                    if (attackValue >= requiredArmor) {
-                        canDefeat = true;
-                    }
-                    
-                    // Efficiency warning for elemental attack
-                    if (multiplier < 1.0) {
-                        const elementName = this.getElementDisplayName(element);
-                        prediction.elementalEfficiencyWarnings.push(
-                            `${elementName}-Angriff gegen ${enemy.name} nur 50% wirksam (Resistenz)`
-                        );
-                    }
-                });
-
-                // Also check if combined attack (if player groups attacks) can defeat
-                if (!canDefeat && combinedAttack > 0) {
-                    // Simplified: if player can group all attack on this enemy
-                    const avgMultiplier = Object.keys(attackByElement).length > 1 ? 0.75 : 1.0; // approximation
-                    const requiredArmor = (enemy.getCurrentArmor ? enemy.getCurrentArmor(false, true) : enemy.armor) / avgMultiplier;
-                    if (combinedAttack >= requiredArmor) {
-                        canDefeat = true;
-                    }
-                }
-
-                if (canDefeat) {
-                    prediction.enemiesDefeated.push(enemy.name);
-                }
-            });
+            prediction.enemiesDefeated = combat.enemies
+                .filter((e: any) => !combat.defeatedEnemies.includes(e))
+                .filter((e: any) => currentAttack >= (e.getCurrentArmor ? e.getCurrentArmor() : e.armor))
+                .map((e: any) => e.name);
         }
-
-        // Add unique warnings only
-        prediction.elementalEfficiencyWarnings = [...new Set(prediction.elementalEfficiencyWarnings)];
-        prediction.blockEfficiencyWarnings = [...new Set(prediction.blockEfficiencyWarnings)];
-
-        return prediction;
-    }
-
-    private static getElementDisplayName(element: string): string {
-        const names: Record<string, string> = {
-            [ATTACK_ELEMENTS.PHYSICAL]: 'Physisch',
-            [ATTACK_ELEMENTS.FIRE]: 'Feuer',
-            [ATTACK_ELEMENTS.ICE]: 'Eis',
-            [ATTACK_ELEMENTS.COLD_FIRE]: 'Kaltes Feuer',
-            [ATTACK_ELEMENTS.HOLY]: 'Heilig'
-        };
-        return names[element] || element;
-    }
-
-    /**
-     * Pre-combat prediction: predicts outcome BEFORE combat starts
-     * Based on hero's current hand, units, mana, and enemy stats
-     * @param {any} hero - Hero object
-     * @param {any[]} enemies - Array of enemy objects
-     * @returns {CombatPrediction | null} Prediction details
-     */
-    public static getPreCombatPrediction(hero: any, enemies: any[]): CombatPrediction | null {
-        if (!hero || !enemies || enemies.length === 0) return null;
-
-        const prediction: CombatPrediction = {
-            expectedWounds: 0,
-            poisonWounds: 0,
-            isPoisoned: false,
-            enemiesDefeated: [],
-            totalEnemyAttack: 0,
-            assassinRestriction: false,
-            elementalEfficiencyWarnings: [],
-            blockEfficiencyWarnings: []
-        };
-
-        // Calculate maximum possible attack from hero's hand
-        let maxAttack = 0;
-        let maxBlock = 0;
-        let hasRanged = false;
-        let hasSiege = false;
-
-        // Analyze hand cards for potential
-        if (hero.hand) {
-            hero.hand.forEach((card: any) => {
-                if (card.isWound()) return;
-                
-                const basicEffect = card.getEffect(false);
-                const strongEffect = card.getEffect(true);
-                
-                // Best case: play card sideways or with mana for strong effect
-                const attackValue = Math.max(
-                    basicEffect.attack || 0,
-                    strongEffect.attack || 0,
-                    basicEffect.ranged || 0,
-                    strongEffect.ranged || 0,
-                    basicEffect.siege || 0,
-                    strongEffect.siege || 0
-                );
-                if (attackValue > 0) maxAttack += attackValue;
-                if (strongEffect.ranged || basicEffect.ranged) hasRanged = true;
-                if (strongEffect.siege || basicEffect.siege) hasSiege = true;
-                
-                const blockValue = Math.max(
-                    basicEffect.block || 0,
-                    strongEffect.block || 0
-                );
-                if (blockValue > 0) maxBlock += blockValue;
-            });
-        }
-
-        // 1. PREDICT ENEMY DAMAGE (Block Phase)
-        let predDamage = 0;
-        let predIsPoison = false;
-        let hasAssassin = false;
-        
-        enemies.forEach((enemy: any) => {
-            // Add enemy attack
-            predDamage += enemy.getEffectiveAttack();
-            
-            // Check special abilities
-            if (enemy.poison || (enemy.abilities && enemy.abilities.includes('poison'))) {
-                predIsPoison = true;
-            }
-            if (enemy.assassin) {
-                hasAssassin = true;
-                prediction.assassinRestriction = true;
-            }
-            if (enemy.fortified && !hasSiege && !hasRanged) {
-                prediction.blockEfficiencyWarnings.push(
-                    `⚠️ ${enemy.name} ist BEFESTIGT - normaler Fernkampf wirkungslos! (Belagerung nötig)`
-                );
-            }
-            if (enemy.swift) {
-                prediction.blockEfficiencyWarnings.push(
-                    `⚠️ ${enemy.name} ist FLINK - benötigt doppelt so viel Block!`
-                );
-            }
-        });
-
-        prediction.totalEnemyAttack = predDamage;
-        prediction.isPoisoned = predIsPoison;
-
-        const effectiveArmor = Math.max(1, hero.armor || 1);
-        prediction.expectedWounds = Math.ceil(predDamage / effectiveArmor);
-        prediction.poisonWounds = predIsPoison ? prediction.expectedWounds * 2 : 0; // Poison = double wounds to hero
-
-        // 2. PREDICT ATTACK POTENTIAL
-        enemies.forEach((enemy: any) => {
-            const attackPower = Math.ceil(maxAttack * 0.8); // Realistic estimate: can't use all cards perfectly
-            
-            // Check each element
-            const multiplier = enemy.getResistanceMultiplier ? enemy.getResistanceMultiplier('physical') : 1.0;
-            const requiredArmor = Math.ceil((enemy.armor || 0) / multiplier);
-            
-            if (attackPower >= requiredArmor) {
-                prediction.enemiesDefeated.push(enemy.name);
-            } else if (attackPower > 0) {
-                // Show partial progress
-                const progress = Math.min(100, Math.round((attackPower / requiredArmor) * 100));
-                prediction.enemiesDefeated.push(`${enemy.name} (${progress}%)`);
-            }
-        });
-
-        // Efficiency warnings
-        if (predIsPoison) {
-            prediction.blockEfficiencyWarnings.push('⚠️ GIFT-Fehler: Alle Wunden gehen auf Ablage & doppelte Wunden auf Einheiten!');
-        }
-        if (hasAssassin) {
-            prediction.blockEfficiencyWarnings.push('🗡️ ATTENTÄTER: Schaden KANN NICHT auf Einheiten zugewiesen werden!');
-        }
-
-        // Deduplicate warnings
-        prediction.elementalEfficiencyWarnings = [...new Set(prediction.elementalEfficiencyWarnings)];
-        prediction.blockEfficiencyWarnings = [...new Set(prediction.blockEfficiencyWarnings)];
 
         return prediction;
     }

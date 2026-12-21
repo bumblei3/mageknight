@@ -301,18 +301,7 @@ export class TooltipManager {
             fire: '🔥',
             ice: '❄️',
             cold_fire: '🔥❄️',
-            physical: '⚔️',
-            fortified: '🏰',
-            swift: '💨',
-            poison: '🤢',
-            vampiric: '🧛',
-            brutal: '👹',
-            paralyze: '⚡',
-            cumbersome: '🏋️',
-            assassin: '🗡️',
-            boss: '👑',
-            summoner: '🦇',
-            elusive: '👤'
+            physical: '⚔️'
         };
 
         const icon = icons[abilityKey] || '';
@@ -521,16 +510,6 @@ export class TooltipManager {
                         <span>⭐ ${t('mana.fame')}:</span>
                         <span class="value">${enemy.fame}</span>
                     </div>
-                    ${enemy.fortified ? `<div class="tooltip-ability">🏰 ${t('mana.fortified')}</div>` : ''}
-                    ${enemy.swift ? `<div class="tooltip-ability">💨 ${t('mana.swift')}</div>` : ''}
-                    ${enemy.poison ? `<div class="tooltip-ability">🤢 ${t('mana.poison')}</div>` : ''}
-                    ${enemy.vampiric ? `<div class="tooltip-ability">🧛 ${t('mana.vampiric')}</div>` : ''}
-                    ${enemy.brutal ? `<div class="tooltip-ability">👹 ${t('mana.brutal')}</div>` : ''}
-                    ${enemy.paralyze ? `<div class="tooltip-ability">⚡ ${t('mana.paralyze')}</div>` : ''}
-                    ${enemy.cumbersome ? `<div class="tooltip-ability">🏋️ ${t('mana.cumbersome')}</div>` : ''}
-                    ${enemy.assassin ? `<div class="tooltip-ability">🗡️ ${t('mana.assassin')}</div>` : ''}
-                    ${enemy.summoner ? `<div class="tooltip-ability">🦇 ${t('mana.summoner')}</div>` : ''}
-                    ${enemy.elusive ? `<div class="tooltip-ability">👤 ${t('mana.elusive')}</div>` : ''}
                 </div>
             </div>
         `;
@@ -671,17 +650,6 @@ export class TooltipManager {
         let processed = text;
 
         const terms = [
-            'Vampirismus',
-            'Befestigt',
-            'Lähmung',
-            'Flink',
-            'Brutal',
-            'Gift',
-            'Schwerfällig',
-            'Attentäter',
-            'Beschwörer',
-            'Ausweichend',
-            'Resistenz',
             'Block',
             'Wunde',
             'Rüstung',
@@ -692,17 +660,6 @@ export class TooltipManager {
         ];
 
         const map: Record<string, string> = {
-            Vampirismus: 'vampirism',
-            Befestigt: 'fortified',
-            Lähmung: 'paralyze',
-            Flink: 'swift',
-            Brutal: 'brutal',
-            Gift: 'poison',
-            Schwerfällig: 'cumbersome',
-            Attentäter: 'assassin',
-            Beschwörer: 'summoner',
-            Ausweichend: 'elusive',
-            Resistenz: 'resistance',
             Block: 'block',
             Wunde: 'wound',
             Rüstung: 'armor',

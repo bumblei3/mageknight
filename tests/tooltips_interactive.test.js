@@ -22,14 +22,14 @@ describe('Interactive Tooltips', () => {
     });
 
     it('should inject keywords into text', () => {
-        const text = 'Das ist eine Wunde und Gift.';
+        const text = 'Das ist eine Wunde und Rüstung.';
         const result = tooltipManager.injectKeywords(text);
 
         // Check for wrapper spans
         expect(result).toContain('data-term="wound"');
-        expect(result).toContain('data-term="poison"');
+        expect(result).toContain('data-term="armor"');
         expect(result).toContain('>Wunde</span>');
-        expect(result).toContain('>Gift</span>');
+        expect(result).toContain('>Rüstung</span>');
     });
 
     it('should not inject keywords inside other tags (basic check)', () => {

@@ -3,7 +3,7 @@ import { GameFlow } from './utils/GameFlow.js';
 
 /**
  * Shortcut sweep (real keyboard input, desktop 1280x720): every key the
- * shortcuts bar advertises (R rest, H help, T tutorial, Ctrl+S/L save/load,
+ * shortcuts bar advertises (H help, T tutorial, Ctrl+S/L save/load,
  * ? shortcuts overlay) plus the unadvertised-but-bound E explore / M mana
  * pulse and digit-key card play — verified against the visible UI effect,
  * not handler registration. Also probes desktop HTML5 drag & drop of a
@@ -25,12 +25,19 @@ test.describe('keyboard shortcuts + drag&drop sweep (real input)', () => {
         expect(pageErrors).toEqual([]);
     });
 
-    test('R opens the rest modal', async ({ page }) => {
+    test('R does nothing: there is no resting in the tutorial', async ({ page }) => {
+        const before = await page.evaluate(() => ({
+            hand: window.game.hero.hand.length,
+            round: window.game.timeManager?.getState?.().round
+        }));
         await page.keyboard.press('r');
-        await expect(page.locator('#rest-modal')).toBeVisible();
-        const items = await page.locator('#rest-cards .rest-card-item').count();
-        const handSize = await page.evaluate(() => window.game.hero.hand.length);
-        expect(items).toBe(handSize);
+        await page.waitForTimeout(300);
+        const after = await page.evaluate(() => ({
+            hand: window.game.hero.hand.length,
+            round: window.game.timeManager?.getState?.().round
+        }));
+        expect(after).toEqual(before);
+        expect(await page.locator('.modal.show').count()).toBe(0);
     });
 
     test('H opens the help modal', async ({ page }) => {

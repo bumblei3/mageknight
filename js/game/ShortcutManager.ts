@@ -16,7 +16,6 @@ export class ShortcutManager {
     constructor() {
         this.defaultBindings = {
             'END_TURN': { key: ' ', label: 'Zug beenden' },
-            'REST': { key: 'r', label: 'Ausruhen' },
             'TUTORIAL': { key: 't', label: 'Tutorial' },
             'HELP': { key: 'h', label: 'Hilfe' },
             'CANCEL': { key: 'Escape', label: 'Abbrechen' },

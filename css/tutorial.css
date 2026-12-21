@@ -265,13 +265,7 @@ body.tutorial-running .log-panel {
     text-transform: none;
 }
 
-/* Resting never comes up in the tutorial. */
-#action-bar [data-action-id="rest"],
-#rest-btn {
-    display: none !important;
-}
-
-/* Without Rasten the bar shrank below "Zug beenden" and clipped it. */
+/* With only "Zug beenden" in it the bar shrank below its button and clipped it. */
 #action-bar {
     flex-shrink: 0;
     min-width: 210px;

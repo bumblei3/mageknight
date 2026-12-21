@@ -31,7 +31,6 @@ export interface GameStateSnapshot {
         | 'site'
         | 'recruit'
         | 'heal'
-        | 'rest'
         | 'other';
     description?: string;
 }

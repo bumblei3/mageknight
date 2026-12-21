@@ -637,21 +637,6 @@ export class Hero {
         return discardedCount;
     }
 
-    rest(cardIndices: number[] = []): Card[] {
-        const sortedIndices = [...cardIndices].sort((a, b) => b - a);
-        const discardedCards: Card[] = [];
-
-        for (const index of sortedIndices) {
-            const card = this.discardCard(index);
-            if (card) {
-                discardedCards.push(card);
-            }
-        }
-
-        this.drawCards();
-        return discardedCards;
-    }
-
     endTurn(): void {
         // Concentration's "keep" rule: kept cards stay in the hand, everything
         // else goes to the discard pile. The set is dropped here, so a kept

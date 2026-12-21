@@ -22,8 +22,8 @@ Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → �
 
 ## 🕹️ Steuerung
 
-- **Maus**: Karte anklicken = Basis-Effekt, Shift+Klick = stark (mit Mana), Rechtsklick = seitlich (+1); Feld anklicken zum Laufen; Aktionsleiste für Kampfphasen, Rasten und Zugende
-- **Tastatur**: `1`–`5` Karte spielen · `Space` Kampfphase vorrücken / Zug beenden · `Enter` Bewegung bestätigen · `Esc` Tutorial-Fenster schließen bzw. Bewegung abbrechen · `R` Rasten · `M` Mana-Panel · `H` Hilfe · `T` Tutorial neu starten · `?` Tastaturübersicht · `Strg+Z` / `Strg+Y` Rückgängig/Wiederholen
+- **Maus**: Karte anklicken = Basis-Effekt, Shift+Klick = stark (mit Mana), Rechtsklick = seitlich (+1); Feld anklicken zum Laufen; Aktionsleiste für Kampfphasen und Zugende
+- **Tastatur**: `1`–`5` Karte spielen · `Space` Kampfphase vorrücken / Zug beenden · `Enter` Bewegung bestätigen · `Esc` Tutorial-Fenster schließen bzw. Bewegung abbrechen · `M` Mana-Panel · `H` Hilfe · `T` Tutorial neu starten · `?` Tastaturübersicht · `Strg+Z` / `Strg+Y` Rückgängig/Wiederholen
 - **Touch**: Tippen spielt Karten; langes Tippen öffnet die Karten-Vorschau mit der Seitwärts-Option
 
 ## 🛠️ Technik

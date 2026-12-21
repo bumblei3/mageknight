@@ -465,34 +465,6 @@
     filter: grayscale(0.4);
 }
 
-/* Rest modal card selection */
-.rest-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-3) 0;
-}
-
-.rest-card-item {
-    font: inherit;
-    color: inherit;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
-    cursor: pointer;
-}
-
-.rest-card-item:hover {
-    border-color: var(--color-accent-gold);
-}
-
-.rest-card-item.selected {
-    border-color: var(--color-accent-gold);
-    background: rgba(251, 191, 36, 0.18);
-    box-shadow: 0 0 0 1px var(--color-accent-gold);
-}
-
 .preview-label {
     color: var(--color-text-secondary);
 }
@@ -505,7 +477,7 @@
 }
 
 /* Action Panel — primary actions moved to bottom action-bar.
-   Legacy end/rest/explore stay in DOM for wiring but are hidden.
+   Legacy end/explore stay in DOM for wiring but are hidden.
    Panel only appears when contextual heal/visit is available. */
 .action-panel--contextual {
     display: none;

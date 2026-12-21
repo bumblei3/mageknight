@@ -167,20 +167,5 @@ export interface ParticleEventData {
     color?: string;
 }
 
-/**
- * Type guard to check if data is a specific event type
- */
-export function isCombatDamageData(data: unknown): data is CombatDamageData {
-    return typeof data === 'object' && data !== null && 'amount' in data && 'targetType' in data;
-}
-
-export function isCombatBlockData(data: unknown): data is CombatBlockData {
-    return typeof data === 'object' && data !== null && 'enemyPos' in data && 'blocked' in data;
-}
-
-export function isHeroMoveStepData(data: unknown): data is HeroMoveStepData {
-    return typeof data === 'object' && data !== null && 'from' in data && 'to' in data;
-}
-
 // Re-export for convenience
 export type EventCallback = (data?: unknown) => void;

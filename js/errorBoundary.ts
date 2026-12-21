@@ -230,8 +230,6 @@ function showCrashDialog(error: Error, errorInfo: ErrorInfo): void {
         font-family: system-ui, -apple-system, sans-serif;
     `;
 
-    const stackPreview = error.stack?.split('\n').slice(0, 5).join('\n') || 'No stack trace available';
-
     dialog.innerHTML = `
         <div style="
             background: #1f2937;
@@ -387,7 +385,6 @@ function showCrashDialog(error: Error, errorInfo: ErrorInfo): void {
     // Event listeners
     const reloadBtn = dialog.querySelector('#crash-reload') as HTMLButtonElement;
     const softResetBtn = dialog.querySelector('#crash-soft-reset') as HTMLButtonElement;
-    const reportBtn = dialog.querySelector('#crash-report') as HTMLButtonElement | null;
 
     reloadBtn?.addEventListener('click', () => {
         localStorage.setItem('mk_crash_reload', Date.now().toString());

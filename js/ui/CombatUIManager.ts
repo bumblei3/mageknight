@@ -1,5 +1,5 @@
 import { enemyTokenImg, inlineIcon } from './components/drawnIcons';
-import { COMBAT_PHASES, ACTION_TYPES } from '../constants';
+import { COMBAT_PHASES } from '../constants';
 import { UIElements } from '../ui';
 import { t } from '../i18n/index';
 
@@ -439,17 +439,5 @@ export class CombatUIManager {
         }
 
         return el;
-    }
-
-    // Helper method to get element icon
-    private getElementIcon(element?: string): string {
-        const icons: Record<string, string> = {
-            fire: '🔥',
-            ice: '❄️',
-            cold_fire: '🔥❄️',
-            physical: '⚔️',
-            holy: '✨'
-        };
-        return icons[element || 'physical'] || '⚔️';
     }
 }

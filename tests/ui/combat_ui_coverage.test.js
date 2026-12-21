@@ -95,36 +95,6 @@ describe('CombatUIManager - Coverage Boost', () => {
         combatInfoDiv = document.getElementById('combat-info');
     });
 
-    describe('getElementIcon', () => {
-        it('should return fire icon for fire element', () => {
-            expect(combatUIManager.getElementIcon('fire')).toBe('🔥');
-        });
-
-        it('should return ice icon for ice element', () => {
-            expect(combatUIManager.getElementIcon('ice')).toBe('❄️');
-        });
-
-        it('should return cold_fire icon for cold_fire element', () => {
-            expect(combatUIManager.getElementIcon('cold_fire')).toBe('🔥❄️');
-        });
-
-        it('should return physical icon for physical element', () => {
-            expect(combatUIManager.getElementIcon('physical')).toBe('⚔️');
-        });
-
-        it('should return holy icon for holy element', () => {
-            expect(combatUIManager.getElementIcon('holy')).toBe('✨');
-        });
-
-        it('should return physical icon for unknown element', () => {
-            expect(combatUIManager.getElementIcon('unknown')).toBe('⚔️');
-        });
-
-        it('should return physical icon for undefined element', () => {
-            expect(combatUIManager.getElementIcon(undefined)).toBe('⚔️');
-        });
-    });
-
     describe('updateCombatTotals - Prediction Display', () => {
         const setupPredictionMock = (prediction) => {
             mockUI.game.combat.getPredictedOutcome = () => prediction;

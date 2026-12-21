@@ -8,13 +8,11 @@ export class ShortcutsModal {
     private ui: any;
     private modal: HTMLElement | null = null;
     private isListening: boolean = false;
-    private listeningAction: string | null = null;
 
     constructor(ui: any) {
         this.ui = ui;
         this.modal = null;
         this.isListening = false;
-        this.listeningAction = null;
         this.createModal();
     }
 
@@ -171,7 +169,6 @@ export class ShortcutsModal {
         if (this.isListening) return;
 
         this.isListening = true;
-        this.listeningAction = action;
 
         const originalText = element.textContent;
         element.textContent = 'Taste drücken...';
@@ -196,7 +193,6 @@ export class ShortcutsModal {
 
         const cleanup = () => {
             this.isListening = false;
-            this.listeningAction = null;
             element.classList.remove('listening');
             document.removeEventListener('keydown', keyHandler, { capture: true });
         };

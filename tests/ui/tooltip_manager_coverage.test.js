@@ -420,56 +420,6 @@ describe('TooltipManager - Coverage Boost', () => {
         });
     });
 
-    describe('getElementIcon', () => {
-        it('should return fire icon for fire', () => {
-            expect(tooltipManager.getElementIcon('fire')).toBe('🔥');
-        });
-
-        it('should return ice icon for ice', () => {
-            expect(tooltipManager.getElementIcon('ice')).toBe('❄️');
-        });
-
-        it('should return cold_fire icon for cold_fire', () => {
-            expect(tooltipManager.getElementIcon('cold_fire')).toBe('🔥❄️');
-        });
-
-        it('should return physical icon for physical', () => {
-            expect(tooltipManager.getElementIcon('physical')).toBe('⚔️');
-        });
-
-        it('should return holy icon for holy', () => {
-            expect(tooltipManager.getElementIcon('holy')).toBe('✨');
-        });
-
-        it('should return healing icon for healing', () => {
-            expect(tooltipManager.getElementIcon('healing')).toBe('❤️');
-        });
-
-        it('should return influence icon for influence', () => {
-            expect(tooltipManager.getElementIcon('influence')).toBe('💬');
-        });
-
-        it('should return movement icon for movement', () => {
-            expect(tooltipManager.getElementIcon('movement')).toBe('🌿');
-        });
-
-        it('should return ranged icon for ranged', () => {
-            expect(tooltipManager.getElementIcon('ranged')).toBe('🏹');
-        });
-
-        it('should return siege icon for siege', () => {
-            expect(tooltipManager.getElementIcon('siege')).toBe('🎯');
-        });
-
-        it('should default to physical for unknown element', () => {
-            expect(tooltipManager.getElementIcon('unknown')).toBe('⚔️');
-        });
-
-        it('should default to physical for undefined', () => {
-            expect(tooltipManager.getElementIcon(undefined)).toBe('⚔️');
-        });
-    });
-
     describe('getColorIcon', () => {
         it('should return green icon for green', () => {
             expect(tooltipManager.getColorIcon('green')).toBe('🌿');

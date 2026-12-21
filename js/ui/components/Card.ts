@@ -113,7 +113,6 @@ export function createCard(props: CardProps): HTMLElement {
     wrapper.className = classes;
     wrapper.setAttribute('role', 'button');
     wrapper.setAttribute('tabindex', disabled ? '-1' : '0');
-    const reasonSuffix = disabledReason ? `. ${disabledReason}` : '';
     if (disabledReason) {
         wrapper.setAttribute('title', disabledReason);
         wrapper.dataset.reason = disabledReason;
@@ -480,7 +479,6 @@ export interface CardPreviewOptions {
     choices?: CardPreviewChoices;
 }
 
-let previewModal: HTMLElement | null = null;
 let previewOverlay: HTMLElement | null = null;
 let previewCleanup: (() => void) | null = null;
 
@@ -502,7 +500,6 @@ export function showCardPreview(options: CardPreviewOptions): void {
     previewOverlay.setAttribute('aria-labelledby', 'mk-card-preview-title');
 
     const modal = document.createElement('div');
-    previewModal = modal;
     modal.className = `mk-card-preview${color ? ` mk-card-preview--${color}` : ''}`;
     modal.id = 'mk-card-preview-modal';
     modal.innerHTML = buildPreviewHTML({
@@ -579,7 +576,6 @@ export function hideCardPreview(): void {
         previewOverlay.parentNode.removeChild(previewOverlay);
     }
     previewOverlay = null;
-    previewModal = null;
 }
 
 /** Label of an effect key in the current language. */

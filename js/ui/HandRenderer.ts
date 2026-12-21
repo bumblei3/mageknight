@@ -311,12 +311,6 @@ export class HandRenderer {
                 this.animatedCards.set(card, true);
             }
 
-            // Custom click handling to co-exist with Drag & Drop
-            const CLICK_THRESHOLD = 5;
-            let startX = 0;
-            let startY = 0;
-            let isClick = true;
-
             // Note: createCard handles its own click/preview events
             // We just need to add drag & drop and tooltip integration
 

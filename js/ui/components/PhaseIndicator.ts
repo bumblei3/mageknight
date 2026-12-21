@@ -233,12 +233,6 @@ export function updatePhaseIndicator(
 
     const info = phaseInfo[newPhase] || phaseInfo[COMBAT_PHASES.NOT_IN_COMBAT];
 
-    // Update progress steps
-    container.querySelectorAll('.mk-phase__step').forEach((step, i) => {
-        const stepPhase = Array.from(container.querySelectorAll('.mk-phase__step')).findIndex(s => s === step);
-        // We need a different approach - let's use data attributes
-    });
-
     // Better: use data-phase on steps
     container.querySelectorAll('.mk-phase__step').forEach(step => {
         const stepPhase = step.getAttribute('data-phase');

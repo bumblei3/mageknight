@@ -77,7 +77,6 @@ export class Site {
      * Returns site metadata for tooltips and UI
      */
     getInfo(): { name: string; icon: string; color: string; description: string; actions?: string[] } {
-        const info = SITE_INFO[this.type] || { name: this.type, icon: '?', color: '#888' };
         return {
             name: this.name,
             icon: this.icon,

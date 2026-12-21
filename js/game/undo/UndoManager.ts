@@ -7,7 +7,7 @@
 import { GAME_EVENTS } from '../../constants';
 import { eventBus } from '../../eventBus';
 import { logger } from '../../logger';
-import { createButton, ButtonPatterns } from '../../ui/components';
+import { ButtonPatterns } from '../../ui/components';
 
 export interface GameStateSnapshot {
     hero: any;

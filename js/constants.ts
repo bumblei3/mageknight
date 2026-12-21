@@ -92,22 +92,6 @@ export const GAME_EVENTS = {
 
 export type GameEvent = typeof GAME_EVENTS[keyof typeof GAME_EVENTS];
 
-export const UI_COLORS = {
-    SUCCESS: '#10b981',
-    ERROR: '#ef4444',
-    WARNING: '#f59e0b',
-    INFO: '#3b82f6',
-    COMBAT: '#8b5cf6',
-    MANA: {
-        red: '#ef4444',
-        blue: '#3b82f6',
-        green: '#10b981',
-        white: '#f9fafb',
-        gold: '#fbbf24',
-        black: '#374151'
-    }
-} as const;
-
 export const ENEMY_TYPES = {
     ORC: 'orc'
 } as const;

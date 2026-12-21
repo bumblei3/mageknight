@@ -5,7 +5,7 @@ import { t } from '../i18n/index';
 import * as CardAnimations from '../cardAnimations';
 import { UIElements } from '../ui';
 import { TooltipManager } from './TooltipManager';
-import { createCard, showCardPreview, injectCardPreviewStyles } from './components';
+import { createCard, showCardPreview } from './components';
 import type { CardData } from './components';
 import { COMBAT_PHASES } from '../constants';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY } from '../card/effectMeta';
@@ -30,7 +30,6 @@ export class HandRenderer {
         onCardRightClick: ((index: number, card: any) => void) | null;
     };
     private animatedCards: WeakMap<any, boolean> = new WeakMap(); // Track if a card instance has been animated
-    private stylesInjected: boolean = false;
 
     constructor(elements: UIElements, tooltipManager: TooltipManager, ui: any) {
         this.elements = elements;
@@ -208,11 +207,6 @@ export class HandRenderer {
         if (onCardRightClick) this.callbacks.onCardRightClick = onCardRightClick;
 
         // Inject styles once
-        if (!this.stylesInjected) {
-            injectCardPreviewStyles();
-            this.stylesInjected = true;
-        }
-
         this.elements.handCards.innerHTML = '';
         const game = this.ui?.game;
 

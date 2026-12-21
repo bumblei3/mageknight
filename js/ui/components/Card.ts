@@ -655,8 +655,3 @@ function buildPreviewHTML(params: {
     html += '</div>';
     return html;
 }
-
-/** Kept for callers that inject styles explicitly; the styles live in Card.css. */
-export function injectCardPreviewStyles(): void {
-    /* no-op: see Card.css (CARD PREVIEW MODAL) */
-}

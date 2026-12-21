@@ -388,43 +388,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.3),
         inset 0 -2px var(--space-1) rgba(0, 0, 0, 0.2);
     position: relative;
-    animation: manaFloat 3s ease-in-out infinite;
-}
-
-.mana-die:nth-child(1) {
-    animation-delay: 0s;
-}
-
-.mana-die:nth-child(2) {
-    animation-delay: 0.5s;
-}
-
-.mana-die:nth-child(3) {
-    animation-delay: 1s;
-}
-
-.mana-die:nth-child(4) {
-    animation-delay: 1.5s;
-}
-
-.mana-die:nth-child(5) {
-    animation-delay: 2s;
-}
-
-.mana-die:nth-child(6) {
-    animation-delay: 2.5s;
-}
-
-@keyframes manaFloat {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-var(--space-1));
-    }
 }
 
 .mana-die::after {
@@ -439,22 +402,27 @@
     pointer-events: none;
 }
 
+/* Hover: lift a little and glow. It used to grow, rise 10px and tilt,
+   which pushed the die over the "Mana-Quelle" heading. */
 .mana-die:hover {
-    transform: scale(1.2) translateY(-10px) rotate(8deg);
+    transform: translateY(-3px);
     box-shadow:
-        0 var(--space-3) 25px rgba(0, 0, 0, 0.5),
-        0 0 30px currentColor,
+        0 var(--space-2) 14px rgba(0, 0, 0, 0.45),
+        0 0 16px currentColor,
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    filter: brightness(1.2) saturate(1.2);
+    filter: brightness(1.15) saturate(1.15);
     animation: none;
-    z-index: 10;
+    z-index: 1;
 }
 
-.mana-die.used {
+.mana-die.used,
+.mana-die.used:hover {
     opacity: 0.3;
     cursor: not-allowed;
     filter: grayscale(0.8);
     transform: scale(0.9);
+    box-shadow: none;
+    animation: none;
 }
 
 button.mana-die {

@@ -1,6 +1,5 @@
 import { MageKnightGame } from './game';
 import i18n from './i18n/index';
-import { ErrorHandler } from './errorHandler';
 import { initErrorBoundary } from './errorBoundary';
 import { showLoadingError } from './loadingError';
 import { registerServiceWorker } from './swUpdate';
@@ -28,9 +27,6 @@ import '../css/layout.css';
 
 // Expose i18n globally for easy access
 (window as any).i18n = i18n;
-
-// Initialize global error handler early
-let errorHandler: ErrorHandler | null = null;
 
 /**
  * Update loading screen progress
@@ -61,12 +57,8 @@ const hideLoadingScreen = (): void => {
  * Uses a global guard and state check to ensure only one instance runs.
  */
 const startMageKnight = async (): Promise<void> => {
-    // Initialize global error boundary FIRST
-    initErrorBoundary({
-        enableAutoRecovery: true,
-        showReportButton: true,
-        maxErrorsPerSession: 10
-    });
+    // Global error boundary first (it installs its listeners only once)
+    initErrorBoundary();
 
     // Global singleton guard (synchronous check)
     if ((window as any).game || (window as any).mk_initializing) {
@@ -95,10 +87,6 @@ const startMageKnight = async (): Promise<void> => {
         await new Promise((r) => setTimeout(r, 100));
 
         console.log('Game initialized successfully!');
-
-        // Initialize error handler with game reference
-        errorHandler = new ErrorHandler((window as any).game);
-        (window as any).errorHandler = errorHandler;
 
         updateLoading(100, 'Fertig!');
         await new Promise((r) => setTimeout(r, 300));

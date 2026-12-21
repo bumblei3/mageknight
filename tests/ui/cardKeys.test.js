@@ -30,6 +30,15 @@ describe('hand card keys', () => {
         expect(onClick).not.toHaveBeenCalled();
     });
 
+    it('Tab neither plays the card nor is blocked (focus moves on)', () => {
+        const onClick = vi.fn();
+        const el = createCard({ card, onClick, onPreview: vi.fn() });
+        const ev = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+        el.dispatchEvent(ev);
+        expect(ev.defaultPrevented).toBe(false);
+        expect(onClick).not.toHaveBeenCalled();
+    });
+
     it('Escape in the card window closes only the window', () => {
         const other = vi.fn();
         document.addEventListener('keydown', other);

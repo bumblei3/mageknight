@@ -189,12 +189,8 @@ export function createCard(props: CardProps): HTMLElement {
         // Keyboard
         wrapper.addEventListener('keydown', (e) => {
             // Only Enter and Space act on the card. Any other key used to
-            // play it (a catch-all branch): Tab, and Escape when closing the
-            // card window, played the focused card.
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                return;
-            }
+            // play it (a catch-all branch). Tab is left alone so keyboard
+            // players can move on to the next card and off the hand.
             // Modifier combinations first: they were unreachable behind the
             // plain Enter/Space branch, so Shift+Enter played basic.
             const mod = e.ctrlKey || e.metaKey || e.shiftKey;

@@ -7,6 +7,9 @@ import { Enemy } from '../enemy';
 import { SITE_INFO } from '../sites';
 import { TERRAIN_COSTS } from '../constants';
 
+/** Glossary entries (i18n glossary.<key>) that get a hover tooltip in the log. */
+const GLOSSARY_KEYS = ['block', 'wound', 'armor', 'ranged', 'siege'] as const;
+
 export class TooltipManager {
     private tooltip: HTMLElement | null = null;
     private currentTarget: HTMLElement | null = null;
@@ -623,33 +626,20 @@ export class TooltipManager {
      */
     public injectKeywords(text: string): string {
         if (!text) return '';
-        let processed = text;
 
-        const terms = [
-            'Block',
-            'Wunde',
-            'Rüstung',
-            'Fernkampf',
-            'Belagerung'
-        ];
+        // Term names in the current language ("Wunde" / "Wound"), one pass
+        // so a later term never matches inside an earlier term's span.
+        const byName = new Map<string, string>();
+        for (const key of GLOSSARY_KEYS) {
+            const name = t(`glossary.${key}.name`);
+            if (name && name !== `glossary.${key}.name`) byName.set(name.toLowerCase(), key);
+        }
+        if (byName.size === 0) return text;
 
-        const map: Record<string, string> = {
-            Block: 'block',
-            Wunde: 'wound',
-            Rüstung: 'armor',
-            Fernkampf: 'ranged',
-            Belagerung: 'siege'
-        };
-
-        terms.forEach((term) => {
-            const regex = new RegExp(`\\b(${term})\\b`, 'gi');
-            const key = map[term];
-            if (key) {
-                processed = processed.replace(regex, `<span class="glossary-term" data-term="${key}">$1</span>`);
-            }
-        });
-
-        return processed;
+        const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(?<![\\p{L}])(${[...byName.keys()].map(escape).join('|')})(?![\\p{L}])`, 'giu');
+        return text.replace(regex, (match) =>
+            `<span class="glossary-term" data-term="${byName.get(match.toLowerCase())}">${match}</span>`);
     }
 
     /**

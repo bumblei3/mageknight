@@ -398,6 +398,11 @@ describe('TooltipManager - Coverage Boost', () => {
     });
 
     describe('injectKeywords', () => {
+        // German term names; the jsdom default language is English.
+        let prevLang;
+        beforeEach(() => { prevLang = i18n.getLanguage(); i18n.setLanguage('de'); });
+        afterEach(() => i18n.setLanguage(prevLang));
+
         it('should wrap German glossary terms in spans', () => {
             const text = 'Dieser Feind hat Rüstung und braucht Block.';
             const html = tooltipManager.injectKeywords(text);

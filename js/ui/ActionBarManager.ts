@@ -592,7 +592,7 @@ export class ActionBarManager {
         container.innerHTML = `
             <div class="action-bar-hint--endturn" role="region" aria-live="polite">
                 <div class="endturn-list">
-                    <div class="endturn-title">💡 ${t('ui.endTurn.hintTitle') || 'Bevor du den Zug beendest…'}</div>
+                    <div class="endturn-title">${t('ui.endTurn.hintTitle') || '💡 Bevor du den Zug beendest…'}</div>
                     <ul>${items}</ul>
                     <button class="endturn-dismiss" type="button" data-endturn-dismiss>${t('ui.endTurn.dismiss') || 'Verstecken'}</button>
                 </div>

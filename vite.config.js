@@ -42,7 +42,7 @@ export default defineConfig({
                 name: 'Mage Knight',
                 short_name: 'MageKnight',
                 description: 'Mage Knight Web Adaptation',
-                theme_color: '#ffffff',
+                theme_color: '#2a1d13',
                 icons: [
                     {
                         src: 'icons/icon-192.png',

@@ -7,6 +7,7 @@
 import { t } from './i18n/index';
 import { tutorialCardUsable } from './tutorial/cardLock';
 import { CHAPTERS, chapterNumber } from './tutorial/chapters';
+import { markChaptersDone, saveChapterDone } from './tutorial/progress';
 import { GuidedStep, TutorialFocus, StepEntry } from './tutorial/tutorialSteps';
 
 const POLL_MS = 300;
@@ -106,6 +107,8 @@ export default class TutorialManager {
     }
 
     private markCompleted(): void {
+        // First, so that an old mark is not read as chapter 1 done.
+        saveChapterDone(this.chapter);
         try { localStorage.setItem('mk_tutorial_completed', 'true'); } catch { /* no storage available */ }
     }
 
@@ -330,6 +333,7 @@ export default class TutorialManager {
         if (shortcutHint) shortcutHint.textContent = step.doneWhen && this.currentStep === firstAction ? t('tutorial.hint.doIt') : '';
         this.positionTutorialBox(step.tutorialBoxPosition || 'top');
 
+        this.showChapterChoice();
         this.focusKey = '';
         this.showOffTrack(step);
         this.showProgress(step);
@@ -354,6 +358,18 @@ export default class TutorialManager {
         if (prevBtn) {
             prevBtn.style.display = this.currentStep > 0 && !step.doneWhen ? 'inline-block' : 'none';
         }
+    }
+
+    /** The first step offers all chapters; the running one is marked. */
+    private showChapterChoice(): void {
+        const row = document.getElementById('tutorial-chapters');
+        if (!row) return;
+        row.style.display = this.currentStep === 0 ? 'flex' : 'none';
+        row.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
+            if (Number(btn.dataset.chapter) === this.chapter) btn.setAttribute('aria-current', 'true');
+            else btn.removeAttribute('aria-current');
+        });
+        markChaptersDone();
     }
 
     /** Lights up what the step points at now; redone only when it changes. */
@@ -477,6 +493,22 @@ export default class TutorialManager {
         content.style.lineHeight = '1.7';
         content.style.fontSize = '1rem';
         this.tutorialBox.appendChild(content);
+
+        // First step: pick a chapter
+        const chapters = document.createElement('div');
+        chapters.id = 'tutorial-chapters';
+        for (const n of Object.keys(CHAPTERS)) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.chapter = n;
+            btn.dataset.i18n = `page.chapter${n}`;
+            btn.textContent = t(btn.dataset.i18n);
+            btn.onclick = () => {
+                if (Number(n) !== this.chapter) this.game?.showTutorial?.(Number(n));
+            };
+            chapters.appendChild(btn);
+        }
+        this.tutorialBox.appendChild(chapters);
 
         // Shortcut hint
         const shortcutHint = document.createElement('div');
@@ -738,6 +770,7 @@ export default class TutorialManager {
 
     static reset(): void {
         localStorage.removeItem('mk_tutorial_completed');
+        localStorage.removeItem('mk_chapters_done');
     }
 
     static hasCompleted(): boolean {

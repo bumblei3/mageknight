@@ -18,7 +18,7 @@ Das Spiel besteht aus zwei kurzen Kapiteln mit fester Karte, deinem Helden Goldy
 5. **Kampf**: Das Feld des Orks betreten. Erst blocken (Entschlossenheit gegen Angriff 2), dann angreifen (Wut +2 und eine Karte seitlich gegen Rüstung 3).
 6. **Ausblick**: stark spielen (Shift+Klick, kostet Mana aus der Quelle).
 
-Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → „Tutorial neu starten“ beginnst du von vorn.
+Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → „Kapitel 1: Grundlagen“ beginnst du von vorn; Kapitel 2 startest du im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
 
 ## 🕹️ Steuerung
 

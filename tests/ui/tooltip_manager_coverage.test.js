@@ -230,71 +230,6 @@ describe('TooltipManager - Coverage Boost', () => {
         });
     });
 
-    describe('createSiteTooltipHTML', () => {
-        const createMockSite = (overrides = {}) => ({
-            type: 'keep',
-            conquered: false,
-            visited: false,
-            getInfo: vi.fn(() => ({
-                name: 'Festung',
-                icon: '🏰',
-                color: '#6b7280',
-                description: 'Eine befestigte Stätte',
-                actions: ['heal', 'recruit']
-            })),
-            ...overrides
-        });
-
-        it('should create tooltip for conquered site', () => {
-            const site = createMockSite({ conquered: true });
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('tooltip-site');
-            expect(html).toContain('status-conquered');
-        });
-
-        it('should create tooltip for visited site', () => {
-            const site = createMockSite({ conquered: false, visited: true });
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('status-visited');
-        });
-
-        it('should show actions when available', () => {
-            const site = createMockSite();
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('tooltip-actions');
-            expect(html).toContain('action-tag');
-            expect(html.toLowerCase()).toContain('heal');
-            expect(html.toLowerCase()).toContain('recruit');
-        });
-
-        it('should show action icons and names', () => {
-            const site = createMockSite();
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('❤️');
-            expect(html).toContain('👥');
-        });
-
-        it('should use localized name when i18n has translation', () => {
-            const site = createMockSite({ type: 'keep' });
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('tooltip-site');
-        });
-
-        it('should show border-left-color from site info', () => {
-            const site = createMockSite({ 
-                getInfo: () => ({ name: 'Test', icon: '❓', color: '#ff0000', description: 'Test', actions: [] })
-            });
-            const html = tooltipManager.createSiteTooltipHTML(site);
-            
-            expect(html).toContain('border-left-color: #ff0000');
-        });
-    });
-
     describe('getColorIcon', () => {
         it('should return green icon for green', () => {
             expect(tooltipManager.getColorIcon('green')).toBe('🌿');
@@ -367,33 +302,6 @@ describe('TooltipManager - Coverage Boost', () => {
             const html = tooltipManager.createStatTooltipHTML('Test', '<strong>Bold</strong> text');
             
             expect(html).toContain('<strong>Bold</strong>');
-        });
-    });
-
-    describe('getActionIcon', () => {
-        it('should return correct icons for all actions', () => {
-            expect(tooltipManager.getActionIcon('heal')).toBe('❤️');
-            expect(tooltipManager.getActionIcon('recruit')).toBe('👥');
-            expect(tooltipManager.getActionIcon('attack')).toBe('⚔️');
-            expect(tooltipManager.getActionIcon('train')).toBe('📚');
-            expect(tooltipManager.getActionIcon('learn')).toBe('✨');
-            expect(tooltipManager.getActionIcon('explore')).toBe('🔍');
-        });
-
-        it('should return bullet for unknown action', () => {
-            expect(tooltipManager.getActionIcon('unknown')).toBe('•');
-        });
-    });
-
-    describe('getActionName', () => {
-        it('should translate action names via i18n', () => {
-            const name = tooltipManager.getActionName('heal');
-            expect(name).toBeTruthy();
-        });
-
-        it('should return action key when no translation', () => {
-            const name = tooltipManager.getActionName('unknown');
-            expect(name).toBe('sites.actions.unknown');
         });
     });
 
@@ -865,33 +773,6 @@ describe('TooltipManager - Coverage Boost', () => {
         });
     });
 
-    describe('showSiteTooltip', () => {
-        it('should delegate to createSiteTooltipHTML and showTooltip', () => {
-            const element = document.createElement('div');
-            element.getBoundingClientRect = () => ({
-                left: 100, top: 100, width: 50, height: 50
-            });
-            document.body.appendChild(element);
-            
-            const site = {
-                type: 'keep',
-                conquered: false,
-                visited: false,
-                getInfo: () => ({
-                    name: 'Festung',
-                    icon: '🏰',
-                    color: '#6b7280',
-                    description: 'Test',
-                    actions: []
-                })
-            };
-            
-            tooltipManager.showSiteTooltip(element, site);
-            
-            expect(tooltipManager.tooltip.innerHTML).toContain('tooltip-site');
-        });
-    });
-
     describe('showStatTooltip', () => {
         it('should show stat tooltip with type and description', () => {
             const element = document.createElement('div');
@@ -922,7 +803,6 @@ describe('TooltipManager - Coverage Boost', () => {
             expect(() => {
                 tooltipManager.createTerrainTooltipHTML('plains', null);
                 tooltipManager.createEnemyTooltipHTML({ name: 'Test', armor: 1, attack: 1, fame: 1 });
-                tooltipManager.createSiteTooltipHTML({ type: 'test', getInfo: () => ({}) });
             }).not.toThrow();
         });
     });

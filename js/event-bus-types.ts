@@ -110,20 +110,6 @@ export interface HeroMovedData {
 }
 
 /**
- * Achievement unlocked event data
- */
-export interface AchievementUnlockedData {
-    achievement: {
-        id: string;
-        name: string;
-        description: string;
-        category: string;
-        icon: string;
-        reward: Record<string, unknown>;
-    };
-}
-
-/**
  * Notification show event data
  */
 export interface NotificationShowData {

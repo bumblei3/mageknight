@@ -19,31 +19,6 @@ describe('Hero Edge Cases', () => {
         resetMocks();
     });
 
-    it('should correctly handle level up from level 1 to 2 with rewards', () => {
-        expect(hero.level).toBe(1);
-
-        // Gain enough fame for level 2 (10 fame)
-        hero.gainFame(10);
-
-        expect(hero.fame).toBe(10);
-        // Hero.gainFame does NOT auto-trigger levelUp() usually, game.js does.
-        // But Hero.levelUp() should handle the stat changes.
-
-        hero.levelUp();
-        expect(hero.level).toBe(2);
-
-        // Level 2 reward: skill_card (1 skill, 1 action card)
-        // Check if command token limit or hand limit changed?
-        // Usually definitions are in constants or inside hero class.
-        // Let's verify standard progression.
-
-        const stats = hero.getStats();
-        expect(stats.level).toBe(2);
-
-        // Level 2 usually gives specific bonuses. we can check if tokens increased.
-        // Command tokens start at 2. Level 3 gives +1. Level 2 gives skill/card.
-    });
-
     it('should reset properly for new game', () => {
         hero.level = 5;
         hero.fame = 100;

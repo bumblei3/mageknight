@@ -3,7 +3,6 @@
  * Handles all canvas drawing, textures, highlighting, and visual effects
  */
 import { HexGridLogic } from './HexGridLogic';
-import { SITE_INFO } from '../sites';
 import { TERRAIN_VISUALS } from '../constants';
 import { TERRAIN_ART, hasTerrainArt, drawTerrainArt, drawHeroToken, drawEnemyToken, drawTileBack } from './terrainArt';
 
@@ -175,12 +174,7 @@ export class HexGridRenderer {
             if (!hexData.revealed) continue;
 
             if (hexData.terrain) {
-                if (hexData.site) {
-                    const icon = typeof hexData.site.getIcon === 'function'
-                        ? hexData.site.getIcon()
-                        : (SITE_INFO[hexData.site.type]?.icon || '❓');
-                    this.drawHexIcon(hexData.q, hexData.r, icon, -10);
-                } else if (!hasTerrainArt(hexData.terrain)) {
+                if (!hasTerrainArt(hexData.terrain)) {
                     this.drawHexIcon(hexData.q, hexData.r, this.getTerrainIcon(hexData.terrain), -10);
                 }
             }

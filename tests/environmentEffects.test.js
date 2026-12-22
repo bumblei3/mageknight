@@ -42,18 +42,6 @@ describe('EnvironmentEffects', () => {
         expect(engine.burst).toHaveBeenCalledWith(3, 4, 12, expect.objectContaining({ color: '#00ff00' }));
     });
 
-    it('levelUpEffect does a multi-stage explosion and ring', () => {
-        vi.useFakeTimers();
-        fx.levelUpEffect(50, 50);
-        // Center + white flash (scheduled via setTimeout) + ring particles
-        expect(engine.burst).toHaveBeenCalledTimes(1); // immediate gold center
-        expect(engine.addParticle).toHaveBeenCalledTimes(36); // ring
-        // Advance the 100ms timer -> white flash burst
-        vi.advanceTimersByTime(100);
-        expect(engine.burst).toHaveBeenCalledTimes(2);
-        vi.useRealTimers();
-    });
-
     it('discoveryEffect bursts star particles', () => {
         fx.discoveryEffect(7, 7);
         expect(engine.burst).toHaveBeenCalledWith(7, 7, 20, expect.objectContaining({ type: 'star' }));

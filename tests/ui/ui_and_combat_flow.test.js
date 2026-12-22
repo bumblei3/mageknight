@@ -108,7 +108,7 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
 
     describe('Additional Coverage: Combat & Tooltips', () => {
 
-        it('should handle tooltips for sites and enemies', () => {
+        it('should handle tooltips for enemies and terrain', () => {
             // Setup required element for tooltip internal logic
             document.body.innerHTML = ''; // Start clean
 
@@ -130,24 +130,11 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             // Mock getBoundingClientRect
             canvas.getBoundingClientRect = () => ({ left: 0, top: 0 });
 
-            // 1. Site Tooltip
-            game.hexGrid.getHex = () => ({
-                revealed: true,
-                site: {
-                    name: 'Dungeon',
-                    type: 'adventure',
-                    getInfo: () => 'A deep dungeon'
-                }
-            });
             if (!game.hexGrid.pixelToAxial) {
                 game.hexGrid.pixelToAxial = () => ({ q: 0, r: 0 });
             }
 
-            game.interactionController.handleCanvasMouseMove(mockEvent);
-            // Verify tooltip. We'd check UI state if we could access the private tooltip element,
-            // but ensuring it runs without error covers the code path.
-
-            // 2. Enemy Tooltip logic
+            // 1. Enemy Tooltip logic
             // We need to match enemy position with axial
             const startQ = 0, startR = 0;
             game.hexGrid.pixelToAxial = () => ({ q: startQ, r: startR });
@@ -170,8 +157,8 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
 
             game.interactionController.handleCanvasMouseMove(mockEvent);
 
-            // 4. Revealed but no info (covers else block)
-            game.hexGrid.getHex = () => ({ revealed: true }); // No site, no terrain
+            // 2. Revealed but no info (covers else block)
+            game.hexGrid.getHex = () => ({ revealed: true }); // No terrain
             game.interactionController.handleCanvasMouseMove(mockEvent);
         });
 

@@ -266,22 +266,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
         // initiateCombat is called async after animation? No, in ActionManager it is immediate if enemy found.
         expect(game.combatOrchestrator.initiateCombat).toHaveBeenCalled();
         expect(game.movementMode).toBe(false);
-
-        // Move to site hex logic check
-        game.movementMode = true;
-        game.combatOrchestrator.initiateCombat.mockClear();
-        game.enemies = [];
-
-        // Setup site mock
-        const mockSite = { getName: () => 'S', id: 'village' };
-        game.hexGrid.getHex = () => ({ site: mockSite, revealed: true });
-
-        // Mock UI showSiteModal or similar to verify interaction prompt
-        // Ideally we check if 'visit-btn' becomes visible, but that depends on Game method binding
-        // Let's check internal state or ensuring no crash
-        game.moveHero = vi.fn();
-
-        expect(() => game.moveHero(0, 1)).not.toThrow();
     });
 
     test('should handle combat card play and effects', () => {
@@ -350,16 +334,8 @@ describe('MageKnightGame Coverage Boost v2', () => {
         expect(showTooltipSpy).toHaveBeenCalled();
         showTooltipSpy.mockClear();
 
-        // 3. Revealed hex with site
+        // 3. Revealed hex with terrain
         game.enemies = [];
-        game.hexGrid.getHex = () => ({ revealed: true, site: { name: 'Village' } });
-        game.ui.tooltipManager.createSiteTooltipHTML = () => 'site-tooltip';
-
-        game.interactionController.handleCanvasMouseMove({ clientX: 100, clientY: 100 });
-        expect(showTooltipSpy).toHaveBeenCalled();
-        showTooltipSpy.mockClear();
-
-        // 4. Revealed hex with terrain
         game.hexGrid.getHex = () => ({ revealed: true, terrain: 'forest' });
         game.ui.tooltipManager.createTerrainTooltipHTML = () => 'terrain-tooltip';
 
@@ -370,7 +346,7 @@ describe('MageKnightGame Coverage Boost v2', () => {
     test('should hide tooltip when moving over empty revealed hex', () => {
         const hideTooltipSpy = vi.spyOn(game.ui.tooltipManager, 'hideTooltip');
         game.hexGrid.pixelToAxial = () => ({ q: 5, r: 5 });
-        game.hexGrid.getHex = () => ({ revealed: true }); // No enemy, site, or terrain (unlikely but possible in mock)
+        game.hexGrid.getHex = () => ({ revealed: true }); // No enemy or terrain (unlikely but possible in mock)
 
         game.interactionController.handleCanvasMouseMove({ clientX: 0, clientY: 0 });
         expect(hideTooltipSpy).toHaveBeenCalled();

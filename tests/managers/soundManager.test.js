@@ -77,12 +77,10 @@ describe('SoundManager', () => {
             expect(typeof sm.block).toBe('function');
             expect(typeof sm.victory).toBe('function');
             expect(typeof sm.defeat).toBe('function');
-            expect(typeof sm.levelUp).toBe('function');
             expect(typeof sm.error).toBe('function');
             expect(typeof sm.notification).toBe('function');
             expect(typeof sm.manaUse).toBe('function');
             expect(typeof sm.explore).toBe('function');
-            expect(typeof sm.achievement).toBe('function');
             expect(typeof sm.click).toBe('function');
             expect(typeof sm.hover).toBe('function');
             expect(typeof sm.combatStart).toBe('function');
@@ -97,7 +95,6 @@ describe('SoundManager', () => {
             sm.cardPlay();
             sm.attack();
             sm.victory();
-            sm.levelUp();
             sm.error();
 
             expect(true).toBe(true);

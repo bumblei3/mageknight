@@ -38,20 +38,6 @@ export function getEndTurnWarnings(game: any): EndTurnWarning[] {
         });
     }
 
-    // Site under the hero that can still be visited
-    const pos = hero.position;
-    if (pos && game.hexGrid?.getHex) {
-        const hex = game.hexGrid.getHex(pos.q, pos.r);
-        if (hex?.site) {
-            warnings.push({
-                id: 'site',
-                text:
-                    t('ui.endTurn.siteHere') ||
-                    'Du stehst an einem Ort — noch besuchen?'
-            });
-        }
-    }
-
     // Movement cards while stranded (0 MP)
     if (mp <= 0) {
         const hand = hero.hand || [];

@@ -5,7 +5,7 @@ import { MANA_COLORS } from '../js/constants.js';
 /**
  * Extra coverage for js/hero.ts (the existing hero_*.test.js files already
  * cover most of it at ~77%; this adds the remaining public methods
- * not yet exercised: healWound (both modes), moveTo, gainFame/levelUp,
+ * not yet exercised: healWound (both modes), moveTo, gainFame,
  * skills (add/use/canUse/dragon_scales armor), reputation, reset,
  * prepareNewRound (glittering_fortune), mana inventory, unit management,
  * recruit/learn/gain-card, crystals, mana spend, awardRandomArtifact.
@@ -72,36 +72,13 @@ describe('Hero - healing & movement', () => {
     });
 });
 
-describe('Hero - fame & leveling', () => {
+describe('Hero - fame', () => {
     let hero;
     beforeEach(() => { hero = new Hero('Goldyx'); });
 
-    it('gainFame reports a level up at threshold', () => {
-        const res = hero.gainFame(10); // level 2 at fame 10
-        expect(res.leveledUp).toBe(true);
-        expect(res.newLevel).toBe(2);
-        expect(res.reward).toBe('skill_card');
-        // note: gainFame only reports the level-up; hero.level is raised by levelUp()
-    });
-
-    it('gainFame does not level up below threshold', () => {
-        const res = hero.gainFame(5);
-        expect(res.leveledUp).toBe(false);
+    it('gainFame adds fame', () => {
+        hero.gainFame(5);
         expect(hero.fame).toBe(5);
-    });
-
-    it('levelUp increases armor on odd levels', () => {
-        hero.level = 2;
-        hero.levelUp();
-        expect(hero.level).toBe(3);
-        expect(hero.armor).toBe(3);
-    });
-
-    it('levelUp increases handLimit on even levels', () => {
-        hero.level = 3;
-        hero.levelUp();
-        expect(hero.level).toBe(4);
-        expect(hero.handLimit).toBe(6);
     });
 });
 
@@ -148,7 +125,7 @@ describe('Hero - mana inventory & state', () => {
 
     it('getState/loadState round-trip preserves identity', () => {
         hero.gainFame(30);
-        hero.levelUp();
+        hero.level = 2;
         hero.takeWound();
         const state = hero.getState();
         const hero2 = new Hero('Norowas');

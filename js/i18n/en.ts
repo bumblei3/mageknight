@@ -67,7 +67,6 @@ const en = {
             dismiss: 'Hide',
             mpLeft: '{points} movement points left',
             healAvailable: 'Healing ready — wounds could be healed',
-            siteHere: 'You are on a site — visit first?',
             moveCards: 'Movement cards still in hand'
         },
         cardReasons: {
@@ -286,29 +285,6 @@ const en = {
         water: {
             name: 'Water',
             desc: 'Water (impassable)'
-        }
-    },
-    // Sites
-    sites: {
-        village: 'Village',
-        keep: 'Keep',
-        mageTower: 'Mage Tower',
-        monastery: 'Monastery',
-        dungeon: 'Dungeon',
-        city: 'City',
-        ruin: 'Ruin',
-        tomb: 'Tomb',
-        labyrinth: 'Labyrinth',
-        spawningGrounds: 'Spawning Grounds',
-        conquered: 'Conquered',
-        visited: 'Visited',
-        actions: {
-            heal: 'Heal',
-            recruit: 'Recruit',
-            attack: 'Attack',
-            train: 'Train',
-            learn: 'Learn',
-            explore: 'Explore'
         }
     },
     // Enemies

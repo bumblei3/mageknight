@@ -78,7 +78,6 @@ export const GAME_EVENTS = {
     PHASE_CHANGED: 'phase_changed',
     TURN_ENDED: 'turn_ended',
     HERO_MOVED: 'hero_moved',
-    ACHIEVEMENT_UNLOCKED: 'achievement_unlocked',
     NOTIFICATION_SHOW: 'notification_show',
     HAND_UPDATED: 'hand_updated',
     UNIT_UPDATED: 'unit_updated',

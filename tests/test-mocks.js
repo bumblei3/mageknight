@@ -198,12 +198,10 @@ export function createMockUI() {
             createAbilityTooltipHTML: createSpy((key) => `<div>Ability: ${key}</div>`),
             createUnitTooltipHTML: createSpy(() => '<div>Unit Tooltip</div>'),
             createEnemyTooltipHTML: createSpy(() => '<div>Enemy Tooltip</div>'),
-            createSiteTooltipHTML: createSpy(() => '<div>Site Tooltip</div>'),
             createCardTooltipHTML: createSpy(() => '<div>Card Tooltip</div>'),
             createTerrainTooltipHTML: createSpy(() => '<div>Terrain Tooltip</div>'),
             showTooltip: createSpy(),
             showCardTooltip: createSpy(),
-            showSiteTooltip: createSpy(),
             showStatTooltip: createSpy(),
             showGameOverDefeat: createSpy(),
             showGameOverVictory: createSpy(),
@@ -1030,7 +1028,7 @@ export function resetMocks() {
  */
 export function createMockHexGrid() {
     return {
-        getHex: createSpy(() => ({ q: 0, r: 0, terrain: 'plains', revealed: false, site: null })),
+        getHex: createSpy(() => ({ q: 0, r: 0, terrain: 'plains', revealed: false })),
         hasHex: createSpy(() => true),
         setHex: createSpy(),
         getNeighbors: createSpy(() => []),

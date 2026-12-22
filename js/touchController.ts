@@ -150,9 +150,7 @@ export default class TouchController {
                     this.game.ui.tooltipManager.showEnemyTooltip(fakeElement, enemy);
                 } else {
                     const hexData = this.game.hexGrid.getHex(hex.q, hex.r);
-                    if (hexData?.site && this.game.ui?.tooltipManager?.showSiteTooltip) {
-                        this.game.ui.tooltipManager.showSiteTooltip(fakeElement, hexData.site);
-                    } else if (hexData?.terrain && this.game.ui?.tooltipManager?.showTerrainTooltip) {
+                    if (hexData?.terrain && this.game.ui?.tooltipManager?.showTerrainTooltip) {
                         this.game.ui.tooltipManager.showTerrainTooltip(fakeElement, hexData.terrain, this.game);
                     } else {
                         this.game.ui.tooltipManager?.hideTooltip();

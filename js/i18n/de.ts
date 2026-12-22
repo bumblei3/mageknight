@@ -67,7 +67,6 @@ const de = {
             dismiss: 'Verstecken',
             mpLeft: 'Noch {points} Bewegungspunkte übrig',
             healAvailable: 'Heilung verfügbar — Wunden könnten geheilt werden',
-            siteHere: 'Du stehst an einem Ort — noch besuchen?',
             moveCards: 'Bewegungskarten noch auf der Hand'
         },
         cardReasons: {
@@ -287,29 +286,6 @@ const de = {
             name: 'Wasser',
             desc: 'Tiefes Wasser. Ohne Boot oder Magie unpassierbar.',
         },
-    },
-    // Sites
-    sites: {
-        village: 'Dorf',
-        keep: 'Festung',
-        mageTower: 'Magierturm',
-        monastery: 'Kloster',
-        dungeon: 'Verlies',
-        city: 'Stadt',
-        ruin: 'Ruine',
-        tomb: 'Grabstätte',
-        labyrinth: 'Labyrinth',
-        spawningGrounds: 'Brutstätte',
-        conquered: 'Erobert',
-        visited: 'Besucht',
-        actions: {
-            heal: 'Heilen',
-            recruit: 'Rekrutieren',
-            attack: 'Angreifen',
-            train: 'Trainieren',
-            learn: 'Lernen',
-            explore: 'Erkunden'
-        }
     },
     // Enemies
     enemies: {

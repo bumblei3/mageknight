@@ -131,7 +131,7 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
         });
 
         it('allows setting sound', () => {
-            const mockSound = { play: vi.fn(), achievement: vi.fn() };
+            const mockSound = { play: vi.fn() };
             game.sound = mockSound;
             expect(game.sound).toBe(mockSound);
         });

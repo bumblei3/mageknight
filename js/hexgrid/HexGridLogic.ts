@@ -1,12 +1,10 @@
 import * as HexUtils from '../utils/hexUtils';
 import { Terrain } from '../terrain';
-import { Site } from '../sites';
 
 export interface HexData {
     q: number;
     r: number;
     terrain?: string; // or TerrainType
-    site?: any;
     revealed?: boolean;
     cost?: number; // for pathfinding
     enemies?: any[];
@@ -90,23 +88,11 @@ export class HexGridLogic {
 
     // ========== Hex Data Management ==========
 
-    setHex(q: number, r: number, data: Partial<HexData>, site?: any): void {
+    setHex(q: number, r: number, data: Partial<HexData>): void {
         const key = this.getHexKey(q, r);
         const existing = this.hexes.get(key) || { q, r };
 
-        let newData = { ...existing, ...data, q, r };
-        // Handle MapManager passing 4 args (q, r, terrainType, site) sometimes through setHex(q,r, terrain, site) logic mismatch
-        // Wait, the MapManager was calling: setHex(hex.q, hex.r, hex.terrain, hex.site);
-        // JS allowed that bad signature. I'll handle it by checking if data is string (legacy call) or overload.
-        // But cleaner to fix MapManager. I will fix MapManager to pass object. 
-        // Oh wait, I am converting MapManager too.
-
-        // Let's stick to proper signature: setHex(q, r, data)
-        // If site is passed separately, merge it.
-        if (site) {
-            newData.site = site;
-        }
-
+        const newData = { ...existing, ...data, q, r };
         this.hexes.set(key, newData);
     }
 
@@ -127,9 +113,6 @@ export class HexGridLogic {
         if (hex.revealed === false) return 999;
 
         if (this.terrainSystem && hex.terrain) {
-            // City override: Movement cost is always 2 regardless of terrain
-            if (hex.site && hex.site.type === 'city') return 2;
-
             return this.terrainSystem.getMovementCost(hex.terrain);
         }
 
@@ -242,7 +225,6 @@ export class HexGridLogic {
             hexesObj[key] = {
                 terrain: hex.terrain,
                 revealed: hex.revealed ?? false,
-                site: hex.site ?? null,
                 enemies: hex.enemies ?? []
             };
         }
@@ -272,16 +254,6 @@ export class HexGridLogic {
                     return [key, { ...hex, q, r }];
                 })
             );
-        }
-        // Re-instantiate Site objects to restore methods (getInfo, getIcon, etc.)
-        for (const hex of this.hexes.values()) {
-            if (hex.site && hex.site.type && typeof hex.site.getInfo !== 'function') {
-                const site = new Site(hex.site.type);
-                // Restore properties
-                site.conquered = hex.site.conquered || false;
-                site.visited = hex.site.visited || false;
-                hex.site = site;
-            }
         }
         if (state.hexSize) {
             this.hexSize = state.hexSize;

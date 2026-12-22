@@ -1,5 +1,5 @@
 /**
- * Manages hero actions: Movement, Exploration, and Site Interactions.
+ * Manages hero actions: Movement and Exploration.
  * Implements Undo/Redo functionality via the Command Pattern (snapshot-based).
  */
 import { tutorialBlocksCard } from '../tutorial/cardLock';
@@ -423,7 +423,7 @@ export class ActionManager {
 
         this.game.updateStats();
 
-        // Check for enemies/sites - IF TRIGGERED, CLEAR HISTORY
+        // Check for enemies - IF TRIGGERED, CLEAR HISTORY
         const enemy = this.game.enemies.find((e: any) => !e.isDefeated() && e.position.q === q && e.position.r === r);
         if (enemy) {
             this.clearHistory(); // Combat started, cannot undo movement

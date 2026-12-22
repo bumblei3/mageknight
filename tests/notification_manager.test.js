@@ -139,16 +139,6 @@ describe('NotificationManager', () => {
             notificationManager.addLog('Combat', 'combat');
             expect(mockElements.gameLog.children[0].textContent).toContain('⚔️');
         });
-
-        it('should use correct icon for achievement type', () => {
-            notificationManager.addLog('Achievement', 'achievement');
-            expect(mockElements.gameLog.children[0].textContent).toContain('🏆');
-        });
-
-        it('should use correct icon for levelup type', () => {
-            notificationManager.addLog('Level Up', 'levelup');
-            expect(mockElements.gameLog.children[0].textContent).toContain('⬆️');
-        });
     });
 
     describe('Clear Log', () => {

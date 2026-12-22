@@ -4,7 +4,7 @@ import { createCard } from '../js/ui/components/Card.js';
 
 describe('cardArt', () => {
     it('has a drawn svg symbol for every basic effect', () => {
-        for (const key of ['movement', 'attack', 'ranged', 'siege', 'block', 'influence', 'healing', 'mana']) {
+        for (const key of ['movement', 'attack', 'ranged', 'block', 'influence', 'healing', 'mana']) {
             expect(CARD_ICONS[key]).toMatch(/^<svg class="mk-card__icon"/);
         }
     });

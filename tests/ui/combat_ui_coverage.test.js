@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createSpy, createMockUI, setupGlobalMocks } from '../test-mocks.js';
 import { CombatUIManager } from '../../js/ui/CombatUIManager.js';
 import { TooltipManager } from '../../js/ui/TooltipManager.js';
-import { COMBAT_PHASES, ACTION_TYPES } from '../../js/constants.js';
+import { COMBAT_PHASES } from '../../js/constants.js';
 
 // Mock Unit class
 // Mock Enemy class
@@ -157,16 +157,13 @@ describe('CombatUIManager - Coverage Boost', () => {
             expect(totalsDiv.innerHTML).toContain('7');
         });
 
-        it('should render ranged and siege totals in RANGED phase', () => {
+        it('should render the ranged total in RANGED phase', () => {
             mockUI.game.combatOrchestrator = {
-                combatRangedTotal: 4,
-                combatSiegeTotal: 2
+                combatRangedTotal: 4
             };
             combatUIManager.updateCombatTotals(3, 0, COMBAT_PHASES.RANGED);
             expect(totalsDiv.innerHTML).toContain('ranged-stat');
-            expect(totalsDiv.innerHTML).toContain('siege-stat');
             expect(totalsDiv.innerHTML).toMatch(/Fernkampf|Ranged/);
-            expect(totalsDiv.innerHTML).toMatch(/Belagerung|Siege/);
         });
     });
 

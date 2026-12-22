@@ -75,8 +75,8 @@ export class HandRenderer {
         const strong = card?.strongEffect || {};
         const has = (key: string) => !!(basic[key] || strong[key]);
         const hasBlock = has('block');
-        const hasAttack = has('attack') || has('ranged') || has('siege');
-        const hasRanged = has('ranged') || has('siege');
+        const hasAttack = has('attack') || has('ranged');
+        const hasRanged = has('ranged');
         const hasMove = has('movement');
 
         const combat = game?.combat;
@@ -128,7 +128,7 @@ export class HandRenderer {
                     disabled: false,
                     dimmed: true,
                     relevant: false,
-                    reason: t('ui.cardReasons.wrongPhaseRanged') || 'Jetzt Fernkampf — keine Fern-/Belagerungskarte'
+                    reason: t('ui.cardReasons.wrongPhaseRanged') || 'Jetzt Fernkampf — keine Fernkampfkarte'
                 };
             }
         } else {

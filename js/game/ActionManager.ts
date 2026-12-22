@@ -19,7 +19,6 @@ export interface Checkpoint {
         blockTotal: number;
         activeBlocks: any[];
         rangedTotal: number;
-        siegeTotal: number;
     };
 }
 
@@ -77,8 +76,7 @@ export class ActionManager {
                     attackTotal: this.game.combatOrchestrator.combatAttackTotal,
                     blockTotal: this.game.combatOrchestrator.combatBlockTotal,
                     activeBlocks: [...this.game.combatOrchestrator.activeBlocks],
-                    rangedTotal: this.game.combatOrchestrator.combatRangedTotal,
-                    siegeTotal: this.game.combatOrchestrator.combatSiegeTotal
+                    rangedTotal: this.game.combatOrchestrator.combatRangedTotal
                 };
             }
         }
@@ -99,7 +97,6 @@ export class ActionManager {
                 orch.combatBlockTotal = checkpoint.orchestrator.blockTotal;
                 orch.activeBlocks = [...checkpoint.orchestrator.activeBlocks];
                 orch.combatRangedTotal = checkpoint.orchestrator.rangedTotal;
-                orch.combatSiegeTotal = checkpoint.orchestrator.siegeTotal;
 
                 // Force UI Update
                 orch.updateCombatInfo();

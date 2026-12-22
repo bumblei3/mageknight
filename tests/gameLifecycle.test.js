@@ -77,19 +77,19 @@ describe('MageKnightGame - visual effects, lifecycle', () => {
     });
 
     describe('haptics', () => {
-        it('vibrates when navigator.vibration is available', () => {
+        it('vibrates when navigator.vibrate is available', () => {
             const vib = vi.fn();
-            navigator.vibration = vib;
+            navigator.vibrate = vib;
             game.haptics(50);
             expect(vib).toHaveBeenCalledWith(50);
-            delete navigator.vibration;
+            delete navigator.vibrate;
         });
 
-        it('does nothing when navigator.vibration is missing', () => {
-            const orig = navigator.vibration;
-            delete navigator.vibration;
+        it('does nothing when navigator.vibrate is missing', () => {
+            const orig = navigator.vibrate;
+            delete navigator.vibrate;
             expect(() => game.haptics(50)).not.toThrow();
-            if (orig !== undefined) navigator.vibration = orig;
+            if (orig !== undefined) navigator.vibrate = orig;
         });
     });
 
@@ -128,22 +128,6 @@ describe('MageKnightGame - visual effects, lifecycle', () => {
             };
         });
 
-        it('LOG_ADDED error with Verletzung triggers shake + haptics', () => {
-            eventBus.emit(GAME_EVENTS.LOG_ADDED, { type: 'error', message: 'Verletzung! -1' });
-            expect(game.particleSystem.triggerShake).toHaveBeenCalled();
-            expect(game.haptics).toHaveBeenCalled();
-        });
-
-        it('LOG_ADDED error without keyword does not shake', () => {
-            eventBus.emit(GAME_EVENTS.LOG_ADDED, { type: 'error', message: 'Some other error' });
-            expect(game.particleSystem.triggerShake).not.toHaveBeenCalled();
-        });
-
-        it('LOG_ADDED non-error does not shake', () => {
-            eventBus.emit(GAME_EVENTS.LOG_ADDED, { type: 'info', message: 'Verletzung fake' });
-            expect(game.particleSystem.triggerShake).not.toHaveBeenCalled();
-        });
-
         it('HERO_MOVE_STEP triggers dust + trail', () => {
             eventBus.emit(GAME_EVENTS.HERO_MOVE_STEP, { from: { q: 0, r: 0 }, to: { q: 1, r: 0 } });
             expect(game.particleSystem.dustCloudEffect).toHaveBeenCalled();
@@ -156,36 +140,19 @@ describe('MageKnightGame - visual effects, lifecycle', () => {
             expect(game.particleSystem.createFloatingText).toHaveBeenCalled();
         });
 
-        it('COMBAT_DAMAGE with amount >= 3 triggers shake + haptics', () => {
-            eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, { targetPos: { q: 1, r: 1 }, amount: 5 });
-            expect(game.particleSystem.damageSplatter).toHaveBeenCalled();
-            expect(game.particleSystem.triggerShake).toHaveBeenCalled();
-            expect(game.haptics).toHaveBeenCalled();
+        it('the phone buzzes when the hero is hit, already for one wound', () => {
+            eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, { targetPos: { q: 1, r: 1 }, amount: 1, targetType: 'hero' });
+            expect(game.haptics).toHaveBeenCalledWith(40);
+            // CombatOrchestrator draws the number; a second one lay on top of it.
+            expect(game.particleSystem.createDamageNumber).not.toHaveBeenCalled();
         });
 
-        it('COMBAT_DAMAGE with amount < 3 skips shake', () => {
-            eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, { targetPos: { q: 1, r: 1 }, amount: 2 });
-            expect(game.particleSystem.damageSplatter).toHaveBeenCalled();
-            expect(game.particleSystem.triggerShake).not.toHaveBeenCalled();
+        it('no buzz without a wound or for a hit on the enemy', () => {
+            eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, { targetPos: { q: 1, r: 1 }, amount: 0, targetType: 'hero' });
+            eventBus.emit(GAME_EVENTS.COMBAT_DAMAGE, { targetPos: { q: 1, r: 1 }, amount: 5, targetType: 'enemy' });
             expect(game.haptics).not.toHaveBeenCalled();
         });
-    });
 
-    describe('triggerDamageFeedback', () => {
-        it('calls particle effects when particleSystem present', () => {
-            game.particleSystem = {
-                createDamageNumber: vi.fn(),
-                triggerShake: vi.fn(),
-            };
-            game.triggerDamageFeedback(10, 20, 4);
-            expect(game.particleSystem.createDamageNumber).toHaveBeenCalled();
-            expect(game.particleSystem.triggerShake).toHaveBeenCalled();
-        });
-
-        it('is a no-op when particleSystem is null', () => {
-            game.particleSystem = null;
-            expect(() => game.triggerDamageFeedback(10, 20, 4)).not.toThrow();
-        });
     });
 
     describe('handleResize', () => {
@@ -254,7 +221,6 @@ describe('MageKnightGame - visual effects, lifecycle', () => {
             game.combatBlockTotal = 3;
             expect(game.combatBlockTotal).toBe(3);
             expect(game.combatRangedTotal).toBe(0);
-            expect(game.combatSiegeTotal).toBe(0);
         });
 
         it('turnNumber getter/setter proxy to turnManager', () => {

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Kapitel 2: Wunden und Heilen.** Ein Orkhäuptling (Angriff 4, Rüstung 4), den du nicht blocken kannst: Du nimmst zwei Wunden, siehst sie als nutzlose Karten in der Hand, besiegst ihn trotzdem und heilst beide mit einer stark gespielten Ruhe. Start über den Knopf am Ende von Kapitel 1 oder in der Hilfe. Der Knopf in der Schadensphase heißt jetzt „Schaden nehmen“.
 
 ### Fixed
+- **Das Handy vibriert, wenn du Wunden nimmst.** Der Code rief eine Schnittstelle auf, die es nicht gibt. Die Schadenszahl erscheint nur noch einmal statt doppelt.
+- **Einstellungen, Menü, Tastenkürzel und Hinweistexte an Knöpfen gibt es jetzt auch auf Englisch.**
 - **Englisch ist jetzt wirklich Englisch.** Die festen Texte (Kopfleiste, Heldenfenster, Mana-Quelle, Hilfe), Kartenwirkungen und mehrere Meldungen blieben immer deutsch. Der Tutorial-Kasten wechselt beim Umschalten die Sprache sofort mit.
 - **Kartennamen sind auf dem Handy unten nicht mehr angeschnitten**, und der Tutorial-Kasten liegt dort nicht mehr über Hilfe und Einstellungen.
 - **Der Knopf „Heilen“ verschwindet mit der letzten Wunde** und bleibt nicht bis zum Zugende stehen.
@@ -21,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **„Kein Schaden erwartet“ steht nicht mehr in der Angriffsphase**, wenn der Ork schon zugeschlagen hat.
 
 ### Removed
+- **Belagerung und ungenutztes Gelände** (Berge, Wüste, Ödland, Wasser samt alten Geländetexturen): Keine Karte und kein Feld im Spiel benutzt sie. Der Fernkampf bleibt.
 - **Orte, Stufenaufstieg und Erfolge entfernt** (`sites.ts` samt Tooltips, Stadt-Bewegungskosten, Zugende-Hinweis und Texten; `levelUp`, Stufentabelle und Effekte). Die Tutorial-Karte hat keine Orte, und die Stufe 2 käme erst bei 10 Ruhm.
 - **Totes CSS** (rund 2.100 Zeilen, Bundle-CSS 126 → 93 KB) und die unbenutzten Pakete `zod` und `http-server`.
 
@@ -54,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Englische Log- und Hinweistexte.** Karte gespielt, Feld ausgewählt, Zug beendet, Rückgängig und Bewegungs-Hinweise waren auch auf Englisch deutsch.
 
 ### Removed
+- **Belagerung und ungenutztes Gelände** (Berge, Wüste, Ödland, Wasser samt alten Geländetexturen): Keine Karte und kein Feld im Spiel benutzt sie. Der Fernkampf bleibt.
 - **Desktop-Version (Tauri)** mit `src-tauri/`, Release-Job und Abhängigkeiten. Das Tutorial läuft im Browser (GitHub Pages, auch als installierbare Web-App).
 - **Nacht entfernt:** Es ist immer Tag. Nach sechs Zügen galten sonst ohne Erklärung andere Bewegungskosten und Mana-Regeln (#194).
 - **Bosse, Statuseffekte, Combos, Gegner-Fähigkeiten und Angriffs-Elemente entfernt;** einziger Gegner ist der Ork (#190, #191, #192).
@@ -117,6 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Weniger auf dem Bildschirm:** Einheiten, Skills und Ansehen kommen im Tutorial nie vor und sind ausgeblendet (samt Skill-Leisten-Test). Solange das Tutorial-Fenster offen ist, spricht nur es: Hinweis-Streifen, Aktionsleisten-Hinweise, Phasen-Hinweis und Protokoll kommen erst beim freien Weiterspielen zurück.
 
 ### Removed
+- **Belagerung und ungenutztes Gelände** (Berge, Wüste, Ödland, Wasser samt alten Geländetexturen): Keine Karte und kein Feld im Spiel benutzt sie. Der Fernkampf bleibt.
 - **Das Projekt ist jetzt nur noch das Tutorial:** Jeder Seitenaufruf startet das geführte Tutorial-Spiel (feste Karte, Goldyx, ein Ork); „Überspringen“ und „Fertig“ schließen nur das Fenster, man spielt auf der Karte frei weiter, und `T` bzw. ⋯ → „Tutorial neu starten“ beginnt von vorn. Entfernt wurde alles, was das Tutorial nicht braucht: Szenario- und Heldenwahl samt den 7 Szenarien und den Helden Norowas, Arythea und Tovak; Erkunden, Orte (Dörfer, Städte, Klöster, Magiertürme, Minen, Burgen, Verliese …) und ihre Belohnungen; Speichern/Laden/Autosave samt IndexedDB-Sync; Stufenaufstiege und Skills; Erfolge und Statistik; Volkare; Weltereignisse; Wetter; Debug-Panel; 3D-Ansicht samt Three.js; Sieg-/Niederlage-Bildschirme; Artefakt-Slot. Dazu ihre Bilder, nicht mehr benutzte Übersetzungstexte (132 Schlüssel), die visuelle Regression (Vorlagen zeigten nur Szenario-/Heldenwahl), `pixelmatch`/`pngjs` und die Planungsdokumente zum vollen Spiel (`AAA_ROADMAP.md`, `CONTENT_GAP_REPORT.md`, `GRAPHICS_UPGRADE.md`, `UI_IMPROVEMENTS.md`, `docs/UX_REDESIGN_PLAN.md`, `rules.md`). README, `HELP_SYSTEM.md` und die Hilfe im Spiel beschreiben das Tutorial. Tests der entfernten Teile sind mit ihnen gegangen; Coverage bleibt über dem 80-%-Gate.
 
 ### Added

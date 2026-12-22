@@ -36,7 +36,7 @@ test.describe('Undo/Redo Toolbar', () => {
 
     test('undo button is wired (has aria-label and a click handler)', async ({ page }) => {
         const undoBtn = page.locator('#undo-btn');
-        await expect(undoBtn).toHaveAttribute('aria-label', /Rückgängig/);
+        await expect(undoBtn).toHaveAttribute('aria-label', /Undo|Rückgängig/);
         // Clicking must not throw; button starts disabled (no history yet).
         await expect(undoBtn).toBeDisabled();
     });

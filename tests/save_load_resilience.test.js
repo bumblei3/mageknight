@@ -57,7 +57,6 @@ describe('MageKnightGame Coverage Boost v3', () => {
         game.combatRangedTotal = 0;
         game.combatAttackTotal = 0;
         game.combatBlockTotal = 0;
-        game.combatSiegeTotal = 0;
     });
 
     it('should handle card play with various effects in combat', () => {
@@ -75,12 +74,6 @@ describe('MageKnightGame Coverage Boost v3', () => {
 
         game.playCardInCombat(0, card1);
         expect(game.combatRangedTotal).toBe(4);
-
-        game.combatRangedTotal = 0;
-        const card2 = { name: 'Catapult', isWound: () => false, color: 'white' };
-        game.hero.playCard = () => ({ card: card2, effect: { attack: 5, siege: true } });
-        game.playCardInCombat(0, card2);
-        expect(game.combatSiegeTotal).toBe(5);
     });
 
     it('should handle endBlockPhase with wounds', () => {

@@ -318,7 +318,7 @@ export class ActionBarManager {
                 return {
                     icon: '🏹',
                     text: t('ui.coach.ranged') ||
-                          'Fernkampf: Fern-/Belagerungskarten oder Phase überspringen',
+                          'Fernkampf: Fernkampfkarten oder Phase überspringen',
                     tone: 'combat',
                     action: hasRanged ? 'highlight-cards-ranged' : 'advance-ranged'
                 };
@@ -468,7 +468,7 @@ export class ActionBarManager {
             if (!c || c.isWound?.()) return false;
             const b = c.basicEffect || {};
             const s = c.strongEffect || {};
-            return !!(b.ranged || s.ranged || b.siege || s.siege);
+            return !!(b.ranged || s.ranged);
         });
     }
 
@@ -536,8 +536,8 @@ export class ActionBarManager {
             let match = false;
             if (kind === 'block') match = !!(b.block || s.block);
             if (kind === 'attack')
-                match = !!(b.attack || s.attack || b.ranged || s.ranged || b.siege || s.siege);
-            if (kind === 'ranged') match = !!(b.ranged || s.ranged || b.siege || s.siege);
+                match = !!(b.attack || s.attack || b.ranged || s.ranged);
+            if (kind === 'ranged') match = !!(b.ranged || s.ranged);
             if (kind === 'move') match = !!(b.movement || s.movement);
             if (match) {
                 el.classList.add('mk-card--coach-pulse');

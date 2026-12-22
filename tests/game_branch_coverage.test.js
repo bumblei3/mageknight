@@ -159,7 +159,6 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
             expect(typeof game.combatAttackTotal).toBe('number');
             expect(typeof game.combatBlockTotal).toBe('number');
             expect(typeof game.combatRangedTotal).toBe('number');
-            expect(typeof game.combatSiegeTotal).toBe('number');
         });
 
         it('returns 0 when combatOrchestrator is null', () => {
@@ -167,7 +166,6 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
             expect(game.combatAttackTotal).toBe(0);
             expect(game.combatBlockTotal).toBe(0);
             expect(game.combatRangedTotal).toBe(0);
-            expect(game.combatSiegeTotal).toBe(0);
         });
     });
 

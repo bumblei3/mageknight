@@ -45,11 +45,6 @@ export const CARD_ICONS: Record<string, string> = {
         '<path d="M14 4v40" stroke="currentColor" stroke-width="1.5" opacity=".7"/>' +
         '<path d="M10 24h30" stroke="currentColor" stroke-width="3"/><path d="M40 24l-7-5v10z" fill="currentColor"/>'
     ),
-    // A tower with battlements.
-    siege: svg(
-        '<path d="M12 8h6v5h4V8h4v5h4V8h6v12l-3 3v19H15V23l-3-3z" fill="currentColor"/>' +
-        '<path d="M21 42v-8a3 3 0 0 1 6 0v8z" fill="rgba(0,0,0,.35)"/>'
-    ),
     // A mana drop.
     mana: svg(
         '<path d="M24 4C18 14 11 21 11 29a13 13 0 0 0 26 0c0-8-7-15-13-25z" fill="currentColor"/>' +
@@ -58,7 +53,7 @@ export const CARD_ICONS: Record<string, string> = {
 };
 
 /** The order a card's basic effect is looked at for its main symbol. */
-const ORDER = ['movement', 'attack', 'ranged', 'siege', 'block', 'influence', 'healing', 'mana'];
+const ORDER = ['movement', 'attack', 'ranged', 'block', 'influence', 'healing', 'mana'];
 
 /** Drawn symbol for the card's main basic effect, or '' if none fits. */
 export function cardIconFor(basic: any): string {

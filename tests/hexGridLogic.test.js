@@ -104,10 +104,10 @@ describe('HexGridLogic', () => {
         });
 
         it('falls back to default costs by terrain', () => {
-            grid.setHex(1, 1, { terrain: 'wasteland' });
+            grid.setHex(1, 1, { terrain: 'forest' });
             expect(grid.getMovementCost(1, 1)).toBe(3);
-            grid.setHex(2, 2, { terrain: 'water' });
-            expect(grid.getMovementCost(2, 2)).toBe(999);
+            grid.setHex(2, 2, { terrain: 'plains' });
+            expect(grid.getMovementCost(2, 2)).toBe(2);
         });
 
         it('returns default cost 2 for unknown terrain', () => {
@@ -136,7 +136,7 @@ describe('HexGridLogic', () => {
 
         it('excludes hexes beyond budget', () => {
             grid.setHex(0, 0, { terrain: 'plains' });
-            grid.setHex(1, 0, { terrain: 'wasteland' }); // cost 3
+            grid.setHex(1, 0, { terrain: 'forest' }); // cost 3
             grid.setHex(2, 0, { terrain: 'plains' }); // would be cost 5 total
             const reachable = grid.getReachableHexes({ q: 0, r: 0 }, 3);
             expect(reachable.some(h => h.q === 2 && h.r === 0)).toBe(false);

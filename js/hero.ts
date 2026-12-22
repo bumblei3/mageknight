@@ -402,7 +402,7 @@ export class Hero {
         }
 
         // A wound in the hand is the one that blocks a card slot; a wound already
-        // on the discard pile (poison) is healed the same way.
+        // on the discard pile is healed the same way.
         const handIndex = this.hand.findIndex(card => card.isWound());
         if (handIndex !== -1) {
             this.hand.splice(handIndex, 1);

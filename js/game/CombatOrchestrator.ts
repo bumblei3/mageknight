@@ -24,7 +24,6 @@ export class CombatOrchestrator {
     public combatBlockTotal: number;
     public activeBlocks: BlockSource[];
     public combatRangedTotal: number;
-    public combatSiegeTotal: number;
     /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
     public pendingFameGained: number = 0;
 
@@ -34,7 +33,6 @@ export class CombatOrchestrator {
         this.combatBlockTotal = 0;
         this.activeBlocks = [];
         this.combatRangedTotal = 0;
-        this.combatSiegeTotal = 0;
     }
 
     /**
@@ -60,7 +58,6 @@ export class CombatOrchestrator {
         this.combatAttackTotal = 0;
         this.combatBlockTotal = 0;
         this.combatRangedTotal = 0;
-        this.combatSiegeTotal = 0;
         this.activeBlocks = [];
         this.pendingFameGained = 0;
     }
@@ -101,9 +98,7 @@ export class CombatOrchestrator {
             this.combatBlockTotal += result.effect.block;
             this.activeBlocks.push({ value: result.effect.block });
         } else if (phase === COMBAT_PHASES.RANGED) {
-            if (result.effect.siege) {
-                this.combatSiegeTotal += (result.effect.attack || 0);
-            } else if (result.effect.ranged) {
+            if (result.effect.ranged) {
                 this.combatRangedTotal += (result.effect.attack || 0);
             }
         } else if ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && result.effect.attack) {
@@ -159,11 +154,11 @@ export class CombatOrchestrator {
 
         const applies =
             (phase === COMBAT_PHASES.BLOCK && !!effect.block) ||
-            (phase === COMBAT_PHASES.RANGED && (!!effect.siege || !!effect.ranged)) ||
+            (phase === COMBAT_PHASES.RANGED && !!effect.ranged) ||
             ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && !!effect.attack);
         if (applies) return false;
 
-        const POOL_KEYS = ['attack', 'block', 'ranged', 'siege', 'movement', 'move', 'influence'];
+        const POOL_KEYS = ['attack', 'block', 'ranged', 'movement', 'move', 'influence'];
         return POOL_KEYS.some((k) => effect[k]);
     }
 
@@ -407,7 +402,7 @@ export class CombatOrchestrator {
 
         this.resetCombatAccumulators();
 
-        // Skip empty ranged phase when player has no ranged/siege options
+        // Skip empty ranged phase when player has no ranged options
         if (this.shouldAutoSkipRangedPhase()) {
             const skipMsg = t('combat.autoSkipRanged') || 'Keine Fernkampf-Karten — Phase übersprungen';
             // Log only: a toast here would stack on "Kampf gegen …!".
@@ -438,7 +433,7 @@ export class CombatOrchestrator {
     }
 
     /**
-     * True when the player has no ranged/siege card in hand.
+     * True when the player has no ranged card in hand.
      * Used to auto-skip the ranged phase so combat starts where action is possible.
      */
     shouldAutoSkipRangedPhase(): boolean {
@@ -447,7 +442,7 @@ export class CombatOrchestrator {
             if (!c || (typeof c.isWound === 'function' ? c.isWound() : c.isWound)) return false;
             const b = c.basicEffect || {};
             const s = c.strongEffect || {};
-            return !!(b.ranged || s.ranged || b.siege || s.siege);
+            return !!(b.ranged || s.ranged);
         });
         return !hasRangedCard;
     }
@@ -550,11 +545,10 @@ export class CombatOrchestrator {
 
         const attackResult = this.game.combat.rangedAttackEnemy(
             enemy,
-            this.combatRangedTotal || 0,
-            this.combatSiegeTotal || 0
+            this.combatRangedTotal || 0
         );
 
-        const damageDealt = (this.combatRangedTotal || 0) + (this.combatSiegeTotal || 0);
+        const damageDealt = this.combatRangedTotal || 0;
         if (this.game.hexGrid && this.game.particleSystem) {
             if (enemy.position) {
                 const pixelPos = this.game.hexGrid.axialToPixel(enemy.position.q, enemy.position.r);
@@ -575,7 +569,6 @@ export class CombatOrchestrator {
 
         if (attackResult.success) {
             this.combatRangedTotal = Math.max(0, this.combatRangedTotal - (attackResult.consumedRanged || 0));
-            this.combatSiegeTotal = Math.max(0, this.combatSiegeTotal - (attackResult.consumedSiege || 0));
 
             if (this.game.combat.enemies.length === 0) {
                 this.onCombatEnd({ victory: true, enemy: enemy, fameGained: attackResult.fameGained || 0 });

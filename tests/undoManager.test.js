@@ -29,7 +29,6 @@ function makeMockGame(over = {}) {
         combatAttackTotal: 2,
         combatBlockTotal: 1,
         combatRangedTotal: 0,
-        combatSiegeTotal: 0,
         activeBlocks: [{ id: 1 }],
         updateCombatInfo: vi.fn(),
         renderUnitsInCombat: vi.fn(),
@@ -351,8 +350,8 @@ describe('UndoManager - UI injection & history display', () => {
         const redoBtn = document.getElementById('redo-btn');
         expect(undoBtn).not.toBeNull();
         expect(redoBtn).not.toBeNull();
-        expect(undoBtn.getAttribute('aria-label')).toContain('Rückgängig');
-        expect(redoBtn.getAttribute('aria-label')).toContain('Wiederholen');
+        expect(undoBtn.getAttribute('aria-label')).toBe(t('page.undo'));
+        expect(redoBtn.getAttribute('aria-label')).toBe(t('page.redo'));
     });
 
     it('does not create duplicate buttons on repeated toolbar injection', () => {

@@ -313,7 +313,11 @@ describe('i18n - Comprehensive Coverage', () => {
         el.setAttribute('title', 'Existing Title');
         el.setAttribute('data-i18n', 'btn');
         el.setAttribute('data-i18n-title', 'title');
-        i18n.updateElement(el);
+        document.body.appendChild(el);
+        el.setAttribute('data-i18n-aria', el.getAttribute('data-i18n-title'));
+        i18n.translateDocument();
+        expect(el.getAttribute('aria-label')).toBe(el.title);
+        el.remove();
         expect(el.getAttribute('title')).toBe('Titel');
     });
 

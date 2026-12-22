@@ -44,7 +44,7 @@ const en = {
             movement: 'Movement: click a reachable hex ({points} MP) · number = cost',
             movementCombat: 'Movement ({points} MP) — red hexes: fight {enemy}',
             enemyFallback: 'enemy',
-            ranged: 'Ranged: play siege/ranged cards or skip phase',
+            ranged: 'Ranged: play ranged cards or skip phase',
             block: 'Block: play block cards (highlighted), then end block',
             blockProgress: 'Block {have}/{need}{outcome}',
             blockSafe: ' · safe',
@@ -73,7 +73,7 @@ const en = {
             wound: 'Wound — occupies this hand slot',
             wrongPhaseBlock: 'Block phase — this card does not block',
             wrongPhaseAttack: 'Attack phase — this card does not attack',
-            wrongPhaseRanged: 'Ranged phase — not a ranged/siege card',
+            wrongPhaseRanged: 'Ranged phase — not a ranged card',
             recommendedBlock: 'Recommended: Block',
             recommendedAttack: 'Recommended: Attack',
             recommendedMove: 'Recommended: Move',
@@ -174,7 +174,6 @@ const en = {
             totalBlock: 'Block',
             totalAttack: 'Attack',
             ranged: 'Ranged',
-            siege: 'Siege',
             woundsExpected: 'wounds expected',
             noDamage: 'No damage expected',
             defeatable: 'Can defeat',
@@ -184,6 +183,56 @@ const en = {
         },
     },
     // Cards
+    page: {
+        played: 'Played',
+        saveSettings: 'Save & close',
+        undo: 'Undo (Ctrl+Z)',
+        redo: 'Redo (Ctrl+Y)',
+        help: 'Show help',
+        settings: 'Settings',
+        more: 'More options',
+        restart: 'Restart the tutorial',
+        language: 'Language',
+        switchLanguage: 'Switch language',
+        shortcuts: 'Shortcuts',
+        togglePanel: 'Toggle info panel',
+        sound: 'Sound on/off',
+        heroDrawer: '🎴 Hero',
+        heroDrawerOpen: 'Open the hero panel',
+        logDrawer: '📜 Log',
+        logDrawerOpen: 'Open the log panel',
+        actions: 'Available actions',
+        closeLabel: 'Close',
+        keyCards: 'Play cards',
+        keySpace: 'End turn',
+        keyHelp: 'Help',
+        keyMenu: 'This menu',
+        keyEsc: 'Cancel',
+        settingsTitle: '⚙️ Settings',
+        tabGeneral: 'General',
+        tabAudio: 'Audio',
+        tabGameplay: 'Game',
+        soundEffects: 'Sound effects',
+        volume: 'Volume',
+        animSpeed: 'Animation speed',
+        speedNormal: 'Normal',
+        speedFast: 'Fast',
+        speedFaster: 'Very fast',
+        speedInstant: 'Instant',
+        showTooltips: 'Show tooltips',
+        clickRanged: 'Click for a ranged attack',
+        clickBlock: 'Click to block',
+        enemyLabel: '{name}, armor {armor}, attack {attack}',
+        pathCost: 'Path cost {cost}',
+        pathFight: 'A fight starts here',
+        pathSteps: '{steps} steps',
+        logAll: 'All',
+        logCombat: 'Combat',
+        logSuccess: 'Success',
+        logError: 'Errors',
+        logWarning: 'Warnings',
+        logInfo: 'Info'
+    },
     help: {
         title: '🗡️ Mage Knight Help',
         tabs: {
@@ -234,7 +283,6 @@ const en = {
         },
         actions: {
             ranged: 'Ranged',
-            siege: 'Siege',
             mana: 'Mana token',
             crystal: 'Mana crystal',
             enhanceNext: 'Bonus for the next card',
@@ -314,22 +362,6 @@ const en = {
             name: 'Hills',
             desc: 'Hilly terrain'
         },
-        mountains: {
-            name: 'Mountains',
-            desc: 'High mountains'
-        },
-        desert: {
-            name: 'Desert',
-            desc: 'Arid desert'
-        },
-        wasteland: {
-            name: 'Wasteland',
-            desc: 'Cursed wasteland'
-        },
-        water: {
-            name: 'Water',
-            desc: 'Water (impassable)'
-        }
     },
     // Enemies
     enemies: {
@@ -357,10 +389,6 @@ const en = {
         ranged: {
             name: 'Ranged',
             desc: 'An attack in the phase before blocking. Defeat the enemy here and it never strikes.'
-        },
-        siege: {
-            name: 'Siege',
-            desc: 'Counts just like ranged in the ranged phase.'
         },
     },
     // Tutorial

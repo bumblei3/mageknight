@@ -203,13 +203,13 @@
                         <div class="header-controls">
                             <!-- Primary: always visible, gameplay-critical -->
                             <div class="header-controls-group primary">
-                                <button class="btn-icon" id="undo-btn" title="Rückgängig (Ctrl+Z)" aria-label="Rückgängig">
+                                <button class="btn-icon" id="undo-btn" title="Rückgängig (Strg+Z)" aria-label="Rückgängig (Strg+Z)" data-i18n-title="page.undo" data-i18n-aria="page.undo">
                                     <svg class="hud-icon" viewBox="0 0 24 24" width="20" height="20">
                                         <path d="M3 7v6h6" />
                                         <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
                                     </svg>
                                 </button>
-                                <button class="btn-icon" id="help-btn" title="Hilfe anzeigen" aria-label="Hilfe anzeigen">
+                                <button class="btn-icon" id="help-btn" title="Hilfe anzeigen" aria-label="Hilfe anzeigen" data-i18n-title="page.help" data-i18n-aria="page.help">
                                     <svg class="hud-icon" viewBox="0 0 24 24" width="20" height="20">
                                         <circle cx="12" cy="12" r="10" />
                                         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
@@ -220,7 +220,7 @@
                                     class="btn-icon"
                                     id="settings-btn"
                                     title="Einstellungen"
-                                    aria-label="Einstellungen öffnen"
+                                    aria-label="Einstellungen" data-i18n-title="page.settings" data-i18n-aria="page.settings"
                                 >
                                     <svg class="hud-icon" viewBox="0 0 24 24" width="20" height="20">
                                         <path
@@ -236,7 +236,7 @@
                                     class="btn-icon"
                                     id="header-more-btn"
                                     title="Mehr Optionen"
-                                    aria-label="Mehr Optionen"
+                                    aria-label="Mehr Optionen" data-i18n-title="page.more" data-i18n-aria="page.more"
                                     aria-haspopup="menu"
                                     aria-expanded="false"
                                     aria-controls="header-overflow-menu"
@@ -253,17 +253,17 @@
                                     role="menu"
                                     hidden
                                 >
-                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" title="Tutorial neu starten (T)" aria-label="Tutorial neu starten">
-                                        <span class="header-menu-label">Tutorial neu starten</span>
+                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" title="Tutorial neu starten" aria-label="Tutorial neu starten" data-i18n-title="page.restart" data-i18n-aria="page.restart">
+                                        <span class="header-menu-label" data-i18n="page.restart">Tutorial neu starten</span>
                                         <kbd>T</kbd>
                                     </button>
                                     <div class="header-menu-sep" role="separator"></div>
-                                    <button class="header-menu-item" id="language-btn" role="menuitem" title="Sprache wechseln" aria-label="Sprache wechseln">
-                                        <span class="header-menu-label">Sprache</span>
+                                    <button class="header-menu-item" id="language-btn" role="menuitem" title="Sprache wechseln" aria-label="Sprache wechseln" data-i18n-title="page.switchLanguage" data-i18n-aria="page.switchLanguage">
+                                        <span class="header-menu-label" data-i18n="page.language">Sprache</span>
                                     </button>
                                     <div class="header-menu-sep" role="separator"></div>
-                                    <button class="header-menu-item" id="shortcuts-toggle-btn" role="menuitem" title="Tastenkürzel (?)" aria-label="Tastenkürzel anzeigen">
-                                        <span class="header-menu-label">Tastenkürzel</span>
+                                    <button class="header-menu-item" id="shortcuts-toggle-btn" role="menuitem" title="Tastenkürzel" aria-label="Tastenkürzel" data-i18n-title="page.shortcuts" data-i18n-aria="page.shortcuts">
+                                        <span class="header-menu-label" data-i18n="page.shortcuts">Tastenkürzel</span>
                                         <kbd>?</kbd>
                                     </button>
                                 </div>
@@ -277,21 +277,21 @@
                     <div class="panel hero-panel collapsed-check">
                         <div class="panel-header">
                             <h2 data-i18n="ui.labels.hero">Held</h2>
-                            <button class="panel-toggle" aria-label="Info-Panel umschalten">_</button>
+                            <button class="panel-toggle" aria-label="Info-Panel umschalten" data-i18n-aria="page.togglePanel">_</button>
                         </div>
                         <div class="hero-info">
                             <div class="hero-avatar" id="hero-avatar"></div>
                             <div class="hero-details">
                                 <div class="hero-name" id="hero-name">Goldyx</div>
                                 <div class="hero-stats-grid">
-                                    <div class="stat-item" title="Rüstung">
+                                    <div class="stat-item" title="Rüstung" data-i18n-title="ui.labels.armor">
                                         <svg class="stat-icon armor" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                                         </svg>
                                         <span class="stat-word" data-i18n="ui.labels.armor">Rüstung</span>
                                         <span class="stat-num" id="hero-armor">2</span>
                                     </div>
-                                    <div class="stat-item" title="Handlimit">
+                                    <div class="stat-item" title="Handlimit" data-i18n-title="ui.labels.handLimit">
                                         <svg class="stat-icon hand" viewBox="0 0 24 24" width="16" height="16">
                                             <rect x="3" y="4" width="6" height="10" rx="1" />
                                             <rect x="9" y="2" width="6" height="10" rx="1" />
@@ -300,7 +300,7 @@
                                         <span class="stat-word" data-i18n="ui.labels.handLimit">Handlimit</span>
                                         <span class="stat-num" id="hero-handlimit">5</span>
                                     </div>
-                                    <div class="stat-item" title="Verletzungen">
+                                    <div class="stat-item" title="Wunden" data-i18n-title="ui.labels.wounds">
                                         <svg class="stat-icon wounds" viewBox="0 0 24 24" width="16" height="16">
                                             <path
                                                 d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
@@ -361,15 +361,12 @@
                             class="btn btn-primary"
                             id="execute-attack-btn"
                             style="display: none"
-                            aria-label="Angriff ausführen"
-                        >
-                            ⚔️ Angriff
-                        </button>
+                        ></button>
                     </div>
 
                     <div class="panel log-panel minimized">
                         <h2 data-i18n="ui.labels.log">Protokoll</h2>
-                        <div class="game-log" id="game-log" role="log" tabindex="0" aria-label="Spielprotokoll">
+                        <div class="game-log" id="game-log" role="log" tabindex="0" aria-label="Protokoll" data-i18n-aria="ui.labels.log">
                             <div class="log-entry">Willkommen bei Mage Knight!</div>
                         </div>
                     </div>
@@ -378,18 +375,18 @@
 
             <!-- Mobile drawer toggles (only visible ≤768px via mobile.css;
                  sidebars become off-canvas drawers there) -->
-            <button type="button" class="hud-drawer-toggle hud-drawer-toggle--left" id="hud-left-toggle" aria-label="Helden-Panel öffnen" aria-expanded="false">🎴 Held</button>
-            <button type="button" class="hud-drawer-toggle hud-drawer-toggle--right" id="hud-right-toggle" aria-label="Log-Panel öffnen" aria-expanded="false">📜 Log</button>
+            <button type="button" class="hud-drawer-toggle hud-drawer-toggle--left" id="hud-left-toggle" data-i18n="page.heroDrawer" aria-label="Helden-Panel öffnen" data-i18n-aria="page.heroDrawerOpen" aria-expanded="false">🎴 Held</button>
+            <button type="button" class="hud-drawer-toggle hud-drawer-toggle--right" id="hud-right-toggle" data-i18n="page.logDrawer" aria-label="Log-Panel öffnen" data-i18n-aria="page.logDrawerOpen" aria-expanded="false">📜 Log</button>
 
             <!-- Bottom Dock (Cards) - Moved outside hud-layer for absolute isolation -->
             <div class="bottom-dock">
                 <div id="play-area" class="play-area" style="display: none">
-                    <h3>Gespielt</h3>
+                    <h3 data-i18n="page.played">Gespielt</h3>
                     <div id="played-cards" class="played-cards-container"></div>
                 </div>
 
                 <!-- Contextual Action Bar - Dynamic hints based on game state -->
-                <div class="action-bar" id="action-bar" role="region" aria-label="Verfügbare Aktionen">
+                <div class="action-bar" id="action-bar" role="region" aria-label="Verfügbare Aktionen" data-i18n-aria="page.actions">
                     <!-- Single "what now?" coach line (filled by ActionBarManager) -->
                     <div class="coach-strip" id="coach-strip" role="status" aria-live="polite"></div>
                     <div class="combat-phase-stepper" id="combat-phase-stepper" hidden aria-hidden="true"></div>
@@ -403,15 +400,15 @@
             <!-- Keyboard Shortcuts: hidden by default, toggle with ? or menu -->
             <div class="shortcuts-bar is-hidden" id="shortcuts-bar" aria-hidden="true" hidden>
                 <div class="shortcuts-bar-header">
-                    <span>Tastenkürzel</span>
-                    <button type="button" class="shortcuts-bar-close" id="shortcuts-bar-close" aria-label="Tastenkürzel schließen">×</button>
+                    <span data-i18n="page.shortcuts">Tastenkürzel</span>
+                    <button type="button" class="shortcuts-bar-close" id="shortcuts-bar-close" aria-label="Schließen" data-i18n-aria="page.closeLabel">×</button>
                 </div>
-                <div class="shortcut-item"><kbd>1-5</kbd> Karten spielen</div>
-                <div class="shortcut-item"><kbd>Space</kbd> Zug beenden</div>
-                <div class="shortcut-item"><kbd>T</kbd> Tutorial neu starten</div>
-                <div class="shortcut-item"><kbd>H</kbd> Hilfe</div>
-                <div class="shortcut-item"><kbd>?</kbd> Dieses Menü</div>
-                <div class="shortcut-item"><kbd>Esc</kbd> Abbrechen</div>
+                <div class="shortcut-item"><kbd>1-5</kbd> <span data-i18n="page.keyCards">Karten spielen</span></div>
+                <div class="shortcut-item"><kbd>Space</kbd> <span data-i18n="page.keySpace">Zug beenden</span></div>
+                <div class="shortcut-item"><kbd>T</kbd> <span data-i18n="page.restart">Tutorial neu starten</span></div>
+                <div class="shortcut-item"><kbd>H</kbd> <span data-i18n="page.keyHelp">Hilfe</span></div>
+                <div class="shortcut-item"><kbd>?</kbd> <span data-i18n="page.keyMenu">Dieses Menü</span></div>
+                <div class="shortcut-item"><kbd>Esc</kbd> <span data-i18n="page.keyEsc">Abbrechen</span></div>
             </div>
 
             <!-- Hand Cards Area with integrated Play Area -->
@@ -420,7 +417,7 @@
         <!-- Modal for card details -->
         <div class="modal" id="card-modal">
             <div class="modal-content">
-                <span class="modal-close" id="card-modal-close" aria-label="Schließen">&times;</span>
+                <span class="modal-close" id="card-modal-close" aria-label="Schließen" data-i18n-aria="page.closeLabel">&times;</span>
                 <div id="modal-card-details"></div>
             </div>
         </div>
@@ -428,7 +425,7 @@
         <!-- Help Modal -->
         <div class="modal" id="help-modal">
             <div class="modal-content help-modal-content">
-                <span class="modal-close" id="help-close" aria-label="Schließen">&times;</span>
+                <span class="modal-close" id="help-close" aria-label="Schließen" data-i18n-aria="page.closeLabel">&times;</span>
                 <h2 data-i18n="help.title">🗡️ Mage Knight Hilfe</h2>
 
                 <div class="help-tabs">
@@ -477,7 +474,7 @@
         <!-- Card Play Modal (Mana Amplification) -->
         <div class="modal" id="card-play-modal">
             <div class="modal-content card-play-content">
-                <span class="modal-close" id="card-play-close" aria-label="Schließen">&times;</span>
+                <span class="modal-close" id="card-play-close" aria-label="Schließen" data-i18n-aria="page.closeLabel">&times;</span>
                 <h2 data-i18n="cards.playModal.title">Wirkung wählen</h2>
                 <div id="card-play-preview" class="card-play-preview"></div>
 
@@ -504,20 +501,20 @@
         <!-- Settings Modal -->
         <div class="modal" id="settings-modal">
             <div class="modal-content settings-modal-content">
-                <span class="modal-close" id="settings-close" aria-label="Schließen">&times;</span>
+                <span class="modal-close" id="settings-close" aria-label="Schließen" data-i18n-aria="page.closeLabel">&times;</span>
                 <div class="settings-header">
-                    <h2>⚙️ Einstellungen</h2>
+                    <h2 data-i18n="page.settingsTitle">⚙️ Einstellungen</h2>
                 </div>
                 <div class="settings-body">
                     <div class="settings-tabs">
-                        <button class="settings-tab-btn active" data-tab="general">Allgemein</button>
-                        <button class="settings-tab-btn" data-tab="audio">Audio</button>
-                        <button class="settings-tab-btn" data-tab="gameplay">Gameplay</button>
+                        <button class="settings-tab-btn active" data-tab="general" data-i18n="page.tabGeneral">Allgemein</button>
+                        <button class="settings-tab-btn" data-tab="audio" data-i18n="page.tabAudio">Audio</button>
+                        <button class="settings-tab-btn" data-tab="gameplay" data-i18n="page.tabGameplay">Spiel</button>
                     </div>
 
                     <div class="settings-tab-content active" id="settings-general">
                         <div class="setting-item">
-                            <label for="setting-language">Sprache</label>
+                            <label for="setting-language" data-i18n="page.language">Sprache</label>
                             <select id="setting-language">
                                 <option value="de">Deutsch</option>
                                 <option value="en">English</option>
@@ -527,41 +524,41 @@
 
                     <div class="settings-tab-content" id="settings-audio">
                         <div class="setting-item">
-                            <label for="setting-sound-enabled">Sound Effekte</label>
+                            <label for="setting-sound-enabled" data-i18n="page.soundEffects">Soundeffekte</label>
                             <label class="switch">
                                 <input
                                     type="checkbox"
                                     id="setting-sound-enabled"
                                     checked
-                                    aria-label="Sound Effekte aktivieren"
+                                    aria-label="Soundeffekte" data-i18n-aria="page.soundEffects"
                                 />
                                 <span class="slider round"></span>
                             </label>
                         </div>
                         <div class="setting-item">
-                            <label for="setting-volume">Lautstärke</label>
+                            <label for="setting-volume" data-i18n="page.volume">Lautstärke</label>
                             <input type="range" id="setting-volume" min="0" max="100" value="100" />
                         </div>
                     </div>
 
                     <div class="settings-tab-content" id="settings-gameplay">
                         <div class="setting-item">
-                            <label for="setting-anim-speed">Animationsgeschwindigkeit</label>
+                            <label for="setting-anim-speed" data-i18n="page.animSpeed">Animationsgeschwindigkeit</label>
                             <select id="setting-anim-speed">
-                                <option value="1">Normal</option>
-                                <option value="1.5">Schnell</option>
-                                <option value="2">Sehr Schnell</option>
-                                <option value="0">Sofort</option>
+                                <option value="1" data-i18n="page.speedNormal">Normal</option>
+                                <option value="1.5" data-i18n="page.speedFast">Schnell</option>
+                                <option value="2" data-i18n="page.speedFaster">Sehr schnell</option>
+                                <option value="0" data-i18n="page.speedInstant">Sofort</option>
                             </select>
                         </div>
                         <div class="setting-item">
-                            <label for="setting-tooltips-enabled">Tooltips anzeigen</label>
+                            <label for="setting-tooltips-enabled" data-i18n="page.showTooltips">Tooltips anzeigen</label>
                             <label class="switch">
                                 <input
                                     type="checkbox"
                                     id="setting-tooltips-enabled"
                                     checked
-                                    aria-label="Tooltips anzeigen"
+                                    aria-label="Tooltips anzeigen" data-i18n-aria="page.showTooltips"
                                 />
                                 <span class="slider round"></span>
                             </label>
@@ -570,7 +567,7 @@
                 </div>
                 <div class="modal-actions">
                     <button class="button secondary-btn" id="settings-shortcuts-btn">⌨️ Shortcuts</button>
-                    <button class="btn btn-primary" id="settings-save-btn">Speichern & Schließen</button>
+                    <button class="btn btn-primary" id="settings-save-btn" data-i18n="page.saveSettings">Speichern & Schließen</button>
                 </div>
             </div>
         </div>

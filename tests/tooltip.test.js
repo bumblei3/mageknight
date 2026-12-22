@@ -84,7 +84,7 @@ describe('TooltipManager', () => {
     });
 
     it('should handle all terrain types', () => {
-        const terrains = ['plains', 'forest', 'hills', 'mountains', 'desert', 'wasteland', 'water'];
+        const terrains = ['plains', 'forest', 'hills'];
 
         terrains.forEach(terrain => {
             const html = tooltipManager.createTerrainTooltipHTML(terrain, {});

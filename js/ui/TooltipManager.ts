@@ -8,7 +8,7 @@ import { Enemy } from '../enemy';
 import { TERRAIN_COSTS } from '../constants';
 
 /** Glossary entries (i18n glossary.<key>) that get a hover tooltip in the log. */
-const GLOSSARY_KEYS = ['block', 'wound', 'armor', 'ranged', 'siege'] as const;
+const GLOSSARY_KEYS = ['block', 'wound', 'armor', 'ranged'] as const;
 
 export class TooltipManager {
     private tooltip: HTMLElement | null = null;
@@ -414,11 +414,7 @@ export class TooltipManager {
         const icons: Record<string, string> = {
             plains: '🌾',
             forest: '🌲',
-            hills: '⛰️',
-            mountains: '🏔️',
-            desert: '🏜️',
-            wasteland: '☠️',
-            water: '💧'
+            hills: '⛰️'
         };
 
         // Fetch data from i18n

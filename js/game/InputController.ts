@@ -129,7 +129,8 @@ export class InputController {
             soundBtn = document.createElement('button');
             soundBtn.id = 'sound-toggle-btn';
             soundBtn.className = 'btn-icon';
-            soundBtn.title = 'Sound ein/aus';
+            soundBtn.title = t('page.sound');
+            soundBtn.dataset.i18nTitle = 'page.sound';
             soundBtn.innerHTML = this.game.sound && this.game.sound.enabled ? '🔊' : '🔇';
             headerRight.insertBefore(soundBtn, headerRight.firstChild);
         }

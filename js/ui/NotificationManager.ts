@@ -1,3 +1,4 @@
+import { t } from '../i18n/index';
 import { UIElements } from '../ui';
 import { TooltipManager } from './TooltipManager';
 
@@ -49,19 +50,20 @@ export class NotificationManager {
         this.filterBar.style.cssText = 'display:flex;gap:4px;padding:4px 8px;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.1);';
 
         const filters = [
-            { id: 'all', label: 'Alle', icon: '📋' },
-            { id: 'combat', label: 'Kampf', icon: '⚔️' },
-            { id: 'success', label: 'Erfolg', icon: '✅' },
-            { id: 'error', label: 'Fehler', icon: '❌' },
-            { id: 'warning', label: 'Warnung', icon: '⚠️' },
-            { id: 'info', label: 'Info', icon: 'ℹ️' },
+            { id: 'all', label: 'page.logAll', icon: '📋' },
+            { id: 'combat', label: 'page.logCombat', icon: '⚔️' },
+            { id: 'success', label: 'page.logSuccess', icon: '✅' },
+            { id: 'error', label: 'page.logError', icon: '❌' },
+            { id: 'warning', label: 'page.logWarning', icon: '⚠️' },
+            { id: 'info', label: 'page.logInfo', icon: 'ℹ️' },
         ];
 
         filters.forEach(f => {
             const btn = document.createElement('button');
             btn.className = `log-filter-btn ${f.id === 'all' ? 'active' : ''}`;
             btn.dataset.filter = f.id;
-            btn.title = f.label;
+            btn.title = t(f.label);
+            btn.dataset.i18nTitle = f.label;
             btn.style.cssText = 'font-size:0.7rem;padding:2px 6px;border:1px solid rgba(255,255,255,0.15);background:' + (f.id === 'all' ? 'rgba(251,191,36,0.3)' : 'transparent') + ';color:#cbd5e1;border-radius:4px;cursor:pointer;';
             btn.textContent = f.icon;
             btn.addEventListener('click', () => this.toggleFilter(f.id));

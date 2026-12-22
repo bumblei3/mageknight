@@ -20,7 +20,6 @@ export interface GameStateSnapshot {
         blockTotal: number;
         activeBlocks: any[];
         rangedTotal: number;
-        siegeTotal: number;
     };
     // Track what type of action this was for UI context
     actionType?:
@@ -95,8 +94,7 @@ export class UndoManager {
                     attackTotal: this.game.combatOrchestrator.combatAttackTotal ?? 0,
                     blockTotal: this.game.combatOrchestrator.combatBlockTotal ?? 0,
                     activeBlocks: [...(this.game.combatOrchestrator.activeBlocks || [])],
-                    rangedTotal: this.game.combatOrchestrator.combatRangedTotal ?? 0,
-                    siegeTotal: this.game.combatOrchestrator.combatSiegeTotal ?? 0
+                    rangedTotal: this.game.combatOrchestrator.combatRangedTotal ?? 0
                 };
             }
         }
@@ -234,7 +232,6 @@ export class UndoManager {
                 orch.combatBlockTotal = snapshot.orchestrator.blockTotal;
                 orch.activeBlocks = [...snapshot.orchestrator.activeBlocks];
                 orch.combatRangedTotal = snapshot.orchestrator.rangedTotal;
-                orch.combatSiegeTotal = snapshot.orchestrator.siegeTotal;
 
                 orch.updateCombatInfo?.();
             }
@@ -365,13 +362,12 @@ export class UndoManager {
             this.redoButton = ButtonPatterns.icon(
                 '↪',
                 () => this.game.actionManager.redoLastAction(),
-                'Wiederholen (Ctrl+Y)',
+                t('page.redo'),
                 'ghost',
                 'sm'
             );
             this.redoButton.id = 'redo-btn';
-            this.redoButton.setAttribute('aria-label', 'Wiederholen');
-            this.redoButton.setAttribute('title', 'Wiederholen (Ctrl+Y / Ctrl+Shift+Z)');
+            this.label(this.redoButton, 'page.redo');
             this.redoButton.disabled = true;
             // Same look as the static undo button beside it (not a tiny ghost arrow).
             this.redoButton.className = 'btn-icon';
@@ -389,17 +385,15 @@ export class UndoManager {
         if (existingUndo) {
             this.undoButton = existingUndo;
         } else {
-            this.undoButton = ButtonPatterns.icon('↩', () => this.undo(), 'Rückgängig (Ctrl+Z)', 'ghost', 'sm');
+            this.undoButton = ButtonPatterns.icon('↩', () => this.undo(), t('page.undo'), 'ghost', 'sm');
             this.undoButton.id = 'undo-btn';
-            this.undoButton.setAttribute('aria-label', 'Rückgängig machen');
-            this.undoButton.setAttribute('title', 'Rückgängig machen (Ctrl+Z)');
+            this.label(this.undoButton, 'page.undo');
         }
 
         // Create redo button (no static declaration exists)
-        this.redoButton = ButtonPatterns.icon('↪', () => this.redo(), 'Wiederholen (Ctrl+Y)', 'ghost', 'sm');
+        this.redoButton = ButtonPatterns.icon('↪', () => this.redo(), t('page.redo'), 'ghost', 'sm');
         this.redoButton.id = 'redo-btn';
-        this.redoButton.setAttribute('aria-label', 'Wiederholen');
-        this.redoButton.setAttribute('title', 'Wiederholen (Ctrl+Y / Ctrl+Shift+Z)');
+        this.label(this.redoButton, 'page.redo');
 
         // Create state display
         this.stateDisplay = document.createElement('span');
@@ -426,6 +420,14 @@ export class UndoManager {
         toolbar.appendChild(group);
 
         this.updateUI();
+    }
+
+    /** Hover text and screen-reader name, kept in the current language. */
+    private label(button: HTMLElement, key: string): void {
+        button.title = t(key);
+        button.setAttribute('aria-label', t(key));
+        button.dataset.i18nTitle = key;
+        button.dataset.i18nAria = key;
     }
 
     private updateUI(): void {

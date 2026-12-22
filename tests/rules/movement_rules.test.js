@@ -43,12 +43,12 @@ describe('Mage Knight Rule Compliance: Movement & Exploration', () => {
         actionManager = new ActionManager(mockGame);
     });
 
-    describe('Rule: Mountain Movement Cost', () => {
+    describe('Rule: Hills Movement Cost', () => {
 
-        it('should cost 5 to enter Mountains', () => {
-            hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.MOUNTAINS });
+        it('should cost 3 to enter hills', () => {
+            hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.HILLS });
             const cost = hexGridLogic.getMovementCost(1, 0);
-            expect(cost).toBe(5);
+            expect(cost).toBe(3);
         });
     });
 

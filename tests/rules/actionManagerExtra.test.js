@@ -74,7 +74,6 @@ describe('ActionManager Extra — combat checkpoint save/restore', () => {
                 combatBlockTotal: 3,
                 activeBlocks: [{ id: 'b' }],
                 combatRangedTotal: 2,
-                combatSiegeTotal: 1,
                 updateCombatInfo: vi.fn(),
                 renderUnitsInCombat: vi.fn()
             }
@@ -91,7 +90,7 @@ describe('ActionManager Extra — combat checkpoint save/restore', () => {
         expect(cp.combat).toEqual({ phase: 'attack', round: 2 });
         expect(cp.orchestrator).toEqual({
             attackTotal: 5, blockTotal: 3, activeBlocks: [{ id: 'b' }],
-            rangedTotal: 2, siegeTotal: 1
+            rangedTotal: 2
         });
     });
 
@@ -171,7 +170,7 @@ describe('ActionManager Extra — combat card play + visitSite', () => {
         game.combatOrchestrator = {
             playCardInCombat: vi.fn(),
             combatAttackTotal: 0, combatBlockTotal: 0, activeBlocks: [],
-            combatRangedTotal: 0, combatSiegeTotal: 0,
+            combatRangedTotal: 0,
             updateCombatInfo: vi.fn(), renderUnitsInCombat: vi.fn()
         };
         game.hero.hand = [{ id: 'c1' }];

@@ -140,14 +140,6 @@ export function updateElement(element: HTMLElement): void {
 
     const translation = t(key);
 
-    // Check if it's an input or button with a title attribute that needs translation
-    if (element.hasAttribute('title')) {
-        const titleKey = element.getAttribute('data-i18n-title');
-        if (titleKey) {
-            element.setAttribute('title', t(titleKey));
-        }
-    }
-
     // Default to setting text content
     if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
         if (element.hasAttribute('placeholder')) {
@@ -164,6 +156,14 @@ export function updateElement(element: HTMLElement): void {
 export function translateDocument(): void {
     const elements = document.querySelectorAll<HTMLElement>('[data-i18n]');
     elements.forEach(updateElement);
+
+    // Hover text and screen-reader names, with or without a translated text.
+    document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
+        el.title = t(el.dataset.i18nTitle as string);
+    });
+    document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAria as string));
+    });
 
     // Update document title if applicable
     const titleKey = document.querySelector('title')?.getAttribute('data-i18n');

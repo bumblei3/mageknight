@@ -199,16 +199,6 @@ describe('HexGridRenderer', () => {
         });
     });
 
-    describe('terrain textures', () => {
-        const terrains = ['water', 'forest', 'mountains', 'desert', 'plains', 'hills', 'wasteland'];
-        terrains.forEach(t => {
-            it(`drawTerrainTexture handles ${t}`, () => {
-                const pos = renderer.axialToPixel(0, 0);
-                expect(() => renderer.drawTerrainTexture(pos, t)).not.toThrow();
-            });
-        });
-    });
-
     describe('render', () => {
         it('renders without hero/enemies', () => {
             expect(() => renderer.render()).not.toThrow();

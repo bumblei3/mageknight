@@ -165,8 +165,9 @@ export class CombatOrchestrator {
 
     /**
      * Sideways play inside combat: +1 block in Block phase, +1 attack in
-     * Attack/Damage phase, +1 ranged in Ranged phase. Other sideways types
-     * (movement/influence) are rejected without consuming the card.
+     * Attack/Damage phase. In the Ranged phase only real ranged attack counts,
+     * so nothing goes sideways there. Other types (movement/influence) are
+     * rejected too, always without consuming the card.
      */
     playCardSidewaysInCombat(index: number, effectType: string): any {
         if (!this.game.combat) return null;
@@ -178,15 +179,13 @@ export class CombatOrchestrator {
         const expected =
             phase === COMBAT_PHASES.BLOCK
                 ? 'block'
-                : phase === COMBAT_PHASES.RANGED ||
-                    phase === COMBAT_PHASES.ATTACK ||
-                    phase === COMBAT_PHASES.DAMAGE
+                : phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE
                   ? 'attack'
                   : null;
         if (!expected || effectType !== expected) {
-            const message =
-                t('combat.sidewaysWrongPhase', { expected: expected || '—' }) ||
-                'Seitlich ist in dieser Phase nicht möglich.';
+            const message = expected
+                ? t('combat.sidewaysWrongPhase', { expected: t(`cards.actions.${expected}`) })
+                : t('combat.sidewaysNotNow');
             this.game.addLog(message, 'warning');
             this.game.showToast?.(message, 'warning');
             return null;
@@ -201,15 +200,12 @@ export class CombatOrchestrator {
         if (phase === COMBAT_PHASES.BLOCK) {
             this.combatBlockTotal += 1;
             this.activeBlocks.push({ value: 1 });
-        } else if (phase === COMBAT_PHASES.RANGED) {
-            this.combatRangedTotal += 1;
         } else {
             this.combatAttackTotal += 1;
         }
 
         this.game.addLog(
-            t('combat.sidewaysPlayed', { card: cardName(result.card), effect: effectType }) ||
-                `${cardName(result.card)} seitlich gespielt: +1 ${effectType}`,
+            t('combat.sidewaysPlayed', { card: cardName(result.card), effect: t(`cards.actions.${effectType}`) }),
             'combat'
         );
         if (this.game.ui) {

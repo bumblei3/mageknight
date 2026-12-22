@@ -2,6 +2,7 @@
 // Provides rich, interactive tooltips for cards, terrain, enemies, and stats
 
 import { cardName } from '../card/cardName';
+import { CONDITION_REPUTATION_LOSS, EFFECT_FIELDS, REPUTATION_LOSS_PER_PLAY } from '../card/effectMeta';
 import i18n from '../i18n/index';
 const { t } = i18n as any;
 import { Enemy } from '../enemy';
@@ -344,6 +345,19 @@ export class TooltipManager {
         this.tooltip.style.top = `${top}px`;
     }
 
+    /** One line per effect: icon, name, value. */
+    private effectLines(effects: any): string {
+        const line = (icon: string, name: string, value: string) =>
+            `<div>${icon} ${name}: <span class="value">${value}</span></div>`;
+        const lines = EFFECT_FIELDS
+            .filter(({ key }) => typeof effects?.[key] === 'number' && effects[key] !== 0)
+            .map(({ key, icon }) => line(icon, t(`cards.actions.${key}`), `+${effects[key]}`));
+        if (effects?.condition === CONDITION_REPUTATION_LOSS) {
+            lines.push(line('⚖️', t('ui.labels.reputation'), String(REPUTATION_LOSS_PER_PLAY)));
+        }
+        return lines.join('');
+    }
+
     /**
      * Create HTML for card tooltip
      * @param {any} card - Card object
@@ -365,21 +379,14 @@ export class TooltipManager {
                         <strong>📜 ${t('cards.basicEffect')}:</strong>
         `;
 
-        // List basic effects
-        if (effects.movement)
-            html += `<div>🌿 ${t('cards.actions.movement')}: <span class="value">+${effects.movement}</span></div>`;
-        if (effects.attack)
-            html += `<div>⚔️ ${t('cards.actions.attack')}: <span class="value">+${effects.attack}</span></div>`;
-        if (effects.ranged)
-            html += `<div>🏹 ${t('cards.actions.ranged')}: <span class="value">+${effects.ranged}</span></div>`;
-        if (effects.block)
-            html += `<div>🛡️ ${t('cards.actions.block')}: <span class="value">+${effects.block}</span></div>`;
-        if (effects.influence)
-            html += `<div>💬 ${t('cards.actions.influence')}: <span class="value">+${effects.influence}</span></div>`;
-        if (effects.healing)
-            html += `<div>❤️ ${t('cards.actions.healing')}: <span class="value">+${effects.healing}</span></div>`;
-
+        html += this.effectLines(effects);
         html += '</div>';
+
+        const strong = this.effectLines(card.getEffect(true));
+        if (strong) {
+            const color = t(`cards.colors.${card.color}`);
+            html += `<div class="tooltip-section"><strong>✨ ${t('cards.strong')} (1 Mana ${color}):</strong>${strong}</div>`;
+        }
 
         // Sideways option
         if (sidewaysEffects) {

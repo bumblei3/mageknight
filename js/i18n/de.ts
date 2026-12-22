@@ -154,6 +154,7 @@ const de = {
         cardPlayed: 'Karte gespielt: {card}',
         wrongPhaseCard: '{card} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand. Rechtsklick: seitlich spielen.',
         sidewaysWrongPhase: 'Seitlich ist in dieser Phase nur {expected} möglich — Karte bleibt auf der Hand.',
+        sidewaysNotNow: 'Seitlich geht im Fernkampf nicht — Karte bleibt auf der Hand.',
         sidewaysPlayed: '{card} seitlich gespielt: +1 {effect}',
         message: 'Kampf gegen {count} Feinde!',
         combatEnded: 'Kampf beendet',
@@ -252,14 +253,6 @@ const de = {
         close: 'Esc oder ein Klick daneben schließt die Hilfe.'
     },
     cards: {
-        tooltip: {
-            details: 'Kartendetails',
-            actions: 'Aktionen',
-            click: 'Klick',
-            shiftClick: 'Shift+Klick',
-            rightClick: 'Rechtsklick',
-            sideways: 'Seitlich (+1)'
-        },
         names: {
             rage: 'Wut',
             determination: 'Entschlossenheit',

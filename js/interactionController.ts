@@ -253,7 +253,7 @@ export class InteractionController {
 
         const hexData = this.game.hexGrid.getHex(q, r);
         if (hexData && hexData.terrain) {
-            const terrainName = this.game.terrain.getName(hexData.terrain as string);
+            const terrainName = t(`terrain.${hexData.terrain}.name`);
             this.game.addLog(t('log.hexSelected', { q, r, terrain: terrainName }), 'info');
         }
 

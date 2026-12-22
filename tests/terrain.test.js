@@ -11,12 +11,4 @@ describe('Terrain', () => {
         expect(terrain.getMovementCost(TERRAIN_TYPES.HILLS)).toBe(3);
     });
 
-    it('should return correct terrain names', () => {
-        const terrain = new Terrain();
-
-        expect(terrain.getName(TERRAIN_TYPES.PLAINS)).toBe('Ebenen');
-        expect(terrain.getName(TERRAIN_TYPES.FOREST)).toBe('Wald');
-        expect(terrain.getName(TERRAIN_TYPES.HILLS)).toBe('Hügel');
-    });
-
 });

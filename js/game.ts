@@ -10,6 +10,7 @@ import Terrain from './terrain';
 import TutorialManager from './tutorialManager';
 import { setupTutorialGame } from './tutorial/tutorialSetup';
 import { CHAPTERS, chapterNumber } from './tutorial/chapters';
+import { FreeGame } from './game/FreeGame';
 import { GOLDYX } from './game/HeroManager';
 import { MapManager } from './mapManager';
 import ParticleSystem from './particles';
@@ -87,6 +88,7 @@ export class MageKnightGame {
     public undoManager: UndoManager;
     public combatOrchestrator: CombatOrchestrator;
     public heroController: HeroController;
+    public freeGame: FreeGame = new FreeGame(this);
 
     // State
     public movementMode: boolean;
@@ -337,11 +339,12 @@ export class MageKnightGame {
 
     /**
      * Starts (or restarts) a tutorial chapter: fixed map, Goldyx with the
-     * chapter's hand, one orc, and the guided steps on top.
+     * chapter's hand and orcs, and the guided steps on top (none in the
+     * free game).
      */
     startNewGame(chapter: number = 1): void {
         this.chapter = chapterNumber(chapter);
-        const { map, unknown, objectiveKey } = CHAPTERS[this.chapter];
+        const { map, unknown, objectiveKey, deck, start } = CHAPTERS[this.chapter];
         logger.info('Starting the tutorial game');
         // Reset Game State
         this.turnNumber = 0;
@@ -362,7 +365,7 @@ export class MageKnightGame {
         this.mapManager.createStartingMap(map, unknown);
         this.fitMap();
 
-        this.hero = new Hero(GOLDYX, { q: 0, r: 0 });
+        this.hero = new Hero(deck ? { ...GOLDYX, starterDeck: deck } : GOLDYX, { ...(start ?? { q: 0, r: 0 }) });
         this.hero.drawCards();
 
         // A restart must not keep undo checkpoints of the previous hero or
@@ -373,7 +376,7 @@ export class MageKnightGame {
         // Create mana source
         this.manaSource = new ManaSource(1);
 
-        // One orc, the tutorial hand and draw order.
+        // The chapter's orcs, hand and draw order.
         this.enemies = [];
         setupTutorialGame(this);
 
@@ -385,7 +388,11 @@ export class MageKnightGame {
 
         // The guided steps on top.
         this.tutorial.stop?.();
-        this.setGameTimeout(() => this.tutorial.start(), 600);
+        this.freeGame.close();
+        if (this.freeGame.active) this.freeGame.start();
+        else this.setGameTimeout(() => {
+            if (!this.freeGame.active) this.tutorial.start();
+        }, 600);
 
         this.addLog(t('game.welcome'), 'info');
         this.addLog(t(objectiveKey), 'info');
@@ -577,6 +584,7 @@ export class MageKnightGame {
      * Set up listeners for visual effects (Game Juice)
      */
     private setupVisualEffectsListeners(): void {
+        this.freeGame.listen();
         eventBus.on(GAME_EVENTS.HERO_MOVE_STEP, (data: any) => {
             const pixel = this.hexGrid.axialToPixel(data.from.q, data.from.r);
             this.particleSystem.dustCloudEffect(pixel.x, pixel.y);

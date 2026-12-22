@@ -89,6 +89,7 @@ export function buildRangedSteps(): GuidedStep[] {
             id: 'r_complete',
             titleKey: 'tutorial.ranged.complete.title',
             textKey: 'tutorial.ranged.complete.text',
+            nextChapter: 4,
             tutorialBoxPosition: 'center',
         },
     ];

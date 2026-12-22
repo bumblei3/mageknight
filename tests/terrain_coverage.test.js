@@ -48,18 +48,6 @@ describe('Terrain Coverage Boost', () => {
         });
     });
 
-    describe('getName', () => {
-        it('should return name for valid terrain', () => {
-            const name = terrain.getName(TERRAIN_TYPES.FOREST);
-            expect(typeof name).toBe('string');
-            expect(name.length).toBeGreaterThan(0);
-        });
-
-        it('should return Unknown for invalid terrain', () => {
-            expect(terrain.getName('invalid')).toBe('Unknown');
-        });
-    });
-
     describe('getIcon', () => {
         it('should return icon for valid terrain', () => {
             const icon = terrain.getIcon(TERRAIN_TYPES.MOUNTAIN);

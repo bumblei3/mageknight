@@ -228,7 +228,7 @@ describe('ActionManager — Movement guards', () => {
         // pre-seed a checkpoint so we can verify it gets cleared
         am.saveCheckpoint();
         await am.moveHero(1, 0);
-        expect(game.combatOrchestrator.initiateCombat).toHaveBeenCalledWith(enemy);
+        expect(game.combatOrchestrator.initiateCombat).toHaveBeenCalledWith(enemy, expect.objectContaining({ q: 0, r: 0 }));
         expect(am.history.length).toBe(0); // history cleared on combat start
     });
 });

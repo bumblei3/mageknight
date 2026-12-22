@@ -27,6 +27,8 @@ export class CombatOrchestrator {
     /** Fame from enemies defeated mid-fight (ranged kills), awarded once at combat end. */
     public pendingFameGained: number = 0;
 
+    private retreatTo: { q: number; r: number } | null = null;
+
     constructor(game: any) {
         this.game = game;
         this.combatAttackTotal = 0;
@@ -404,7 +406,8 @@ export class CombatOrchestrator {
         }
     }
 
-    initiateCombat(enemyOrEnemies: any): void {
+    /** from: where the hero came from, to go back there if the enemy stands. */
+    initiateCombat(enemyOrEnemies: any, from: { q: number; r: number } | null = null): void {
         if (this.game.combat) return;
         if (!enemyOrEnemies) return;
 
@@ -425,6 +428,7 @@ export class CombatOrchestrator {
         this.game.gameState = 'combat';
 
         this.resetCombatAccumulators();
+        this.retreatTo = from;
 
         // Skip empty ranged phase when player has no ranged options
         if (this.shouldAutoSkipRangedPhase()) {
@@ -551,6 +555,12 @@ export class CombatOrchestrator {
         } else if (enemy) {
             this.game.addLog(t('combat.retreatFrom', { enemy: enemy.name }), 'info');
         }
+        if (!effectiveVictory && this.retreatTo && this.game.hero) {
+            // The enemy holds its hex: back to where the hero came from.
+            this.game.hero.position = { ...this.retreatTo };
+            this.game.hero.displayPosition = { ...this.retreatTo };
+        }
+        this.retreatTo = null;
 
         if (this.game.ui) {
             this.game.ui.hideCombatPanel();

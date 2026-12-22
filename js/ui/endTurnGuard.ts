@@ -39,7 +39,8 @@ export function getEndTurnWarnings(game: any): EndTurnWarning[] {
     }
 
     // Movement cards while stranded (0 MP)
-    if (mp <= 0) {
+    // (In the free game cards are kept on purpose: no question every turn.)
+    if (mp <= 0 && !game.freeGame?.active) {
         const hand = hero.hand || [];
         const hasMoveCard = hand.some((c: any) => {
             if (!c || (typeof c.isWound === 'function' ? c.isWound() : c.isWound)) return false;

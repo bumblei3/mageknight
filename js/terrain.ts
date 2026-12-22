@@ -22,11 +22,6 @@ export class Terrain {
         return cost === undefined || cost < 999;
     }
 
-    public getName(terrainType: string): string {
-        const terrain = (this.terrainData as any)[terrainType];
-        return terrain ? terrain.name : 'Unknown';
-    }
-
     public getIcon(terrainType: string): string {
         const terrain = (this.terrainData as any)[terrainType];
         return terrain ? terrain.icon : '';

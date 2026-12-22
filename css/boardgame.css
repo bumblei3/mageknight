@@ -302,3 +302,25 @@ body::before {
     color: var(--ink) !important;
     border: 2px solid var(--gold-dark) !important;
 }
+
+/* Free game: windows at the start and the end */
+.free-game-box {
+    max-width: 460px;
+    padding: 24px;
+}
+.free-game-box p {
+    margin: 12px 0 0;
+    line-height: 1.6;
+}
+.free-game-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+.free-game-buttons .btn:not(.btn-primary) {
+    text-shadow: none;
+    background: transparent;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink-soft);
+}

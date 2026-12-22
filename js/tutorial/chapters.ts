@@ -2,6 +2,7 @@
  * The tutorial's chapters: what is on the map, what the hero holds, which
  * dice the source shows, and the guided steps. Each starts a fresh game.
  */
+import { FREE_DECK, FREE_ENEMIES, FREE_MAP, FREE_START } from '../scenarios/FreeGame';
 import { MapHex, RANGED_MAP, RANGED_ORC, TUTORIAL_MAP, TUTORIAL_ORC, TUTORIAL_UNKNOWN, WOUNDS_MAP, WOUNDS_ORC } from '../scenarios/Tutorial';
 import { buildGuidedSteps, GuidedStep } from './tutorialSteps';
 import { buildRangedSteps } from './rangedSteps';
@@ -19,21 +20,30 @@ export const TUTORIAL_DICE = ['red', 'blue', 'white'];
 export interface Chapter {
     map: MapHex[];
     unknown: MapHex[];
-    /** The orc: position, and other values than the standard orc's. */
-    orc: { q: number; r: number; nameKey?: string; attack?: number; armor?: number; fame?: number };
+    /** The orcs: position, and other values than the standard orc's. */
+    orcs: { q: number; r: number; nameKey?: string; attack?: number; armor?: number; fame?: number }[];
+    /** Where the hero stands; the middle if not given. */
+    start?: { q: number; r: number };
+    /** Another deck than the starter deck. */
+    deck?: string[];
+    /** Fixed hand; empty = drawn from the shuffled deck. */
     hand: string[];
     /** Drawn next, in this order. */
     draws: string[];
+    /** Fixed dice; empty = rolled. */
     dice: string[];
     steps: () => GuidedStep[];
     objectiveKey: string;
 }
 
+/** The free game sits beside the chapters, but has no guided steps. */
+export const FREE_GAME = 4;
+
 export const CHAPTERS: Record<number, Chapter> = {
     1: {
         map: TUTORIAL_MAP,
         unknown: TUTORIAL_UNKNOWN,
-        orc: { ...TUTORIAL_ORC },
+        orcs: [{ ...TUTORIAL_ORC }],
         hand: TUTORIAL_HAND,
         draws: TUTORIAL_NEXT_DRAWS,
         dice: TUTORIAL_DICE,
@@ -44,7 +54,7 @@ export const CHAPTERS: Record<number, Chapter> = {
         map: WOUNDS_MAP,
         unknown: [],
         // Attack 4 against the hero's armor 2: two wounds.
-        orc: { ...WOUNDS_ORC, nameKey: 'enemies.orcChief', attack: 4, armor: 4, fame: 4 },
+        orcs: [{ ...WOUNDS_ORC, nameKey: 'enemies.orcChief', attack: 4, armor: 4, fame: 4 }],
         // Two Rages beat armor 4 exactly; Determination alone cannot block 4.
         hand: ['swiftness', 'determination', 'rage', 'rage', 'tranquility'],
         draws: [],
@@ -57,13 +67,25 @@ export const CHAPTERS: Record<number, Chapter> = {
         map: RANGED_MAP,
         unknown: [],
         // Attack 6 against the hero's armor 2: three wounds if it strikes.
-        orc: { ...RANGED_ORC, nameKey: 'enemies.orcBerserker', attack: 6, armor: 6, fame: 5 },
+        orcs: [{ ...RANGED_ORC, nameKey: 'enemies.orcBerserker', attack: 6, armor: 6, fame: 5 }],
         // One Bowshot strong (4) and one basic (2) beat armor 6 exactly.
         hand: ['swiftness', 'bowshot', 'bowshot', 'rage', 'determination'],
         draws: [],
         dice: ['blue', 'blue', 'blue'],
         steps: buildRangedSteps,
         objectiveKey: 'tutorial.ranged.objective',
+    },
+    [FREE_GAME]: {
+        map: FREE_MAP,
+        unknown: [],
+        orcs: FREE_ENEMIES,
+        start: FREE_START,
+        deck: FREE_DECK,
+        hand: [],
+        draws: [],
+        dice: [],
+        steps: () => [],
+        objectiveKey: 'free.objective',
     },
 };
 

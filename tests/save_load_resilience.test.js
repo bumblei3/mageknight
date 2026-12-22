@@ -70,7 +70,7 @@ describe('MageKnightGame Coverage Boost v3', () => {
 
         const card1 = { name: 'Fireball', type: 'spell', isWound: () => false, color: 'red' };
         game.hero.hand = [card1];
-        game.hero.playCard = () => ({ card: card1, effect: { attack: 4, ranged: true } });
+        game.hero.playCard = () => ({ card: card1, effect: { ranged: 4 } });
 
         game.playCardInCombat(0, card1);
         expect(game.combatRangedTotal).toBe(4);

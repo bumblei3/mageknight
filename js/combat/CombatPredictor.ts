@@ -27,6 +27,9 @@ export class CombatPredictor {
 
             const damage = combat.enemies
                 .filter((e: any) => !combat.blockedEnemies.has(e.id) && e.id !== pendingBlocked)
+                // Shot in the ranged phase: it never strikes.
+                .filter((e: any) => !(combat.phase === COMBAT_PHASES.RANGED && currentAttack > 0
+                    && currentAttack >= (e.getCurrentArmor ? e.getCurrentArmor() : e.armor)))
                 .reduce((sum: number, e: any) => sum + e.getEffectiveAttack(), 0);
             prediction.totalEnemyAttack = damage;
             prediction.expectedWounds = Math.ceil(damage / Math.max(1, combat.hero.armor || 1));

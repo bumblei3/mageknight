@@ -159,6 +159,7 @@ const en = {
         combatEnded: 'Combat ended',
         uiActions: {
             endRanged: 'End Ranged',
+            shoot: 'Shoot',
             endBlock: 'End Block',
             acceptDamage: 'Take damage',
             executeAttack: 'Attack',
@@ -186,6 +187,7 @@ const en = {
     page: {
         chapter1: 'Chapter 1: Basics',
         chapter2: 'Chapter 2: Wounds and Healing',
+        chapter3: 'Chapter 3: Ranged Attack',
         played: 'Played',
         saveSettings: 'Save & close',
         undo: 'Undo (Ctrl+Z)',
@@ -246,6 +248,7 @@ const en = {
         },
         restart: '🎓 Restart the tutorial',
         chapter2: '💔 Chapter 2: Wounds and Healing',
+        chapter3: '🏹 Chapter 3: Ranged Attack',
         close: 'Esc or a click outside closes the help.'
     },
     cards: {
@@ -265,6 +268,7 @@ const en = {
             stamina: 'Stamina',
             tranquility: 'Tranquility',
             promise: 'Promise',
+            bowshot: 'Bowshot',
             threaten: 'Threaten',
             crystallize: 'Crystallize',
             mana_draw: 'Mana Draw',
@@ -369,6 +373,7 @@ const en = {
     enemies: {
         orc: 'Orc',
         orcChief: 'Orc Chief',
+        orcBerserker: 'Orc Berserker',
         abilities: {
             descriptions: {
                 physical: 'Physical Attack: A standard attack with no special elemental properties.',
@@ -532,8 +537,46 @@ const en = {
             },
             objective: 'Goal: defeat the orc chief and heal your wounds.'
         },
+        ranged: {
+            welcome: {
+                title: 'Chapter 3: Ranged Attack',
+                text: 'A berserker stands next to you: attack 6, armor 6. If it hits you, that is 3 wounds. So it must not get to strike at all.'
+            },
+            card: {
+                title: 'A new card',
+                text: 'Bowshot gives 2 ranged attack, 4 when played strong. You hold two of them.'
+            },
+            move: {
+                title: 'Into the fight',
+                text: 'Click Swiftness (+2 movement), then the berserker\'s hex.'
+            },
+            phase: {
+                title: 'Ranged comes first',
+                text: 'Every fight starts with ranged attack, only then does the enemy strike. Only ranged attack counts here: Rage does not help now. Reach its armor and it is beaten before it attacks.'
+            },
+            strong: {
+                title: 'A strong shot',
+                text: 'Click a blue die in the mana source, then Bowshot and "Strong": 4 ranged attack.'
+            },
+            second: {
+                title: 'One more shot',
+                text: 'You need 2 more. Play the second Bowshot, "Basic" is enough.'
+            },
+            shoot: {
+                title: 'Shoot',
+                text: '6 ranged attack against armor 6: enough. Click "Shoot".'
+            },
+            complete: {
+                title: 'Chapter 3 done!',
+                text: 'Beaten without a single wound. Remember the order of a fight: ranged first, then block, then attack.'
+            },
+            notEnough: 'Not enough ranged attack yet ({have} of {need}). Play Bowshot first, or the orc strikes.',
+            button: 'Ranged ({have} of {need})',
+            objective: 'Goal: defeat the berserker before it strikes.'
+        },
         btn: {
             chapter2: 'Next: Wounds and Healing',
+            chapter3: 'Next: Ranged Attack',
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',
@@ -541,6 +584,7 @@ const en = {
         },
         progress: {
             heal: 'Healed: {have} of {need}',
+            ranged: 'Ranged: {have} of {need}',
             block: 'Block: {have} of {need}',
             attack: 'Attack: {have} of {need}'
         },

@@ -97,8 +97,8 @@ const manaFor = (game: any, color: string) =>
  */
 export const attackLeft = (game: any) => (game?.hero?.hand || []).reduce((sum: number, c: any) => {
     if (c?.isWound?.() || c?.type === 'wound') return sum;
-    const basic = Number(c?.basicEffect?.attack) || 0;
-    const strong = basic && manaFor(game, c?.color) ? Number(c?.strongEffect?.attack) || 0 : 0;
+    const basic = Number(c?.basicEffect?.attack || c?.basicEffect?.ranged) || 0;
+    const strong = basic && manaFor(game, c?.color) ? Number(c?.strongEffect?.attack || c?.strongEffect?.ranged) || 0 : 0;
     return sum + Math.max(basic, strong, 1);
 }, 0);
 /** The orc can no longer be beaten in this fight, whatever is played. */

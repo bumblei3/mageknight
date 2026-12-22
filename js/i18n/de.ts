@@ -159,6 +159,7 @@ const de = {
         combatEnded: 'Kampf beendet',
         uiActions: {
             endRanged: 'Fernkampf beenden',
+            shoot: 'Schießen',
             endBlock: 'Block beenden',
             acceptDamage: 'Schaden nehmen',
             executeAttack: 'Angreifen',
@@ -186,6 +187,7 @@ const de = {
     page: {
         chapter1: 'Kapitel 1: Grundlagen',
         chapter2: 'Kapitel 2: Wunden und Heilen',
+        chapter3: 'Kapitel 3: Fernkampf',
         played: 'Gespielt',
         saveSettings: 'Speichern & Schließen',
         undo: 'Rückgängig (Strg+Z)',
@@ -246,6 +248,7 @@ const de = {
         },
         restart: '🎓 Tutorial neu starten',
         chapter2: '💔 Kapitel 2: Wunden und Heilen',
+        chapter3: '🏹 Kapitel 3: Fernkampf',
         close: 'Esc oder ein Klick daneben schließt die Hilfe.'
     },
     cards: {
@@ -265,6 +268,7 @@ const de = {
             stamina: 'Ausdauer',
             tranquility: 'Ruhe',
             promise: 'Versprechen',
+            bowshot: 'Bogenschuss',
             threaten: 'Drohung',
             crystallize: 'Kristallisieren',
             mana_draw: 'Mana ziehen',
@@ -369,6 +373,7 @@ const de = {
     enemies: {
         orc: 'Ork',
         orcChief: 'Ork-Häuptling',
+        orcBerserker: 'Ork-Berserker',
         abilities: {
             descriptions: {
                 physical: 'Physischer Angriff: Ein Standardangriff ohne besondere elementare Eigenschaften.',
@@ -533,8 +538,46 @@ const de = {
             },
             objective: 'Ziel: Besiege den Ork-Häuptling und heile deine Wunden.'
         },
+        ranged: {
+            welcome: {
+                title: 'Kapitel 3: Fernkampf',
+                text: 'Neben dir steht ein Berserker: Angriff 6, Rüstung 6. Trifft er dich, sind das 3 Wunden. Also darf er gar nicht erst zuschlagen.'
+            },
+            card: {
+                title: 'Eine neue Karte',
+                text: 'Bogenschuss gibt 2 Fernkampf, stark gespielt 4. Du hast zwei davon auf der Hand.'
+            },
+            move: {
+                title: 'In den Kampf',
+                text: 'Klicke auf Schnelligkeit (+2 Bewegung), dann auf das Feld des Berserkers.'
+            },
+            phase: {
+                title: 'Fernkampf kommt zuerst',
+                text: 'Jeder Kampf beginnt mit dem Fernkampf, erst danach schlägt der Feind zu. Hier zählt nur Fernkampf: Wut hilft jetzt nicht. Erreichst du seine Rüstung, ist er besiegt, bevor er angreift.'
+            },
+            strong: {
+                title: 'Stark schießen',
+                text: 'Klicke einen blauen Würfel in der Mana-Quelle, dann Bogenschuss und „Stark“: 4 Fernkampf.'
+            },
+            second: {
+                title: 'Noch ein Schuss',
+                text: 'Es fehlen 2. Spiel den zweiten Bogenschuss, dafür reicht „Basis“.'
+            },
+            shoot: {
+                title: 'Schießen',
+                text: '6 Fernkampf gegen Rüstung 6: genug. Klicke auf „Schießen“.'
+            },
+            complete: {
+                title: 'Kapitel 3 geschafft!',
+                text: 'Besiegt, ohne eine Wunde. Merke dir die Reihenfolge im Kampf: erst Fernkampf, dann Blocken, dann Angriff.'
+            },
+            notEnough: 'Noch zu wenig Fernkampf ({have} von {need}). Spiel erst Bogenschuss, sonst schlägt der Ork zu.',
+            button: 'Fernkampf ({have} von {need})',
+            objective: 'Ziel: Besiege den Berserker, bevor er zuschlägt.'
+        },
         btn: {
             chapter2: 'Weiter: Wunden und Heilen',
+            chapter3: 'Weiter: Fernkampf',
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',
@@ -542,6 +585,7 @@ const de = {
         },
         progress: {
             heal: 'Geheilt: {have} von {need}',
+            ranged: 'Fernkampf: {have} von {need}',
             block: 'Block: {have} von {need}',
             attack: 'Angriff: {have} von {need}'
         },

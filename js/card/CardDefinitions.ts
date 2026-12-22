@@ -71,6 +71,17 @@ export const CARD_DEFINITIONS: Record<string, any> = {
         advancedEffect: { type: 'influence', value: 5 },
         image: 'promise.png'
     },
+    // Chapter 3 only: not in the starter deck.
+    'bowshot': {
+        id: 'bowshot',
+        name: 'Bowshot',
+        type: CARD_TYPES.ACTION,
+        color: CARD_COLORS.BLUE,
+        cost: 0,
+        basicEffect: { type: 'ranged', value: 2 },
+        advancedEffect: { type: 'ranged', value: 4 },
+        image: 'bowshot.png'
+    },
     'threaten': {
         id: 'threaten',
         name: 'Threaten',

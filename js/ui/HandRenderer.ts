@@ -435,6 +435,7 @@ export class HandRenderer {
         const parts: string[] = [];
         if (effect.movement) parts.push(`+${effect.movement} 👣`);
         if (effect.attack) parts.push(`+${effect.attack} ⚔️`);
+        if (effect.ranged) parts.push(`+${effect.ranged} 🏹`);
         if (effect.block) parts.push(`+${effect.block} 🛡️`);
         if (effect.influence) parts.push(`+${effect.influence} 💬`);
         if (effect.healing) parts.push(`+${effect.healing} ❤️`);

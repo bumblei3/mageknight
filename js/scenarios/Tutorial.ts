@@ -52,3 +52,16 @@ export const WOUNDS_MAP: MapHex[] = [
     { q: -1, r: 0, terrain: TERRAIN_TYPES.PLAINS },
     { q: 0, r: -1, terrain: TERRAIN_TYPES.FOREST }
 ];
+
+/** Chapter 3 (ranged attack): again one fight right beside the hero. */
+export const RANGED_ORC = { q: 1, r: 0 };
+
+export const RANGED_MAP: MapHex[] = [
+    { q: 0, r: 0, terrain: TERRAIN_TYPES.PLAINS },
+    { q: RANGED_ORC.q, r: RANGED_ORC.r, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 1, r: -1, terrain: TERRAIN_TYPES.FOREST },
+    { q: 0, r: 1, terrain: TERRAIN_TYPES.HILLS },
+    { q: -1, r: 1, terrain: TERRAIN_TYPES.PLAINS },
+    { q: -1, r: 0, terrain: TERRAIN_TYPES.FOREST },
+    { q: 0, r: -1, terrain: TERRAIN_TYPES.HILLS }
+];

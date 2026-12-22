@@ -114,10 +114,11 @@ export class CombatUIManager {
         } else if (phase === COMBAT_PHASES.RANGED) {
             const orchestrator = this.ui?.game?.combatOrchestrator;
             const rangedTotal = orchestrator?.combatRangedTotal ?? attackTotal;
+            const rangedNeed = combat?.enemies?.[0]?.armor ?? 0;
             html += `
-                <div class="total-stat ranged-stat">
+                <div class="total-stat ranged-stat ${rangedNeed > 0 && rangedTotal >= rangedNeed ? 'total-stat--ok' : ''}">
                     <div class="total-label">${t('combat.ui.ranged') || 'Fernkampf'}</div>
-                    <div class="total-value">${rangedTotal}</div>
+                    <div class="total-value">${rangedTotal}${rangedNeed > 0 ? `<span class="total-need">/${rangedNeed}</span>` : ''}</div>
                 </div>
             `;
         }
@@ -125,7 +126,10 @@ export class CombatUIManager {
         html += '</div>';
 
         // Live outcome predictor — answer "what happens if I end this phase?"
-        const prediction = combat?.getPredictedOutcome?.(attackTotal, blockTotal);
+        const prediction = combat?.getPredictedOutcome?.(
+            phase === COMBAT_PHASES.RANGED ? this.ui?.game?.combatOrchestrator?.combatRangedTotal ?? 0 : attackTotal,
+            blockTotal
+        );
         if (prediction) {
             const woundsLine =
                 prediction.expectedWounds > 0
@@ -170,7 +174,19 @@ export class CombatUIManager {
             executeAttackBtn.classList?.remove?.('is-waiting');
             executeAttackBtn.removeAttribute?.('aria-disabled');
             if (phase === COMBAT_PHASES.RANGED) {
-                text = t('combat.uiActions.endRanged');
+                const orchestrator = this.ui?.game?.combatOrchestrator;
+                const waits = !!orchestrator?.rangedWaits?.();
+                text = orchestrator?.rangedTarget?.()
+                    ? t('combat.uiActions.shoot')
+                    : waits
+                        ? t('tutorial.ranged.button', {
+                            have: orchestrator.combatRangedTotal, need: this.ui?.game?.combat?.enemy?.armor ?? 0
+                        })
+                        : t('combat.uiActions.endRanged');
+                if (waits) {
+                    executeAttackBtn.classList?.add?.('is-waiting');
+                    executeAttackBtn.setAttribute?.('aria-disabled', 'true');
+                }
                 executeAttackBtn.style.display = 'block';
             } else if (phase === COMBAT_PHASES.BLOCK) {
                 text = t('combat.uiActions.endBlock');

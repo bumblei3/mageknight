@@ -75,7 +75,7 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
         it('should handle touch cancel', () => {
             touchController.longPressTimer = setTimeout(() => { }, 1000);
             touchController.isLongPress = true;
-            touchController.handleTouchCancel({});
+            touchController.handleTouchCancel();
             expect(touchController.longPressTimer).toBeNull();
             expect(touchController.isLongPress).toBe(false);
         });

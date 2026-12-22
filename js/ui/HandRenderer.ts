@@ -246,7 +246,7 @@ export class HandRenderer {
                 strongAffordable,
                 selected: false,
                 played: false,
-                onClick: (cardData: CardData, useStrong: boolean) => {
+                onClick: (_cardData: CardData, useStrong: boolean) => {
                     if (ctx.disabled) return;
                     if (this.ui && this.ui.game && this.ui.game.sound) {
                         this.ui.game.sound[useStrong ? 'cardPlayStrong' : 'cardPlay']();

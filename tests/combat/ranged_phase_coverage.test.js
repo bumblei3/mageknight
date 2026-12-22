@@ -32,22 +32,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
         });
     });
 
-    describe('update', () => {
-        it('returns error when not in RANGED phase', () => {
-            mockCombat.phase = COMBAT_PHASES.BLOCK;
-            const result = rangedPhase.update([]);
-            expect(result.error).toBeDefined();
-        });
-
-        it('returns enemies and message when in RANGED phase', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            const enemies = [{ id: 'e1', name: 'Test' }];
-            const result = rangedPhase.update(enemies);
-            expect(result.enemies).toBe(enemies);
-            expect(result.message).toBeDefined();
-        });
-    });
-
     describe('executeAttack', () => {
         let mockEnemy;
 

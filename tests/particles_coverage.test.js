@@ -88,17 +88,6 @@ describe('Particles Coverage Boost', () => {
             expect(particleSystem.particles.length).toBeGreaterThan(0);
         });
 
-        it('healAura should add heal particles', () => {
-            particleSystem.healAura(400, 300);
-            // Uses setTimeout, verify no crash
-        });
-
-        it('buffEffect should create buff particles', () => {
-            if (particleSystem.buffEffect) {
-                particleSystem.buffEffect(400, 300);
-            }
-        });
-
         it('clear should remove all particles', () => {
             particleSystem.addParticle(100, 100, {});
             particleSystem.addParticle(200, 200, {});

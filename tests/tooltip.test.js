@@ -76,7 +76,7 @@ describe('TooltipManager', () => {
     });
 
     it('should create terrain tooltip HTML', () => {
-        const html = tooltipManager.createTerrainTooltipHTML('forest', {});
+        const html = tooltipManager.createTerrainTooltipHTML('forest');
 
         expect(html).toContain('Wald');
         expect(html).toContain('Bewegung');
@@ -87,14 +87,14 @@ describe('TooltipManager', () => {
         const terrains = ['plains', 'forest', 'hills'];
 
         terrains.forEach(terrain => {
-            const html = tooltipManager.createTerrainTooltipHTML(terrain, {});
+            const html = tooltipManager.createTerrainTooltipHTML(terrain);
             expect(html).toContain('tooltip-terrain');
             expect(html).toContain('Bewegung');
         });
     });
 
     it('should handle unknown terrain type', () => {
-        const html = tooltipManager.createTerrainTooltipHTML('unknown', {});
+        const html = tooltipManager.createTerrainTooltipHTML('unknown');
 
         expect(html).toContain('Unknown'); // capitalized type as fallback name
         expect(html).toContain('❓');

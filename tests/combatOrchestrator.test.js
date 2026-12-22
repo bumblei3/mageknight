@@ -67,11 +67,6 @@ describe('Combat (orchestrator)', () => {
             expect(result.error).toBeTruthy();
         });
 
-        it('blockPhase errors outside BLOCK', () => {
-            const combat = newCombat(new MockEnemy(3, 4));
-            expect(combat.blockPhase().error).toBeTruthy();
-        });
-
         it('blockEnemy errors outside BLOCK', () => {
             const combat = newCombat(new MockEnemy(3, 4));
             const r = combat.blockEnemy(combat.enemies[0], 4);
@@ -112,16 +107,6 @@ describe('Combat (orchestrator)', () => {
             const result = combat.endRangedPhase();
             expect(combat.phase).toBe(COMBAT_PHASE.BLOCK);
             expect(result.phase).toBe(COMBAT_PHASE.BLOCK);
-        });
-    });
-
-    describe('blockPhase', () => {
-        it('sums unblocked enemy attack as totalDamage', () => {
-            const combat = newCombat([new MockEnemy(3, 5), new MockEnemy(2, 3)]);
-            combat.start();
-            combat.endRangedPhase();
-            const result = combat.blockPhase();
-            expect(result.totalDamage).toBe(8); // 5 + 3
         });
     });
 

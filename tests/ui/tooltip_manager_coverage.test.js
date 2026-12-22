@@ -123,33 +123,33 @@ describe('TooltipManager - Coverage Boost', () => {
 
     describe('createTerrainTooltipHTML', () => {
         it('should create tooltip for plains terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('plains', mockGame);
+            const html = tooltipManager.createTerrainTooltipHTML('plains');
             expect(html).toContain('🌾');
             expect(html).toContain('tooltip-terrain');
         });
 
         it('should create tooltip for forest terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('forest', mockGame);
+            const html = tooltipManager.createTerrainTooltipHTML('forest');
             expect(html).toContain('🌲');
         });
 
         it('should create tooltip for hills terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('hills', mockGame);
+            const html = tooltipManager.createTerrainTooltipHTML('hills');
             expect(html).toContain('⛰️');
         });
 
         it('should show the movement cost from the cost table', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('forest', mockGame);
+            const html = tooltipManager.createTerrainTooltipHTML('forest');
             expect(html).toContain('<span class="value">3</span>');
         });
 
         it('should fall back to i18n cost when no game context', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('plains', null);
+            const html = tooltipManager.createTerrainTooltipHTML('plains');
             expect(html).toContain('tooltip-terrain');
         });
 
         it('should use fallback name when i18n key not found', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('unknown_terrain', null);
+            const html = tooltipManager.createTerrainTooltipHTML('unknown_terrain');
             expect(html).toContain('Unknown_terrain');
         });
     });
@@ -720,7 +720,7 @@ describe('TooltipManager - Coverage Boost', () => {
             });
             document.body.appendChild(element);
             
-            tooltipManager.showTerrainTooltip(element, 'plains', mockGame);
+            tooltipManager.showTerrainTooltip(element, 'plains');
             
             expect(tooltipManager.tooltip.innerHTML).toContain('tooltip-terrain');
         });
@@ -760,7 +760,7 @@ describe('TooltipManager - Coverage Boost', () => {
 
         it('should handle all methods with null game context gracefully', () => {
             expect(() => {
-                tooltipManager.createTerrainTooltipHTML('plains', null);
+                tooltipManager.createTerrainTooltipHTML('plains');
                 tooltipManager.createEnemyTooltipHTML({ name: 'Test', armor: 1, attack: 1, fame: 1 });
             }).not.toThrow();
         });

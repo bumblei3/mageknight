@@ -115,9 +115,6 @@ export class ParticleSystem {
     victoryRainEffect(w: number, h: number): void { this.envEffects.victoryRainEffect(w, h); }
     defeatSmokeEffect(x: number, y: number): void { this.envEffects.defeatSmokeEffect(x, y); }
 
-    buffEffect(x: number, y: number): void { this.magicEffects.healEffect(x, y); } // Re-use heal for now
-    healAura(x: number, y: number): void { this.magicEffects.healEffect(x, y); } // Alias for backward compatibility
-
     // --- Main Loop ---
 
     update(): void {

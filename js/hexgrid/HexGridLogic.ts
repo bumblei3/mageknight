@@ -277,19 +277,4 @@ export class HexGridLogic {
 
         return revealed;
     }
-
-    // Helper used by InteractionController 'selectHex' logic maybe? 
-    selectHex(q: number, r: number) {
-        // Only visual logic usually, handled by Renderer?
-        // InteractionController calls game.hexGrid.selectHex which is likely delegated to renderer or stored here?
-        // JS version didn't have selectHex. It meant `game.hexGridRenderer.selectHex`?
-        // Checking InteractionController.js: `this.game.hexGrid.selectHex(q, r)`
-        // Wait, legacy code called it on hexGrid. 
-        // Let's check main game.js glue. Usually game.hexGrid is Logic, game.hexGridRenderer is Renderer.
-        // Unless game.hexGrid proxies?
-
-        // I will add a no-op or state tracker here if needed, or update InteractionController to call Renderer.
-        // InteractionController usually manages UI state.
-        // Let's add a placeholder or state field.
-    }
 }

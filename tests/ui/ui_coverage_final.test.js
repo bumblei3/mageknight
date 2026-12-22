@@ -74,7 +74,7 @@ describe('UI Coverage Final', () => {
     describe('TooltipManager Edge Cases', () => {
         it('should show terrain tooltip with movement costs', () => {
             const el = document.createElement('div');
-            tooltipManager.showTerrainTooltip(el, 'forest', { day: 3, night: 5 });
+            tooltipManager.showTerrainTooltip(el, 'forest');
             const tooltip = tooltipManager.tooltip;
             expect(tooltip.innerHTML).toContain('Wald');
             expect(tooltip.innerHTML).toContain('3');

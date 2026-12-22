@@ -149,24 +149,23 @@ export function createCard(props: CardProps): HTMLElement {
 
         // Context menu / Long press for preview
         let pressTimer: number;
-        const showPreview = (clientX: number, clientY: number) => {
+        const showPreview = () => {
             if (onPreview) onPreview(cardData);
         };
 
         // Mouse
         wrapper.addEventListener('contextmenu', (e) => {
             e.preventDefault();
-            showPreview(e.clientX, e.clientY);
+            showPreview();
         });
 
         // Touch long press
         let longPressed = false;
-        wrapper.addEventListener('touchstart', (e) => {
+        wrapper.addEventListener('touchstart', () => {
             longPressed = false;
             pressTimer = window.setTimeout(() => {
                 longPressed = true;
-                const touch = e.touches[0];
-                showPreview(touch.clientX, touch.clientY);
+                showPreview();
                 // Haptic feedback
                 if ('vibrate' in navigator) navigator.vibrate(10);
             }, 500);
@@ -268,7 +267,7 @@ function buildCardHTML(params: {
     const drawn = cardIconFor(basicEffect);
     html += drawn
         ? `<div class="mk-card__art mk-card__art--drawn" aria-hidden="true">${drawn}</div>`
-        : `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type, color)}</div>`;
+        : `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type)}</div>`;
 
     // Name
     html += `<div class="mk-card__name${name.length > 14 ? ' mk-card__name--long' : ''}">${escapeHtml(name)}</div>`;
@@ -333,7 +332,7 @@ function getManaSymbol(color: string): string {
     return symbols[color] || '?';
 }
 
-function getCardArt(type: string, color: string | null): string {
+function getCardArt(type: string): string {
     const art: Record<string, string> = {
         action: '⚡',
         wound: '🩸'

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Die Coverage-Grenze greift jetzt wirklich und zählt die Oberfläche mit. Vorher lief die CI auch bei 2 % durch.
+
+### Removed
+- Ungenutzter Code: Methoden ohne Aufrufer in Kampf, Held und Partikeln sowie überflüssige Parameter. Der Typecheck meldet solche Parameter jetzt.
+
 ## [2.3.0] - 2026-12-22
 
 ### Added

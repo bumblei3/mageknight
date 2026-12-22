@@ -125,8 +125,8 @@ export class TooltipManager {
      * @param {string} terrainType - Terrain type
      * @param {any} game - Game instance for context
      */
-    public showTerrainTooltip(element: HTMLElement, terrainType: string, game?: any): void {
-        const content = this.createTerrainTooltipHTML(terrainType, game);
+    public showTerrainTooltip(element: HTMLElement, terrainType: string): void {
+        const content = this.createTerrainTooltipHTML(terrainType);
         this.showTooltip(element, content);
     }
 
@@ -404,10 +404,9 @@ export class TooltipManager {
     /**
      * Create HTML for terrain tooltip
      * @param {string} terrainType - Terrain type
-     * @param {any} game - Game instance for context
      * @returns {string} HTML string
      */
-    public createTerrainTooltipHTML(terrainType: string, game?: any): string {
+    public createTerrainTooltipHTML(terrainType: string): string {
         // Icons mapping
         const icons: Record<string, string> = {
             plains: '🌾',

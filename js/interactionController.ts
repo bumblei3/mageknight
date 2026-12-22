@@ -151,7 +151,7 @@ export class InteractionController {
                 const content = this.game.ui.tooltipManager.createEnemyTooltipHTML(enemy);
                 this.game.ui.tooltipManager.showTooltip(fakeElement, content);
             } else if (hex.terrain) {
-                const content = this.game.ui.tooltipManager.createTerrainTooltipHTML(hex.terrain, this.game);
+                const content = this.game.ui.tooltipManager.createTerrainTooltipHTML(hex.terrain);
                 this.game.ui.tooltipManager.showTooltip(fakeElement, content);
             } else {
                 this.game.ui.tooltipManager.hideTooltip();

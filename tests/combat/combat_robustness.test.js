@@ -38,12 +38,9 @@ describe('Combat Robustness & Edge Cases', () => {
         combat.endRangedPhase();
 
         // Block phase
-        combat.blockPhase();
         combat.endBlockPhase(); combat.resolveDamagePhase(); // Take damage
 
         // Attack Phase
-        combat.attackPhase();
-
         const resultFire = combat.attackEnemies(3, [fireEnemy]);
         expect(resultFire.defeated.length).toBe(1);
         expect(resultFire.defeated[0]).toBe(fireEnemy);
@@ -59,7 +56,6 @@ describe('Combat Robustness & Edge Cases', () => {
         combat.endRangedPhase();
 
         // Block Phase - No block
-        combat.blockPhase();
         combat.endBlockPhase(); combat.resolveDamagePhase();
 
         // Damage Phase executed in endBlockPhase

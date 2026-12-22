@@ -778,9 +778,4 @@ export default class TutorialManager {
         localStorage.removeItem('mk_tutorial_completed');
         localStorage.removeItem('mk_chapters_done');
     }
-
-    static hasCompleted(): boolean {
-        if (typeof localStorage === 'undefined') return false;
-        return localStorage.getItem('mk_tutorial_completed') === 'true';
-    }
 }

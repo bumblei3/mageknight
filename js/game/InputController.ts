@@ -40,8 +40,7 @@ export class InputController {
 
         const undoBtn = document.getElementById('undo-btn');
         if (undoBtn) undoBtn.addEventListener('click', () => this.game.actionManager.undoLastAction(), { signal });
-        // #redo-btn is created and wired by UndoManager.injectButtons (live game:
-        // to ActionManager.redoLastAction) - do not wire it again here.
+        document.getElementById('redo-btn')?.addEventListener('click', () => this.game.actionManager.redoLastAction(), { signal });
 
         if (this.game.ui.elements.newGameBtn) {
             this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.showTutorial(), { signal });

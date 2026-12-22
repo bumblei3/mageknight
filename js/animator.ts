@@ -188,40 +188,6 @@ export class Animator {
     }
 
     /**
-     * Animate multiple properties of an object
-     * @param {any} target - Target object
-     * @param {Record<string, number>} properties - Properties to animate {prop: endValue}
-     * @param {number} duration - Duration in milliseconds
-     * @param {any} options - Additional options
-     */
-    animateProperties(target: any, properties: Record<string, number>, duration: number, options: any = {}): number {
-        const startValues: Record<string, number> = {};
-
-        // Store initial values
-        for (const prop in properties) {
-            startValues[prop] = target[prop];
-        }
-
-        return this.animate({
-            from: 0,
-            to: 1,
-            duration,
-            easing: options.easing || 'easeInOutQuad',
-            onUpdate: (progress) => {
-                for (const prop in properties) {
-                    const start = startValues[prop];
-                    const end = properties[prop];
-                    target[prop] = start + (end - start) * progress;
-                }
-                if (options.onUpdate) {
-                    options.onUpdate(progress);
-                }
-            },
-            onComplete: options.onComplete
-        });
-    }
-
-    /**
      * Chain multiple animations in sequence
      * @param {Function[]} animations - Array of animation functions
      * @returns {Promise<void>} Resolves when all animations complete
@@ -269,23 +235,6 @@ export class Animator {
         }
     }
 
-    /**
-     * Cancel all active animations
-     */
-    cancelAll(): void {
-        this.activeAnimations.forEach(rafId => {
-            try {
-                if (typeof window !== 'undefined' && window.cancelAnimationFrame) {
-                    window.cancelAnimationFrame(rafId);
-                } else {
-                    clearTimeout(rafId);
-                }
-            } catch (_e) {
-                clearTimeout(rafId);
-            }
-        });
-        this.activeAnimations.clear();
-    }
 }
 
 /**

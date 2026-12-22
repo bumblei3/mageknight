@@ -110,15 +110,4 @@ describe('Animator Coverage', () => {
             expect(anim.activeAnimations.has(id)).toBe(false);
         });
     });
-
-    describe('cancelAll', () => {
-        it('should cancel all animations', () => {
-            anim.animate({ from: 0, to: 100, duration: 1000, onUpdate: () => { } });
-            anim.animate({ from: 0, to: 50, duration: 1000, onUpdate: () => { } });
-
-            anim.cancelAll();
-            expect(anim.activeAnimations.size).toBe(0);
-        });
-    });
-
 });

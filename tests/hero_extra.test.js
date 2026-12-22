@@ -92,7 +92,6 @@ describe('Hero - reputation', () => {
         hero.changeReputation(-30);
         expect(hero.reputation).toBe(-7);
     });
-
 });
 
 describe('Hero - reset & new round', () => {
@@ -108,7 +107,6 @@ describe('Hero - reset & new round', () => {
         expect(hero.wounds).toHaveLength(0);
         expect(hero.hand.length).toBeGreaterThan(0);
     });
-
 });
 
 describe('Hero - mana inventory & state', () => {
@@ -141,7 +139,6 @@ describe('Hero - mana inventory & state', () => {
         h.loadState(null);
         expect(h.fame).toBe(99);
     });
-
 });
 
 describe('Hero - crystals & mana', () => {
@@ -211,7 +208,6 @@ describe('Hero - crystals & mana', () => {
         hero.clearTempMana();
         expect(hero.tempMana).toHaveLength(0);
     });
-
 });
 
 describe('Hero - card play', () => {
@@ -279,16 +275,6 @@ describe('Hero - card play', () => {
         const removed = hero.discardCard(hero.hand.length - 1);
         expect(removed).toBe(card);
         expect(hero.discard).toContain(card);
-    });
-
-    it('discardNonWoundCards skips wounds', () => {
-        const wound = mockCard({ id: 'w', isWound: () => true });
-        const normal = mockCard({ id: 'n', isWound: () => false });
-        hero.hand.push(wound, normal);
-        const count = hero.discardNonWoundCards(5);
-        expect(count).toBe(1);
-        expect(hero.hand).toContain(wound);
-        expect(hero.hand).not.toContain(normal);
     });
 
     it('endTurn discards hand, resets points, redraws', () => {

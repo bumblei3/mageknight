@@ -132,7 +132,16 @@ const en = {
         },
         settings: {
             shortcuts: 'Shortcuts',
-            reset: 'Reset Defaults'
+            reset: 'Reset Defaults',
+            resetConfirm: 'Really reset all shortcuts?',
+            pressKey: 'Press a key …',
+            actions: {
+                END_TURN: 'End turn',
+                TUTORIAL: 'Tutorial',
+                HELP: 'Help',
+                CANCEL: 'Cancel',
+                MANA_PANEL: 'Show mana'
+            }
         }
     },
     // Combat
@@ -185,6 +194,21 @@ const en = {
         },
     },
     // Cards
+    crash: {
+        toast: 'Something went wrong. See the console for details.',
+        log: 'Error: {message}',
+        noStack: 'No stack trace',
+        title: 'An unexpected error occurred',
+        text: 'The game could not go on.',
+        unknown: 'Unknown error',
+        showStack: 'Show stack trace',
+        reload: 'Reload the page (recommended)',
+        continue: 'Keep playing (keep this game)',
+        copy: 'Copy error report',
+        resumed: 'You can keep playing.',
+        copied: 'Error report copied to the clipboard',
+        copyPrompt: 'Error report (Ctrl+C to copy):'
+    },
     free: {
         introTitle: 'Free Game',
         intro: 'Defeat all three orcs in as few turns as you can. You decide whom to attack, when and how. Point at an orc to see its values.',
@@ -271,6 +295,7 @@ const en = {
         close: 'Esc or a click outside closes the help.'
     },
     cards: {
+        types: { action: 'Action', wound: 'Wound' },
         names: {
             rage: 'Rage',
             determination: 'Determination',
@@ -419,8 +444,6 @@ const en = {
         touchOn: 'Touch controls enabled',
         redone: 'Action redone.',
         redoneShort: 'Redone',
-        undoIntoFight: 'Cannot go back into a fight.',
-        restoreFailed: 'Could not restore the game.',
         turnEnded: 'Turn ended',
         combatStarted: 'Fight against {enemy} started',
         settingsSaved: 'Settings saved',

@@ -73,8 +73,7 @@ export class CombatOrchestrator {
         // utility effects (heal/draw/crystal/...) still resolve in combat.
         if (this.isWastedInPhase(card, useStrong)) {
             const message =
-                t('combat.wrongPhaseCard', { card: cardName(card) }) ||
-                `${cardName(card)} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand.`;
+                t('combat.wrongPhaseCard', { card: cardName(card) });
             this.game.addLog(message, 'warning');
             this.game.showToast?.(message, 'warning');
             this.game.sound?.error?.();
@@ -432,7 +431,7 @@ export class CombatOrchestrator {
 
         // Skip empty ranged phase when player has no ranged options
         if (this.shouldAutoSkipRangedPhase()) {
-            const skipMsg = t('combat.autoSkipRanged') || 'Keine Fernkampf-Karten — Phase übersprungen';
+            const skipMsg = t('combat.autoSkipRanged');
             // Log only: a toast here would stack on "Kampf gegen …!".
             this.game.addLog(skipMsg, 'info');
             const skipResult = this.game.combat.endRangedPhase();

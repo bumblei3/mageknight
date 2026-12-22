@@ -20,21 +20,20 @@ export function getEndTurnWarnings(game: any): EndTurnWarning[] {
     if (!hero) return warnings;
 
     const mp = hero.movementPoints ?? 0;
+    const woundCount = hero.wounds?.length ?? 0;
     if (mp > 0) {
         warnings.push({
             id: 'mp',
             text:
-                t('ui.endTurn.mpLeft', { points: mp }) ||
-                `Noch ${mp} Bewegungspunkte übrig`
+                t('ui.endTurn.mpLeft', { points: mp })
         });
     }
 
-    if ((hero.wounds || 0) > 0 && (hero.healingPoints || 0) > 0) {
+    if (woundCount > 0 && (hero.healingPoints || 0) > 0) {
         warnings.push({
             id: 'heal',
             text:
-                t('ui.endTurn.healAvailable') ||
-                'Heilung verfügbar — Wunden könnten geheilt werden'
+                t('ui.endTurn.healAvailable')
         });
     }
 
@@ -52,8 +51,7 @@ export function getEndTurnWarnings(game: any): EndTurnWarning[] {
             warnings.push({
                 id: 'moveCards',
                 text:
-                    t('ui.endTurn.moveCards') ||
-                    'Bewegungskarten noch auf der Hand'
+                    t('ui.endTurn.moveCards')
             });
         }
     }
@@ -68,9 +66,9 @@ export function buildEndTurnConfirmMessage(game: any): string | null {
     const warnings = getEndTurnWarnings(game);
     if (warnings.length === 0) return null;
 
-    const header = t('ui.endTurn.confirmTitle') || 'Zug beenden?';
+    const header = t('ui.endTurn.confirmTitle');
     const body = warnings.map((w) => `• ${w.text}`).join('\n');
-    const footer = t('ui.endTurn.confirmFooter') || 'Trotzdem beenden?';
+    const footer = t('ui.endTurn.confirmFooter');
     return `${header}\n${body}\n\n${footer}`;
 }
 

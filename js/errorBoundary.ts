@@ -3,6 +3,7 @@
  * tells the player (toast + game log) and, for errors the game cannot shrug
  * off, shows a crash dialog with reload / continue / copy report.
  */
+import { t } from './i18n/index';
 
 interface ErrorEntry {
     message: string;
@@ -61,8 +62,8 @@ export function handleError(error: Error, type: string): void {
         return;
     }
 
-    game()?.showToast?.('Ein Fehler ist aufgetreten. Siehe Konsole für Details.', 'error');
-    game()?.addLog?.(`Fehler: ${error.message}`, 'error');
+    game()?.showToast?.(t('crash.toast'), 'error');
+    game()?.addLog?.(t('crash.log', { message: error.message }), 'error');
 
     // A network hiccup in a promise may recover on its own.
     if (type === 'unhandledrejection' && error.message.includes('NetworkError')) return;
@@ -82,26 +83,26 @@ function showCrashDialog(error: Error, entry: ErrorEntry): void {
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'crash-title');
     dialog.setAttribute('aria-describedby', 'crash-message');
-    const stack = error.stack?.split('\n').slice(0, 5).join('\n') || 'Kein Stack Trace';
+    const stack = error.stack?.split('\n').slice(0, 5).join('\n') || t('crash.noStack');
     dialog.innerHTML = `
         <div class="mk-crash-box">
             <div class="mk-crash-head">
                 <span class="mk-crash-icon" aria-hidden="true">⚠</span>
                 <div>
-                    <h2 id="crash-title">Ein unerwarteter Fehler ist aufgetreten</h2>
-                    <p>Das Spiel konnte nicht fortgesetzt werden.</p>
+                    <h2 id="crash-title">${t('crash.title')}</h2>
+                    <p>${t('crash.text')}</p>
                 </div>
             </div>
             <div class="mk-crash-body">
-                <div id="crash-message" class="mk-crash-code">${escapeHtml(error.message || 'Unbekannter Fehler')}</div>
+                <div id="crash-message" class="mk-crash-code">${escapeHtml(error.message || t('crash.unknown'))}</div>
                 <details>
-                    <summary>Stack Trace anzeigen</summary>
+                    <summary>${t('crash.showStack')}</summary>
                     <div class="mk-crash-code">${escapeHtml(stack)}</div>
                 </details>
                 <div class="mk-crash-actions">
-                    <button id="crash-reload" class="mk-btn mk-btn--primary mk-btn--lg mk-btn--block">Seite neu laden (empfohlen)</button>
-                    <button id="crash-soft-reset" class="mk-btn mk-btn--secondary mk-btn--lg mk-btn--block">Weiterspielen (Spielstand behalten)</button>
-                    <button id="crash-report" class="mk-btn mk-btn--ghost mk-btn--lg mk-btn--block">Fehlerbericht kopieren</button>
+                    <button id="crash-reload" class="mk-btn mk-btn--primary mk-btn--lg mk-btn--block">${t('crash.reload')}</button>
+                    <button id="crash-soft-reset" class="mk-btn mk-btn--secondary mk-btn--lg mk-btn--block">${t('crash.continue')}</button>
+                    <button id="crash-report" class="mk-btn mk-btn--ghost mk-btn--lg mk-btn--block">${t('crash.copy')}</button>
                 </div>
             </div>
         </div>
@@ -128,7 +129,7 @@ function softReset(dialog: HTMLElement): void {
         dialogShown = false;
         errorCount = 0;
         dialog.remove();
-        g.showToast?.('Spielstand wurde zurückgesetzt. Du kannst weiterspielen.', 'info');
+        g.showToast?.(t('crash.resumed'), 'info');
         g.render?.();
         g.updateStats?.();
     } catch (e) {
@@ -150,8 +151,8 @@ function copyReport(entry: ErrorEntry): void {
         entry.stack || 'No stack trace'
     ].join('\n');
     navigator.clipboard.writeText(report)
-        .then(() => game()?.showToast?.('Fehlerbericht in Zwischenablage kopiert', 'success'))
-        .catch(() => prompt('Fehlerbericht (Strg+C zum Kopieren):', report));
+        .then(() => game()?.showToast?.(t('crash.copied'), 'success'))
+        .catch(() => prompt(t('crash.copyPrompt'), report));
 }
 
 function escapeHtml(text: string): string {

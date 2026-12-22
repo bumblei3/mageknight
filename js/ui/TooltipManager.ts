@@ -141,17 +141,6 @@ export class TooltipManager {
     }
 
     /**
-     * Show tooltip for stat pill
-     * @param {HTMLElement} element - Element to attach tooltip to
-     * @param {string} statType - Type of stat
-     * @param {string} description - Detailed description
-     */
-    public showStatTooltip(element: HTMLElement, statType: string, description: string): void {
-        const content = `<div class="tooltip-stat"><strong>${statType}</strong><p>${description}</p></div>`;
-        this.showTooltip(element, content);
-    }
-
-    /**
      * Generic show tooltip
      * @param {HTMLElement} element - Element to attach tooltip to
      * @param {string} htmlContent - HTML content for tooltip
@@ -565,7 +554,7 @@ export class TooltipManager {
      */
     public showGlossaryTooltip(element: HTMLElement, termKey: string): void {
         const name = t(`glossary.${termKey}.name`) || termKey;
-        const desc = t(`glossary.${termKey}.desc`) || 'Keine Beschreibung verfügbar.';
+        const desc = t(`glossary.${termKey}.desc`);
 
         const content = `
             <div class="tooltip-glossary">

@@ -2,20 +2,17 @@ import { test, expect } from '@playwright/test';
 import { GameFlow } from './utils/GameFlow.js';
 
 /**
- * Browser-side regression for the Undo/Redo toolbar revival (UI hardening).
+ * Browser-side regression for the Undo/Redo buttons.
  *
- * The UndoManager previously searched for a #action-toolbar / #toolbar element
- * that never existed in the DOM, so the undo/redo buttons were never injected
- * (silent dead UI). It now creates its own container anchored in
- * .header-controls. This spec verifies the buttons actually appear and are
- * interactive on a fresh game.
+ * Both buttons sit side by side in the header of a fresh game and are
+ * disabled until there is something to undo or redo.
  */
 
 test.describe('Undo/Redo Toolbar', () => {
     test.beforeEach(async ({ page }) => {
         const flow = new GameFlow(page);
         await flow.ensureGameStarted();
-        await page.waitForFunction(() => !!(window.game && window.game.undoManager), { timeout: 15000 });
+        await page.waitForFunction(() => !!(window.game && window.game.actionManager), { timeout: 15000 });
     });
 
     test('undo and redo buttons are rendered in the header', async ({ page }) => {
@@ -32,6 +29,8 @@ test.describe('Undo/Redo Toolbar', () => {
 
         await expect(undoBtn).toBeVisible();
         await expect(redoBtn).toBeVisible();
+        await expect(redoBtn).toBeDisabled();
+        expect(await undoBtn.evaluate((el) => el.nextElementSibling?.id)).toBe('redo-btn');
     });
 
     test('undo button is wired (has aria-label and a click handler)', async ({ page }) => {

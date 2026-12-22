@@ -13,7 +13,7 @@ import { COMBAT_PHASES } from '../js/constants.js';
 describe('Intuition P1 — Smart End Turn', () => {
     it('warns about leftover movement points', () => {
         const game = {
-            hero: { movementPoints: 3, hand: [], wounds: 0, healingPoints: 0, position: { q: 0, r: 0 } },
+            hero: { movementPoints: 3, hand: [], wounds: [], healingPoints: 0, position: { q: 0, r: 0 } },
             hexGrid: { getHex: () => ({}) }
         };
         const w = getEndTurnWarnings(game);
@@ -22,7 +22,7 @@ describe('Intuition P1 — Smart End Turn', () => {
 
     it('warns about heal + wounds', () => {
         const game = {
-            hero: { movementPoints: 0, hand: [], wounds: 2, healingPoints: 1, position: { q: 0, r: 0 } },
+            hero: { movementPoints: 0, hand: [], wounds: [{}, {}], healingPoints: 1, position: { q: 0, r: 0 } },
             hexGrid: { getHex: () => ({}) }
         };
         expect(getEndTurnWarnings(game).some((x) => x.id === 'heal')).toBe(true);
@@ -33,7 +33,7 @@ describe('Intuition P1 — Smart End Turn', () => {
             hero: {
                 movementPoints: 0,
                 hand: [{ basicEffect: { movement: 2 }, strongEffect: {}, isWound: () => false }],
-                wounds: 0,
+                wounds: [],
                 healingPoints: 0,
                 position: { q: 0, r: 0 }
             },
@@ -44,7 +44,7 @@ describe('Intuition P1 — Smart End Turn', () => {
 
     it('returns no warnings when clean', () => {
         const game = {
-            hero: { movementPoints: 0, hand: [], wounds: 0, healingPoints: 0, position: { q: 0, r: 0 } },
+            hero: { movementPoints: 0, hand: [], wounds: [], healingPoints: 0, position: { q: 0, r: 0 } },
             hexGrid: { getHex: () => ({}) }
         };
         expect(getEndTurnWarnings(game)).toEqual([]);
@@ -54,14 +54,14 @@ describe('Intuition P1 — Smart End Turn', () => {
     it('skips warnings during combat', () => {
         const game = {
             combat: {},
-            hero: { movementPoints: 5, hand: [], wounds: 0, healingPoints: 0 }
+            hero: { movementPoints: 5, hand: [], wounds: [], healingPoints: 0 }
         };
         expect(getEndTurnWarnings(game)).toEqual([]);
     });
 
     it('confirmEndTurnIfNeeded respects window.confirm', () => {
         const game = {
-            hero: { movementPoints: 2, hand: [], wounds: 0, healingPoints: 0, position: { q: 0, r: 0 } },
+            hero: { movementPoints: 2, hand: [], wounds: [], healingPoints: 0, position: { q: 0, r: 0 } },
             hexGrid: { getHex: () => ({}) }
         };
         const spy = vi.spyOn(window, 'confirm').mockReturnValue(false);
@@ -97,7 +97,7 @@ describe('Intuition P1 — Coach click actions', () => {
                     { basicEffect: { block: 2 }, strongEffect: {}, isWound: () => false },
                     { basicEffect: { attack: 3 }, strongEffect: {}, isWound: () => false }
                 ],
-                wounds: 0,
+                wounds: [],
                 healingPoints: 0,
                 position: { q: 0, r: 0 }
             },
@@ -149,7 +149,7 @@ describe('Intuition P1 — Coach click actions', () => {
             hero: {
                 movementPoints: 0,
                 hand: [{ basicEffect: { attack: 2 }, strongEffect: {}, isWound: () => false }],
-                wounds: 0,
+                wounds: [],
                 healingPoints: 0
             }
         });
@@ -161,7 +161,7 @@ describe('Intuition P1 — Coach click actions', () => {
             hero: {
                 movementPoints: 0,
                 hand: [],
-                wounds: 0,
+                wounds: [],
                 healingPoints: 0,
                 position: { q: 0, r: 0 }
             }

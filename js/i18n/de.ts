@@ -132,7 +132,16 @@ const de = {
         },
         settings: {
             shortcuts: 'Tastaturkürzel',
-            reset: 'Zurücksetzen'
+            reset: 'Zurücksetzen',
+            resetConfirm: 'Wirklich alle Kürzel zurücksetzen?',
+            pressKey: 'Taste drücken …',
+            actions: {
+                END_TURN: 'Zug beenden',
+                TUTORIAL: 'Tutorial',
+                HELP: 'Hilfe',
+                CANCEL: 'Abbrechen',
+                MANA_PANEL: 'Mana anzeigen'
+            }
         }
     },
     // Combat
@@ -185,6 +194,21 @@ const de = {
         },
     },
     // Cards
+    crash: {
+        toast: 'Ein Fehler ist aufgetreten. Details stehen in der Konsole.',
+        log: 'Fehler: {message}',
+        noStack: 'Kein Stack Trace',
+        title: 'Ein unerwarteter Fehler ist aufgetreten',
+        text: 'Das Spiel konnte nicht fortgesetzt werden.',
+        unknown: 'Unbekannter Fehler',
+        showStack: 'Stack Trace anzeigen',
+        reload: 'Seite neu laden (empfohlen)',
+        continue: 'Weiterspielen (Spielstand behalten)',
+        copy: 'Fehlerbericht kopieren',
+        resumed: 'Du kannst weiterspielen.',
+        copied: 'Fehlerbericht in die Zwischenablage kopiert',
+        copyPrompt: 'Fehlerbericht (Strg+C zum Kopieren):'
+    },
     free: {
         introTitle: 'Freies Spiel',
         intro: 'Besiege alle drei Orks in möglichst wenigen Zügen. Wen du wann und wie angreifst, entscheidest du. Fahre mit der Maus über einen Ork, um seine Werte zu sehen.',
@@ -271,6 +295,7 @@ const de = {
         close: 'Esc oder ein Klick daneben schließt die Hilfe.'
     },
     cards: {
+        types: { action: 'Aktion', wound: 'Wunde' },
         names: {
             rage: 'Wut',
             determination: 'Entschlossenheit',
@@ -420,8 +445,6 @@ const de = {
         touchOn: 'Touch-Steuerung aktiviert',
         redone: 'Aktion wiederholt.',
         redoneShort: 'Wiederholt',
-        undoIntoFight: 'Kann nicht in Kampf zurückkehren.',
-        restoreFailed: 'Fehler beim Wiederherstellen.',
         turnEnded: 'Zug beendet',
         combatStarted: 'Kampf gegen {enemy} begonnen',
         settingsSaved: 'Einstellungen gespeichert',

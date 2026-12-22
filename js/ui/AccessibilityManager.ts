@@ -102,13 +102,6 @@ export class AccessibilityManager {
     }
 
     /**
-     * Get current settings
-     */
-    getSettings(): AccessibilitySettings {
-        return { ...this.settings };
-    }
-
-    /**
      * Apply all accessibility settings to the DOM
      */
     private applySettings(): void {
@@ -167,55 +160,6 @@ export class AccessibilityManager {
         }
     }
 
-    /**
-     * Get colorblind-safe color palette
-     */
-    getColorblindColor(originalColor: string): string {
-        if (this.settings.colorblindMode === 'none') return originalColor;
-
-        const palettes: Record<string, Record<string, string>> = {
-            protanopia: {
-                red: '#000000', green: '#0000FF', blue: '#FFFF00',
-                gold: '#FFFF00', white: '#FFFFFF', black: '#000000',
-            },
-            deuteranopia: {
-                red: '#000000', green: '#0000FF', blue: '#FFFF00',
-                gold: '#FFFF00', white: '#FFFFFF', black: '#000000',
-            },
-            tritanopia: {
-                red: '#FF0000', green: '#00FF00', blue: '#000000',
-                gold: '#FF0000', white: '#FFFFFF', black: '#000000',
-            },
-            monochrome: {
-                red: '#808080', green: '#808080', blue: '#808080',
-                gold: '#808080', white: '#FFFFFF', black: '#000000',
-            },
-        };
-
-        const palette = palettes[this.settings.colorblindMode];
-        if (!palette) return originalColor;
-
-        // Map CSS variable names to colorblind-safe alternatives
-        const colorMap: Record<string, string> = {
-            'var(--color-red-500)': palette.red,
-            'var(--color-green-500)': palette.green,
-            'var(--color-blue-500)': palette.blue,
-            'var(--color-gold-400)': palette.gold,
-            '#ef4444': palette.red,
-            '#10b981': palette.green,
-            '#3b82f6': palette.blue,
-            '#fbbf24': palette.gold,
-        };
-
-        return colorMap[originalColor] || originalColor;
-    }
-
-    /**
-     * Check if user needs accessible announcements
-     */
-    isScreenReaderEnabled(): boolean {
-        return this.settings.screenReader;
-    }
 }
 
 export default AccessibilityManager;

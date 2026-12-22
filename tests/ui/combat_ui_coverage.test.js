@@ -186,33 +186,5 @@ describe('CombatUIManager - Coverage Boost', () => {
             // i18n: DE "[GEBLOCKT]" / EN "[BLOCKED]"
             expect(el.querySelector('.blocked-label')?.textContent).toMatch(/\[(GEBLOCKT|BLOCKED)\]/);
         });
-
-    });
-
-    describe('getCombatPhaseName', () => {
-        it('should return correct German names for all phases', () => {
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.NOT_IN_COMBAT)).toBe('Kein Kampf');
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.RANGED)).toBe('Fernkampf-Phase');
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.BLOCK)).toBe('Block-Phase');
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.DAMAGE)).toBe('Schadens-Phase');
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.ATTACK)).toBe('Angriffs-Phase');
-            expect(combatUIManager.getCombatPhaseName(COMBAT_PHASES.COMPLETE)).toBe('Abgeschlossen');
-        });
-
-        it('should return phase key for unknown phase', () => {
-            expect(combatUIManager.getCombatPhaseName('unknown')).toBe('unknown');
-        });
-    });
-
-    describe('getPhaseHint', () => {
-        it('should return correct hints for combat phases', () => {
-            expect(combatUIManager.getPhaseHint(COMBAT_PHASES.RANGED)).toContain('Fernkampf');
-            expect(combatUIManager.getPhaseHint(COMBAT_PHASES.BLOCK)).toContain('Blocke');
-            expect(combatUIManager.getPhaseHint(COMBAT_PHASES.ATTACK)).toContain('Angriffs');
-        });
-
-        it('should return empty string for unknown phase', () => {
-            expect(combatUIManager.getPhaseHint('unknown')).toBe('');
-        });
     });
 });

@@ -29,7 +29,7 @@ describe('Intuition P3 — End Turn hint', () => {
         return {
             hero: {
                 movementPoints: 2,
-                wounds: 1,
+                wounds: [{}],
                 healingPoints: 1,
                 hand: [],
                 position: { q: 0, r: 0 },
@@ -53,7 +53,7 @@ describe('Intuition P3 — End Turn hint', () => {
 
     it('hides the hint when there are no warnings', () => {
         const mgr = makeManager(gameWith({
-            hero: { movementPoints: 0, wounds: 1, healingPoints: 0, hand: [], position: { q: 0, r: 0 } },
+            hero: { movementPoints: 0, wounds: [{}], healingPoints: 0, hand: [], position: { q: 0, r: 0 } },
             hexGrid: { getHex: () => null },
         }));
         mgr.render();

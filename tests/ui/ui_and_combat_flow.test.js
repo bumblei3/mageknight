@@ -94,16 +94,6 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
                 });
             }
         });
-
-        it('should cancel all animations', () => {
-            animator.cancelAll(); // Ensure clean state
-            animator.animate({ from: 0, to: 100, duration: 1000 });
-            animator.animate({ from: 0, to: 100, duration: 1000 });
-            expect(animator.activeAnimations.size).toBe(2);
-
-            animator.cancelAll();
-            expect(animator.activeAnimations.size).toBe(0);
-        });
     });
 
     describe('Additional Coverage: Combat & Tooltips', () => {
@@ -197,6 +187,5 @@ describe('Coverage Boost v5 - Deep Integration & Animator', () => {
             // we can't easily verify the side effect without spying on constructor or window.game.
             // But valid execution with no error covers the listener attachment logic.
         });
-
     });
 });

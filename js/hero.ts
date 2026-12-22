@@ -349,20 +349,6 @@ export class Hero {
         return null;
     }
 
-    discardNonWoundCards(count: number): number {
-        let discardedCount = 0;
-        for (let i = 0; i < count; i++) {
-            const index = this.hand.findIndex(card => !card.isWound());
-            if (index !== -1) {
-                this.discardCard(index);
-                discardedCount++;
-            } else {
-                break;
-            }
-        }
-        return discardedCount;
-    }
-
     endTurn(): void {
         this.discard.push(...this.hand);
         this.hand = [];
@@ -382,13 +368,6 @@ export class Hero {
     takeWound(): void {
         const wound = createWoundCard();
         this.hand.push(wound);
-        this.wounds.push(wound);
-        this.syncStore();
-    }
-
-    takeWoundToDiscard(): void {
-        const wound = createWoundCard();
-        this.discard.push(wound);
         this.wounds.push(wound);
         this.syncStore();
     }

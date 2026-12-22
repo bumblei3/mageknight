@@ -49,7 +49,6 @@ export class ActionBarManager {
     private coachStrip: HTMLElement | null = null;
     private phaseStepper: HTMLElement | null = null;
     private registeredActions: Map<string, ActionButton> = new Map();
-    private firstTimeHints: Map<string, boolean> = new Map();
     private lastCoachAction: CoachAction = 'none';
     private coachClickBound = false;
 
@@ -153,7 +152,7 @@ export class ActionBarManager {
 
         this.registerAction({
             id: 'combat-block-done',
-            label: t('ui.actions.skipBlock') || 'Block beenden',
+            label: t('ui.actions.skipBlock'),
             icon: '🛡️',
             shortcut: 'Space',
             onClick: () =>
@@ -189,7 +188,7 @@ export class ActionBarManager {
 
         this.registerAction({
             id: 'heal',
-            label: t('ui.buttons.heal') || 'Heilen',
+            label: t('ui.buttons.heal'),
             icon: '💚',
             primary: true,
             onClick: () => this.game.applyHealing?.(),
@@ -218,12 +217,6 @@ export class ActionBarManager {
     }
 
     private registerDefaultHints(): void {
-        this.firstTimeHints.set('card-play', false);
-        this.firstTimeHints.set('movement', false);
-        this.firstTimeHints.set('combat', false);
-        this.firstTimeHints.set('mana', false);
-        this.firstTimeHints.set('sideways', false);
-        this.firstTimeHints.set('end-turn', false);
     }
 
     registerAction(action: ActionButton): void {
@@ -241,24 +234,9 @@ export class ActionBarManager {
         this.render();
     }
 
-    unregisterAction(id: string): void {
-        this.registeredActions.delete(id);
-    }
-
     hasPlayableCard(): boolean {
         if (!this.game.hero?.hand) return false;
         return this.game.hero.hand.some((card: any) => card && !card.isWound?.());
-    }
-
-    hasPlayableCardWithStrong(): boolean {
-        if (!this.game.hero?.hand) return false;
-        return this.game.hero.hand.some(
-            (card: any) =>
-                card &&
-                !card.isWound?.() &&
-                Object.keys(card.strongEffect || {}).length > 0 &&
-                this.game.hero.canAffordMana?.(card)
-        );
     }
 
     /** Wound count: hero.wounds is a Card[] on the live hero (a number only in serialized state). */
@@ -291,8 +269,7 @@ export class ActionBarManager {
                         t('ui.coach.movementCombat', {
                             points: mp,
                             enemy: dangerHex.enemyName || t('ui.coach.enemyFallback') || 'Feind'
-                        }) ||
-                        `Bewegung (${mp} MP) — rote Hexes starten Kampf`,
+                        }),
                     tone: 'warn',
                     action: 'highlight-board'
                 };
@@ -300,8 +277,7 @@ export class ActionBarManager {
             return {
                 icon: '👣',
                 text:
-                    t('ui.coach.movement', { points: mp }) ||
-                    `Bewegung: klicke ein erreichbares Hex (${mp} MP) · Zahl = Kosten`,
+                    t('ui.coach.movement', { points: mp }),
                 tone: 'info',
                 action: 'highlight-board'
             };
@@ -316,8 +292,7 @@ export class ActionBarManager {
                 const hasRanged = this.handHasRanged();
                 return {
                     icon: '🏹',
-                    text: t('ui.coach.ranged') ||
-                          'Fernkampf: Fernkampfkarten oder Phase überspringen',
+                    text: t('ui.coach.ranged'),
                     tone: 'combat',
                     action: hasRanged ? 'highlight-cards-ranged' : 'advance-ranged'
                 };
@@ -335,8 +310,8 @@ export class ActionBarManager {
                 if (blockNeed > 0) {
                     const outcome =
                         wounds > 0
-                            ? t('ui.coach.blockWounds', { wounds }) || ` · sonst ${wounds} Wunden`
-                            : t('ui.coach.blockSafe') || ' · sicher';
+                            ? t('ui.coach.blockWounds', { wounds })
+                            : t('ui.coach.blockSafe');
                     const enough = blockHave >= blockNeed;
                     return {
                         icon: '🛡️',
@@ -345,8 +320,7 @@ export class ActionBarManager {
                                 have: blockHave,
                                 need: blockNeed,
                                 outcome
-                            }) ||
-                            `Block ${blockHave}/${blockNeed}${outcome}`,
+                            }),
                         tone: enough ? 'success' : 'combat',
                         action: enough ? 'advance-block' : 'highlight-cards-block'
                     };
@@ -354,8 +328,7 @@ export class ActionBarManager {
                 return {
                     icon: '🛡️',
                     text:
-                        t('ui.coach.block') ||
-                        'Block-Phase: spiele Block-Karten, dann Block beenden',
+                        t('ui.coach.block'),
                     tone: 'combat',
                     action: 'highlight-cards-block'
                 };
@@ -363,7 +336,7 @@ export class ActionBarManager {
             if (phase === COMBAT_PHASES.DAMAGE || phase === 'damage') {
                 return {
                     icon: '💔',
-                    text: t('ui.coach.damage') || 'Schaden wird verrechnet…',
+                    text: t('ui.coach.damage'),
                     tone: 'warn',
                     action: 'none'
                 };
@@ -379,7 +352,7 @@ export class ActionBarManager {
                             t('ui.coach.attackCanDefeat', {
                                 attack: attackHave,
                                 names: defeated.join(', ')
-                            }) || `Angriff ${attackHave} — besiegbar: ${defeated.join(', ')}`,
+                            }),
                         tone: 'success',
                         action: 'execute-attack'
                     };
@@ -387,8 +360,7 @@ export class ActionBarManager {
                 return {
                     icon: '⚔️',
                     text:
-                        t('ui.coach.attackProgress', { attack: attackHave }) ||
-                        `Angriff ${attackHave} — spiele Angriffskarten, dann ausführen`,
+                        t('ui.coach.attackProgress', { attack: attackHave }),
                     tone: 'combat',
                     action: this.handHasEffect('attack') ? 'highlight-cards-attack' : 'execute-attack'
                 };
@@ -396,14 +368,14 @@ export class ActionBarManager {
             if (phase === COMBAT_PHASES.COMPLETE || phase === 'complete') {
                 return {
                     icon: '✓',
-                    text: t('ui.coach.combatEnd') || 'Kampf vorbei — beenden',
+                    text: t('ui.coach.combatEnd'),
                     tone: 'success',
                     action: 'execute-attack'
                 };
             }
             return {
                 icon: '⚔️',
-                text: t('ui.coach.combat') || 'Kampf läuft',
+                text: t('ui.coach.combat'),
                 tone: 'combat',
                 action: 'none'
             };
@@ -413,7 +385,7 @@ export class ActionBarManager {
         if (this.woundCount() > 0 && (this.game.hero?.healingPoints || 0) > 0) {
             return {
                 icon: '💚',
-                text: t('ui.coach.heal') || 'Du hast Heilung — nutze „Heilen“',
+                text: t('ui.coach.heal'),
                 tone: 'success',
                 action: 'highlight-heal'
             };
@@ -424,8 +396,7 @@ export class ActionBarManager {
             return {
                 icon: '👣',
                 text:
-                    t('ui.coach.hasMp', { points: mp }) ||
-                    `${mp} Bewegungspunkte — klicke ein erreichbares Hex`,
+                    t('ui.coach.hasMp', { points: mp }),
                 tone: 'info',
                 action: 'highlight-board'
             };
@@ -435,8 +406,7 @@ export class ActionBarManager {
             return {
                 icon: '🎴',
                 text:
-                    t('ui.coach.playCards') ||
-                    'Spiele Karten: 🟢 Bewegung · 🔴 Angriff · 🔵 Block · Rechtsklick = seitlich',
+                    t('ui.coach.playCards'),
                 tone: 'info',
                 action: 'highlight-cards-move'
             };
@@ -446,8 +416,7 @@ export class ActionBarManager {
             return {
                 icon: '🎴',
                 text:
-                    t('ui.coach.playCards') ||
-                    'Spiele Karten: 🟢 Bewegung · 🔴 Angriff · 🔵 Block · Rechtsklick = seitlich',
+                    t('ui.coach.playCards'),
                 tone: 'info',
                 action: 'highlight-cards-attack'
             };
@@ -455,7 +424,7 @@ export class ActionBarManager {
 
         return {
             icon: '⏭️',
-            text: t('ui.coach.endTurn') || 'Keine weiteren Züge? Zug beenden für neue Karten',
+            text: t('ui.coach.endTurn'),
             tone: 'info',
             action: 'highlight-end-turn'
         };
@@ -575,52 +544,15 @@ export class ActionBarManager {
         container.innerHTML = `
             <div class="action-bar-hint--endturn" role="region" aria-live="polite">
                 <div class="endturn-list">
-                    <div class="endturn-title">${t('ui.endTurn.hintTitle') || '💡 Bevor du den Zug beendest…'}</div>
+                    <div class="endturn-title">${t('ui.endTurn.hintTitle')}</div>
                     <ul>${items}</ul>
-                    <button class="endturn-dismiss" type="button" data-endturn-dismiss>${t('ui.endTurn.dismiss') || 'Verstecken'}</button>
+                    <button class="endturn-dismiss" type="button" data-endturn-dismiss>${t('ui.endTurn.dismiss')}</button>
                 </div>
             </div>
         `;
         container.querySelector('[data-endturn-dismiss]')?.addEventListener('click', () => {
             container.innerHTML = '';
         });
-    }
-
-    // First-time hint system
-    showFirstTimeHint(key: string, element: HTMLElement, message: string, shortcut?: string): void {
-        if (this.firstTimeHints.get(key)) return;
-        this.firstTimeHints.set(key, true);
-
-        const tooltip = this.createSmartTooltip(message, shortcut);
-        document.body.appendChild(tooltip);
-
-        const rect = element.getBoundingClientRect();
-        tooltip.style.left = `${rect.left + rect.width / 2}px`;
-        tooltip.style.top = `${rect.top - 10}px`;
-
-        requestAnimationFrame(() => tooltip.classList.add('visible'));
-
-        const hide = () => {
-            tooltip.classList.remove('visible');
-            setTimeout(() => tooltip.remove(), 300);
-            document.removeEventListener('click', hide);
-            document.removeEventListener('keydown', hide);
-        };
-        setTimeout(hide, 8000);
-        document.addEventListener('click', hide, { once: true });
-        document.addEventListener('keydown', hide, { once: true });
-    }
-
-    private createSmartTooltip(message: string, shortcut?: string): HTMLElement {
-        const tooltip = document.createElement('div');
-        tooltip.className = 'smart-tooltip';
-        tooltip.innerHTML = `
-            <div class="smart-tooltip-content">
-                <div class="tooltip-header">${message}</div>
-                ${shortcut ? `<span class="shortcut-badge"><kbd>${shortcut}</kbd> ${t('ui.hints.shortcut')}</span>` : ''}
-            </div>
-        `;
-        return tooltip;
     }
 
     render(): void {
@@ -709,7 +641,7 @@ export class ActionBarManager {
         this.coachStrip.setAttribute('role', clickable ? 'button' : 'status');
         this.coachStrip.setAttribute('tabindex', clickable ? '0' : '-1');
         const hint = clickable
-            ? t('ui.coach.clickHint') || 'Klicken zum Hervorheben / Ausführen'
+            ? t('ui.coach.clickHint')
             : '';
         this.coachStrip.setAttribute(
             'aria-label',
@@ -767,9 +699,9 @@ export class ActionBarManager {
 
         const current = this.combatPhase();
         const steps = [
-            { id: COMBAT_PHASES.RANGED, label: t('ui.phases.ranged') || 'Fern', icon: '🏹' },
-            { id: COMBAT_PHASES.BLOCK, label: t('ui.phases.block') || 'Block', icon: '🛡️' },
-            { id: COMBAT_PHASES.ATTACK, label: t('ui.phases.attack') || 'Angriff', icon: '⚔️' },
+            { id: COMBAT_PHASES.RANGED, label: t('ui.phases.ranged'), icon: '🏹' },
+            { id: COMBAT_PHASES.BLOCK, label: t('ui.phases.block'), icon: '🛡️' },
+            { id: COMBAT_PHASES.ATTACK, label: t('ui.phases.attack'), icon: '⚔️' },
             { id: COMBAT_PHASES.COMPLETE, label: 'Ende', icon: '✓' }
         ];
 
@@ -806,14 +738,14 @@ export class ActionBarManager {
         if (this.game.combat) {
             const phase = this.combatPhase();
             if (phase === COMBAT_PHASES.BLOCK || phase === 'block') {
-                hint = t('ui.hints.blockHint') || 'Blockkarten sind hervorgehoben';
+                hint = t('ui.hints.blockHint');
             } else if (phase === COMBAT_PHASES.ATTACK || phase === 'attack') {
-                hint = t('ui.hints.attackHint') || 'Angriffskarten sind hervorgehoben';
+                hint = t('ui.hints.attackHint');
             } else if (phase === COMBAT_PHASES.RANGED || phase === 'ranged') {
-                hint = t('ui.hints.rangedHint') || 'Space = Phase überspringen';
+                hint = t('ui.hints.rangedHint');
             }
         } else if ((this.game.hero?.movementPoints ?? 0) === 0 && this.handHasEffect('movement')) {
-            hint = t('ui.hints.cardPlayHint') || 'Grün = Bewegung · Shift+Klick = Stark';
+            hint = t('ui.hints.cardPlayHint');
         }
 
         if (!hint) return;

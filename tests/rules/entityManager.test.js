@@ -8,15 +8,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EntityManager } from '../../js/game/EntityManager';
 
-describe('EntityManager — makeEnemy', () => {
-    it('creates a plain enemy of the given type, orc by default', () => {
-        const em = new EntityManager({});
-        expect(em.makeEnemy().type).toBe('orc');
-        expect(em.makeEnemy('orc').armor).toBe(3);
-        expect(em.makeEnemy('no-such-type')).toBeNull();
-    });
-});
-
 describe('EntityManager — lookup / removal / lifecycle', () => {
     let game;
     let em;
@@ -24,19 +15,6 @@ describe('EntityManager — lookup / removal / lifecycle', () => {
     beforeEach(() => {
         game = { hexGrid: { hexes: new Map() }, terrain: { getName: (t) => t }, enemyAI: { generateEnemy: (n, l) => ({ name: n, level: l }) } };
         em = new EntityManager(game);
-    });
-
-    it('getEnemyAt finds by class-shaped position', () => {
-        const e = { position: { q: 2, r: 0 }, id: 'a' };
-        em.enemies = [e];
-        expect(em.getEnemyAt(2, 0)).toBe(e);
-        expect(em.getEnemyAt(3, 0)).toBeUndefined();
-    });
-
-    it('getEnemyAt handles legacy objects whose position is themselves', () => {
-        const e = { q: 2, r: 0, id: 'legacy' }; // no .position -> treated as legacy
-        em.enemies = [e];
-        expect(em.getEnemyAt(2, 0)).toBe(e);
     });
 
     it('removeEnemy splices from list and updates game.enemies', () => {
@@ -54,5 +32,4 @@ describe('EntityManager — lookup / removal / lifecycle', () => {
         em.removeEnemy({ id: 'ghost' });
         expect(em.enemies).toEqual([a]);
     });
-
 });

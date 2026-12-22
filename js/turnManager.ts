@@ -40,7 +40,7 @@ export class TurnManager {
 
         // 2. Discard cards (optional in real rules, but here auto-refill)
         // For now, we just draw up to hand limit
-        const cardsDrawn = this.game.hero.drawCards();
+        const cardsDrawn = this.game.hero.drawCards().length;
         if (cardsDrawn > 0) {
             this.game.addLog(t('game.cardsDrawn', { count: cardsDrawn }), 'info');
         }

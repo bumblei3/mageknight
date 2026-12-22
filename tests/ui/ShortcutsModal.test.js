@@ -1,11 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ShortcutsModal } from '../../js/ui/ShortcutsModal.js';
 
-// Mock i18n
-vi.mock('../../js/i18n/index.js', () => ({
-    t: (key) => key
-}));
-
 describe('ShortcutsModal', () => {
     let modal;
     let mockUI;
@@ -16,8 +11,8 @@ describe('ShortcutsModal', () => {
 
         mockShortcutManager = {
             bindings: {
-                'move': { key: 'm', label: 'Move' },
-                'end_turn': { key: ' ', label: 'End Turn' }
+                'MANA_PANEL': { key: 'm' },
+                'END_TURN': { key: ' ' }
             },
             updateBinding: vi.fn((action, key) => {
                 if (mockShortcutManager.bindings[action]) {
@@ -42,12 +37,12 @@ describe('ShortcutsModal', () => {
     it('should create modal on initialization', () => {
         const modalEl = document.getElementById('shortcuts-modal');
         expect(modalEl).not.toBeNull();
-        expect(modalEl.querySelector('h2').textContent).toBe('ui.settings.shortcuts');
+        expect(modalEl.querySelector('h2').textContent).toBe('Shortcuts');
     });
 
     it('should show and hide correctly', () => {
         modal.show();
-        expect(modal.modal.style.display).toBe('block');
+        expect(modal.modal.style.display).toBe('flex');
         expect(modal.modal.classList.contains('active')).toBe(true);
 
         modal.hide();
@@ -61,7 +56,7 @@ describe('ShortcutsModal', () => {
         const rows = list.querySelectorAll('.shortcut-row');
 
         expect(rows.length).toBe(2);
-        expect(rows[0].querySelector('.shortcut-label').textContent).toBe('Move');
+        expect(rows[0].querySelector('.shortcut-label').textContent).toBe('Show mana');
         expect(rows[0].querySelector('.shortcut-key').textContent).toBe('m');
 
         // Check space handling
@@ -74,31 +69,31 @@ describe('ShortcutsModal', () => {
         keyEl.click();
 
         expect(modal.isListening).toBe(true);
-        expect(keyEl.textContent).toBe('Taste drücken...');
+        expect(keyEl.textContent).toBe('Press a key …');
         expect(keyEl.classList.contains('listening')).toBe(true);
     });
 
     it('should update binding and stop listening on keydown', () => {
         modal.show();
-        const keyEl = document.querySelector('.shortcut-key[data-action="move"]');
+        const keyEl = document.querySelector('.shortcut-key[data-action="MANA_PANEL"]');
         keyEl.click();
 
         const event = new KeyboardEvent('keydown', { key: 'k' });
         document.dispatchEvent(event);
 
-        expect(mockShortcutManager.updateBinding).toHaveBeenCalledWith('move', 'k');
+        expect(mockShortcutManager.updateBinding).toHaveBeenCalledWith('MANA_PANEL', 'k');
         expect(modal.isListening).toBe(false);
 
         // The old keyEl is now stale because renderList() replaced the innerHTML.
         // We must query the new element from the DOM.
-        const newKeyEl = document.querySelector('.shortcut-key[data-action="move"]');
+        const newKeyEl = document.querySelector('.shortcut-key[data-action="MANA_PANEL"]');
         expect(newKeyEl.textContent).toBe('k');
         expect(newKeyEl.classList.contains('listening')).toBe(false);
     });
 
     it('should cancel listening on Escape key', () => {
         modal.show();
-        const keyEl = document.querySelector('.shortcut-key[data-action="move"]');
+        const keyEl = document.querySelector('.shortcut-key[data-action="MANA_PANEL"]');
         keyEl.click();
 
         const event = new KeyboardEvent('keydown', { key: 'Escape' });

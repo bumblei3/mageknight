@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-22
+
 ### Added
 - **Freies Spiel.** Größere Karte, drei Orks, kein Tutorial: Besiege alle in möglichst wenigen Zügen. Die Karten werden gemischt, der Bogenschuss ist dabei, und pro Zug darfst du einen Würfel aus der Mana-Quelle nehmen. Mit 5 Wunden hast du verloren. Am Ende siehst du Züge, Wunden und deinen Bestwert. Start neben den Kapiteln: im ersten Tutorial-Fenster, im ⋯-Menü, in der Hilfe oder am Ende von Kapitel 3.
 - **Kapitel 3: Fernkampf.** Ein Ork-Berserker (Angriff 6, Rüstung 6) würde dir drei Wunden schlagen. Mit der neuen Karte Bogenschuss besiegst du ihn in der Fernkampfphase, bevor er zuschlägt. Start am Ende von Kapitel 2, im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
@@ -17,9 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Am Zugende verfallen übrige Punkte und genommenes Mana**, und der beendete Zug lässt sich nicht mehr rückgängig machen.
 
 ### Fixed
+- **Die Warnung „Heilung verfügbar“ erscheint jetzt**, wenn du mit Wunden und übrigen Heilpunkten den Zug beendest. Sie kam vorher nie.
+- **Das Protokoll nennt am Zugende die gezogenen Karten.**
+- **Das Fenster für Tastenkürzel öffnet sich in der Mitte** statt in der linken oberen Ecke.
+- **Fehlermeldungen und das Fenster für Tastenkürzel gibt es jetzt auch auf Englisch.**
 - **Geländenamen im englischen Protokoll** sind jetzt englisch.
 - **Seitlich gespielte Karten zählen nicht mehr als Fernkampf**, wie im Brettspiel. Die Karte bleibt auf der Hand.
 - **Genug Fernkampf geht nicht mehr verloren.** Der große Knopf beendete die Phase, auch wenn die Punkte schon reichten. Jetzt heißt er dann „Schießen“ und besiegt den Gegner; die Anzeige nennt auch, wie viel nötig ist.
+
+### Removed
+- Ungenutzter Code: ein zweiter Rückgängig-Verwalter, der nie aktiv war, ein Kristallspeicher und rund 25 Methoden ohne Aufrufer. Der Wiederholen-Knopf steht jetzt direkt neben Rückgängig.
 
 ## [2.2.0] - 2026-12-22
 

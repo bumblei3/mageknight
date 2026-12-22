@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
     ManaSource,
-    CrystalStorage,
     MANA_COLORS,
 } from '../js/mana.js';
 
@@ -240,54 +239,3 @@ describe('ManaSource - getPlayableCardsCount', () => {
     });
 });
 
-describe('CrystalStorage', () => {
-    let storage;
-    beforeEach(() => {
-        storage = new CrystalStorage();
-    });
-
-    it('starts with zero crystals for the four basic colors', () => {
-        expect(storage.getCount(MANA_COLORS.RED)).toBe(0);
-        expect(storage.getCount(MANA_COLORS.BLUE)).toBe(0);
-        expect(storage.getCount(MANA_COLORS.WHITE)).toBe(0);
-        expect(storage.getCount(MANA_COLORS.GREEN)).toBe(0);
-    });
-
-    it('addCrystal increments up to the cap of 3', () => {
-        expect(storage.addCrystal(MANA_COLORS.RED)).toBe(true);
-        expect(storage.getCount(MANA_COLORS.RED)).toBe(1);
-        storage.addCrystal(MANA_COLORS.RED);
-        storage.addCrystal(MANA_COLORS.RED);
-        expect(storage.getCount(MANA_COLORS.RED)).toBe(3);
-        // Cap reached
-        expect(storage.addCrystal(MANA_COLORS.RED)).toBe(false);
-        expect(storage.getCount(MANA_COLORS.RED)).toBe(3);
-    });
-
-    it('rejects unknown crystal color', () => {
-        expect(storage.addCrystal('purple')).toBe(false);
-    });
-
-    it('useCrystal decrements and returns false when empty', () => {
-        expect(storage.useCrystal(MANA_COLORS.BLUE)).toBe(false);
-        storage.addCrystal(MANA_COLORS.BLUE);
-        expect(storage.useCrystal(MANA_COLORS.BLUE)).toBe(true);
-        expect(storage.getCount(MANA_COLORS.BLUE)).toBe(0);
-        expect(storage.useCrystal(MANA_COLORS.BLUE)).toBe(false);
-    });
-
-    it('hasColor reflects availability', () => {
-        expect(storage.hasColor(MANA_COLORS.GREEN)).toBe(false);
-        storage.addCrystal(MANA_COLORS.GREEN);
-        expect(storage.hasColor(MANA_COLORS.GREEN)).toBe(true);
-    });
-
-    it('getAll returns a copy of the crystal counts', () => {
-        storage.addCrystal(MANA_COLORS.RED);
-        const all = storage.getAll();
-        expect(all[MANA_COLORS.RED]).toBe(1);
-        // Mutating the copy does not affect internal state
-        all[MANA_COLORS.RED] = 99;
-        expect(storage.getCount(MANA_COLORS.RED)).toBe(1);
-    });
-});

@@ -32,7 +32,6 @@ import { HeroController } from './game/HeroController';
 import { InputController } from './game/InputController';
 import { RenderController } from './game/RenderController';
 import { ShortcutManager } from './game/ShortcutManager';
-import { UndoManager } from './game/undo/UndoManager';
 import { store } from './store';
 
 import Enemy from './enemy';
@@ -85,7 +84,6 @@ export class MageKnightGame {
     public phaseManager: PhaseManager;
     public entityManager: EntityManager;
     public actionManager: ActionManager;
-    public undoManager: UndoManager;
     public combatOrchestrator: CombatOrchestrator;
     public heroController: HeroController;
     public freeGame: FreeGame = new FreeGame(this);
@@ -167,7 +165,6 @@ export class MageKnightGame {
         this.phaseManager = new PhaseManager(this);
         this.entityManager = new EntityManager(this);
         this.actionManager = new ActionManager(this);
-        this.undoManager = new UndoManager(this);
         this.combatOrchestrator = new CombatOrchestrator(this);
         this.heroController = new HeroController(this);
 

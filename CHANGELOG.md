@@ -7,36 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-22
+
 ### Added
 - **Tutorial: stark spielen üben.** Im Kampf nimmst du den roten Würfel aus der Mana-Quelle und spielst Rage stark (4 statt 2 Angriff). Die Würfel sind im Tutorial fest (Rot, Blau, Weiß) und rollen nach dem Tutorial wieder zufällig. Das Wahlfenster heißt jetzt „Basis“/„Stark“ wie der Rest des Spiels, die Kosten stehen auf Deutsch („1 Mana Rot“).
-
-### Removed
-- **Desktop-Version (Tauri)** mit `src-tauri/`, Release-Job und Abhängigkeiten. Das Tutorial läuft im Browser (GitHub Pages, auch als installierbare Web-App).
-
-### Added
+- **Kartenfenster zeigt, was gerade geht.** Nur der Seitwärts-Bonus, der gerade zählt (Bewegung auf der Karte, Block oder Angriff je nach Kampfphase); was der Tutorial-Schritt nicht erlaubt, ist gesperrt (#188).
 - **Ladebildschirm im Brettspiel-Look** (Holztisch, goldener Spinner und Ladebalken statt Dunkelblau und Lila); auch der allererste Hintergrund ist Holz.
 - **Tablet-Layout:** Zwischen 769 und 1099 px gilt jetzt das Handy-Layout (Hand über die ganze Breite, Held und Protokoll als Schubladen), passend zum Code, der dort schon nicht mehr mit Desktop-Spalten rechnete.
 - **Aufgeräumtes Layout.** Unten eine Reihe: die Hand mittig, rechts daneben ein Block mit Hinweis und großem „Zug beenden“. Links eine schmale Spalte, in der Held und Bewegung ein Fenster sind und der Tutorial-Kasten gleich breit darunter steht. Rechts die Mana-Quelle und ein kurzes Protokoll. Das Spielfeld nutzt den freien Platz und wächst auf großen Bildschirmen mit (bis Feldgröße 130 statt 90). Auf dem Handy liegt die Hand über die ganze Breite, darunter eine Zeile mit Hinweis und „Zug beenden“. Neue Datei `css/layout.css`.
 - **Brettspiel-Optik.** Das Spielfeld liegt auf einem Holztisch, alle Fenster (Kopfleiste, Held, Tutorial, Mana, Kampf, Protokoll, Hilfe, Einstellungen) sind Pergament mit Goldrand und dunkler Schrift, die Hand liegt in einem Leder-Tablett, die Knöpfe sind gold, die Hervorhebung golden statt blau. Goldyx im Heldenfenster ist derselbe gezeichnete Marker wie auf der Karte. Die Auswahl „Design“ in den Einstellungen ist weg (es gibt einen Look). Neue Datei `css/boardgame.css`, zuletzt geladen.
 - **Keine Emoji-Reste neben gezeichneter Grafik.** Im Kampf-Fenster steht der Ork als derselbe gezeichnete Marker wie auf der Karte (statt 👹), Rüstung und Angriff mit Schild- und Schwert-Symbol; die Mana-Würfel zeigen einen gezeichneten Kristall (statt 🔥💧⭐💀); bei „Bewegung“ und „+1 Bewegung“ steht der Stiefel der Karten.
+- **Englisches Glossar.** Begriffe im Spiel-Log werden in der aktuellen Sprache markiert und erklärt, vorher nur auf Deutsch (#196).
+
+### Changed
+- **Oben steht „Zug N“ statt „Runde N“** und zählt bei jedem Zugende hoch. Die Runde sprang nur alle sechs Züge um und sah im Tutorial wie ein hängender Zähler aus (#199).
 
 ### Fixed
+- **Stark spielen wirkt wirklich.** Shift+Klick und „Stark spielen“ im Kartenfenster lösen den starken Effekt aus; ohne passendes Mana kommt ein Hinweis, und es wird nichts gespielt (#188).
+- **Handkarten bei 1100–1240 px Breite:** Die fünfte Karte war abgeschnitten und lag unter „Zug beenden“; die Karten werden dort jetzt schmaler (#201).
+- **Mana-Würfel** überdecken beim Hovern die Überschrift „Mana-Quelle“ nicht mehr (#200).
+- **Tastatur:** Tab bleibt nicht mehr auf der ersten Handkarte hängen (#197).
+- **Kein kurz aufblitzender Scrollbalken** beim Austeilen der Hand (#206).
+- **Fehler werden nur noch einmal verarbeitet**, ein Fehler-Modul statt zwei (#198).
 - **Spielfeld auf Tablets** lag fast ganz rechts außerhalb des Bildes (bis 1024 px wurde der Spiel-Container zum Dreispalten-Raster, das Canvas rutschte in die rechte Spalte).
 - **Spielfeld auf Handy und Tablet** saß 60 px zu tief und lag unten halb unter der Hand (das Canvas hatte eine eigene Rasterzeile unter der Kopfleiste).
 - **Langer Druck auf eine Karte (Handy)** öffnet die Vorschau, ohne dass das Loslassen den Knopf darunter auslöst (vorher wurde die Karte ganz links sofort normal gespielt).
 - **Keine „Fehler: Failed to update a ServiceWorker …“-Zeile mehr im Protokoll**, wenn die Suche nach einer neuen Version scheitert (offline, oder GitHub Pages antwortet während eines Deploys mit 503).
+- **Tutorial: Karten zeigen, was der Text sagt.** Im Schritt „Deine Karten“ (Grün = Bewegung, Rot = Angriff, Blau = Block) waren alle fünf Karten gesperrt und grau, die Farben also nicht zu sehen; jetzt sind sie farbig (Klicks bleiben gesperrt, neues Schritt-Feld `showCards`). Nach „Block beenden“ stand Rage, die Karte, die der Angriffs-Schritt nennt, noch gedimmt mit „diese Karte blockt nicht“ da, bis zur nächsten gespielten Karte: Die Hand wird jetzt bei jedem Phasenwechsel im Kampf neu gezeichnet (`CombatOrchestrator.endBlockPhase`/`endRangedPhase`/`resolveDamagePhase`). Beim Betreten des Ork-Felds blinkte kurz „Das war ein anderer Zug … Mach ihn rückgängig“, weil der Kampf erst nach der Laufanimation beginnt; das Ork-Feld zählt jetzt als richtig. Test: `tests/e2e/tutorial_card_states.spec.js` (echte Klicks), dazu `tests/tutorialManager.test.js` und `tests/combat/combat_advanced.test.js`.
+- **Englische Log- und Hinweistexte.** Karte gespielt, Feld ausgewählt, Zug beendet, Rückgängig und Bewegungs-Hinweise waren auch auf Englisch deutsch.
 
 ### Removed
+- **Desktop-Version (Tauri)** mit `src-tauri/`, Release-Job und Abhängigkeiten. Das Tutorial läuft im Browser (GitHub Pages, auch als installierbare Web-App).
+- **Nacht entfernt:** Es ist immer Tag. Nach sechs Zügen galten sonst ohne Erklärung andere Bewegungskosten und Mana-Regeln (#194).
+- **Bosse, Statuseffekte, Combos, Gegner-Fähigkeiten und Angriffs-Elemente entfernt;** einziger Gegner ist der Ork (#190, #191, #192).
 - **Nur noch die Startkarten.** Zauber, Artefakte und fortgeschrittene Aktionen (etwa 70 Karten, die das Tutorial nie austeilt) sind raus, dazu die Kartenauswahl (Wunsch, Improvisation), das Orte-Fenster, der `ModalManager` und die Kampf-Sonderfälle dieser Karten (Flächenangriff, Feuerschild, Vernichten, Eis-Block, Vampirismus, Extrazug). Auch das Befehlslimit der Einheiten ist weg.
 - **Rasten entfernt** (Rast-Fenster, Rast-Knopf, `Hero.rest`, `PhaseManager.rest` und der Coach-Hinweis „Wunden? Rasten heilt …“, der ohnehin falsch war). Der Knopf war im Tutorial ausgeblendet, aber die Taste **R** öffnete das Rast-Fenster trotzdem und beendete den Zug: ein Weg aus dem Tutorial heraus.
 - **Einheiten entfernt** (`unit.ts`, `UnitRenderer`, `CombatUnitManager`, Schaden auf Einheiten, Einheiten-Block und -Angriff in Block-, Fernkampf- und Angriffsphase, Einheiten in der Kampf-Vorhersage, Einheiten-Panel und -Liste im Kampf, die Karten Call to Arms und Summon und die Startdecks der anderen Helden; rund 3.300 Zeilen samt Tests). Im Tutorial gibt es keine Einheiten; das Panel war ausgeblendet. Der Schadens-Hinweis sagt jetzt „Nimm den Schaden als Wunden“.
 - **Helden-Fähigkeiten entfernt** (`HeroSkills`, `SkillRenderer`, `useActiveSkill` und die Fähigkeits-Effekte in Held, Kampf, Bewegung und Gelände wie Flug, Schmerzgewebe, Bollwerk; rund 770 Zeilen samt Tests und den Stilen der Fähigkeiten-Liste und des alten Level-Up-Fensters). Im Tutorial lernt der Held keine Fähigkeit; die Liste war ausgeblendet.
 - **Gegner-KI entfernt** (`enemyAI.ts`, `ai/aiPersonalities.ts`, `workers/aiWorker.js` und ihre Tests, rund 3.200 Zeilen). Das Tutorial nutzt sie nie: Der Ork bewegt sich nicht, und Gegner kommen fest aus dem Tutorial-Aufbau. Der Worker startet nicht mehr bei jedem Laden, das Bundle ist 22 KB kleiner. `npm run lint` prüft jetzt die Konfig- und Skript-Dateien; vorher prüfte es nur den Worker (TypeScript prüft `tsc`).
-- **Aufgeräumt:** alter handgeschriebener `sw.js` und doppeltes `manifest.json` (Vite erzeugt beides), doppelte Ordner `icons/` und `assets/`, leere Platzhalter-Bilder, ungenutzte Porträt-Varianten (852 KB PNG). Logo und App-Icons sind echte, kleine PNGs (Favicon 425 KB → 5 KB). Tauri-Version auf 2.0.0.
-
-### Fixed
-- **Tutorial: Karten zeigen, was der Text sagt.** Im Schritt „Deine Karten“ (Grün = Bewegung, Rot = Angriff, Blau = Block) waren alle fünf Karten gesperrt und grau, die Farben also nicht zu sehen; jetzt sind sie farbig (Klicks bleiben gesperrt, neues Schritt-Feld `showCards`). Nach „Block beenden“ stand Rage, die Karte, die der Angriffs-Schritt nennt, noch gedimmt mit „diese Karte blockt nicht“ da, bis zur nächsten gespielten Karte: Die Hand wird jetzt bei jedem Phasenwechsel im Kampf neu gezeichnet (`CombatOrchestrator.endBlockPhase`/`endRangedPhase`/`resolveDamagePhase`). Beim Betreten des Ork-Felds blinkte kurz „Das war ein anderer Zug … Mach ihn rückgängig“, weil der Kampf erst nach der Laufanimation beginnt; das Ork-Feld zählt jetzt als richtig. Test: `tests/e2e/tutorial_card_states.spec.js` (echte Klicks), dazu `tests/tutorialManager.test.js` und `tests/combat/combat_advanced.test.js`.
-- **Englische Log- und Hinweistexte.** Karte gespielt, Feld ausgewählt, Zug beendet, Rückgängig und Bewegungs-Hinweise waren auch auf Englisch deutsch.
+- **Aufgeräumt:** alter handgeschriebener `sw.js` und doppeltes `manifest.json` (Vite erzeugt beides), doppelte Ordner `icons/` und `assets/`, leere Platzhalter-Bilder, ungenutzte Porträt-Varianten (852 KB PNG). Logo und App-Icons sind echte, kleine PNGs (Favicon 425 KB → 5 KB).
 
 ## [2.0.0] - 2026-12-20
 

@@ -101,6 +101,10 @@ const en = {
             damage: 'Damage Phase',
         },
         tooltips: {
+            movement: {
+                title: 'Movement points',
+                desc: 'Movement points left this turn. Each terrain has its own cost.'
+            },
             armor: {
                 title: 'Armor',
                 desc: 'Reduces damage taken in combat.'
@@ -180,7 +184,42 @@ const en = {
         },
     },
     // Cards
+    help: {
+        title: '🗡️ Mage Knight Help',
+        tabs: {
+            basics: 'Basics',
+            cards: 'Cards',
+            movement: 'Movement',
+            combat: 'Combat',
+            terrain: 'Terrain'
+        },
+        restart: '🎓 Restart the tutorial',
+        chapter2: '💔 Chapter 2: Wounds and Healing',
+        close: 'Esc or a click outside closes the help.'
+    },
     cards: {
+        tooltip: {
+            details: 'Card details',
+            actions: 'Actions',
+            click: 'Click',
+            shiftClick: 'Shift+click',
+            rightClick: 'Right-click',
+            sideways: 'Sideways (+1)'
+        },
+        names: {
+            rage: 'Rage',
+            determination: 'Determination',
+            swiftness: 'Swiftness',
+            march: 'March',
+            stamina: 'Stamina',
+            tranquility: 'Tranquility',
+            promise: 'Promise',
+            threaten: 'Threaten',
+            crystallize: 'Crystallize',
+            mana_draw: 'Mana Draw',
+            concentrate: 'Concentrate',
+            wound: 'Wound'
+        },
         combatOnly: '{name} gives attack or block, which only counts in a fight. Play it in combat (or sideways for +1 movement).',
         basicEffect: 'Basic Effect',
         sideways: 'Play Sideways',
@@ -194,6 +233,11 @@ const en = {
             gold: 'Gold'
         },
         actions: {
+            ranged: 'Ranged',
+            siege: 'Siege',
+            mana: 'Mana token',
+            crystal: 'Mana crystal',
+            enhanceNext: 'Bonus for the next card',
             attack: 'Attack',
             block: 'Block',
             movement: 'Movement',
@@ -321,6 +365,19 @@ const en = {
     },
     // Tutorial
     log: {
+        noHealing: 'No healing points available.',
+        noWounds: 'No wounds to heal.',
+        healed: 'Wound healed!',
+        moveConfirmed: 'Movement confirmed.',
+        moveCancelled: 'Movement cancelled.',
+        touchOn: 'Touch controls enabled',
+        redone: 'Action redone.',
+        redoneShort: 'Redone',
+        undoIntoFight: 'Cannot go back into a fight.',
+        restoreFailed: 'Could not restore the game.',
+        turnEnded: 'Turn ended',
+        combatStarted: 'Fight against {enemy} started',
+        settingsSaved: 'Settings saved',
         enemyFound: 'Enemy found: {name} (armor: {armor}, attack: {attack})',
         hexSelected: 'Hex selected: {q},{r} - {terrain}',
         woundNotPlayable: 'Wounds cannot be played.',

@@ -5,6 +5,7 @@
  * the path, so the right cards are left for the fight. After the tutorial
  * (or after "Überspringen") every card is free again.
  */
+import { cardName } from '../card/cardName';
 import { t } from '../i18n/index';
 
 export interface CardAllow {
@@ -44,7 +45,7 @@ export function tutorialLockMessage(game: any): string {
     if (!allow) return '';
     if (allow.readFirst) return t('tutorial.lock.readFirst');
     const hand: any[] = game?.hero?.hand || [];
-    const nameOf = (ids: string[]) => hand.find((c) => ids.includes(c?.id))?.name;
+    const nameOf = (ids: string[]) => cardName(hand.find((c) => ids.includes(c?.id)));
     const play = nameOf(allow.cards);
     if (play) return t('tutorial.lock.play', { name: play });
     const side = allow.sideways.includes('*') ? null : nameOf(allow.sideways);

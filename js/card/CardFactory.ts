@@ -148,7 +148,7 @@ export function shuffleDeck<T>(deck: T[]): T[] {
 export function createWoundCard(): Card {
     return new Card({
         id: `wound_${Date.now()}`,
-        name: 'Verletzung',
+        name: 'Wound',
         type: CARD_TYPES.WOUND,
         color: null,
         description: 'Blockiert eine Karte in deiner Hand'

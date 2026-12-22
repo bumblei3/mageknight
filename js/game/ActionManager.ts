@@ -194,8 +194,8 @@ export class ActionManager {
 
         this.restoreCheckpoint(checkpoint);
 
-        this.game.addLog('Aktion wiederholt.', 'info');
-        this.game.showToast('Wiederholt', 'info');
+        this.game.addLog(t('log.redone'), 'info');
+        this.game.showToast(t('log.redoneShort'), 'info');
 
         this.afterRestore();
     }
@@ -260,7 +260,7 @@ export class ActionManager {
         if (!this.game.movementMode) return;
         this.movementStartSnapshot = null;
         this.exitMovementMode();
-        this.game.addLog?.('Bewegung bestätigt.', 'info');
+        this.game.addLog?.(t('log.moveConfirmed'), 'info');
     }
 
     /**
@@ -277,7 +277,7 @@ export class ActionManager {
             this.game.hero.movementPoints = snapshot.movementPoints;
         }
         this.exitMovementMode();
-        this.game.addLog?.('Bewegung abgebrochen.', 'info');
+        this.game.addLog?.(t('log.moveCancelled'), 'info');
         this.game.updateStats?.();
         this.game.render?.();
     }

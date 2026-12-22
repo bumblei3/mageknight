@@ -3,6 +3,7 @@
  * HeroController - Manages hero-related game logic.
  * Extracted from MageKnightGame to improve separation of concerns.
  */
+import { t } from '../i18n/index';
 export class HeroController {
     private game: any;
 
@@ -27,18 +28,18 @@ export class HeroController {
         }
 
         if (this.game.hero.healingPoints <= 0) {
-            this.game.addLog('Keine Heilungspunkte verfügbar.', 'info');
+            this.game.addLog(t('log.noHealing'), 'info');
             return false;
         }
 
         if (this.game.hero.wounds.length === 0) {
-            this.game.addLog('Keine Verletzungen zum Heilen.', 'info');
+            this.game.addLog(t('log.noWounds'), 'info');
             return false;
         }
 
         const success = this.game.hero.healWound(true);
         if (success) {
-            this.game.addLog('Verletzung geheilt!', 'success');
+            this.game.addLog(t('log.healed'), 'success');
             if (this.game.sound) this.game.sound.heal();
             this.game.updateStats();
             this.game.renderHand();

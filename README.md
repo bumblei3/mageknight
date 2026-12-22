@@ -11,11 +11,11 @@ Ein kleines, geführtes Tutorial für die Grundregeln des Brettspiels Mage Knigh
 
 Das Spiel besteht aus zwei kurzen Kapiteln mit fester Karte, deinem Helden Goldyx und je einem Ork. Kapitel 1 zeigt die Grundregeln, Kapitel 2 („Wunden und Heilen“) einen Kampf, in dem du Schaden nimmst und dich danach heilst. Es startet am Ende von Kapitel 1 oder über die Hilfe. Das Tutorial zeigt bei jedem Schritt, was zu klicken ist, und geht von selbst weiter, sobald du es getan hast.
 
-1. **Karten spielen**: March gibt 2 Bewegungspunkte.
+1. **Karten spielen**: Marsch gibt 2 Bewegungspunkte.
 2. **Seitlich spielen**: Jede Karte gibt seitlich gespielt +1 (Rechtsklick), hier +1 Bewegung für den Hügel (kostet 3).
 3. **Laufen**: auf den leuchtenden Hügel klicken.
 4. **Zug beenden**: Übrige Karten bleiben auf der Hand, du ziehst bis 5 nach.
-5. **Kampf**: Das Feld des Orks betreten. Erst blocken (Determination gegen Angriff 2), dann angreifen (Rage +2 und eine Karte seitlich gegen Rüstung 3).
+5. **Kampf**: Das Feld des Orks betreten. Erst blocken (Entschlossenheit gegen Angriff 2), dann angreifen (Wut +2 und eine Karte seitlich gegen Rüstung 3).
 6. **Ausblick**: stark spielen (Shift+Klick, kostet Mana aus der Quelle).
 
 Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → „Tutorial neu starten“ beginnst du von vorn.

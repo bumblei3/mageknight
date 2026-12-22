@@ -1,3 +1,4 @@
+import { HELP } from './i18n/help';
 import { applyDrawnIcons } from './ui/components/drawnIcons';
 import { TooltipManager } from './ui/TooltipManager';
 import i18n from './i18n/index';
@@ -97,6 +98,9 @@ export class UI {
         this.setupPanelToggles();
         this.setupGlobalListeners();
         applyDrawnIcons();
+        // index.html is written in German: bring its fixed texts to the
+        // current language before the first paint.
+        this.translateStatic();
         this.setupStoreSubscriptions();
         this.setupHudChrome();
     }
@@ -235,8 +239,8 @@ export class UI {
         if (this.elements.movementPoints) {
             this.tooltipManager.attachToElement(this.elements.movementPoints,
                 this.tooltipManager.createStatTooltipHTML(
-                    'Bewegungspunkte',
-                    'Verfügbare Bewegungspunkte für diesen Zug. Verschiedene Gelände kosten unterschiedlich viel.'
+                    t('ui.tooltips.movement.title'),
+                    t('ui.tooltips.movement.desc')
                 ));
         }
     }
@@ -377,9 +381,7 @@ export class UI {
     }
 
     public refreshTranslations(): void {
-        if (i18n && typeof (i18n as any).translateDocument === 'function') {
-            (i18n as any).translateDocument();
-        }
+        this.translateStatic();
         // translateDocument only rewrites static [data-i18n] nodes. Everything
         // rendered from templates (action-bar buttons/coach/hints, hand cards,
         // mana dice, hero stats) keeps the old language until an unrelated
@@ -399,6 +401,7 @@ export class UI {
             }
             this.game.updateStats?.();
             this.game.updatePhaseIndicator?.();
+            this.game.tutorial?.refreshTexts?.();
         }
     }
 
@@ -556,6 +559,21 @@ export class UI {
         };
 
         return this.particleSystem;
+    }
+
+    /** The fixed texts of index.html and the help, in the current language. */
+    private translateStatic(): void {
+        (i18n as any).translateDocument?.();
+        document.documentElement.lang = (i18n as any).getLanguage?.() || 'de';
+        this.renderHelp();
+    }
+
+    /** Fill the help tabs in the current language. */
+    private renderHelp(): void {
+        const texts = HELP[(i18n as any).getLanguage?.() as 'de' | 'en'] ?? HELP.de;
+        document.querySelectorAll<HTMLElement>('[data-help]').forEach((el) => {
+            el.innerHTML = texts[el.dataset.help as keyof typeof texts] ?? '';
+        });
     }
 
     public setupHelpSystem(abortController: AbortController): void {

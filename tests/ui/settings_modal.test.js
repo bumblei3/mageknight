@@ -4,6 +4,7 @@ import i18n from '../../js/i18n/index.js';
 
 // Mock i18n
 vi.mock('../../js/i18n/index.js', () => ({
+    t: (key) => key,
     default: {
         getLanguage: vi.fn(() => 'de'),
         setLanguage: vi.fn(),

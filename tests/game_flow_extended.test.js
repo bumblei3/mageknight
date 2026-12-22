@@ -56,15 +56,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
     });
 
     describe('TouchController Gaps', () => {
-        it('should handle all swipe directions', () => {
-            const start = { clientX: 100, clientY: 100 };
-            touchController.handleTouchStart({ touches: [start], preventDefault: () => { } });
-            touchController.handleSwipe(0, -100); expect(game.addLog.calledWith('Swipe hoch', 'info')).toBe(true);
-            touchController.handleSwipe(0, 100); expect(game.addLog.calledWith('Swipe runter', 'info')).toBe(true);
-            touchController.handleSwipe(100, 0); expect(game.addLog.calledWith('Swipe rechts', 'info')).toBe(true);
-            touchController.handleSwipe(-100, 0); expect(game.addLog.calledWith('Swipe links', 'info')).toBe(true);
-        });
-
         it('should show tooltips for enemies and terrain on touch move', () => {
             const touch = { clientX: 100, clientY: 100 };
             game.canvas.getBoundingClientRect = () => ({ left: 0, top: 0 });

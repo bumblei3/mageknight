@@ -101,6 +101,10 @@ const de = {
             damage: 'Schadensphase',
         },
         tooltips: {
+            movement: {
+                title: 'Bewegungspunkte',
+                desc: 'Verfügbare Bewegungspunkte für diesen Zug. Verschiedene Gelände kosten unterschiedlich viel.'
+            },
             armor: {
                 title: 'Rüstung',
                 desc: 'Reduziert den Schaden, den du im Kampf erleidest.'
@@ -110,8 +114,8 @@ const de = {
                 desc: 'Die maximale Anzahl an Karten, die du am Ende deines Zuges auf der Hand haben darfst.'
             },
             wounds: {
-                title: 'Verletzungen',
-                desc: 'Verletzungen blockieren deine Hand. Raste oder heile dich, um sie loszuwerden.'
+                title: 'Wunden',
+                desc: 'Wunden blockieren deine Hand. Raste oder heile dich, um sie loszuwerden.'
             },
             fame: {
                 title: 'Ruhm',
@@ -141,7 +145,7 @@ const de = {
         alreadyBlocked: 'Feind bereits geblockt',
         blockSuccess: '{enemy} erfolgreich geblockt!',
         blockWeak: 'Block zu schwach ({attack} vs {armor})',
-        woundsReceived: '{amount} Verletzungen erhalten!',
+        woundsReceived: '{amount} Wunden erhalten!',
         enemiesDefeated: '{count} Feinde besiegt!',
         attackWeak: 'Angriff zu schwach für normale Feinde ({attack} vs {armor})',
         assignDamage: 'Der Feind trifft: nimm den Schaden als Wunden.',
@@ -180,7 +184,42 @@ const de = {
         },
     },
     // Cards
+    help: {
+        title: '🗡️ Mage Knight Hilfe',
+        tabs: {
+            basics: 'Grundlagen',
+            cards: 'Karten',
+            movement: 'Bewegung',
+            combat: 'Kampf',
+            terrain: 'Gelände'
+        },
+        restart: '🎓 Tutorial neu starten',
+        chapter2: '💔 Kapitel 2: Wunden und Heilen',
+        close: 'Esc oder ein Klick daneben schließt die Hilfe.'
+    },
     cards: {
+        tooltip: {
+            details: 'Kartendetails',
+            actions: 'Aktionen',
+            click: 'Klick',
+            shiftClick: 'Shift+Klick',
+            rightClick: 'Rechtsklick',
+            sideways: 'Seitlich (+1)'
+        },
+        names: {
+            rage: 'Wut',
+            determination: 'Entschlossenheit',
+            swiftness: 'Schnelligkeit',
+            march: 'Marsch',
+            stamina: 'Ausdauer',
+            tranquility: 'Ruhe',
+            promise: 'Versprechen',
+            threaten: 'Drohung',
+            crystallize: 'Kristallisieren',
+            mana_draw: 'Mana ziehen',
+            concentrate: 'Konzentration',
+            wound: 'Wunde'
+        },
         combatOnly: '{name} gibt Angriff oder Block – das zählt nur im Kampf. Spiel sie im Kampf (oder seitlich für +1 Bewegung).',
         basicEffect: 'Basis-Effekt',
         sideways: 'Seitlich spielen',
@@ -194,6 +233,11 @@ const de = {
             gold: 'Gold'
         },
         actions: {
+            ranged: 'Fernkampf',
+            siege: 'Belagerung',
+            mana: 'Mana-Token',
+            crystal: 'Manakristall',
+            enhanceNext: 'Bonus auf nächste Karte',
             attack: 'Angriff',
             block: 'Block',
             movement: 'Bewegung',
@@ -322,9 +366,22 @@ const de = {
     },
     // Tutorial
     log: {
+        noHealing: 'Keine Heilungspunkte verfügbar.',
+        noWounds: 'Keine Wunden zum Heilen.',
+        healed: 'Wunde geheilt!',
+        moveConfirmed: 'Bewegung bestätigt.',
+        moveCancelled: 'Bewegung abgebrochen.',
+        touchOn: 'Touch-Steuerung aktiviert',
+        redone: 'Aktion wiederholt.',
+        redoneShort: 'Wiederholt',
+        undoIntoFight: 'Kann nicht in Kampf zurückkehren.',
+        restoreFailed: 'Fehler beim Wiederherstellen.',
+        turnEnded: 'Zug beendet',
+        combatStarted: 'Kampf gegen {enemy} begonnen',
+        settingsSaved: 'Einstellungen gespeichert',
         enemyFound: 'Feind gefunden: {name} (Rüstung: {armor}, Angriff: {attack})',
         hexSelected: 'Hex ausgewählt: {q},{r} - {terrain}',
-        woundNotPlayable: 'Verletzungen können nicht gespielt werden.',
+        woundNotPlayable: 'Wunden können nicht gespielt werden.',
         cardPlayed: '{name} gespielt: {effect}',
         cardPlayedStrong: '{name} gespielt (Verstärkt): {effect}',
         cardSideways: '{name} seitlich gespielt: {effect}',
@@ -359,11 +416,11 @@ const de = {
         },
         playMarch: {
             title: 'Bewegung holen',
-            text: 'Klicke auf March: +2 Bewegungspunkte.'
+            text: 'Klicke auf Marsch: +2 Bewegungspunkte.'
         },
         sideways: {
             title: 'Der Trick: seitlich spielen',
-            text: 'Der Hügel kostet 3, du hast 2. Seitlich gespielt gibt jede Karte +1: Rechtsklick auf Promise, dann „+1 Bewegung“.'
+            text: 'Der Hügel kostet 3, du hast 2. Seitlich gespielt gibt jede Karte +1: Rechtsklick auf Versprechen, dann „+1 Bewegung“.'
         },
         move: {
             title: 'Laufen',
@@ -375,7 +432,7 @@ const de = {
         },
         playStamina: {
             title: 'Neuer Zug',
-            text: 'Der Ork steht nebenan auf der Ebene (kostet 2). Klicke auf Stamina: +2 Bewegungspunkte.'
+            text: 'Der Ork steht nebenan auf der Ebene (kostet 2). Klicke auf Ausdauer: +2 Bewegungspunkte.'
         },
         enterFight: {
             title: 'Zum Ork',
@@ -383,11 +440,11 @@ const de = {
         },
         block: {
             title: 'Kampf: Blocken',
-            text: 'Der Ork greift mit 2 an. Klicke auf Determination (+2 Block), dann auf „Block beenden“.'
+            text: 'Der Ork greift mit 2 an. Klicke auf Entschlossenheit (+2 Block), dann auf „Block beenden“.'
         },
         attack: {
             title: 'Kampf: Angreifen',
-            text: 'Der Ork hat Rüstung 3. Rage gibt 2 Angriff, stark gespielt 4. Stark kostet ein Mana in der Kartenfarbe: Klicke den roten Würfel in der Mana-Quelle, dann Rage und „Stark“. Danach „Angreifen“.',
+            text: 'Der Ork hat Rüstung 3. Wut gibt 2 Angriff, stark gespielt 4. Stark kostet ein Mana in der Kartenfarbe: Klicke den roten Würfel in der Mana-Quelle, dann Wut und „Stark“. Danach „Angreifen“.',
             notEnough: 'Noch zu wenig Angriff ({have} von {need}). Spiel erst Karten, sonst entkommt der Ork.',
             button: 'Angreifen ({have} von {need})'
         },
@@ -397,11 +454,11 @@ const de = {
         },
         explore: {
             title: 'Erkunden',
-            text: 'Neben dem Ork liegt unbekanntes Land („?“). Klicke auf Swiftness (+2 Bewegung), dann auf ein leuchtendes „?“-Feld: Erkunden kostet 2 und deckt das Plättchen auf.'
+            text: 'Neben dem Ork liegt unbekanntes Land („?“). Klicke auf Schnelligkeit (+2 Bewegung), dann auf ein leuchtendes „?“-Feld: Erkunden kostet 2 und deckt das Plättchen auf.'
         },
         strong: {
             title: 'Merke: stark spielen',
-            text: 'Jede Karte hat eine starke Wirkung (March: 4 statt 2 Bewegung). Sie kostet ein Mana in der Kartenfarbe: ein Würfel aus der Quelle pro Zug. Shift+Klick spielt eine Karte direkt stark.'
+            text: 'Jede Karte hat eine starke Wirkung (Marsch: 4 statt 2 Bewegung). Sie kostet ein Mana in der Kartenfarbe: ein Würfel aus der Quelle pro Zug. Shift+Klick spielt eine Karte direkt stark.'
         },
         complete: {
             title: 'Geschafft!',
@@ -414,11 +471,11 @@ const de = {
             },
             move: {
                 title: 'In den Kampf',
-                text: 'Klicke auf Swiftness (+2 Bewegung), dann auf das Feld des Häuptlings.'
+                text: 'Klicke auf Schnelligkeit (+2 Bewegung), dann auf das Feld des Häuptlings.'
             },
             noBlock: {
                 title: 'Zu stark zum Blocken',
-                text: 'Er greift mit 4 an, Determination gibt nur 2 Block. Zu wenig Block hilft gar nicht: ganz oder gar nicht. Klicke auf „Block beenden“.'
+                text: 'Er greift mit 4 an, Entschlossenheit gibt nur 2 Block. Zu wenig Block hilft gar nicht: ganz oder gar nicht. Klicke auf „Block beenden“.'
             },
             damage: {
                 title: 'Schaden nehmen',
@@ -430,11 +487,11 @@ const de = {
             },
             attack: {
                 title: 'Trotzdem angreifen',
-                text: 'Rüstung 4: Spiel beide Rage-Karten (je +2 Angriff), dann klicke auf „Angreifen“.'
+                text: 'Rüstung 4: Spiel beide Wut-Karten (je +2 Angriff), dann klicke auf „Angreifen“.'
             },
             tranquility: {
                 title: 'Heilung holen',
-                text: 'Tranquility heilt 1 Wunde, stark gespielt 2. Klicke einen grünen Würfel in der Mana-Quelle, dann Tranquility und „Stark“.'
+                text: 'Ruhe heilt 1 Wunde, stark gespielt 2. Klicke einen grünen Würfel in der Mana-Quelle, dann Ruhe und „Stark“.'
             },
             heal: {
                 title: 'Wunden heilen',

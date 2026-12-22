@@ -1,5 +1,5 @@
 import { logger } from '../logger';
-import i18n from '../i18n/index';
+import i18n, { t } from '../i18n/index';
 
 interface Settings {
     language: string;
@@ -127,7 +127,7 @@ export class SettingsModal {
         this.applySettings(this.settings);
 
         if (this.ui.showToast) {
-            this.ui.showToast('Einstellungen gespeichert', 'success');
+            this.ui.showToast(t('log.settingsSaved'), 'success');
         }
     }
 

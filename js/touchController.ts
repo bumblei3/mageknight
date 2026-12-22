@@ -409,22 +409,6 @@ export default class TouchController {
         this.draggedCardIndex = null;
     }
 
-    handleSwipe(deltaX: number, deltaY: number) {
-        if (Math.abs(deltaY) > Math.abs(deltaX)) {
-            if (deltaY < 0) {
-                this.game.addLog?.('Swipe hoch', 'info');
-            } else {
-                this.game.addLog?.('Swipe runter', 'info');
-            }
-        } else {
-            if (deltaX > 0) {
-                this.game.addLog?.('Swipe rechts', 'info');
-            } else {
-                this.game.addLog?.('Swipe links', 'info');
-            }
-        }
-    }
-
     static isTouchDevice() {
         return (('ontouchstart' in window) ||
             (navigator.maxTouchPoints > 0));

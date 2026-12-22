@@ -30,6 +30,8 @@ export default defineConfig({
     webServer: {
         command: 'vite --port 8081',
         port: 8081,
+        // vite.config.js opens a tab on start (for `npm run dev`), not for tests.
+        env: { BROWSER: 'none' },
         reuseExistingServer: !process.env.CI,
         stdout: 'ignore',
         stderr: 'pipe',

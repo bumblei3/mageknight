@@ -16,8 +16,6 @@ export interface EffectField {
     /** Direct property on the normalized effect object. */
     key: string;
     icon: string;
-    /** German UI label. */
-    label: string;
 }
 
 /** `effect.type` → direct property carrying `effect.value`. */
@@ -36,14 +34,14 @@ export const EFFECT_TYPE_TO_KEY: Record<string, string> = {
 
 /** Numeric fields that are applied by Hero/UI — in display order. */
 export const EFFECT_FIELDS: EffectField[] = [
-    { key: 'movement', icon: '👣', label: 'Bewegung' },
-    { key: 'attack', icon: '⚔️', label: 'Angriff' },
-    { key: 'block', icon: '🛡️', label: 'Block' },
-    { key: 'influence', icon: '💬', label: 'Einfluss' },
-    { key: 'healing', icon: '💚', label: 'Heilung' },
-    { key: 'mana', icon: '💎', label: 'Mana-Token' },
-    { key: 'crystal', icon: '💠', label: 'Manakristall' },
-    { key: 'enhanceNext', icon: '🚀', label: 'Bonus auf nächste Karte' }
+    { key: 'movement', icon: '👣' },
+    { key: 'attack', icon: '⚔️' },
+    { key: 'block', icon: '🛡️' },
+    { key: 'influence', icon: '💬' },
+    { key: 'healing', icon: '💚' },
+    { key: 'mana', icon: '💎' },
+    { key: 'crystal', icon: '💠' },
+    { key: 'enhanceNext', icon: '🚀' }
 ];
 
 /**

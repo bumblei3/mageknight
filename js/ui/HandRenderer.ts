@@ -1,3 +1,4 @@
+import { cardName } from '../card/cardName';
 import { store, ACTIONS } from '../store';
 import { eventBus } from '../eventBus';
 import { GAME_EVENTS } from '../constants';
@@ -167,7 +168,7 @@ export class HandRenderer {
         if (canPlay && !combat && isCombatOnlyEffect(card?.basicEffect)) {
             // Attack/block points are lost outside a fight.
             canPlay = false;
-            note = t('cards.combatOnly', { name: card?.name });
+            note = t('cards.combatOnly', { name: cardName(card) });
         } else if (canPlay && combat && game?.combatOrchestrator?.isWastedInPhase?.(card, false)) {
             canPlay = false;
         }
@@ -282,7 +283,7 @@ export class HandRenderer {
                                 const result = actionManager.playCardSideways(index, effectType);
                                 if (result) {
                                     this.ui.game.addLog?.(t('log.cardSideways', {
-                                        name: result.card?.name, effect: this.ui.game.ui?.formatEffect?.(result.effect) ?? ''
+                                        name: cardName(result.card), effect: this.ui.game.ui?.formatEffect?.(result.effect) ?? ''
                                     }), 'info');
                                 }
                             }
@@ -357,7 +358,7 @@ export class HandRenderer {
             cardDiv.innerHTML = `
                 <div class="card-icon-large">💔</div>
                 <div class="card-header">
-                    <span class="card-name">${card.name}</span>
+                    <span class="card-name">${cardName(card)}</span>
                 </div>
                 <div class="card-effects">
                     <div class="card-effect">${(t as any)('cards.woundHint')}</div>
@@ -380,7 +381,7 @@ export class HandRenderer {
             </div>
             ${card.manaCost > 0 ? `<div class="card-mana-cost">${card.manaCost}</div>` : ''}
             <div class="card-header">
-                <span class="card-name">${card.name}</span>
+                <span class="card-name">${cardName(card)}</span>
             </div>
             <div class="card-effects">
                 <div class="card-effect"><strong>${(t as any)('cards.basic')}:</strong> ${basicEffect}</div>

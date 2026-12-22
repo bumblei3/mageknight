@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe feste Tutorial-Spiel auf, und die geführten Schritte liegen darüber. Daneben gibt es das **Hilfe-Modal** (statische Referenz in `index.html`, verdrahtet in `js/ui.ts`). UI-Strings sind über `js/i18n/` (Deutsch/Englisch) lokalisiert; die Hilfe-Tab-Texte sind hartcodiertes Deutsch in `index.html`.
+Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe feste Tutorial-Spiel auf, und die geführten Schritte liegen darüber. Daneben gibt es das **Hilfe-Modal** (Texte in `js/i18n/help.ts`, eingesetzt von `js/ui.ts`). UI-Strings sind über `js/i18n/` (Deutsch/Englisch) lokalisiert; die Hilfe-Tab-Texte stehen in `js/i18n/help.ts`, Kartennamen in `cards.names` (angezeigt über `cardName()`).
 
 ## Tutorial
 
@@ -29,7 +29,7 @@ Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe 
 
 | Datei | Rolle |
 |---|---|
-| `index.html` | `#help-btn`, `#help-modal` mit den 5 Tab-Inhalten, `#help-start-tutorial`, `#new-game-btn` |
+| `index.html` | `#help-btn`, `#help-modal` mit den 5 Tabs (`data-help`), `#help-start-tutorial`, `#new-game-btn` |
 | `js/ui.ts` | `setupHelpSystem()` (Öffnen/Schließen/Tabs/Tutorial-Neustart) |
 | `js/game.ts` | `startNewGame()` (Tutorial-Spiel aufbauen, Schritte starten), `showTutorial()` |
 | `js/tutorialManager.ts` | Ablauf (Prüfen alle 300 ms, Fokus), Overlay-Erzeugung, Navigation |

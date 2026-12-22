@@ -8,9 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Kapitel 2: Wunden und Heilen.** Ein Orkhäuptling (Angriff 4, Rüstung 4), den du nicht blocken kannst: Du nimmst zwei Wunden, siehst sie als nutzlose Karten in der Hand, besiegst ihn trotzdem und heilst beide mit einer stark gespielten Tranquility. Start über den Knopf am Ende von Kapitel 1 oder in der Hilfe. Der Knopf in der Schadensphase heißt jetzt „Schaden nehmen“.
+- **Deutsche Kartennamen.** Im deutschen Spiel heißen die Karten Marsch, Versprechen, Entschlossenheit, Wut, Ruhe, Ausdauer und Schnelligkeit, auch im Tutorial, im Protokoll und in der Hilfe.
+- **Hilfe überarbeitet und auf Englisch verfügbar.** Knöpfe heißen dort wie im Spiel; dazu Stark spielen, Erkunden und Wunden heilen.
+- **Kapitel 2: Wunden und Heilen.** Ein Orkhäuptling (Angriff 4, Rüstung 4), den du nicht blocken kannst: Du nimmst zwei Wunden, siehst sie als nutzlose Karten in der Hand, besiegst ihn trotzdem und heilst beide mit einer stark gespielten Ruhe. Start über den Knopf am Ende von Kapitel 1 oder in der Hilfe. Der Knopf in der Schadensphase heißt jetzt „Schaden nehmen“.
 
 ### Fixed
+- **Englisch ist jetzt wirklich Englisch.** Die festen Texte (Kopfleiste, Heldenfenster, Mana-Quelle, Hilfe), Kartenwirkungen und mehrere Meldungen blieben immer deutsch. Der Tutorial-Kasten wechselt beim Umschalten die Sprache sofort mit.
+- **Kartennamen sind auf dem Handy unten nicht mehr angeschnitten**, und der Tutorial-Kasten liegt dort nicht mehr über Hilfe und Einstellungen.
 - **Der Knopf „Heilen“ verschwindet mit der letzten Wunde** und bleibt nicht bis zum Zugende stehen.
 - **Der Kampf im Tutorial geht auch auf kleinen Bildschirmen.** Der rote Würfel, den der Schritt verlangt, war unter 820 px Höhe ausgeblendet (z. B. Laptop 1366×768) und lag auf Handy und Tablet unter dem Tutorial-Kasten. Die Schubladen dort waren außerdem ganz durchsichtig. Jetzt ist der Kasten auf Handy und Tablet ein flacher Streifen oben, Mana-Quelle und Kampf öffnen sich darunter.
 - **Neustart zeigt die richtigen Mana-Würfel** statt die des letzten Spiels.

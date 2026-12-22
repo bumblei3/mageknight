@@ -206,6 +206,12 @@ export default class TutorialManager {
         }
     }
 
+    /** Language changed: same step, new words. */
+    refreshTexts(): void {
+        const step = this.steps[this.currentStep];
+        if (this.isActive && step) this.renderStep(step);
+    }
+
     private safeCheck(step: GuidedStep): boolean {
         try { return !!step.doneWhen?.(this.game); } catch { return false; }
     }
@@ -534,6 +540,7 @@ export default class TutorialManager {
 
         const prevBtn = document.createElement('button');
         prevBtn.innerText = t('tutorial.btn.prev');
+        prevBtn.dataset.i18n = 'tutorial.btn.prev';
         prevBtn.id = 'tutorial-prev-btn';
         prevBtn.style.display = 'none';
         prevBtn.onclick = () => this.prevStep();
@@ -541,12 +548,14 @@ export default class TutorialManager {
 
         const nextBtn = document.createElement('button');
         nextBtn.innerText = t('tutorial.btn.next');
+        nextBtn.dataset.i18n = 'tutorial.btn.next';
         nextBtn.id = 'tutorial-next-btn';
         nextBtn.onclick = () => this.nextStep();
         this.styleButton(nextBtn, '#3b82f6');
 
         const skipBtn = document.createElement('button');
         skipBtn.innerText = t('tutorial.btn.skip');
+        skipBtn.dataset.i18n = 'tutorial.btn.skip';
         skipBtn.id = 'tutorial-skip-btn';
         skipBtn.onclick = () => this.skip();
         this.styleButton(skipBtn, '#ef4444');
@@ -554,6 +563,7 @@ export default class TutorialManager {
 
         const chapterBtn = document.createElement('button');
         chapterBtn.innerText = t('tutorial.btn.chapter2');
+        chapterBtn.dataset.i18n = 'tutorial.btn.chapter2';
         chapterBtn.id = 'tutorial-chapter-btn';
         chapterBtn.style.display = 'none';
         chapterBtn.onclick = () => this.startNextChapter();

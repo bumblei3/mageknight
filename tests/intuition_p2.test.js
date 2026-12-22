@@ -1,5 +1,5 @@
 /**
- * Intuition P2: path-within-movement, site primary CTA structure.
+ * Intuition P2: path-within-movement.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { HexGridLogic } from '../js/hexgrid/HexGridLogic.js';

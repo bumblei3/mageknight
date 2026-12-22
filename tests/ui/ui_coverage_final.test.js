@@ -37,13 +37,6 @@ describe('UI Coverage Final', () => {
             <div id="play-area" style="display: none"></div>
             <div id="played-cards"></div>
             <div id="toast-container"></div>
-            <div id="site-modal">
-                <div id="site-modal-icon"></div>
-                <div id="site-modal-title"></div>
-                <div id="site-modal-description"></div>
-                <div id="site-options"></div>
-                <button id="site-close-btn"></button>
-            </div>
             <div id="event-modal">
                 <div id="event-title"></div>
                 <div id="event-description"></div>

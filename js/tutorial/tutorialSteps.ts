@@ -54,10 +54,10 @@ export interface StepEntry {
     hand: string[];
 }
 
-/** A card other than the allowed ones left the hand since the step began. */
 /** The unknown tile is revealed. */
 const explored = (game: any) => TUTORIAL_UNKNOWN.every(({ q, r }) => game?.hexGrid?.getHex?.(q, r)?.revealed !== false);
 
+/** A card other than the allowed ones left the hand since the step began. */
 const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
     const now = (game?.hero?.hand || []).map((c: any) => c.id);
     const left = [...entry.hand];
@@ -73,7 +73,7 @@ const at = (game: any, p: { q: number; r: number }) =>
 const turn = (game: any) => game?.turnManager?.turnNumber ?? 0;
 const mp = (game: any) => game?.hero?.movementPoints ?? 0;
 const phase = (game: any) => String(game?.combat?.phase || '');
-export const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => e && e.type === 'orc');
+const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => e && e.type === 'orc');
 // From the fight on, every earlier step counts as done.
 const fighting = (game: any) => !!game?.combat || orcBeaten(game);
 const inHand = (game: any, id: string) => (game?.hero?.hand || []).some((c: any) => c.id === id);

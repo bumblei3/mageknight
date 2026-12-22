@@ -47,15 +47,6 @@ export const TERRAIN_COSTS: Record<TerrainType, number> = {
     [TERRAIN_TYPES.WATER]: 999
 };
 
-export const GAME_STATES = {
-    PLAYING: 'playing',
-    COMBAT: 'combat',
-    VICTORY: 'victory',
-    DEFEAT: 'defeat'
-} as const;
-
-export type GameState = typeof GAME_STATES[keyof typeof GAME_STATES];
-
 export const COMBAT_PHASES = {
     NOT_IN_COMBAT: 'not_in_combat',
     RANGED: 'ranged',

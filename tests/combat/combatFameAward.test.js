@@ -38,7 +38,6 @@ function makeOrchestratorGame() {
         hero,
         enemies: [],
         entityManager: { removeEnemy: vi.fn() },
-        statisticsManager: { increment: vi.fn() },
         siteManager: { currentSite: null },
         scenarioManager: null,
         rewardManager: undefined,
@@ -50,7 +49,6 @@ function makeOrchestratorGame() {
         updateStats: vi.fn(),
         updatePhaseIndicator: vi.fn(),
         render: vi.fn(),
-        checkAndShowAchievements: vi.fn()
     };
     return { game, hero };
 }

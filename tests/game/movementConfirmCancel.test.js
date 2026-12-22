@@ -46,14 +46,12 @@ function makeGame() {
             clearSelection: vi.fn()
         },
         animator: null,
-        statisticsManager: null,
         particleSystem: null,
         addLog: vi.fn(),
         showToast: vi.fn(),
         updateStats: vi.fn(),
         updatePhaseIndicator: vi.fn(),
         render: vi.fn(),
-        checkAndShowAchievements: vi.fn()
     };
     return game;
 }

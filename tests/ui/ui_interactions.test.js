@@ -17,10 +17,6 @@ describe('Advanced UI Interaction Coverage', () => {
         canvas.id = 'game-board';
         document.body.appendChild(canvas);
 
-        const statsGrid = document.createElement('div');
-        statsGrid.id = 'statistics-grid';
-        document.body.appendChild(statsGrid);
-
         const handCards = document.createElement('div');
         handCards.id = 'hand-cards';
         document.body.appendChild(handCards);
@@ -48,32 +44,6 @@ describe('Advanced UI Interaction Coverage', () => {
         const tutorialModal = document.createElement('div');
         tutorialModal.id = 'tutorial-modal';
         document.body.appendChild(tutorialModal);
-
-        // Achievements Modal
-        const achievementsBtn = document.createElement('button');
-        achievementsBtn.id = 'achievements-btn';
-        document.body.appendChild(achievementsBtn);
-
-        const achievementsModal = document.createElement('div');
-        achievementsModal.id = 'achievements-modal';
-        document.body.appendChild(achievementsModal);
-
-        const achievementsClose = document.createElement('button');
-        achievementsClose.id = 'achievements-close';
-        achievementsModal.appendChild(achievementsClose);
-
-        // Stats Modal
-        const statsBtn = document.createElement('button');
-        statsBtn.id = 'statistics-btn';
-        document.body.appendChild(statsBtn);
-
-        const statsModal = document.createElement('div');
-        statsModal.id = 'statistics-modal';
-        document.body.appendChild(statsModal);
-
-        const statsClose = document.createElement('button');
-        statsClose.id = 'statistics-close';
-        statsModal.appendChild(statsClose);
 
         // Sound Toggle
         const soundBtn = document.createElement('button');

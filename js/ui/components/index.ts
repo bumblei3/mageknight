@@ -4,9 +4,8 @@
  */
 
 // Button
-export { createButton, setButtonState, ButtonPatterns } from './Button';
-export type { ButtonProps } from './Button';
+export { ButtonPatterns } from './Button';
 
 // Card
-export { createCard, showCardPreview, hideCardPreview } from './Card';
+export { createCard, showCardPreview } from './Card';
 export type { CardProps, CardData } from './Card';

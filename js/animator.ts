@@ -339,5 +339,3 @@ export function shake(element: HTMLElement, intensity: number = 10, duration: nu
 
 // Singleton instance
 export const animator = new Animator();
-
-export default animator;

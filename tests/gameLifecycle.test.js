@@ -59,7 +59,7 @@ function makeGame() {
     return game;
 }
 
-describe('MageKnightGame - visual effects, achievements, lifecycle', () => {
+describe('MageKnightGame - visual effects, lifecycle', () => {
     let game;
 
     beforeEach(() => {

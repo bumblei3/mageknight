@@ -221,4 +221,3 @@ class Store {
 
 // Singleton instance
 export const store = new Store();
-export default store;

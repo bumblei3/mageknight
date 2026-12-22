@@ -3,7 +3,7 @@
  * Pushes ActionManager branch coverage above 80% by exercising the
  * remaining real branches: combat checkpoint save/restore with the
  * combatOrchestrator subset, movement-mode guards, explore side-effects
- * (statistics / particles / haptics / event modal), and visitSite.
+ * (particles / haptics).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ActionManager } from '../../js/game/ActionManager';
@@ -47,7 +47,6 @@ function makeMockGame(overrides = {}) {
         siteManager: { visitSite: vi.fn(() => ({})) },
         entityManager: { createEnemies: vi.fn() },
         animator: null,
-        statisticsManager: null,
         ui: null,
         particleSystem: null,
         haptics: null,
@@ -58,7 +57,6 @@ function makeMockGame(overrides = {}) {
         renderHand: vi.fn(),
         renderMana: vi.fn(),
         updatePhaseIndicator: vi.fn(),
-        checkAndShowAchievements: null,
         ...overrides
     };
     return game;

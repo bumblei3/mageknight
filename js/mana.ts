@@ -125,6 +125,11 @@ export class ManaSource {
         }
     }
 
+    /** Whether a die was taken since the last recharge (this turn). */
+    public anyTaken(): boolean {
+        return this.usedDice.size > 0;
+    }
+
     // Return dice to source and re-roll
     public returnDice(): void {
         if (this.fixedDice) {

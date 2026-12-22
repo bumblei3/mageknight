@@ -185,10 +185,27 @@ const en = {
         },
     },
     // Cards
+    free: {
+        introTitle: 'Free Game',
+        intro: 'Defeat all three orcs in as few turns as you can. You decide whom to attack, when and how. Point at an orc to see its values.',
+        rules: 'Each turn you may take one die from the mana source. If you cannot beat an orc, you retreat. With 5 wounds you have lost.',
+        best: 'Your best – turns: {turns}, wounds: {wounds}.',
+        go: 'Start',
+        wonTitle: 'Victory!',
+        won: 'All three orcs beaten. Turns: {turns}, wounds: {wounds}.',
+        record: 'That is your new best!',
+        lostTitle: 'Defeat',
+        lost: 'You have {count} wounds. Heal earlier, or beat strong orcs from afar.',
+        again: 'Play again',
+        lookAround: 'Look at the map',
+        oneDie: 'Only one die from the mana source each turn.',
+        objective: 'Goal: defeat all three orcs in as few turns as you can.'
+    },
     page: {
         chapter1: 'Chapter 1: Basics',
         chapter2: 'Chapter 2: Wounds and Healing',
         chapter3: 'Chapter 3: Ranged Attack',
+        chapter4: 'Free Game',
         played: 'Played',
         saveSettings: 'Save & close',
         undo: 'Undo (Ctrl+Z)',
@@ -250,6 +267,7 @@ const en = {
         restart: '🎓 Restart the tutorial',
         chapter2: '💔 Chapter 2: Wounds and Healing',
         chapter3: '🏹 Chapter 3: Ranged Attack',
+        chapter4: '⚔️ Free Game',
         close: 'Esc or a click outside closes the help.'
     },
     cards: {
@@ -570,6 +588,7 @@ const en = {
         btn: {
             chapter2: 'Next: Wounds and Healing',
             chapter3: 'Next: Ranged Attack',
+            chapter4: 'Next: Free Game',
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',

@@ -185,10 +185,27 @@ const de = {
         },
     },
     // Cards
+    free: {
+        introTitle: 'Freies Spiel',
+        intro: 'Besiege alle drei Orks in möglichst wenigen Zügen. Wen du wann und wie angreifst, entscheidest du. Fahre mit der Maus über einen Ork, um seine Werte zu sehen.',
+        rules: 'Pro Zug darfst du einen Würfel aus der Mana-Quelle nehmen. Schaffst du einen Ork nicht, ziehst du dich zurück. Mit 5 Wunden hast du verloren.',
+        best: 'Dein Bestwert – Züge: {turns}, Wunden: {wounds}.',
+        go: 'Los geht\'s',
+        wonTitle: 'Gewonnen!',
+        won: 'Alle drei Orks besiegt. Züge: {turns}, Wunden: {wounds}.',
+        record: 'Das ist dein neuer Bestwert!',
+        lostTitle: 'Verloren',
+        lost: 'Du hast {count} Wunden. Heile dich früher oder besiege starke Orks aus der Ferne.',
+        again: 'Noch einmal',
+        lookAround: 'Karte ansehen',
+        oneDie: 'Pro Zug nur ein Würfel aus der Mana-Quelle.',
+        objective: 'Ziel: Besiege alle drei Orks in möglichst wenigen Zügen.'
+    },
     page: {
         chapter1: 'Kapitel 1: Grundlagen',
         chapter2: 'Kapitel 2: Wunden und Heilen',
         chapter3: 'Kapitel 3: Fernkampf',
+        chapter4: 'Freies Spiel',
         played: 'Gespielt',
         saveSettings: 'Speichern & Schließen',
         undo: 'Rückgängig (Strg+Z)',
@@ -250,6 +267,7 @@ const de = {
         restart: '🎓 Tutorial neu starten',
         chapter2: '💔 Kapitel 2: Wunden und Heilen',
         chapter3: '🏹 Kapitel 3: Fernkampf',
+        chapter4: '⚔️ Freies Spiel',
         close: 'Esc oder ein Klick daneben schließt die Hilfe.'
     },
     cards: {
@@ -571,6 +589,7 @@ const de = {
         btn: {
             chapter2: 'Weiter: Wunden und Heilen',
             chapter3: 'Weiter: Fernkampf',
+            chapter4: 'Weiter: Freies Spiel',
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',

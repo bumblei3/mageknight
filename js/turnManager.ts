@@ -24,8 +24,14 @@ export class TurnManager {
         }
         if (this.game.gameState !== 'playing') return;
 
-        // 1. Reset Move Points
-        this.game.hero.movementPoints = 0;
+        // 1. Points and mana not used are gone.
+        const hero = this.game.hero;
+        hero.movementPoints = 0;
+        hero.healingPoints = 0;
+        hero.attackPoints = 0;
+        hero.blockPoints = 0;
+        hero.influencePoints = 0;
+        hero.clearTempMana?.();
 
         // 1b. A bonus armed by Concentrate only lasts for the current turn
         if (typeof this.game.hero.clearTurnBonus === 'function') {
@@ -42,6 +48,9 @@ export class TurnManager {
         // 3. Reset Mana Source
         this.game.manaSource.recharge();
         this.game.addLog(t('game.manaRecharged'), 'info');
+
+        // New cards and dice are on the table: no undo across turns.
+        this.game.actionManager?.clearHistory?.();
 
         // 4. Update Game State / Turn Number
         this.turnNumber++;

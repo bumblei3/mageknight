@@ -8,12 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Freies Spiel.** Größere Karte, drei Orks, kein Tutorial: Besiege alle in möglichst wenigen Zügen. Die Karten werden gemischt, der Bogenschuss ist dabei, und pro Zug darfst du einen Würfel aus der Mana-Quelle nehmen. Mit 5 Wunden hast du verloren. Am Ende siehst du Züge, Wunden und deinen Bestwert. Start neben den Kapiteln: im ersten Tutorial-Fenster, im ⋯-Menü, in der Hilfe oder am Ende von Kapitel 3.
 - **Kapitel 3: Fernkampf.** Ein Ork-Berserker (Angriff 6, Rüstung 6) würde dir drei Wunden schlagen. Mit der neuen Karte Bogenschuss besiegst du ihn in der Fernkampfphase, bevor er zuschlägt. Start am Ende von Kapitel 2, im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
 
 ### Changed
 - **Tooltips und Meldungen sehen jetzt aus wie Pergament**, passend zu den anderen Fenstern. Der Karten-Tooltip nennt auch den Stark-Wert.
+- **Ein Rückzug führt aufs vorige Feld zurück.** Bisher blieb der Held beim Ork stehen.
+- **Am Zugende verfallen übrige Punkte und genommenes Mana**, und der beendete Zug lässt sich nicht mehr rückgängig machen.
 
 ### Fixed
+- **Geländenamen im englischen Protokoll** sind jetzt englisch.
 - **Seitlich gespielte Karten zählen nicht mehr als Fernkampf**, wie im Brettspiel. Die Karte bleibt auf der Hand.
 - **Genug Fernkampf geht nicht mehr verloren.** Der große Knopf beendete die Phase, auch wenn die Punkte schon reichten. Jetzt heißt er dann „Schießen“ und besiegt den Gegner; die Anzeige nennt auch, wie viel nötig ist.
 

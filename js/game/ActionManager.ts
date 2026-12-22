@@ -426,7 +426,7 @@ export class ActionManager {
             this.clearHistory(); // Combat started, cannot undo movement
             // No toast: the combat panel and the tutorial box already say
             // it, and the toast covered the map above the fight.
-            this.game.combatOrchestrator.initiateCombat(enemy);
+            this.game.combatOrchestrator.initiateCombat(enemy, oldPos);
             this.exitMovementMode();
             this.game.render();
             return;
@@ -487,6 +487,11 @@ export class ActionManager {
     }
 
     takeMana(index: number, _color: string): string | null {
+        // Board-game rule, one die a turn; the chapters never need a second.
+        if (this.game.freeGame?.active && this.game.manaSource.anyTaken()) {
+            this.game.showToast?.(t('free.oneDie'), 'info');
+            return null;
+        }
         this.saveCheckpoint();
 
         const mana = this.game.manaSource.takeDie(index);

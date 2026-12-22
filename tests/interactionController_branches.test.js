@@ -70,7 +70,6 @@ function makeMockGame() {
         actionManager,
         ui,
         sound,
-        terrain: { getName: vi.fn((t) => `Terrain:${t}`) },
         addLog: vi.fn(),
         render: vi.fn(),
         moveHero: vi.fn(),
@@ -144,7 +143,7 @@ describe('InteractionController - Branch Coverage Boost', () => {
 
         it('logs terrain name when hex has terrain', () => {
             controller.selectHex(1, 1);
-            expect(game.addLog).toHaveBeenCalledWith(expect.stringContaining('Terrain:plains'), 'info');
+            expect(game.addLog).toHaveBeenCalledWith(expect.stringContaining('Plains'), 'info');
         });
     });
 

@@ -9,7 +9,7 @@ Ein kleines, geführtes Tutorial für die Grundregeln des Brettspiels Mage Knigh
 
 ## 🎮 Was du lernst
 
-Das Spiel besteht aus drei kurzen Kapiteln mit fester Karte, deinem Helden Goldyx und je einem Ork. Kapitel 1 zeigt die Grundregeln, Kapitel 2 („Wunden und Heilen“) einen Kampf, in dem du Schaden nimmst und dich danach heilst. Kapitel 3 („Fernkampf“) besiegt einen Gegner, bevor er zuschlägt. Das Tutorial zeigt bei jedem Schritt, was zu klicken ist, und geht von selbst weiter, sobald du es getan hast.
+Das Spiel besteht aus drei kurzen Kapiteln mit fester Karte, deinem Helden Goldyx und je einem Ork. Kapitel 1 zeigt die Grundregeln, Kapitel 2 („Wunden und Heilen“) einen Kampf, in dem du Schaden nimmst und dich danach heilst. Kapitel 3 („Fernkampf“) besiegt einen Gegner, bevor er zuschlägt. Im freien Spiel besiegst du ohne Anleitung drei Orks in möglichst wenigen Zügen. Das Tutorial zeigt bei jedem Schritt, was zu klicken ist, und geht von selbst weiter, sobald du es getan hast.
 
 1. **Karten spielen**: Marsch gibt 2 Bewegungspunkte.
 2. **Seitlich spielen**: Jede Karte gibt seitlich gespielt +1 (Rechtsklick), hier +1 Bewegung für den Hügel (kostet 3).
@@ -18,7 +18,7 @@ Das Spiel besteht aus drei kurzen Kapiteln mit fester Karte, deinem Helden Goldy
 5. **Kampf**: Das Feld des Orks betreten. Erst blocken (Entschlossenheit gegen Angriff 2), dann angreifen (Wut +2 und eine Karte seitlich gegen Rüstung 3).
 6. **Ausblick**: stark spielen (Shift+Klick, kostet Mana aus der Quelle).
 
-Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → „Kapitel 1: Grundlagen“ beginnst du von vorn; Kapitel 2 und 3 startest du im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
+Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → „Kapitel 1: Grundlagen“ beginnst du von vorn; Kapitel 2, Kapitel 3 und das freie Spiel startest du im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
 
 ## 🕹️ Steuerung
 
@@ -31,6 +31,7 @@ Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → �
 - `js/game.ts`: Spielablauf; `startNewGame()` baut das Tutorial-Spiel auf
 - `js/scenarios/Tutorial.ts`: die festen Karten der Kapitel
 - `js/tutorial/chapters.ts`: je Kapitel Karte, Ork, Hand, Ziehreihenfolge, Würfel und Schritte
+- `js/scenarios/FreeGame.ts`, `js/game/FreeGame.ts`: Karte, Orks und Kartenstapel des freien Spiels; Start- und Endfenster, Bestwert
 - `js/tutorial/tutorialSetup.ts`: baut das Spiel des Kapitels auf
 - `js/tutorial/tutorialSteps.ts` (Kapitel 1), `js/tutorial/woundSteps.ts` (Kapitel 2): die Schritte mit `doneWhen` (wann es weitergeht) und `focus` (was leuchtet)
 - `js/tutorialManager.ts`: Tutorial-Fenster, Prüfung alle 300 ms, Hervorhebung

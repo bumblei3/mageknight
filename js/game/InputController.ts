@@ -46,7 +46,7 @@ export class InputController {
         if (this.game.ui.elements.newGameBtn) {
             this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.showTutorial(), { signal });
         }
-        for (const n of [2, 3]) {
+        for (const n of [2, 3, 4]) {
             document.getElementById(`menu-chapter${n}-btn`)?.addEventListener('click', () => this.game.showTutorial(n), { signal });
         }
         markChaptersDone();

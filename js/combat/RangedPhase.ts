@@ -9,16 +9,6 @@ export class RangedPhase {
         this.combat = combatCtx;
     }
 
-    public update(enemies: any[]): any {
-        if (this.combat.phase !== COMBAT_PHASES.RANGED) {
-            return { error: t('ui.phases.ranged') };
-        }
-        return {
-            enemies: enemies,
-            message: t('combat.phaseRanged')
-        };
-    }
-
     /** Ranged points against the enemy's armor. */
     public executeAttack(enemy: any, rangedValue: number): any {
         if (this.combat.phase !== COMBAT_PHASES.RANGED) {

@@ -98,10 +98,6 @@ export class Combat {
         };
     }
 
-    rangedPhase(): any {
-        return this.rangedPhaseController.update(this.enemies);
-    }
-
     rangedAttackEnemy(enemy: Enemy, rangedValue: number): any {
         return this.rangedPhaseController.executeAttack(enemy, rangedValue);
     }
@@ -119,25 +115,6 @@ export class Combat {
         return {
             phase: this.phase,
             message: t('combat.blockStarted')
-        };
-    }
-
-    blockPhase(): PhaseResult {
-        if (this.phase !== COMBAT_PHASES.BLOCK) {
-            return { error: t('ui.phases.block') };
-        }
-
-        this.totalDamage = 0;
-        this.enemies.forEach(enemy => {
-            if (!this.blockedEnemies.has(enemy.id)) {
-                this.totalDamage += enemy.getEffectiveAttack();
-            }
-        });
-
-        return {
-            totalDamage: this.totalDamage,
-            blockedEnemies: Array.from(this.blockedEnemies),
-            message: t('combat.totalDamage', { amount: this.totalDamage })
         };
     }
 
@@ -215,10 +192,6 @@ export class Combat {
             message: result.message,
             nextPhase: COMBAT_PHASES.ATTACK
         };
-    }
-
-    attackPhase(): any {
-        return this.attackPhaseController.update(this.enemies);
     }
 
     attackEnemies(attackValue: number, targetEnemies: Enemy[] | null = null): any {

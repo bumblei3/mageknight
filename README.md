@@ -43,7 +43,7 @@ Stack: TypeScript, Canvas, Vite, Vitest, Playwright.
 
 ## 🧪 Testing
 
-Unit- und Integrationstests mit Vitest (jsdom, V8-Coverage mit 80-%-Grenze) und Playwright-E2E-Specs mit echten Klicks gegen das laufende Spiel; `tests/e2e/tutorial_playthrough.spec.js` spielt Kapitel 1 durch, `tests/e2e/chapter_wounds.spec.js` Kapitel 2 (Desktop und Handy).
+Unit- und Integrationstests mit Vitest (jsdom, V8-Coverage über den ganzen Spielcode; sinkt sie unter die Grenzwerte in `vitest.config.js`, schlägt die CI fehl) und Playwright-E2E-Specs mit echten Klicks gegen das laufende Spiel; `tests/e2e/tutorial_playthrough.spec.js` spielt Kapitel 1 durch, `tests/e2e/chapter_wounds.spec.js` Kapitel 2 (Desktop und Handy).
 
 ```bash
 npm run dev            # Dev-Server (Vite)

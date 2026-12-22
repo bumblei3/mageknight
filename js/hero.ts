@@ -340,15 +340,6 @@ export class Hero {
         return { card, effect: { [effectType]: 1 } };
     }
 
-    discardCard(cardIndex: number): Card | null {
-        if (cardIndex >= 0 && cardIndex < this.hand.length) {
-            const card = this.hand.splice(cardIndex, 1)[0];
-            this.discard.push(card);
-            return card;
-        }
-        return null;
-    }
-
     endTurn(): void {
         this.discard.push(...this.hand);
         this.hand = [];

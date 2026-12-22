@@ -161,7 +161,7 @@ describe('TutorialManager (guided tutorial)', () => {
         expect(game.particleSystem.victoryRainEffect).toHaveBeenCalled();
         nextBtn().click();
         expect(tm.isRunning()).toBe(false);
-        expect(TutorialManager.hasCompleted()).toBe(true);
+        expect(localStorage.getItem('mk_tutorial_completed')).toBe('true');
         expect(document.getElementById('tutorial-box')).toBeNull();
         expect(game.stopGame).not.toHaveBeenCalled();
         expect(game.showToast).toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('TutorialManager (guided tutorial)', () => {
         tm.start();
         document.getElementById('tutorial-skip-btn').click();
         expect(tm.isRunning()).toBe(false);
-        expect(TutorialManager.hasCompleted()).toBe(false);
+        expect(localStorage.getItem('mk_tutorial_completed')).toBeNull();
     });
 
     it('marks the page while the box is open (other hints hide), unmarks on close', () => {

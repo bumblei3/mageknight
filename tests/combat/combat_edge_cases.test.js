@@ -96,8 +96,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
     });
 
     test('should handle keyboard shortcuts', () => {
-        // TODO: This test is skipped because the keyboard listeners from startNewGame()
-        // conflict with the mocks. Keyboard shortcuts are tested in inputController.test.js
         // Setup hero for card play with proper mock cards
         game.hero = {
             hand: [
@@ -169,7 +167,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
     });
 
     test('should handle movement discovery (enemy)', async () => {
-        // TODO: Skipped - complex mocking conflicts with real Game instance
         game.hero = {
             position: { q: 0, r: 0 },
             movementPoints: 5,
@@ -204,7 +201,6 @@ describe('MageKnightGame Coverage Boost v2', () => {
     });
 
     test('should handle combat card play and effects', () => {
-        // TODO: Skipped - UI elements mocking conflicts with HandRenderer
         game.hero = {
             hand: [{ id: 'card1', isWound: () => false }],
             playCard: vi.fn(() => ({ card: { color: 'red' }, effect: { block: 3 } })),

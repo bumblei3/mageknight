@@ -43,7 +43,7 @@ export default class TouchController {
         board.addEventListener('touchstart', (e) => this.handleTouchStart(e), opts);
         board.addEventListener('touchmove', (e) => this.handleTouchMove(e), opts);
         board.addEventListener('touchend', (e) => this.handleTouchEnd(e), opts);
-        board.addEventListener('touchcancel', (e) => this.handleTouchCancel(e), opts);
+        board.addEventListener('touchcancel', () => this.handleTouchCancel(), opts);
     }
 
     handleTouchStart(e: any) {
@@ -151,7 +151,7 @@ export default class TouchController {
                 } else {
                     const hexData = this.game.hexGrid.getHex(hex.q, hex.r);
                     if (hexData?.terrain && this.game.ui?.tooltipManager?.showTerrainTooltip) {
-                        this.game.ui.tooltipManager.showTerrainTooltip(fakeElement, hexData.terrain, this.game);
+                        this.game.ui.tooltipManager.showTerrainTooltip(fakeElement, hexData.terrain);
                     } else {
                         this.game.ui.tooltipManager?.hideTooltip();
                     }
@@ -181,7 +181,7 @@ export default class TouchController {
         this.isPanning = false;
     }
 
-    handleTouchCancel(e: any) {
+    handleTouchCancel() {
         if (this.longPressTimer) {
             clearTimeout(this.longPressTimer);
             this.longPressTimer = null;

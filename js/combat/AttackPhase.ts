@@ -8,17 +8,6 @@ export class AttackPhase {
         this.combat = combatCtx;
     }
 
-    public update(enemies: any[]): any {
-        if (this.combat.phase !== COMBAT_PHASES.ATTACK) {
-            return { error: t('ui.phases.attack') };
-        }
-        return {
-            enemies: enemies,
-            defeatedEnemies: this.combat.defeatedEnemies,
-            message: t('ui.phases.attack')
-        };
-    }
-
     public executeAttack(attackValue: number, targetEnemies: any[] | null = null): any {
         if (this.combat.phase !== COMBAT_PHASES.ATTACK) {
             return { error: t('ui.phases.attack') };

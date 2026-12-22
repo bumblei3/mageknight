@@ -107,7 +107,7 @@ export class UI {
 
     private setupStoreSubscriptions(): void {
         if (!store) return;
-        (store as any).subscribe((state: any, action: string) => {
+        (store as any).subscribe((_state: any, action: string) => {
             if (action === (ACTIONS as any).SET_LANGUAGE) {
                 this.refreshTranslations();
             }

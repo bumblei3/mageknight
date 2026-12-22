@@ -269,14 +269,6 @@ describe('Hero - card play', () => {
         expect(hero.playCardSideways(99, 'attack')).toBeNull();
     });
 
-    it('discardCard removes by index', () => {
-        const card = mockCard({ id: 'c6' });
-        hero.hand.push(card);
-        const removed = hero.discardCard(hero.hand.length - 1);
-        expect(removed).toBe(card);
-        expect(hero.discard).toContain(card);
-    });
-
     it('endTurn discards hand, resets points, redraws', () => {
         const e1 = mockCard({ id: 'e1' });
         hero.hand.push(e1);

@@ -50,20 +50,6 @@ describe('RangedPhase', () => {
         phase = new RangedPhase(makeCombat());
     });
 
-    describe('update', () => {
-        it('returns enemies when in RANGED phase', () => {
-            const enemies = [makeEnemy()];
-            const r = phase.update(enemies);
-            expect(r.enemies).toBe(enemies);
-        });
-
-        it('returns error when not in RANGED phase', () => {
-            phase.combat.phase = COMBAT_PHASES.ATTACK;
-            const r = phase.update([makeEnemy()]);
-            expect(r.error).toBeTruthy();
-        });
-    });
-
     describe('executeAttack', () => {
         it('returns error when not in RANGED phase', () => {
             phase.combat.phase = COMBAT_PHASES.ATTACK;

@@ -29,24 +29,6 @@ function makeEnemy(over = {}) {
     };
 }
 
-describe('AttackPhase - update', () => {
-    it('rejects when not in attack phase', () => {
-        const ctx = makeCombatCtx({ phase: COMBAT_PHASES.BLOCK });
-        const phase = new AttackPhase(ctx);
-        const res = phase.update([]);
-        expect(res.error).toBeTruthy();
-    });
-
-    it('returns enemies + message when in attack phase', () => {
-        const ctx = makeCombatCtx();
-        const phase = new AttackPhase(ctx);
-        const res = phase.update([{ id: 'e1' }]);
-        expect(res.enemies).toHaveLength(1);
-        expect(res.defeatedEnemies).toEqual([]);
-        expect(res.message).toBeTruthy();
-    });
-});
-
 describe('AttackPhase - executeAttack (regular enemies)', () => {
     let ctx, phase;
     beforeEach(() => {

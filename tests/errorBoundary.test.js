@@ -32,7 +32,7 @@ describe('errorBoundary', () => {
     it('tells the player with a toast and a log line', () => {
         handleError(new Error('minor glitch'), 'uncaught');
         expect(game.showToast).toHaveBeenCalledWith(expect.any(String), 'error');
-        expect(game.addLog).toHaveBeenCalledWith('Fehler: minor glitch', 'error');
+        expect(game.addLog).toHaveBeenCalledWith('Error: minor glitch', 'error');
         expect(dialog()).toBeNull();
     });
 
@@ -95,7 +95,7 @@ describe('errorBoundary', () => {
         dialog().querySelector('#crash-report').click();
         await Promise.resolve();
         expect(writeText.mock.calls[0][0]).toContain('Error (uncaught): undefined is not a function');
-        expect(game.showToast).toHaveBeenCalledWith('Fehlerbericht in Zwischenablage kopiert', 'success');
+        expect(game.showToast).toHaveBeenCalledWith('Error report copied to the clipboard', 'success');
     });
 
     it('installs the window listeners only once', () => {
@@ -104,6 +104,6 @@ describe('errorBoundary', () => {
         initErrorBoundary();
         expect(add.mock.calls.filter(([t]) => t === 'error')).toHaveLength(1);
         window.dispatchEvent(new ErrorEvent('error', { error: new Error('from window') }));
-        expect(game.addLog).toHaveBeenCalledWith('Fehler: from window', 'error');
+        expect(game.addLog).toHaveBeenCalledWith('Error: from window', 'error');
     });
 });

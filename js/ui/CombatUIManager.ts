@@ -103,12 +103,12 @@ export class CombatUIManager {
         if (phase === COMBAT_PHASES.BLOCK) {
             const enough = blockNeeded > 0 && blockTotal >= blockNeeded;
             html += `<div class="total-stat block-stat ${enough ? 'total-stat--ok' : ''}">
-                <div class="total-label">${t('combat.ui.totalBlock') || 'Block'}</div>
+                <div class="total-label">${t('combat.ui.totalBlock')}</div>
                 <div class="total-value">${blockTotal}${blockNeeded > 0 ? `<span class="total-need">/${blockNeeded}</span>` : ''}</div>
             </div>`;
         } else if (phase === COMBAT_PHASES.ATTACK) {
             html += `<div class="total-stat attack-stat">
-                <div class="total-label">${t('combat.ui.totalAttack') || 'Angriff'}</div>
+                <div class="total-label">${t('combat.ui.totalAttack')}</div>
                 <div class="total-value">${attackTotal}</div>
             </div>`;
         } else if (phase === COMBAT_PHASES.RANGED) {
@@ -117,7 +117,7 @@ export class CombatUIManager {
             const rangedNeed = combat?.enemies?.[0]?.armor ?? 0;
             html += `
                 <div class="total-stat ranged-stat ${rangedNeed > 0 && rangedTotal >= rangedNeed ? 'total-stat--ok' : ''}">
-                    <div class="total-label">${t('combat.ui.ranged') || 'Fernkampf'}</div>
+                    <div class="total-label">${t('combat.ui.ranged')}</div>
                     <div class="total-value">${rangedTotal}${rangedNeed > 0 ? `<span class="total-need">/${rangedNeed}</span>` : ''}</div>
                 </div>
             `;
@@ -135,21 +135,21 @@ export class CombatUIManager {
                 prediction.expectedWounds > 0
                     ? `<div class="prediction-danger">
                         💔 <span><strong>${prediction.expectedWounds}</strong> ${
-                          t('combat.ui.woundsExpected') || 'Wunden erwartet'
+                          t('combat.ui.woundsExpected')
                       }</span>
                      </div>`
                     : phase === COMBAT_PHASES.ATTACK
                       ? '' // the orc has already struck: "no damage expected" says nothing now
-                      : `<div class="prediction-safe">✅ ${t('combat.ui.noDamage') || 'Kein Schaden erwartet'}</div>`;
+                      : `<div class="prediction-safe">✅ ${t('combat.ui.noDamage')}</div>`;
 
             const defeatLine =
                 prediction.enemiesDefeated?.length > 0
                     ? `<div class="prediction-success">
-                        ⚔️ <strong>${t('combat.ui.defeatable') || 'Besiegbar'}:</strong> ${prediction.enemiesDefeated.join(', ')}
+                        ⚔️ <strong>${t('combat.ui.defeatable')}:</strong> ${prediction.enemiesDefeated.join(', ')}
                      </div>`
                     : phase === COMBAT_PHASES.ATTACK && attackTotal > 0
                       ? `<div class="prediction-warning">⚠️ ${
-                            t('combat.ui.notEnoughAttack') || 'Noch nicht genug Angriff für einen Kill'
+                            t('combat.ui.notEnoughAttack')
                         }</div>`
                       : '';
 
@@ -227,38 +227,6 @@ export class CombatUIManager {
     }
 
     /**
-     * Get German combat phase name
-     * @param {string} phase - Combat phase
-     * @returns {string} Name
-     */
-    public getCombatPhaseName(phase: string): string {
-        const names: Record<string, string> = {
-            [COMBAT_PHASES.NOT_IN_COMBAT]: 'Kein Kampf',
-            [COMBAT_PHASES.RANGED]: 'Fernkampf-Phase',
-            [COMBAT_PHASES.BLOCK]: 'Block-Phase',
-            [COMBAT_PHASES.DAMAGE]: 'Schadens-Phase',
-            [COMBAT_PHASES.ATTACK]: 'Angriffs-Phase',
-            [COMBAT_PHASES.COMPLETE]: 'Abgeschlossen'
-        };
-        return names[phase] || phase;
-    }
-
-    /**
-     * Get hint text for combat phase
-     * @param {string} phase - Combat phase
-     * @returns {string} Hint
-     */
-    public getPhaseHint(phase: string): string {
-        const hints: Record<string, string> = {
-            [COMBAT_PHASES.RANGED]:
-                'Besiege Feinde mit Fernkampfwerten.',
-            [COMBAT_PHASES.BLOCK]: 'Blocke Feind-Angriffe. Ungeblockte Feinde verursachen Schaden.',
-            [COMBAT_PHASES.ATTACK]: 'Besiege verbliebene Feinde mit normalen Angriffswerten.'
-        };
-        return hints[phase] || '';
-    }
-
-    /**
      * Render a single enemy card
      * @param {any} enemy - Enemy object
      * @param {string} phase - Current combat phase
@@ -308,12 +276,12 @@ export class CombatUIManager {
             </div>
             <div class="enemy-details">
                 <div class="enemy-name">
-                    ${isBlocked ? `<span class="blocked-label">[${t('combat.ui.blocked') || 'GEBLOCKT'}]</span><br>` : ''}
+                    ${isBlocked ? `<span class="blocked-label">[${t('combat.ui.blocked')}]</span><br>` : ''}
                     ${enemy.name}
                 </div>
                 <div class="enemy-stats">
-                    <div class="stat" title="${t('ui.labels.armor') || 'Rüstung'}">${inlineIcon('block') || '🛡️'} ${enemy.armor}</div>
-                    <div class="stat" title="${t('combat.ui.attack') || 'Angriff'}">
+                    <div class="stat" title="${t('ui.labels.armor')}">${inlineIcon('block') || '🛡️'} ${enemy.armor}</div>
+                    <div class="stat" title="${t('combat.ui.attack')}">
                         <span class="ability-icon" data-tooltip-type="ability" data-tooltip-key="physical">${typeIcon}</span> <span>${attackValue}</span>
                     </div>
                 </div>

@@ -128,20 +128,6 @@ describe('Animator', () => {
         expect(animator.activeAnimations.has(id)).toBe(false);
     });
 
-    it('should cancel all animations', () => {
-        animator.animate({ from: 0, to: 100, duration: 100 });
-        animator.animate({ from: 0, to: 100, duration: 100 });
-
-        expect(animator.activeAnimations.size).toBe(2);
-
-        animator.cancelAll();
-        expect(animator.activeAnimations.size).toBe(0);
-    });
-
-    it('should have animateProperties method', () => {
-        expect(typeof animator.animateProperties).toBe('function');
-    });
-
     it('should have animate method', () => {
         expect(typeof animator.animate).toBe('function');
     });
@@ -172,13 +158,6 @@ describe('Animator', () => {
         // Cleanup
         animator.cancel(animationId);
         expect(animator.activeAnimations.has(animationId)).toBe(false);
-    });
-
-    it('should animate properties helper', () => {
-        const target = { x: 0 };
-        const id = animator.animateProperties(target, { x: 100 }, 1000);
-        expect(id).toBeDefined();
-        animator.cancel(id);
     });
 });
 

@@ -20,23 +20,9 @@ export class EntityManager {
         this.enemies = [];
     }
 
-    setHero(hero: Hero): void {
-        this.hero = hero;
-        if (this.game) this.game.hero = hero; // Maintain backward compatibility for now
-    }
-
-    /**
-     * Creates a fresh enemy of the given type (used by tests and tools).
-     */
+    /** A fresh enemy; the browser tests set up their fights with it. */
     makeEnemy(type: string = 'orc'): Enemy | null {
         return createEnemy(type);
-    }
-
-    getEnemyAt(q: number, r: number): Enemy | undefined {
-        return this.enemies.find((e: any) => {
-            const pos = e.position || e; // Handle both Enemy class and legacy objects
-            return pos.q === q && pos.r === r;
-        });
     }
 
     removeEnemy(enemy: Enemy): void {

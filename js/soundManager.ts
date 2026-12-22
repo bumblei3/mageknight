@@ -125,14 +125,6 @@ export class SoundManager {
         noise.stop(this.ctx.currentTime + duration);
     }
 
-    // ============ SOUND EFFECTS ============
-
-    /** Card drawn from deck */
-    cardDraw(): void {
-        this.playTone(800, 0.08, 'sine');
-        setTimeout(() => this.playTone(1000, 0.05, 'sine'), 40);
-    }
-
     /** Card played (basic effect) */
     cardPlay(): void {
         this.playTone(400, 0.1, 'triangle');
@@ -224,12 +216,6 @@ export class SoundManager {
         setTimeout(() => this.playTone(1100, 0.15, 'sine'), 80);
     }
 
-    /** Mana crystal used */
-    manaUse(): void {
-        this.playTone(600, 0.1, 'sine');
-        this.playTone(900, 0.15, 'sine');
-    }
-
     /** Exploration/reveal */
     explore(): void {
         this.playTone(400, 0.1, 'triangle');
@@ -245,18 +231,6 @@ export class SoundManager {
     /** UI hover */
     hover(): void {
         this.playTone(800, 0.03, 'sine');
-    }
-
-    /** Combat start */
-    combatStart(): void {
-        this.playNoise(0.2, 400);
-        this.playTone(200, 0.3, 'sawtooth');
-        setTimeout(() => this.playTone(250, 0.2, 'sawtooth'), 150);
-    }
-
-    /** Enemy defeated */
-    enemyDefeated(): void {
-        this.playChord([400, 500, 600], 0.2, 'triangle');
     }
 
     /** Heal effect */

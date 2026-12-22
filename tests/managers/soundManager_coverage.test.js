@@ -153,10 +153,10 @@ describe('SoundManager - Coverage Boost', () => {
     it('covers all SFX effect methods without throwing', () => {
         const sm = new SoundManager();
         const methods = [
-            'cardDraw', 'cardPlay', 'cardPlayStrong', 'cardPlaySideways',
+            'cardPlay', 'cardPlayStrong', 'cardPlaySideways',
             'move', 'attack', 'hit', 'block', 'victory', 'defeat',
-            'error', 'notification', 'manaUse', 'explore',
-            'click', 'hover', 'combatStart', 'enemyDefeated',
+            'error', 'notification', 'explore',
+            'click', 'hover',
             'heal',
         ];
         for (const m of methods) {

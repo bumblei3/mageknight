@@ -67,7 +67,7 @@ export class HandRenderer {
                 disabled: true,
                 dimmed: false,
                 relevant: false,
-                reason: t('ui.cardReasons.wound') || 'Wunde — blockiert diesen Handslot'
+                reason: t('ui.cardReasons.wound')
             };
         }
 
@@ -88,14 +88,14 @@ export class HandRenderer {
                         disabled: false,
                         dimmed: false,
                         relevant: true,
-                        reason: t('ui.cardReasons.recommendedBlock') || 'Empfohlen: Block'
+                        reason: t('ui.cardReasons.recommendedBlock')
                     };
                 }
                 return {
                     disabled: false,
                     dimmed: true,
                     relevant: false,
-                    reason: t('ui.cardReasons.wrongPhaseBlock') || 'Jetzt Block-Phase — diese Karte blockt nicht'
+                    reason: t('ui.cardReasons.wrongPhaseBlock')
                 };
             }
             if (phase === COMBAT_PHASES.ATTACK || phase === 'attack') {
@@ -104,14 +104,14 @@ export class HandRenderer {
                         disabled: false,
                         dimmed: false,
                         relevant: true,
-                        reason: t('ui.cardReasons.recommendedAttack') || 'Empfohlen: Angriff'
+                        reason: t('ui.cardReasons.recommendedAttack')
                     };
                 }
                 return {
                     disabled: false,
                     dimmed: true,
                     relevant: false,
-                    reason: t('ui.cardReasons.wrongPhaseAttack') || 'Jetzt Angriff-Phase — diese Karte greift nicht an'
+                    reason: t('ui.cardReasons.wrongPhaseAttack')
                 };
             }
             if (phase === COMBAT_PHASES.RANGED || phase === 'ranged') {
@@ -120,7 +120,7 @@ export class HandRenderer {
                         disabled: false,
                         dimmed: false,
                         relevant: true,
-                        reason: t('ui.cardReasons.recommendedRanged') || 'Empfohlen: Fernkampf'
+                        reason: t('ui.cardReasons.recommendedRanged')
                     };
                 }
                 // Allow other cards but dim non-ranged
@@ -128,7 +128,7 @@ export class HandRenderer {
                     disabled: false,
                     dimmed: true,
                     relevant: false,
-                    reason: t('ui.cardReasons.wrongPhaseRanged') || 'Jetzt Fernkampf — keine Fernkampfkarte'
+                    reason: t('ui.cardReasons.wrongPhaseRanged')
                 };
             }
         } else {
@@ -139,7 +139,7 @@ export class HandRenderer {
                     disabled: false,
                     dimmed: false,
                     relevant: true,
-                    reason: t('ui.cardReasons.recommendedMove') || 'Empfohlen: Bewegung'
+                    reason: t('ui.cardReasons.recommendedMove')
                 };
             }
         }

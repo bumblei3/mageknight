@@ -502,24 +502,10 @@ export class UI {
         this.handRenderer.addPlayedCard(card, effect);
     }
 
-    public setButtonEnabled(button: HTMLButtonElement | null, enabled: boolean): void {
-        if (button) {
-            button.disabled = !enabled;
-        }
-    }
-
-    public highlightHex(hexGrid: any, q: number, r: number): void {
-        if (hexGrid && typeof hexGrid.selectHex === 'function') {
-            hexGrid.selectHex(q, r);
-        }
-    }
-
     public getColorName(color: string): string { return this.handRenderer.getColorName(color); }
     public getColorHex(color: string): string { return this.handRenderer.getColorHex(color); }
     public getManaIcon(color: string): string { return this.manaRenderer.getManaIcon(color); }
     public getManaTooltipInfo(color: string): any { return this.manaRenderer.getManaTooltipInfo(color); }
-    public getCombatPhaseName(phase: string): string { return this.combatUI.getCombatPhaseName(phase); }
-    public getPhaseHint(phase: string): string { return this.combatUI.getPhaseHint(phase); }
     public getCardIcon(card: any): string { return this.handRenderer.getCardIcon(card); }
     public formatEffect(effect: any): string { return this.handRenderer.formatEffect(effect); }
 

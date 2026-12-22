@@ -80,10 +80,6 @@ export class ParticleSystem {
     get particles(): Particle[] { return this.engine.particles; }
     get isRunning(): boolean { return this.running || this.particles.length > 0 || this.floatingTexts.length > 0 || this.shakeTime > 0; }
 
-    registerSystem(system: any): void {
-        this.externalSystems.push(system);
-    }
-
     addParticle(x: number, y: number, options: ParticleOptions): void {
         this.engine.addParticle(x, y, options);
     }

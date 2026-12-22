@@ -69,16 +69,14 @@ export const ENEMY_TYPES = {
 export type EnemyType = typeof ENEMY_TYPES[keyof typeof ENEMY_TYPES];
 
 export interface TerrainVisual {
-    name: string;
     icon: string;
     color: string;
-    description: string;
 }
 
 export const TERRAIN_VISUALS: Record<TerrainType, TerrainVisual> = {
-    [TERRAIN_TYPES.PLAINS]: { name: 'Ebenen', icon: '🌾', color: '#4ade80', description: 'Offenes Grasland' },
-    [TERRAIN_TYPES.FOREST]: { name: 'Wald', icon: '🌲', color: '#166534', description: 'Dichter Wald' },
-    [TERRAIN_TYPES.HILLS]: { name: 'Hügel', icon: '⛰️', color: '#b45309', description: 'Hügeliges Gelände' }
+    [TERRAIN_TYPES.PLAINS]: { icon: '🌾', color: '#4ade80' },
+    [TERRAIN_TYPES.FOREST]: { icon: '🌲', color: '#166534' },
+    [TERRAIN_TYPES.HILLS]: { icon: '⛰️', color: '#b45309' }
 };
 
 export interface EnemyDefinition {

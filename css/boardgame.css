@@ -318,9 +318,25 @@ body::before {
     gap: 8px;
     margin-top: 20px;
 }
-.free-game-buttons .btn:not(.btn-primary) {
+.free-game-buttons .btn:not(.btn-primary),
+.shortcuts-content .btn {
     text-shadow: none;
     background: transparent;
     color: var(--ink) !important;
     border: 1px solid var(--ink-soft);
+}
+
+/* Shortcut window (settings) */
+.shortcuts-content {
+    max-width: 460px;
+    padding: 24px;
+}
+.shortcuts-content .shortcuts-list {
+    margin: 16px 0;
+}
+.shortcuts-content .shortcut-key {
+    padding: 2px 10px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 6px;
+    cursor: pointer;
 }

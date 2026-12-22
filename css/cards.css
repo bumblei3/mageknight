@@ -851,52 +851,6 @@ button.mana-die {
     font-style: italic;
 }
 
-/* Smart Tooltip - First-time hints */
-.smart-tooltip {
-    position: absolute;
-    z-index: 2000;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(var(--space-2));
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    max-width: 320px;
-}
-
-.smart-tooltip.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.smart-tooltip-content {
-    background: linear-gradient(180deg, var(--parch-1), var(--parch-2));
-    border: 2px solid var(--gold-dark);
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    color: var(--ink);
-    font-size: 0.85rem;
-    line-height: 1.6;
-}
-
-.smart-tooltip-content .tooltip-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.smart-tooltip-content .tooltip-header::before {
-    content: '💡';
-    font-size: 1.1rem;
-}
-
-.smart-tooltip-content .shortcut-badge {
-    color: var(--ink-soft);
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
 /* Keyboard Shortcuts Overlay */
 
 .shortcut-row {

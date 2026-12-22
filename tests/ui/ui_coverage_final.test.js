@@ -116,12 +116,6 @@ describe('UI Coverage Final', () => {
             expect(ui.notifications.toastContainer.children.length).toBe(4);
         });
 
-        it('should highlight hex on canvas', () => {
-            const mockHexGrid = { selectHex: createSpy('selectHex') };
-            ui.highlightHex(mockHexGrid, 1, 2);
-            expect(mockHexGrid.selectHex.calledWith(1, 2)).toBe(true);
-        });
-
         it('should handle toast cleanup', (done) => {
             ui.showNotification('Cleanup test', 'info');
             const toast = ui.notifications.toastContainer.children[0];

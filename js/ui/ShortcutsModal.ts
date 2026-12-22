@@ -26,12 +26,12 @@ export class ShortcutsModal {
         this.modal.id = 'shortcuts-modal';
         this.modal.className = 'modal';
         this.modal.innerHTML = `
-            <div class="modal-content">
-                <span class="close-btn" id="shortcuts-close" tabindex="-1" role="button" aria-label="Schließen">&times;</span>
-                <h2>${(t as any)('ui.settings.shortcuts') || 'Tastaturkürzel'}</h2>
+            <div class="modal-content shortcuts-content">
+                <span class="modal-close" id="shortcuts-close" tabindex="-1" role="button" aria-label="${t('page.closeLabel')}" data-i18n-aria="page.closeLabel">&times;</span>
+                <h2 data-i18n="ui.settings.shortcuts">${t('ui.settings.shortcuts')}</h2>
                 <div class="shortcuts-list" id="shortcuts-list"></div>
                 <div class="modal-footer">
-                    <button class="btn warning-btn" id="shortcuts-reset">${(t as any)('ui.settings.reset') || 'Zurücksetzen'}</button>
+                    <button class="btn warning-btn" id="shortcuts-reset" data-i18n="ui.settings.reset">${t('ui.settings.reset')}</button>
                 </div>
             </div>
         `;
@@ -43,7 +43,7 @@ export class ShortcutsModal {
     public show(): void {
         if (!this.modal) return;
         this.renderList();
-        this.modal.style.display = 'block';
+        this.modal.style.display = 'flex';
         this.modal.classList.add('active');
         this.modal.setAttribute('tabindex', '-1');
 
@@ -119,7 +119,7 @@ export class ShortcutsModal {
                     if (
                         typeof window !== 'undefined' &&
                         window.confirm &&
-                        window.confirm('Wirklich alle Kürzel zurücksetzen?')
+                        window.confirm(t('ui.settings.resetConfirm'))
                     ) {
                         this.ui.game.shortcutManager.resetDefaults();
                         this.renderList();
@@ -153,7 +153,7 @@ export class ShortcutsModal {
             const row = document.createElement('div');
             row.className = 'shortcut-row';
             row.innerHTML = `
-                <span class="shortcut-label">${binding.label}</span>
+                <span class="shortcut-label">${t(`ui.settings.actions.${action}`)}</span>
                 <span class="shortcut-key" data-action="${action}">${binding.key === ' ' ? 'Space' : binding.key}</span>
             `;
 
@@ -171,7 +171,7 @@ export class ShortcutsModal {
         this.isListening = true;
 
         const originalText = element.textContent;
-        element.textContent = 'Taste drücken...';
+        element.textContent = t('ui.settings.pressKey');
         element.classList.add('listening');
 
         const keyHandler = (e: KeyboardEvent) => {

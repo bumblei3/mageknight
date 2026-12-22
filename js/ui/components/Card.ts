@@ -249,12 +249,6 @@ function buildCardHTML(params: {
         `;
     }
 
-    const typeLabels: Record<string, string> = {
-        action: 'Aktion',
-        wound: 'Wunde'
-    };
-    const typeLabel = typeLabels[type] || type;
-
     // The face says what the card does when clicked, in words; strong and
     // sideways are in the hover tooltip and the right-click window.
     const effects = basicEffectLines(basicEffect);
@@ -281,7 +275,7 @@ function buildCardHTML(params: {
 
     // Type only where it is not the usual action card
     if (type !== 'action') {
-        html += `<div class="mk-card__type">${typeLabel}</div>`;
+        html += `<div class="mk-card__type">${escapeHtml(t(`cards.types.${type}`))}</div>`;
     }
 
     // Why a card is dimmed stays in the title (hover), not on the face.

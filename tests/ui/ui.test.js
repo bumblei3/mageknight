@@ -250,18 +250,6 @@ describe('UI', () => {
             expect(ui.getManaIcon('blue')).toBe('💧');
         });
 
-        it('should get combat phase name for ranged', () => {
-            expect(ui.getCombatPhaseName('ranged')).toBe('Fernkampf-Phase');
-        });
-
-        it('should get combat phase name for block', () => {
-            expect(ui.getCombatPhaseName('block')).toBe('Block-Phase');
-        });
-
-        it('should get combat phase name for attack', () => {
-            expect(ui.getCombatPhaseName('attack')).toBe('Angriffs-Phase');
-        });
-
         it('should get card icon for move card', () => {
             const card = { color: 'green' };
             expect(ui.getCardIcon(card)).toBe('👣');

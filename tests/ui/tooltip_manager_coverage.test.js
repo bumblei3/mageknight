@@ -748,22 +748,6 @@ describe('TooltipManager - Coverage Boost', () => {
         });
     });
 
-    describe('showStatTooltip', () => {
-        it('should show stat tooltip with type and description', () => {
-            const element = document.createElement('div');
-            element.getBoundingClientRect = () => ({
-                left: 100, top: 100, width: 50, height: 50
-            });
-            document.body.appendChild(element);
-            
-            tooltipManager.showStatTooltip(element, 'Armor', 'Reduces damage');
-            
-            expect(tooltipManager.tooltip.innerHTML).toContain('tooltip-stat');
-            expect(tooltipManager.tooltip.innerHTML).toContain('Armor');
-            expect(tooltipManager.tooltip.innerHTML).toContain('Reduces damage');
-        });
-    });
-
     describe('Edge Cases', () => {
         it('should handle createTooltipElement called multiple times', () => {
             const tooltipsBefore = document.querySelectorAll('.game-tooltip').length;

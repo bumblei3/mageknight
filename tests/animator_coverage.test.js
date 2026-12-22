@@ -47,15 +47,6 @@ describe('Animator coverage boost', () => {
         expect(true).toBe(true);
     });
 
-    it('animateProperties updates target', () => {
-        const target = { x: 0, y: 10 };
-        const id = animator.animateProperties(target, { x: 100, y: 0 }, 1, {
-            onUpdate: () => {},
-            onComplete: () => {},
-        });
-        expect(typeof id).toBe('number');
-    });
-
     it('sequence runs in order', async () => {
         const order = [];
         await animator.sequence([
@@ -75,12 +66,12 @@ describe('Animator coverage boost', () => {
         expect(order).toContain(2);
     });
 
-    it('cancel and cancelAll do not throw', () => {
+    it('cancel stops an animation', () => {
         const id = animator.animate({ from: 0, to: 1, duration: 1000 });
         animator.cancel(id);
         animator.cancel(9999); // non-existent
         const id2 = animator.animate({ from: 0, to: 1, duration: 1000 });
-        animator.cancelAll();
+        animator.cancel(id2);
         expect(animator.activeAnimations.size).toBe(0);
     });
 

@@ -3,7 +3,6 @@
  */
 export interface ShortcutBinding {
     key: string;
-    label: string;
 }
 
 /**
@@ -15,11 +14,11 @@ export class ShortcutManager {
 
     constructor() {
         this.defaultBindings = {
-            'END_TURN': { key: ' ', label: 'Zug beenden' },
-            'TUTORIAL': { key: 't', label: 'Tutorial' },
-            'HELP': { key: 'h', label: 'Hilfe' },
-            'CANCEL': { key: 'Escape', label: 'Abbrechen' },
-            'MANA_PANEL': { key: 'm', label: 'Mana anzeigen' }
+            'END_TURN': { key: ' ' },
+            'TUTORIAL': { key: 't' },
+            'HELP': { key: 'h' },
+            'CANCEL': { key: 'Escape' },
+            'MANA_PANEL': { key: 'm' }
         };
 
         this.bindings = this.loadBindings();

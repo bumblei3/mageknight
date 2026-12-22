@@ -94,7 +94,7 @@ export class ManaRenderer {
     public getManaTooltipInfo(color: string): { title: string; desc: string } {
         const titleKey = `mana.tooltips.${color}.title`;
         const descKey = `mana.tooltips.${color}.desc`;
-        const title = (t as any)(titleKey);
+        const title = t(titleKey);
         const desc = (t as any)(descKey);
 
         return {

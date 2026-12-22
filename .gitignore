@@ -33,3 +33,4 @@ tsconfig.tsbuildinfo
 
 # Original-Regelhefte (urheberrechtlich geschützt, nur lokal als Referenz)
 anleitungen/
+playwright-report.json

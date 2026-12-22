@@ -48,7 +48,7 @@ Unit- und Integrationstests mit Vitest (jsdom, V8-Coverage mit 80-%-Grenze) und 
 npm run dev            # Dev-Server (Vite)
 npm test               # Unit-Tests
 npm run test:coverage  # mit Coverage
-npm run test:e2e       # E2E (Playwright)
+npm run test:e2e       # E2E (Playwright), in der CI auf vier Maschinen verteilt
 npm run lint           # Linting
 npm run typecheck      # Typecheck
 npm run build          # Production Build

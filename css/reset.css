@@ -104,7 +104,6 @@ textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible,
 .action-btn:focus-visible,
-.icon-btn:focus-visible,
 .card:focus-visible,
 .mk-card:focus-visible {
     outline: none;
@@ -119,7 +118,6 @@ summary:focus-visible,
     button,
     a[role='button'],
     .action-btn,
-    .icon-btn,
     [role='button'] {
         min-height: 44px;
         min-width: 44px;

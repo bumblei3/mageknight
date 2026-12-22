@@ -65,7 +65,6 @@ body::before {
 #tutorial-title,
 .panel h2,
 .panel h3,
-.panel-title,
 .modal-content h2,
 .modal-content h3 {
     color: var(--leather) !important;
@@ -114,13 +113,11 @@ body::before {
 }
 
 /* Combat window */
-.combat-panel .enemy-card,
-.combat-panel .enemy-item {
+.combat-panel .enemy-card {
     background: rgba(255, 255, 255, 0.35) !important;
     border-color: rgba(90, 59, 34, 0.35) !important;
 }
-.combat-panel [class*='prediction'],
-.combat-panel .wound-prediction {
+.combat-panel [class*='prediction'] {
     background: rgba(155, 44, 44, 0.12) !important;
     border-color: rgba(155, 44, 44, 0.4) !important;
 }
@@ -130,8 +127,6 @@ body::before {
 
 /* Leather tray for the hand and the action bar */
 .hand-cards-container,
-#hand-area,
-.hand-dock,
 #action-bar,
 .action-bar {
     background: linear-gradient(180deg, #4a3220, #33221a) !important;
@@ -151,11 +146,6 @@ body::before {
 }
 #action-bar-end-turn * {
     color: #2b1d0e !important;
-}
-.modal-content .btn-secondary {
-    background: transparent !important;
-    color: var(--ink) !important;
-    border: 1px solid var(--ink-soft) !important;
 }
 #tutorial-next-btn {
     background: var(--gold) !important;
@@ -195,13 +185,11 @@ body::before {
 
 /* Tabs in the help and settings windows */
 .help-tab,
-.settings-tab-btn,
-.tab-btn {
+.settings-tab-btn {
     color: var(--ink-soft) !important;
 }
 .help-tab.active,
-.settings-tab-btn.active,
-.tab-btn.active {
+.settings-tab-btn.active {
     background: rgba(201, 162, 39, 0.25) !important;
     color: var(--leather) !important;
     border-color: var(--gold-dark) !important;
@@ -228,7 +216,6 @@ body::before {
 /* Hint strips in the action bar (free play after the tutorial) */
 .coach-strip,
 .action-bar-hint--endturn .endturn-list,
-.action-bar-hint .hint-chip,
 #action-bar-hint > * {
     background: rgba(243, 231, 201, 0.12) !important;
     border: 1px solid rgba(201, 162, 39, 0.45) !important;

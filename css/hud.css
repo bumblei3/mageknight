@@ -55,14 +55,6 @@
     gap: var(--space-2);
 }
 
-.header-controls-sep {
-    width: 1px;
-    align-self: stretch;
-    margin: 0 var(--space-2);
-    background: var(--color-border-default);
-    opacity: 0.6;
-}
-
 /* Undo/Redo toolbar injected by UndoManager (self-created fallback) */
 .action-toolbar {
     display: flex;
@@ -128,8 +120,7 @@
 }
 
 /* Panel Override for Cleaner Look */
-.panel,
-.debug-panel {
+.panel {
     background: rgba(15, 23, 42, 0.75); /* Sleeker, more transparent background */
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -197,14 +188,12 @@
 }
 
 /* Subtle hover only — avoid lift/glow on every panel (visual noise) */
-.panel:hover,
-.debug-panel:hover {
+.panel:hover {
     border-color: var(--color-border-hover);
     background: rgba(15, 23, 42, 0.85);
 }
 
-.panel h2,
-.debug-panel h3 {
+.panel h2 {
     font-size: 0.85rem; /* Slightly smaller for compactness */
     font-weight: 600;
     color: var(--color-text-primary);
@@ -214,8 +203,7 @@
     opacity: 0.9;
 }
 
-.panel h3,
-.debug-section h4 {
+.panel h3 {
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--color-text-secondary);
@@ -223,8 +211,7 @@
 }
 
 /* Collapsible Panel Headers */
-.panel-header,
-.debug-header {
+.panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -309,40 +296,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-1);
-}
-
-/* Equipped artifact slot in the hero panel */
-.equipped-artifact {
-    margin-top: var(--space-2);
-    padding: var(--space-2);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-overlay);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.artifact-slot-label {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-}
-
-.artifact-slot-name {
-    font-weight: 600;
-    color: var(--color-accent-gold);
-}
-
-.artifact-slot-actions {
-    display: flex;
-    gap: var(--space-1);
-    margin-left: auto;
-}
-
-.artifact-action-btn {
-    padding: 2px 8px;
-    font-size: var(--font-size-sm);
 }
 
 /* Movement Preview */
@@ -606,61 +559,6 @@
     padding: 1px 5px;
 }
 
-/* Debug Panel Specifics */
-.debug-panel.hidden {
-    display: none;
-}
-
-.debug-section {
-    margin-bottom: var(--space-2);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: var(--space-2);
-}
-
-.debug-section button {
-    font-size: var(--space-3);
-    padding: 2px 6px;
-    margin: 2px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: var(--space-1);
-    color: #ccc;
-    cursor: pointer;
-}
-
-.debug-section button:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-}
-
-.debug-toggle {
-    /* Fixed above the bottom dock, left side. Previously width:100% in body
-       flow (appended as a body child, not inside the panel), which stretched
-       a full-width strip across the top of the screen and intercepted
-       clicks on the header menu (Speichern/Laden) button. */
-    position: fixed;
-    left: 12px;
-    bottom: 272px;
-    width: auto;
-    z-index: 9998;
-    padding: var(--space-2);
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px dashed var(--color-border-default);
-    cursor: pointer;
-    text-align: center;
-    border-radius: var(--radius-md);
-}
-
-.debug-panel {
-    position: fixed;
-    left: 12px;
-    bottom: 312px;
-    width: 280px;
-    max-height: 50vh;
-    overflow-y: auto;
-    z-index: 9998;
-}
-
 /* Movement Display */
 .movement-panel .movement-display {
     display: flex;
@@ -809,37 +707,6 @@
 }
 
 /* Sidebar Animation */
-.sidebar-left {
-    animation: slideInLeft 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.sidebar-right {
-    animation: slideInRight 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        opacity: 0;
-        transform: translateX(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
 
 /* HUD / Time Indicator Polish */
 .turn-indicator-container {
@@ -1077,56 +944,6 @@
     }
 }
 
-/* Combat Phase Progress Indicator */
-.combat-phase-progress {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) 1rem;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: var(--space-2);
-    margin-bottom: var(--space-3);
-}
-
-.phase-step {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 0.3rem 0.6rem;
-    border-radius: var(--space-1);
-    font-size: var(--space-3);
-    opacity: 0.4;
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.phase-step.active {
-    opacity: 1;
-    background: var(--color-accent-primary);
-    box-shadow: 0 0 10px var(--color-accent-primary);
-    transform: scale(1.1);
-}
-
-.phase-step.completed {
-    opacity: 0.7;
-    background: rgba(16, 185, 129, 0.3);
-}
-
-.phase-step-icon {
-    font-size: 1rem;
-}
-
-.phase-connector {
-    width: var(--space-5);
-    height: 2px;
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.phase-connector.completed {
-    background: var(--color-accent-primary);
-}
-
 /* Combat Panel Specifics */
 .active-combat {
     min-height: 400px;
@@ -1139,28 +956,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-}
-
-.combat-status {
-    padding: var(--space-3);
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: var(--radius-sm);
-    border-left: var(--space-1) solid var(--color-blue-500);
-    margin-bottom: 1rem;
-}
-
-.combat-status strong {
-    display: block;
-    font-size: 1.1rem;
-    color: var(--color-text-primary);
-}
-
-.combat-status small {
-    display: block;
-    margin-top: var(--space-1);
-    color: var(--color-text-secondary);
-    font-style: italic;
-    font-size: 0.85rem;
 }
 
 .total-stat {
@@ -1187,15 +982,6 @@
     border-radius: var(--radius-sm);
     padding: 0.75rem 1rem;
     margin-top: 0.5rem;
-}
-
-.prediction-heading {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-gold-400, #fbbf24);
-    margin-bottom: 0.4rem;
 }
 
 .total-need {
@@ -1282,50 +1068,6 @@
 
 .ability-icon:hover {
     transform: scale(1.2);
-}
-
-.block-badge {
-    /* In the flow under the name: absolute + an invalid bottom value put it
-       on top of the enemy's name. */
-    position: static;
-    display: inline-block;
-    margin-top: var(--space-1);
-    background: var(--color-blue-500);
-    color: white;
-    padding: 2px 10px;
-    border-radius: var(--space-3);
-    font-size: var(--space-3);
-    font-weight: 800;
-    box-shadow: 0 2px var(--space-1) rgba(0, 0, 0, 0.3);
-    z-index: 5;
-}
-
-.fortified-badge {
-    position: absolute;
-    top: -var(--space-2);
-    right: 10px;
-    background: #92400e;
-    color: white;
-    padding: 2px var(--space-2);
-    border-radius: var(--space-1);
-    font-size: 0.7rem;
-    font-weight: bold;
-    border: 1px solid var(--color-gold-400);
-    box-shadow: 0 2px var(--space-1) rgba(0, 0, 0, 0.3);
-    z-index: 5;
-}
-
-/* Combat Phase Colors */
-.attack-phase {
-    border-left-color: var(--color-mana-red) !important;
-}
-
-.ranged-phase {
-    border-left-color: var(--color-mana-green) !important;
-}
-
-.block-phase {
-    border-left-color: var(--color-blue-500) !important;
 }
 
 /* Totals Row */

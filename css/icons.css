@@ -112,12 +112,6 @@
     object-fit: cover;
 }
 
-.hero-avatar .hero-icon {
-    width: 36px;
-    height: 36px;
-    color: var(--color-gold-400);
-}
-
 /* Animated icon effects */
 @keyframes iconPulse {
 
@@ -133,40 +127,4 @@
 
 .btn-icon:hover .hud-icon {
     animation: iconPulse 0.6s ease-in-out;
-}
-
-/* Resource panel icons */
-.resource-icon {
-    width: var(--space-6);
-    height: var(--space-6);
-    margin-right: var(--space-2);
-}
-
-/* Panel header icons */
-.panel-icon {
-    width: 18px;
-    height: 18px;
-    margin-right: 6px;
-    opacity: 0.8;
-}
-
-/* Combat icons */
-.combat-icon {
-    width: 28px;
-    height: 28px;
-}
-
-.combat-icon.attack {
-    color: var(--color-mana-red);
-    filter: drop-shadow(0 0 var(--space-1) rgba(239, 68, 68, 0.5));
-}
-
-.combat-icon.block {
-    color: var(--color-mana-blue);
-    filter: drop-shadow(0 0 var(--space-1) rgba(59, 130, 246, 0.5));
-}
-
-.combat-icon.ranged {
-    color: var(--color-mana-gold);
-    filter: drop-shadow(0 0 var(--space-1) rgba(251, 191, 36, 0.5));
 }

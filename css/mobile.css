@@ -53,10 +53,6 @@
         /* Hide logo on mobile to save space */
     }
 
-    .player-stats {
-        gap: var(--space-2);
-    }
-
     .stat-pill {
         font-size: 0.8rem;
     }
@@ -141,28 +137,7 @@
         /* Avoid content bleeding */
     }
 
-    /* Center Game Board */
-    #game-board-wrapper {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    /* Mobile Interaction Hints */
-    .mobile-drawer-handle {
-        width: 40px;
-        height: var(--space-1);
-        background: rgba(255, 255, 255, 0.3);
-        border-radius: 2px;
-        margin: 0 auto 10px auto;
-    }
-
     /* Card Hand scaling */
-    #hand-container {
-        transform: scale(0.8);
-        transform-origin: bottom center;
-        bottom: 60px;
-        /* Above the bottom sheet */
-    }
 
     .card {
         width: 160px;
@@ -176,11 +151,6 @@
         max-height: 90vh;
         padding: 1rem;
     }
-
-    .hero-cards-grid {
-        grid-template-columns: 1fr;
-        /* Stack hero cards */
-    }
 }
 
 /* Drawer toggle tabs: hidden on desktop, shown ≤1099px below */
@@ -190,7 +160,7 @@
 
 /* ========================================
    MOBILE + TABLET LAYOUT (≤1099px, matching Game.fitMap) — layout grid + drawers
-   The main layout grid is .hud-layer (inline <style> in index.html:
+   The main layout grid is .hud-layer (inline \3c style> in index.html:
    260px columns, 260px dock row). Earlier mobile rules targeted
    .game-container, which no longer carries the grid, so at phone widths
    the fixed 260px columns overflowed the viewport (header buttons
@@ -291,11 +261,6 @@
         gap: var(--space-2);
     }
 
-    .player-stats {
-        flex-wrap: wrap;
-        min-width: 0;
-    }
-
     /* Header must fit 390px: compact icon buttons; reputation pill, redo and
        sound move behind the hero drawer / settings (info stays reachable,
        just not in the top bar). Undo + settings + help + more stay direct. */
@@ -307,10 +272,6 @@
     .header-left,
     .header-right {
         gap: var(--space-1);
-    }
-
-    .player-stats .stat-pill {
-        padding: var(--space-1) var(--space-2);
     }
 
     .hud-top-bar .stat-pill:has(#reputation-value),
@@ -464,54 +425,13 @@
    HAND CARDS - HORIZONTAL SCROLL (TOUCH)
    ======================================== */
 
-@media (max-width: 1024px) {
-    .cards-container {
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        scroll-padding: 0 var(--space-4);
-    }
-
-    .cards-container .card {
-        scroll-snap-align: center;
-        flex-shrink: 0;
-    }
-}
-
 @media (max-width: 1099px) {
-    .cards-container {
-        height: auto;
-        min-height: 240px;
-        padding: var(--space-4);
-        gap: var(--space-2);
-    }
     
     .card {
         min-width: 120px;
         width: 120px;
         height: 190px;
     }
-}
-
-/* Scroll indicators for horizontal scroll */
-.cards-container::before,
-.cards-container::after {
-    content: '';
-    position: sticky;
-    top: 0;
-    bottom: 0;
-    width: 40px;
-    pointer-events: none;
-    z-index: 10;
-}
-
-.cards-container::before {
-    left: 0;
-    background: linear-gradient(to right, var(--color-bg-overlay), transparent);
-}
-
-.cards-container::after {
-    right: 0;
-    background: linear-gradient(to left, var(--color-bg-overlay), transparent);
 }
 
 /* ========================================
@@ -590,23 +510,9 @@
         padding: 0.8rem 1.2rem;
     }
 
-    .modal-content .btn-primary,
-    .modal-content .btn-secondary {
+    .modal-content .btn-primary {
         width: 100%;
         margin-top: var(--space-4);
-    }
-
-    /* Combat UI buttons */
-    .combat-actions {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-4);
-    }
-
-    .combat-action-btn {
-        min-height: 60px;
-        font-size: 1.1rem;
-        padding: var(--space-4) var(--space-10);
     }
 }
 
@@ -614,39 +520,9 @@
    LANDSCAPE ORIENTATION (MOBILE)
    ======================================== */
 @media (max-width: 1099px) and (orientation: landscape) {
-    .game-main {
-        flex-direction: row;
-    }
-
-    .sidebar-left,
-    .sidebar-right {
-        width: 30%;
-        max-height: calc(100vh - 120px);
-        overflow-y: auto;
-    }
-
-    .game-board-container {
-        width: 40%;
-        order: 0;
-    }
 
     #game-board {
         aspect-ratio: 4 / 3;
-    }
-
-    .hand-area {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: rgba(15, 15, 30, 0.95);
-        backdrop-filter: blur(10px);
-        z-index: 100;
-        padding: var(--space-2);
-    }
-
-    .cards-container {
-        justify-content: center;
     }
 }
 
@@ -693,10 +569,6 @@
     .modal-close,
     header .header-right {
         display: none;
-    }
-
-    .game-main {
-        flex-direction: column;
     }
 
     .panel {

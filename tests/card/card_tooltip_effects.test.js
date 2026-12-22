@@ -10,6 +10,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createCard } from '../../js/ui/components/Card';
 import { Card as CardClass } from '../../js/card';
 import { CARD_DEFINITIONS } from '../../js/card/CardDefinitions';
+import { setLanguage } from '../../js/i18n/index';
+
+beforeEach(() => setLanguage('de'));
 
 function cardFor(id) {
     return new CardClass(CARD_DEFINITIONS[id]);

@@ -45,6 +45,6 @@ test.describe('Heal action (real UI)', () => {
         }));
         expect(after.wounds).toBe(before.wounds - 1);
         expect(after.healing).toBe(before.healing - 1);
-        expect(after.logTail).toContain('geheilt');
+        expect(after.logTail).toMatch(/geheilt|healed/);
     });
 });

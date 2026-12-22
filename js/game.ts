@@ -280,7 +280,7 @@ export class MageKnightGame {
         // instantiating it again here registered a second set of touch
         // handlers on #game-board (both instances panned/zoomed per touch).
         if (TouchController.isTouchDevice()) {
-            this.addLog('Touch-Steuerung aktiviert', 'info');
+            this.addLog(t('log.touchOn'), 'info');
         }
 
         // Delegate UI setup to UI manager
@@ -475,7 +475,7 @@ export class MageKnightGame {
      */
     initiateCombat(enemy: any): void {
         this.combatOrchestrator.initiateCombat(enemy);
-        try { this.accessibilityManager.announce(`Kampf gegen ${enemy?.name || 'Feind'} begonnen`, true); } catch (e) { /* ignore */ }
+        try { this.accessibilityManager.announce(t('log.combatStarted', { enemy: enemy?.name || t('ui.coach.enemyFallback') }), true); } catch (e) { /* ignore */ }
     }
 
     /**
@@ -546,7 +546,7 @@ export class MageKnightGame {
     /**
      * Ends the current turn.
      */
-    endTurn(): void { this.phaseManager.endTurn(); try { this.accessibilityManager.announce('Zug beendet', false); } catch (e) { /* ignore */ } }
+    endTurn(): void { this.phaseManager.endTurn(); try { this.accessibilityManager.announce(t('log.turnEnded'), false); } catch (e) { /* ignore */ } }
 
     /**
      * Renders the hero's hand in the UI.

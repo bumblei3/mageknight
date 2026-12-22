@@ -113,6 +113,18 @@
 }
 
 /* ---------- Phone and tablet (below the desktop layout) ---------- */
+/* Names of 15 letters and more ("Entschlossenheit") on one line. */
+.bottom-dock > #hand-cards .mk-card--compact .mk-card__name--long {
+    font-size: 0.68rem;
+    letter-spacing: -0.01em;
+    padding: 0;
+}
+@media (max-width: 768px) {
+    .bottom-dock > #hand-cards .mk-card--compact .mk-card__name--long {
+        font-size: 0.58rem;
+    }
+}
+
 @media screen and (max-width: 1099px) {
     /* The board canvas covers the whole screen like on desktop: the old
        stacked grid put it in a row of its own, 60px under the top bar,

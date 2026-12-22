@@ -1,3 +1,4 @@
+import { cardName } from './card/cardName';
 import { logger } from './logger';
 import { isCombatOnlyEffect } from './card/combatOnly';
 import { tutorialBlocksCard, tutorialLockMessage } from './tutorial/cardLock';
@@ -333,7 +334,7 @@ export class InteractionController {
         const effect = useStrong ? card.strongEffect : card.basicEffect;
         if (isCombatOnlyEffect(effect as any)) {
             this.game.sound?.error?.();
-            this.game.showToast(t('cards.combatOnly', { name: card.name }), 'warning');
+            this.game.showToast(t('cards.combatOnly', { name: cardName(card) }), 'warning');
             return;
         }
 
@@ -342,7 +343,7 @@ export class InteractionController {
 
         if (result) {
             this.game.sound.cardPlay();
-            this.game.addLog(t(useStrong ? 'log.cardPlayedStrong' : 'log.cardPlayed', { name: result.card.name, effect: this.game.ui.formatEffect(result.effect) }), 'info');
+            this.game.addLog(t(useStrong ? 'log.cardPlayedStrong' : 'log.cardPlayed', { name: cardName(result.card), effect: this.game.ui.formatEffect(result.effect) }), 'info');
             this.game.ui.addPlayedCard(result.card, result.effect);
             this.game.ui.showPlayArea();
 

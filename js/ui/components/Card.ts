@@ -7,6 +7,7 @@
  * Keyboard accessible, touch-friendly
  */
 
+import { cardName } from '../../card/cardName';
 import './Card.css';
 import { Card as CardClass } from '../../card';
 import { t } from '../../i18n/index';
@@ -87,7 +88,7 @@ export function createCard(props: CardProps): HTMLElement {
 
     // Extract card data
     const cardData = card instanceof Object && 'getEffect' in card ? card : card as CardData;
-    const name = cardData.name || 'Unknown';
+    const name = cardName(cardData);
     const color = cardData.color;
     const type = cardData.type || 'action';
     const basicEffect = cardData.basicEffect || {};
@@ -248,8 +249,7 @@ function buildCardHTML(params: {
     if (wound) {
         return `
             <div class="mk-card__art mk-card__art--wound" aria-hidden="true">🩸</div>
-            <div class="mk-card__name">Wunde</div>
-            <div class="mk-card__type">Wunde</div>
+            <div class="mk-card__name">${escapeHtml(t('cards.names.wound'))}</div>
             ${played ? '<div class="mk-card__played-badge">Gesetzt</div>' : ''}
         `;
     }
@@ -282,7 +282,7 @@ function buildCardHTML(params: {
         : `<div class="mk-card__art" aria-hidden="true">${mainEffectIcon(basicEffect) || getCardArt(type, color)}</div>`;
 
     // Name
-    html += `<div class="mk-card__name">${escapeHtml(name)}</div>`;
+    html += `<div class="mk-card__name${name.length > 14 ? ' mk-card__name--long' : ''}">${escapeHtml(name)}</div>`;
 
     // Type only where it is not the usual action card
     if (type !== 'action') {
@@ -317,19 +317,19 @@ function buildCardHTML(params: {
 }
 
 /** Compact one-line previews: "+2 🛡 · Stark +4 🛡" + optional mana cue */
-const EFFECT_WORDS: Array<[string, string, string]> = [
-    ['movement', '👣', 'Bewegung'],
-    ['attack', '⚔️', 'Angriff'],
-    ['ranged', '🏹', 'Fernkampf'],
-    ['siege', '🏰', 'Belagerung'],
-    ['block', '🛡️', 'Block'],
-    ['influence', '💬', 'Einfluss'],
-    ['healing', '💚', 'Heilung']
+const EFFECT_WORDS: Array<[string, string]> = [
+    ['movement', '👣'],
+    ['attack', '⚔️'],
+    ['ranged', '🏹'],
+    ['siege', '🏰'],
+    ['block', '🛡️'],
+    ['influence', '💬'],
+    ['healing', '💚']
 ];
 
 /** "+2 Bewegung" lines for the card face (basic effect only). */
 function basicEffectLines(basic: any): string[] {
-    const lines = EFFECT_WORDS.filter(([key]) => basic?.[key]).map(([key, , word]) => `+${basic[key]} ${word}`);
+    const lines = EFFECT_WORDS.filter(([key]) => basic?.[key]).map(([key]) => `+${basic[key]} ${effectLabel(key)}`);
     if (basic?.mana) lines.push('+Mana');
     return lines.slice(0, 2);
 }
@@ -337,10 +337,6 @@ function basicEffectLines(basic: any): string[] {
 function mainEffectIcon(basic: any): string {
     return EFFECT_WORDS.find(([key]) => basic?.[key])?.[1] || '';
 }
-
-const _effectNames: Record<string, string> = Object.fromEntries(
-    EFFECT_FIELDS.map((f) => [f.key, f.label])
-);
 
 const _manaCostColors: Record<string, string> = {
     red: 'var(--color-mana-red)',
@@ -371,14 +367,14 @@ function effectRowsHTML(effect: any, strongEffect?: any, showStrongDelta = false
                 : '';
 
         html += `<div class="effect-row">
-                    <span class="effect-label">${field.icon} ${field.label}</span>
+                    <span class="effect-label">${field.icon} ${effectLabel(field.key)}</span>
                     <span class="effect-value">${value}${delta}</span>
                 </div>`;
     }
 
     if (effect.condition === CONDITION_REPUTATION_LOSS) {
         html += `<div class="effect-row">
-                    <span class="effect-label">⚖️ Ansehen</span>
+                    <span class="effect-label">⚖️ ${t('ui.labels.reputation')}</span>
                     <span class="effect-value">${REPUTATION_LOSS_PER_PLAY}</span>
                 </div>`;
     }
@@ -391,34 +387,34 @@ function buildCardTooltip(params: { basicEffect: any; strongEffect?: any; color:
     if (!basicEffect || Object.keys(basicEffect).length === 0) return '';
 
     let tooltip = '<div class="card-tooltip"><div class="card-tooltip-content">';
-    tooltip += `<div class="tooltip-title">Kartendetails</div>`;
+    tooltip += `<div class="tooltip-title">${t('cards.tooltip.details')}</div>`;
 
     const basicRows = effectRowsHTML(basicEffect, strongEffect, true);
     if (basicRows) {
-        tooltip += '<div class="tooltip-section"><div class="tooltip-section-title">Basis</div>';
+        tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.basic')}</div>`;
         tooltip += basicRows;
         tooltip += '</div>';
     }
 
     const strongRows = effectRowsHTML(strongEffect);
     if (strongRows) {
-        tooltip += '<div class="tooltip-section"><div class="tooltip-section-title">Stark (Mana)</div>';
+        tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.strong')} (Mana)</div>`;
         tooltip += strongRows;
         if (color) {
             tooltip += `<div class="effect-row">
-                <span class="effect-label">Mana-Kosten</span>
-                <span class="effect-value mana-cost" style="color: ${_manaCostColors[color] || 'var(--color-text-primary)'};">1 ${color.charAt(0).toUpperCase() + color.slice(1)}</span>
+                <span class="effect-label">${t('cards.manaCost')}</span>
+                <span class="effect-value mana-cost" style="color: ${_manaCostColors[color] || 'var(--color-text-primary)'};">1 ${t(`cards.colors.${color}`)}</span>
             </div>`;
         }
         tooltip += '</div>';
     }
 
-    tooltip += '<div class="tooltip-section"><div class="tooltip-section-title">Aktionen</div>';
-    tooltip += `<div class="effect-row"><span class="effect-label">Klick</span><span class="effect-value">Basis</span></div>`;
+    tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.tooltip.actions')}</div>`;
+    tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.click')}</span><span class="effect-value">${t('cards.basic')}</span></div>`;
     if (strongEffect && Object.keys(strongEffect).length > 0) {
-        tooltip += `<div class="effect-row"><span class="effect-label">Shift+Klick</span><span class="effect-value">Stark</span></div>`;
+        tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.shiftClick')}</span><span class="effect-value">${t('cards.strong')}</span></div>`;
     }
-    tooltip += `<div class="effect-row"><span class="effect-label">Rechtsklick</span><span class="effect-value">Seitlich (+1)</span></div>`;
+    tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.rightClick')}</span><span class="effect-value">${t('cards.tooltip.sideways')}</span></div>`;
     tooltip += '</div></div></div>';
     return tooltip;
 }
@@ -482,7 +478,7 @@ export function showCardPreview(options: CardPreviewOptions): void {
     hideCardPreview();
 
     const { card, onPlay, onClose, onPlaySideways, choices = {} } = options;
-    const name = card.name || 'Unknown';
+    const name = cardName(card);
     const color = card.color;
     const basicEffect = card.basicEffect || {};
     const strongEffect = card.strongEffect;
@@ -578,7 +574,7 @@ export function hideCardPreview(): void {
 function effectLabel(key: string): string {
     const translated = t(`cards.actions.${key}`);
     if (translated && translated !== `cards.actions.${key}`) return translated;
-    return _effectNames[key] || key;
+    return t(`cards.actions.${key}`);
 }
 
 function drawnIcon(key: string): string {

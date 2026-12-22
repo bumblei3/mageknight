@@ -2,7 +2,7 @@
  * i18n Index - Initialize and export translation system
  */
 
-import { registerLanguage, initI18n, t, setLanguage, getLanguage, getAvailableLanguages } from './i18n';
+import { registerLanguage, initI18n, t, setLanguage, getLanguage, getAvailableLanguages, translateDocument } from './i18n';
 import de from './de';
 import en from './en';
 
@@ -14,5 +14,5 @@ registerLanguage('en', en);
 initI18n();
 
 // Export everything
-export { t, setLanguage, getLanguage, getAvailableLanguages };
-export default { t, setLanguage, getLanguage, getAvailableLanguages };
+export { t, setLanguage, getLanguage, getAvailableLanguages, translateDocument };
+export default { t, setLanguage, getLanguage, getAvailableLanguages, translateDocument };

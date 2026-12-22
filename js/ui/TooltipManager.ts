@@ -1,6 +1,7 @@
 // Tooltip Manager for Mage Knight
 // Provides rich, interactive tooltips for cards, terrain, enemies, and stats
 
+import { cardName } from '../card/cardName';
 import i18n from '../i18n/index';
 const { t } = i18n as any;
 import { Enemy } from '../enemy';
@@ -355,7 +356,7 @@ export class TooltipManager {
         let html = `
             <div class="tooltip-card">
                 <div class="tooltip-header">
-                    <span class="tooltip-card-name">${card.name}</span>
+                    <span class="tooltip-card-name">${cardName(card)}</span>
                     <span class="tooltip-card-color ${card.color}">${this.getColorIcon(card.color)}</span>
                 </div>
                 <div class="tooltip-divider"></div>

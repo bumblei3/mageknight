@@ -156,6 +156,12 @@ body.tutorial-running .log-panel {
         font-size: 0.8rem !important;
     }
 
+    /* Help and settings need the room: the box waits behind them. */
+    body:has(#help-modal.active, #settings-modal.active) #tutorial-overlay,
+    body:has(#help-modal.active, #settings-modal.active) #tutorial-spotlight {
+        visibility: hidden;
+    }
+
     body.tutorial-running .hud-right {
         top: calc(var(--tutorial-bottom, 64px) + 6px);
         max-height: calc(100vh - var(--tutorial-bottom, 64px) - 6px - 256px);

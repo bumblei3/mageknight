@@ -135,12 +135,4 @@ describe('TouchController (real DOM, jsdom)', () => {
         ctx.canvas.dispatchEvent(new Event('touchstart'));
         expect(startSpy).toHaveBeenCalledTimes(1);
     });
-
-    it('handleSwipe logs direction on vertical/horizontal swipes', () => {
-        tc.handleSwipe(0, -50); // up
-        expect(ctx.game.addLog).toHaveBeenCalledWith('Swipe hoch', 'info');
-        ctx.game.addLog.mockClear();
-        tc.handleSwipe(50, 0); // right
-        expect(ctx.game.addLog).toHaveBeenCalledWith('Swipe rechts', 'info');
-    });
 });

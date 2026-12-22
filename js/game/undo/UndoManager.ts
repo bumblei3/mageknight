@@ -4,6 +4,7 @@
  * Provides keyboard shortcuts, toolbar button, and redo functionality
  */
 
+import { t } from '../../i18n/index';
 import { GAME_EVENTS } from '../../constants';
 import { eventBus } from '../../eventBus';
 import { logger } from '../../logger';
@@ -115,7 +116,7 @@ export class UndoManager {
     /** Undo the last action */
     undo(): boolean {
         if (this.undoStack.length === 0) {
-            this.game.showToast?.('Nichts zum Rückgängig machen.', 'info');
+            this.game.showToast?.(t('log.nothingToUndo'), 'info');
             return false;
         }
 
@@ -124,7 +125,7 @@ export class UndoManager {
 
         // Prevent undoing across combat boundaries
         if (this.game.combat && !snapshot.combat) {
-            this.game.showToast?.('Kann nicht über Kampf-Grenzen hinweg rückgängig machen.', 'error');
+            this.game.showToast?.(t('log.undoAcrossFight'), 'error');
             // Put it back
             this.undoStack.push(snapshot);
             this.redoStack.pop();
@@ -132,8 +133,8 @@ export class UndoManager {
         }
 
         if (this.restoreSnapshot(snapshot)) {
-            this.game.addLog?.('Aktion rückgängig gemacht.', 'info');
-            this.game.showToast?.('Rückgängig gemacht', 'info');
+            this.game.addLog?.(t('log.undone'), 'info');
+            this.game.showToast?.(t('log.undoneShort'), 'info');
             this.updateUI();
             eventBus.emit(GAME_EVENTS.TURN_STARTED, { undo: true });
             return true;
@@ -148,7 +149,7 @@ export class UndoManager {
     /** Redo the last undone action */
     redo(): boolean {
         if (this.redoStack.length === 0) {
-            this.game.showToast?.('Nichts zum Wiederholen.', 'info');
+            this.game.showToast?.(t('log.nothingToRedo'), 'info');
             return false;
         }
 
@@ -156,15 +157,15 @@ export class UndoManager {
 
         // Prevent redoing into combat if not in combat
         if (!this.game.combat && snapshot.combat) {
-            this.game.showToast?.('Kann nicht in Kampf zurückkehren.', 'error');
+            this.game.showToast?.(t('log.undoIntoFight'), 'error');
             this.redoStack.push(snapshot);
             return false;
         }
 
         if (this.restoreSnapshot(snapshot)) {
             this.undoStack.push(snapshot);
-            this.game.addLog?.('Aktion wiederholt.', 'info');
-            this.game.showToast?.('Wiederholt', 'info');
+            this.game.addLog?.(t('log.redone'), 'info');
+            this.game.showToast?.(t('log.redoneShort'), 'info');
             this.updateUI();
             eventBus.emit(GAME_EVENTS.TURN_STARTED, { redo: true });
             return true;
@@ -254,7 +255,7 @@ export class UndoManager {
             return true;
         } catch (e) {
             logger.error('Failed to restore snapshot:', e);
-            this.game.showToast?.('Fehler beim Wiederherstellen.', 'error');
+            this.game.showToast?.(t('log.restoreFailed'), 'error');
             return false;
         }
     }

@@ -211,6 +211,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.2;
+    /* The picture gives way, not the name (its lower edge was cut on phones). */
+    flex-shrink: 0;
 }
 
 .mk-card__type {

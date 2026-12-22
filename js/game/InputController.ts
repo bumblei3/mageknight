@@ -243,7 +243,6 @@ export class InputController {
                     case 'CANCEL':
                         if (this.game.movementMode) {
                             this.game.actionManager.cancelMovement();
-                            this.game.addLog('Bewegungsmodus abgebrochen', 'info');
                         }
                         break;
                     case 'MANA_PANEL': {

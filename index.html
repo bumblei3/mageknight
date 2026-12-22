@@ -429,222 +429,47 @@
         <div class="modal" id="help-modal">
             <div class="modal-content help-modal-content">
                 <span class="modal-close" id="help-close" aria-label="Schließen">&times;</span>
-                <h2>🗡️ Mage Knight Hilfe</h2>
+                <h2 data-i18n="help.title">🗡️ Mage Knight Hilfe</h2>
 
                 <div class="help-tabs">
-                    <button class="help-tab active" data-tab="basics">Grundlagen</button>
-                    <button class="help-tab" data-tab="cards">Karten</button>
-                    <button class="help-tab" data-tab="movement">Bewegung</button>
-                    <button class="help-tab" data-tab="combat">Kampf</button>
-                    <button class="help-tab" data-tab="terrain">Terrain</button>
+                    <button class="help-tab active" data-tab="basics" data-i18n="help.tabs.basics">Grundlagen</button>
+                    <button class="help-tab" data-tab="cards" data-i18n="help.tabs.cards">Karten</button>
+                    <button class="help-tab" data-tab="movement" data-i18n="help.tabs.movement">Bewegung</button>
+                    <button class="help-tab" data-tab="combat" data-i18n="help.tabs.combat">Kampf</button>
+                    <button class="help-tab" data-tab="terrain" data-i18n="help.tabs.terrain">Terrain</button>
                 </div>
 
                 <div class="help-content">
                     <!-- Basics Tab -->
                     <div class="help-tab-content active" id="help-basics">
-                        <h3>Spielziel</h3>
-                        <p>Besiege den Ork. Das Tutorial führt dich in zwei Zügen durch Karten spielen, Bewegen und Kämpfen. Danach kannst du auf der Karte frei weiterspielen oder mit <kbd>T</kbd> von vorn beginnen.</p>
-
-                        <h3>Spielablauf</h3>
-                        <ol>
-                            <li><strong>Karten spielen</strong> - Klicke auf Karten in deiner Hand</li>
-                            <li><strong>Bewegen</strong> - Klicke auf Hex-Felder um dich zu bewegen</li>
-                            <li><strong>Kämpfen</strong> - Betritt Felder mit Feinden</li>
-                            <li><strong>Zug beenden</strong> - Klicke "Zug beenden" für neue Karten</li>
-                        </ol>
-
-                        <h3>Wichtige Tastenbelegung</h3>
-                        <ul>
-                            <li><strong>Linksklick auf Karte</strong> - Spielt Basis-Wirkung</li>
-                            <li><strong>Rechtsklick auf Karte</strong> - Spielt Karte seitlich (+1)</li>
-                            <li><strong>Klick auf Hex</strong> - Bewegt Held oder wählt Feld aus</li>
-                            <li><strong>Strg+Z / ↩️ Button</strong> - Letzte Aktion rückgängig machen (Strg+Y = wiederholen)</li>
-                            <li><strong>1–5</strong> - Karte der Position spielen</li>
-                            <li><strong>Space</strong> - Kampfphase vorrücken bzw. Zug beenden</li>
-                            <li><strong>Enter / Esc</strong> - Bewegungsfolge bestätigen / abbrechen (Position wird zurückgesetzt)</li>
-                            <li><strong>M</strong> - Mana-Panel hervorheben</li>
-                            <li><strong>T / H / ?</strong> - Tutorial neu starten / Hilfe / Tastaturübersicht</li>
-                        </ul>
-
-                        <h3>Held Stats</h3>
-                        <ul>
-                            <li><strong>🛡️ Rüstung</strong> - Reduziert erhaltenen Schaden</li>
-                            <li><strong>🎴 Handlimit</strong> - Max. Karten auf der Hand</li>
-                            <li><strong>💔 Verletzungen</strong> - Blockieren Kartenslots</li>
-                            <li><strong>⭐ Ruhm</strong> - Punkte für besiegte Feinde</li>
-                            <li><strong>💬 Ansehen</strong> - Beeinflusst Interaktionen</li>
-                        </ul>
-
-                        <button class="btn btn-primary" id="help-start-tutorial" style="margin-top: 1rem;">🎓 Tutorial neu starten</button>
-                        <button class="btn btn-primary" id="help-start-chapter2" style="margin-top: 1rem;">💔 Kapitel 2: Wunden und Heilen</button>
+                        <div data-help="basics"></div>
+                        <button class="btn btn-primary" id="help-start-tutorial" data-i18n="help.restart" style="margin-top: 1rem;">🎓 Tutorial neu starten</button>
+                        <button class="btn btn-primary" id="help-start-chapter2" data-i18n="help.chapter2" style="margin-top: 1rem;">💔 Kapitel 2: Wunden und Heilen</button>
                     </div>
 
                     <!-- Cards Tab -->
                     <div class="help-tab-content" id="help-cards">
-                        <h3>Kartentypen</h3>
-                        <div class="help-card-types">
-                            <div class="help-card-type">
-                                <span class="help-icon" style="color: #10b981">🌿</span>
-                                <strong>Grüne Karten</strong>
-                                <p>Bewegungskarten - Geben Bewegungspunkte</p>
-                            </div>
-                            <div class="help-card-type">
-                                <span class="help-icon" style="color: #ef4444">⚔️</span>
-                                <strong>Rote Karten</strong>
-                                <p>Angriffskarten - Fügen Feinden Schaden zu</p>
-                            </div>
-                            <div class="help-card-type">
-                                <span class="help-icon" style="color: #3b82f6">🛡️</span>
-                                <strong>Blaue Karten</strong>
-                                <p>Block-Karten - Blocken Feindangriffe</p>
-                            </div>
-                            <div class="help-card-type">
-                                <span class="help-icon" style="color: #f3f4f6">💬</span>
-                                <strong>Weiße Karten</strong>
-                                <p>Einfluss/Heilung - Für Interaktionen</p>
-                            </div>
-                        </div>
-
-                        <h3>Kartenwirkungen</h3>
-                        <ul>
-                            <li><strong>Basic</strong> - Grundwirkung ohne Mana</li>
-                            <li><strong>Strong</strong> - Verstärkte Wirkung mit Mana aus der Quelle oder Kristallen (Shift+Klick)</li>
-                            <li>
-                                <strong>Seitlich spielen</strong> - Jede Karte kann für +1
-                                Bewegung/Angriff/Block/Einfluss gespielt werden
-                            </li>
-                        </ul>
-
-                        <h3>Kartenverwaltung</h3>
-                        <p>Am Ende deines Zugs:</p>
-                        <ul>
-                            <li>Gespielte Karten → Ablage</li>
-                            <li>Ziehe neue Karten bis Handlimit</li>
-                            <li>Wenn Deck leer: Ablage wird gemischt</li>
-                        </ul>
+                        <div data-help="cards"></div>
                     </div>
 
                     <!-- Movement Tab -->
                     <div class="help-tab-content" id="help-movement">
-                        <h3>Bewegung Schritt für Schritt</h3>
-                        <ol>
-                            <li>Spiele eine oder mehrere <strong>grüne Bewegungskarten</strong></li>
-                            <li>Bewegungspunkte werden addiert (oben links im Panel)</li>
-                            <li>Erreichbare Felder werden <strong>violett hervorgehoben</strong></li>
-                            <li>Klicke auf ein hervorgehobenes Feld</li>
-                            <li>Dein Held bewegt sich dorthin</li>
-                            <li>Bewegungskosten werden abgezogen</li>
-                        </ol>
-
-                        <h3>Bewegungskosten</h3>
-                        <p>Jedes Terrain hat unterschiedliche Kosten:</p>
-                        <ul>
-                            <li>🌾 <strong>Ebenen</strong> - 2 Punkte</li>
-                            <li>🌲 <strong>Wald</strong> - 3 Punkte</li>
-                            <li>⛰️ <strong>Hügel</strong> - 3 Punkte</li>
-                        </ul>
-
-                        <h3>Tipps</h3>
-                        <ul>
-                            <li>Plane deine Route vorher durch</li>
-                            <li>Ebenen sind am günstigsten</li>
-                            <li>Du kannst mehrere Bewegungskarten kombinieren</li>
-                        </ul>
+                        <div data-help="movement"></div>
                     </div>
 
                     <!-- Combat Tab -->
                     <div class="help-tab-content" id="help-combat">
-                        <h3>Kampf starten</h3>
-                        <p>Ein Kampf beginnt automatisch, wenn du ein Feld mit einem Feind betrittst.</p>
-
-                        <h3>Kampfphasen</h3>
-                        <div class="combat-phases">
-                            <div class="combat-phase">
-                                <strong>1️⃣ Block-Phase</strong>
-                                <ul>
-                                    <li>Spiele <strong>blaue Block-Karten</strong></li>
-                                    <li>Blocke den Feind-Angriff vollständig</li>
-                                    <li>Block ≥ Feind-Angriff → Feind geblockt</li>
-                                    <li>Klicke „Blocken fertig“ für die nächste Phase</li>
-                                </ul>
-                            </div>
-                            <div class="combat-phase">
-                                <strong>2️⃣ Schadens-Phase</strong>
-                                <ul>
-                                    <li>Ungeblockte Feinde fügen Schaden zu</li>
-                                    <li>Schaden / Deine Rüstung = Verletzungen (aufgerundet)</li>
-                                    <li>Verletzungen kommen auf deine Hand</li>
-                                    <li>Phase läuft automatisch ab</li>
-                                </ul>
-                            </div>
-                            <div class="combat-phase">
-                                <strong>3️⃣ Angriffs-Phase</strong>
-                                <ul>
-                                    <li>Spiele <strong>rote Angriffs-Karten</strong></li>
-                                    <li>Angriff ≥ Feind-Rüstung → Feind besiegt</li>
-                                    <li>Erhalte Ruhm für besiegte Feinde</li>
-                                    <li>Kampf endet automatisch</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <h3>Feind-Stats</h3>
-                        <ul>
-                            <li><strong>🛡️ Rüstung</strong> - Muss überwunden werden</li>
-                            <li><strong>⚔️ Angriff</strong> - Schaden den der Feind zufügt</li>
-                            <li><strong>⭐ Ruhm</strong> - Belohnung für Sieg</li>
-                        </ul>
-
-                        <h3>Kampf-Tipps</h3>
-                        <ul>
-                            <li>Blocke starke Gegner wenn möglich</li>
-                            <li>Spare Angriffskarten für schwere Feinde auf</li>
-                            <li>Kombiniere mehrere Karten für große Wirkungen</li>
-                            <li>Verletzungen können nur durch Heilung entfernt werden</li>
-                        </ul>
+                        <div data-help="combat"></div>
                     </div>
 
                     <!-- Terrain Tab -->
                     <div class="help-tab-content" id="help-terrain">
-                        <h3>Terrain-Typen</h3>
-
-                        <div class="terrain-list">
-                            <div class="terrain-item">
-                                <span class="terrain-icon">🌾</span>
-                                <div>
-                                    <strong>Ebenen</strong>
-                                    <p>Kosten: 2 | Offenes Grasland, leicht zu durchqueren</p>
-                                </div>
-                            </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">🌲</span>
-                                <div>
-                                    <strong>Wald</strong>
-                                    <p>Kosten: 3 | Dichter Wald, erschwert Bewegung</p>
-                                </div>
-                            </div>
-
-                            <div class="terrain-item">
-                                <span class="terrain-icon">⛰️</span>
-                                <div>
-                                    <strong>Hügel</strong>
-                                    <p>Kosten: 3 | Hügeliges Gelände</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <h3>Strategie-Tipps</h3>
-                        <ul>
-                            <li>Plane deine Route entlang von Ebenen wenn möglich</li>
-                            <li>Manchmal ist eine längere Route über Ebenen schneller</li>
-                            <li>Spare Bewegungspunkte für den Kampf</li>
-                        </ul>
+                        <div data-help="terrain"></div>
                     </div>
                 </div>
 
                 <div class="help-footer">
-                    <p><strong>Tipp:</strong> Drücke <kbd>Esc</kbd> oder klicke außerhalb, um die Hilfe zu schließen</p>
+                    <p data-i18n="help.close">Esc oder ein Klick daneben schließt die Hilfe.</p>
                 </div>
             </div>
         </div>

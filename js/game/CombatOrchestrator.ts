@@ -1,3 +1,4 @@
+import { cardName } from '../card/cardName';
 import { Combat } from '../combat';
 import { eventBus } from '../eventBus';
 import { GAME_EVENTS, COMBAT_PHASES } from '../constants';
@@ -73,8 +74,8 @@ export class CombatOrchestrator {
         // utility effects (heal/draw/crystal/...) still resolve in combat.
         if (this.isWastedInPhase(card, useStrong)) {
             const message =
-                t('combat.wrongPhaseCard', { card: card.name }) ||
-                `${card.name} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand.`;
+                t('combat.wrongPhaseCard', { card: cardName(card) }) ||
+                `${cardName(card)} wirkt in dieser Kampfphase nicht — Karte bleibt auf der Hand.`;
             this.game.addLog(message, 'warning');
             this.game.showToast?.(message, 'warning');
             this.game.sound?.error?.();
@@ -109,7 +110,7 @@ export class CombatOrchestrator {
             this.combatAttackTotal += result.effect.attack;
         }
 
-        this.game.addLog(t('combat.cardPlayed', { card: result.card.name }), 'combat');
+        this.game.addLog(t('combat.cardPlayed', { card: cardName(result.card) }), 'combat');
         if (this.game.ui) {
             this.game.ui.addPlayedCard(result.card, result.effect);
         }
@@ -211,8 +212,8 @@ export class CombatOrchestrator {
         }
 
         this.game.addLog(
-            t('combat.sidewaysPlayed', { card: result.card.name, effect: effectType }) ||
-                `${result.card.name} seitlich gespielt: +1 ${effectType}`,
+            t('combat.sidewaysPlayed', { card: cardName(result.card), effect: effectType }) ||
+                `${cardName(result.card)} seitlich gespielt: +1 ${effectType}`,
             'combat'
         );
         if (this.game.ui) {

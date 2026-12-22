@@ -1,3 +1,4 @@
+import { t } from '../js/i18n/index.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { UndoManager } from '../js/game/undo/UndoManager.js';
 import { eventBus } from '../js/eventBus.js';
@@ -127,7 +128,7 @@ describe('UndoManager - undo / redo core', () => {
 
     it('undo returns false on empty stack', () => {
         expect(mgr.undo()).toBe(false);
-        expect(game.showToast).toHaveBeenCalledWith('Nichts zum Rückgängig machen.', 'info');
+        expect(game.showToast).toHaveBeenCalledWith(t('log.nothingToUndo'), 'info');
     });
 
     it('undo restores hero and mana and emits TURN_STARTED', () => {
@@ -144,7 +145,7 @@ describe('UndoManager - undo / redo core', () => {
 
     it('redo returns false on empty stack', () => {
         expect(mgr.redo()).toBe(false);
-        expect(game.showToast).toHaveBeenCalledWith('Nichts zum Wiederholen.', 'info');
+        expect(game.showToast).toHaveBeenCalledWith(t('log.nothingToRedo'), 'info');
     });
 
     it('redo restores after an undo', () => {
@@ -162,7 +163,7 @@ describe('UndoManager - undo / redo core', () => {
         const result = mgr.undo();
         expect(result).toBe(false);
         expect(game.showToast).toHaveBeenCalledWith(
-            'Kann nicht über Kampf-Grenzen hinweg rückgängig machen.', 'error'
+            t('log.undoAcrossFight'), 'error'
         );
     });
 
@@ -176,7 +177,7 @@ describe('UndoManager - undo / redo core', () => {
         game.combat = null;
         const result = mgr.redo();
         expect(result).toBe(false);
-        expect(game.showToast).toHaveBeenCalledWith('Kann nicht in Kampf zurückkehren.', 'error');
+        expect(game.showToast).toHaveBeenCalledWith(t('log.undoIntoFight'), 'error');
     });
 
     it('restores combat orchestrator state', () => {
@@ -215,7 +216,7 @@ describe('UndoManager - undo / redo core', () => {
         // and redoStack must stay empty (no silent drop of history).
         expect(mgr.getState().canUndo).toBe(true);
         expect(mgr.getState().canRedo).toBe(false);
-        expect(game.showToast).toHaveBeenCalledWith('Fehler beim Wiederherstellen.', 'error');
+        expect(game.showToast).toHaveBeenCalledWith(t('log.restoreFailed'), 'error');
     });
 });
 

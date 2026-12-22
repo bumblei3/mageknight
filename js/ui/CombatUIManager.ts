@@ -139,8 +139,9 @@ export class CombatUIManager {
                           t('combat.ui.woundsExpected') || 'Wunden erwartet'
                       }</span>
                      </div>`
-                    : // Show "safe" whenever no wounds are predicted (any phase)
-                      `<div class="prediction-safe">✅ ${t('combat.ui.noDamage') || 'Kein Schaden erwartet'}</div>`;
+                    : phase === COMBAT_PHASES.ATTACK
+                      ? '' // the orc has already struck: "no damage expected" says nothing now
+                      : `<div class="prediction-safe">✅ ${t('combat.ui.noDamage') || 'Kein Schaden erwartet'}</div>`;
 
             const defeatLine =
                 prediction.enemiesDefeated?.length > 0

@@ -176,6 +176,9 @@
 
     .hud-sidebar {
         animation: none;
+        /* The animation is what faded the sidebars in: without it both drawers
+           stayed fully transparent. */
+        opacity: 1;
         position: fixed;
         pointer-events: auto;
         background: var(--color-bg-overlay);

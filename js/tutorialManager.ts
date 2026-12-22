@@ -203,6 +203,30 @@ export default class TutorialManager {
         this.showOffTrack(step);
         this.showProgress(step);
         this.markLockedCards();
+        this.publishBoxBottom();
+        this.placeSpotlight();
+    }
+
+    /**
+     * Phone and tablet: the right drawer opens below the box
+     * (css/tutorial.css), so it needs to know where the box ends.
+     */
+    private publishBoxBottom(): void {
+        const bottom = this.tutorialBox?.getBoundingClientRect?.().bottom;
+        if (bottom > 0) document.body.style.setProperty('--tutorial-bottom', `${Math.round(bottom)}px`);
+    }
+
+    /**
+     * Phone and tablet: the mana source and the fight sit in a drawer. Open
+     * it when the step points into it or a fight is on, else out of the way.
+     */
+    private moveDrawer(selector?: string): void {
+        if (typeof window === 'undefined' || window.innerWidth >= 1100) return;
+        const drawer = document.querySelector('.hud-right');
+        if (!drawer) return;
+        const open = !!this.game?.combat || !!(selector && document.querySelector(selector)?.closest('.hud-right'));
+        drawer.classList.toggle('expanded', open);
+        document.getElementById('hud-right-toggle')?.setAttribute('aria-expanded', String(open));
     }
 
     /** Live count for fight steps: "Block: 1 von 2", ✓ once enough. */
@@ -282,9 +306,10 @@ export default class TutorialManager {
         this.positionTutorialBox(step.tutorialBoxPosition || 'top');
 
         this.focusKey = '';
-        this.applyFocus(step);
         this.showOffTrack(step);
         this.showProgress(step);
+        this.publishBoxBottom();
+        this.applyFocus(step);
         this.markLockedCards();
         if (this.currentStep === 0) this.showWelcomeAnimation();
         if (this.currentStep === this.steps.length - 1) this.showCompletionConfetti();
@@ -309,6 +334,7 @@ export default class TutorialManager {
         const el = selector ? document.querySelector(selector) : null;
         if (key === this.focusKey && (!el || (el as HTMLElement).dataset.tutorialHighlight === 'true')) return;
         this.focusKey = key;
+        this.moveDrawer(selector);
         this.clearHighlight();
         if (selector) this.highlightElement(selector);
         if (focus?.hexes?.length) {
@@ -554,8 +580,16 @@ export default class TutorialManager {
             element.style.transition = 'box-shadow 0.3s ease';
             this.highlightedElements.push(element);
 
+            this.placeSpotlight();
+        }
+    }
+
+    /** The glow follows its element (the drawer and the hand can move). */
+    private placeSpotlight(): void {
+        const element = this.highlightedElements[0];
+        if (element?.isConnected && this.spotlight) {
             const rect = element.getBoundingClientRect();
-            this.spotlight.style.display = 'block';
+            this.spotlight.style.display = rect.width > 0 ? 'block' : 'none';
             this.spotlight.style.top = `${rect.top - 8}px`;
             this.spotlight.style.left = `${rect.left - 8}px`;
             this.spotlight.style.width = `${rect.width + 16}px`;

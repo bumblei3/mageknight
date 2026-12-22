@@ -52,6 +52,7 @@ describe('MageKnightGame - Branch Coverage Boost', () => {
             updatePhaseIndicator: createSpy(),
             updateStats: createSpy(),
             renderHand: createSpy(),
+            renderManaSource: vi.fn(),
             renderHandCards: createSpy(),
             updateHeroStats: createSpy(),
             updateMovementPoints: createSpy(),

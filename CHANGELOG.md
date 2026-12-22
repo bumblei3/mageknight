@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Der Kampf im Tutorial geht auch auf kleinen Bildschirmen.** Der rote Würfel, den der Schritt verlangt, war unter 820 px Höhe ausgeblendet (z. B. Laptop 1366×768) und lag auf Handy und Tablet unter dem Tutorial-Kasten. Die Schubladen dort waren außerdem ganz durchsichtig. Jetzt ist der Kasten auf Handy und Tablet ein flacher Streifen oben, Mana-Quelle und Kampf öffnen sich darunter.
+- **Neustart zeigt die richtigen Mana-Würfel** statt die des letzten Spiels.
+- **„Kein Schaden erwartet“ steht nicht mehr in der Angriffsphase**, wenn der Ork schon zugeschlagen hat.
+
 ### Removed
 - **Orte, Stufenaufstieg und Erfolge entfernt** (`sites.ts` samt Tooltips, Stadt-Bewegungskosten, Zugende-Hinweis und Texten; `levelUp`, Stufentabelle und Effekte). Die Tutorial-Karte hat keine Orte, und die Stufe 2 käme erst bei 10 Ruhm.
 - **Totes CSS** (rund 2.100 Zeilen, Bundle-CSS 126 → 93 KB) und die unbenutzten Pakete `zod` und `http-server`.

@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Kapitel 2: Wunden und Heilen.** Ein Orkhäuptling (Angriff 4, Rüstung 4), den du nicht blocken kannst: Du nimmst zwei Wunden, siehst sie als nutzlose Karten in der Hand, besiegst ihn trotzdem und heilst beide mit einer stark gespielten Tranquility. Start über den Knopf am Ende von Kapitel 1 oder in der Hilfe. Der Knopf in der Schadensphase heißt jetzt „Schaden nehmen“.
+
 ### Fixed
+- **Der Knopf „Heilen“ verschwindet mit der letzten Wunde** und bleibt nicht bis zum Zugende stehen.
 - **Der Kampf im Tutorial geht auch auf kleinen Bildschirmen.** Der rote Würfel, den der Schritt verlangt, war unter 820 px Höhe ausgeblendet (z. B. Laptop 1366×768) und lag auf Handy und Tablet unter dem Tutorial-Kasten. Die Schubladen dort waren außerdem ganz durchsichtig. Jetzt ist der Kasten auf Handy und Tablet ein flacher Streifen oben, Mana-Quelle und Kampf öffnen sich darunter.
 - **Neustart zeigt die richtigen Mana-Würfel** statt die des letzten Spiels.
 - **„Kein Schaden erwartet“ steht nicht mehr in der Angriffsphase**, wenn der Ork schon zugeschlagen hat.

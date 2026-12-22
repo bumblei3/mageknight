@@ -1,12 +1,13 @@
 /**
- * The guided tutorial: steps over the tutorial scenario (js/scenarios/Tutorial.ts,
- * steps in js/tutorial/tutorialSteps.ts). Info steps move on with "Weiter";
+ * The guided tutorial: runs the steps of the game's chapter
+ * (js/tutorial/chapters.ts). Info steps move on with "Weiter";
  * action steps watch the game state (polled) and move on once the player has
  * done what they ask.
  */
 import { t } from './i18n/index';
 import { tutorialCardUsable } from './tutorial/cardLock';
-import { buildGuidedSteps, GuidedStep, TutorialFocus, StepEntry } from './tutorial/tutorialSteps';
+import { CHAPTERS, chapterNumber } from './tutorial/chapters';
+import { GuidedStep, TutorialFocus, StepEntry } from './tutorial/tutorialSteps';
 
 const POLL_MS = 300;
 
@@ -19,6 +20,7 @@ export default class TutorialManager {
     public spotlight: any;
     public stepIndicator: any;
     public steps: GuidedStep[] = [];
+    private chapter = 1;
     private highlightedElements: HTMLElement[] = [];
     private boundOnKeyDown: ((e: KeyboardEvent) => void) | null = null;
     private pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -30,7 +32,7 @@ export default class TutorialManager {
         this.game = game;
         this.currentStep = 0;
         this.isActive = false;
-        this.steps = buildGuidedSteps();
+        this.steps = CHAPTERS[this.chapter].steps();
     }
 
     isRunning(): boolean {
@@ -64,6 +66,11 @@ export default class TutorialManager {
         // The game starts the tutorial on a delay; a page (or test
         // environment) torn down meanwhile has no document left.
         if (typeof document === 'undefined') return;
+        const chapter = chapterNumber(this.game?.chapter);
+        if (chapter !== this.chapter) {
+            this.chapter = chapter;
+            this.steps = CHAPTERS[chapter].steps();
+        }
         this.createTutorialUI();
         this.isActive = true;
         this.currentStep = 0;
@@ -98,8 +105,20 @@ export default class TutorialManager {
         this.game?.manaSource?.fixDice?.(null);
     }
 
-    complete(): void {
+    private markCompleted(): void {
         try { localStorage.setItem('mk_tutorial_completed', 'true'); } catch { /* no storage available */ }
+    }
+
+    /** The last step's second button: on to the next chapter, a fresh game. */
+    startNextChapter(): void {
+        const next = this.steps[this.currentStep]?.nextChapter;
+        if (!next) return;
+        this.markCompleted();
+        this.game?.showTutorial?.(next);
+    }
+
+    complete(): void {
+        this.markCompleted();
         this.freeDice();
         this.close();
         if (this.game.showToast) {
@@ -276,9 +295,9 @@ export default class TutorialManager {
         box.style.display = show ? 'block' : 'none';
     }
 
-    /** The stuck box's button: a fresh tutorial game from step 1. */
+    /** The stuck box's button: this chapter again from step 1. */
     restartTutorial(): void {
-        try { this.game?.showTutorial?.(); } catch { /* keep the page usable */ }
+        try { this.game?.showTutorial?.(this.chapter); } catch { /* keep the page usable */ }
     }
 
     /** The off-track box's button: undo the last move or card. */
@@ -319,6 +338,13 @@ export default class TutorialManager {
             nextBtn.style.display = step.doneWhen ? 'none' : 'inline-block';
             nextBtn.textContent = this.currentStep >= this.steps.length - 1 ? t('tutorial.btn.start') : t('tutorial.btn.next');
         }
+        const chapterBtn = document.getElementById('tutorial-chapter-btn');
+        if (chapterBtn) chapterBtn.style.display = step.nextChapter ? 'inline-block' : 'none';
+        // The next chapter is the way on; "Fertig" steps back beside it.
+        nextBtn?.classList.toggle('is-secondary', !!step.nextChapter);
+        // Nothing left to skip on the last step.
+        const skipBtn = document.getElementById('tutorial-skip-btn');
+        if (skipBtn) skipBtn.style.display = this.currentStep >= this.steps.length - 1 ? 'none' : 'inline-block';
         if (prevBtn) {
             prevBtn.style.display = this.currentStep > 0 && !step.doneWhen ? 'inline-block' : 'none';
         }
@@ -526,6 +552,14 @@ export default class TutorialManager {
         this.styleButton(skipBtn, '#ef4444');
 
 
+        const chapterBtn = document.createElement('button');
+        chapterBtn.innerText = t('tutorial.btn.chapter2');
+        chapterBtn.id = 'tutorial-chapter-btn';
+        chapterBtn.style.display = 'none';
+        chapterBtn.onclick = () => this.startNextChapter();
+        this.styleButton(chapterBtn, '#3b82f6');
+
+        btnContainer.appendChild(chapterBtn);
         btnContainer.appendChild(prevBtn);
         btnContainer.appendChild(nextBtn);
         btnContainer.appendChild(skipBtn);

@@ -42,6 +42,8 @@ export interface GuidedStep {
      * locked for clicks but are shown in full colour, not greyed out.
      */
     showCards?: boolean;
+    /** Last step: offer to go on with this chapter. */
+    nextChapter?: number;
 }
 
 export interface StepProgress {
@@ -58,7 +60,7 @@ export interface StepEntry {
 const explored = (game: any) => TUTORIAL_UNKNOWN.every(({ q, r }) => game?.hexGrid?.getHex?.(q, r)?.revealed !== false);
 
 /** A card other than the allowed ones left the hand since the step began. */
-const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
+export const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
     const now = (game?.hero?.hand || []).map((c: any) => c.id);
     const left = [...entry.hand];
     for (const id of now) {
@@ -68,15 +70,15 @@ const playedOther = (game: any, entry: StepEntry, allowed: string[]) => {
     return left.some((id) => !allowed.includes(id));
 };
 
-const at = (game: any, p: { q: number; r: number }) =>
+export const at = (game: any, p: { q: number; r: number }) =>
     game?.hero?.position?.q === p.q && game?.hero?.position?.r === p.r;
-const turn = (game: any) => game?.turnManager?.turnNumber ?? 0;
-const mp = (game: any) => game?.hero?.movementPoints ?? 0;
-const phase = (game: any) => String(game?.combat?.phase || '');
-const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => e && e.type === 'orc');
+export const turn = (game: any) => game?.turnManager?.turnNumber ?? 0;
+export const mp = (game: any) => game?.hero?.movementPoints ?? 0;
+export const phase = (game: any) => String(game?.combat?.phase || '');
+export const orcBeaten = (game: any) => !(game?.enemies || []).some((e: any) => e && e.type === 'orc');
 // From the fight on, every earlier step counts as done.
 const fighting = (game: any) => !!game?.combat || orcBeaten(game);
-const inHand = (game: any, id: string) => (game?.hero?.hand || []).some((c: any) => c.id === id);
+export const inHand = (game: any, id: string) => (game?.hero?.hand || []).some((c: any) => c.id === id);
 /** Red mana taken from the source (for Rage played strong). */
 const hasRed = (game: any) => !!game?.hero?.hasMana?.('red');
 const redDieLeft = (game: any) => !!game?.manaSource?.hasColor?.('red');
@@ -100,7 +102,7 @@ export const attackLeft = (game: any) => (game?.hero?.hand || []).reduce((sum: n
     return sum + Math.max(basic, strong, 1);
 }, 0);
 /** The orc can no longer be beaten in this fight, whatever is played. */
-const cannotBeatOrc = (game: any) => {
+export const cannotBeatOrc = (game: any) => {
     if (!game?.combat || phase(game) !== 'attack') return false;
     const have = game?.combatOrchestrator?.combatAttackTotal ?? 0;
     const need = game?.combat?.enemy?.armor ?? 3;
@@ -277,6 +279,7 @@ export function buildGuidedSteps(): GuidedStep[] {
             id: 'complete',
             titleKey: 'tutorial.complete.title',
             textKey: 'tutorial.complete.text',
+            nextChapter: 2,
             tutorialBoxPosition: 'center',
         },
     ];

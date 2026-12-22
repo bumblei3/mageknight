@@ -585,6 +585,10 @@ export class UI {
                 if (this.game) this.game.showTutorial();
             }, { signal });
         }
+        document.getElementById('help-start-chapter2')?.addEventListener('click', () => {
+            helpModal.classList.remove('active');
+            this.game?.showTutorial?.(2);
+        }, { signal });
 
         helpTabs.forEach(tab => {
             tab.addEventListener('click', () => {

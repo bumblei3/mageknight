@@ -156,7 +156,7 @@ const de = {
         uiActions: {
             endRanged: 'Fernkampf beenden',
             endBlock: 'Block beenden',
-            acceptDamage: 'Schaden akzeptieren (Rest auf Held)',
+            acceptDamage: 'Schaden nehmen',
             executeAttack: 'Angreifen',
             endCombat: 'Kampf beenden'
         },
@@ -290,6 +290,7 @@ const de = {
     // Enemies
     enemies: {
         orc: 'Ork',
+        orcChief: 'Ork-Häuptling',
         abilities: {
             descriptions: {
                 physical: 'Physischer Angriff: Ein Standardangriff ohne besondere elementare Eigenschaften.',
@@ -404,15 +405,56 @@ const de = {
         },
         complete: {
             title: 'Geschafft!',
-            text: 'Du kennst die Grundlagen. Spiel frei weiter oder starte mit T von vorn.'
+            text: 'Du kennst die Grundlagen. Weiter geht es mit Kapitel 2, oder spiel hier frei weiter.'
+        },
+        wounds: {
+            welcome: {
+                title: 'Kapitel 2: Wunden und Heilen',
+                text: 'Neben dir steht ein Ork-Häuptling: Angriff 4, Rüstung 4. Diesmal wirst du verletzt, gewinnst trotzdem und heilst dich danach.'
+            },
+            move: {
+                title: 'In den Kampf',
+                text: 'Klicke auf Swiftness (+2 Bewegung), dann auf das Feld des Häuptlings.'
+            },
+            noBlock: {
+                title: 'Zu stark zum Blocken',
+                text: 'Er greift mit 4 an, Determination gibt nur 2 Block. Zu wenig Block hilft gar nicht: ganz oder gar nicht. Klicke auf „Block beenden“.'
+            },
+            damage: {
+                title: 'Schaden nehmen',
+                text: 'Schaden geteilt durch deine Rüstung ergibt die Wunden: 4 ÷ 2 = 2. Klicke auf „Schaden nehmen“.'
+            },
+            hand: {
+                title: 'Wunden auf der Hand',
+                text: 'Jede Wunde ist eine Karte, die nichts kann und einen Platz auf der Hand belegt. Mit Wunden ziehst du also weniger gute Karten nach.'
+            },
+            attack: {
+                title: 'Trotzdem angreifen',
+                text: 'Rüstung 4: Spiel beide Rage-Karten (je +2 Angriff), dann klicke auf „Angreifen“.'
+            },
+            tranquility: {
+                title: 'Heilung holen',
+                text: 'Tranquility heilt 1 Wunde, stark gespielt 2. Klicke einen grünen Würfel in der Mana-Quelle, dann Tranquility und „Stark“.'
+            },
+            heal: {
+                title: 'Wunden heilen',
+                text: 'Klicke zweimal auf „Heilen“. Jeder Punkt Heilung entfernt eine Wunde.'
+            },
+            complete: {
+                title: 'Kapitel 2 geschafft!',
+                text: 'Deine Hand ist wieder frei. Blocken spart Wunden, aber manchmal lohnt es sich, Schaden zu nehmen und später zu heilen.'
+            },
+            objective: 'Ziel: Besiege den Ork-Häuptling und heile deine Wunden.'
         },
         btn: {
+            chapter2: 'Weiter: Wunden und Heilen',
             next: 'Weiter',
             prev: 'Zurück',
             skip: 'Überspringen',
             start: 'Fertig'
         },
         progress: {
+            heal: 'Geheilt: {have} von {need}',
             block: 'Block: {have} von {need}',
             attack: 'Angriff: {have} von {need}'
         },

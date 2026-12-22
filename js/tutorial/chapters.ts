@@ -1,0 +1,58 @@
+/**
+ * The tutorial's chapters: what is on the map, what the hero holds, which
+ * dice the source shows, and the guided steps. Each starts a fresh game.
+ */
+import { MapHex, TUTORIAL_MAP, TUTORIAL_ORC, TUTORIAL_UNKNOWN, WOUNDS_MAP, WOUNDS_ORC } from '../scenarios/Tutorial';
+import { buildGuidedSteps, GuidedStep } from './tutorialSteps';
+import { buildWoundSteps } from './woundSteps';
+
+// Turn 1 hand: March (+2 move) and Promise to play sideways (+1) reach the
+// hills (cost 3); Determination, Rage and Tranquility stay for turn 2.
+export const TUTORIAL_HAND = ['march', 'promise', 'determination', 'rage', 'tranquility'];
+// Drawn at the end of turn 1, in this order (the hand refills to 5).
+export const TUTORIAL_NEXT_DRAWS = ['stamina', 'swiftness'];
+// The source in every tutorial turn: red for Rage played strong in the
+// fight (4 attack); no green, so March is not played strong by chance.
+export const TUTORIAL_DICE = ['red', 'blue', 'white'];
+
+export interface Chapter {
+    map: MapHex[];
+    unknown: MapHex[];
+    /** The orc: position, and other values than the standard orc's. */
+    orc: { q: number; r: number; nameKey?: string; attack?: number; armor?: number; fame?: number };
+    hand: string[];
+    /** Drawn next, in this order. */
+    draws: string[];
+    dice: string[];
+    steps: () => GuidedStep[];
+    objectiveKey: string;
+}
+
+export const CHAPTERS: Record<number, Chapter> = {
+    1: {
+        map: TUTORIAL_MAP,
+        unknown: TUTORIAL_UNKNOWN,
+        orc: { ...TUTORIAL_ORC },
+        hand: TUTORIAL_HAND,
+        draws: TUTORIAL_NEXT_DRAWS,
+        dice: TUTORIAL_DICE,
+        steps: buildGuidedSteps,
+        objectiveKey: 'tutorial.objective',
+    },
+    2: {
+        map: WOUNDS_MAP,
+        unknown: [],
+        // Attack 4 against the hero's armor 2: two wounds.
+        orc: { ...WOUNDS_ORC, nameKey: 'enemies.orcChief', attack: 4, armor: 4, fame: 4 },
+        // Two Rages beat armor 4 exactly; Determination alone cannot block 4.
+        hand: ['swiftness', 'determination', 'rage', 'rage', 'tranquility'],
+        draws: [],
+        // Only green: whatever die is taken, it is the one Tranquility needs.
+        dice: ['green', 'green', 'green'],
+        steps: buildWoundSteps,
+        objectiveKey: 'tutorial.wounds.objective',
+    },
+};
+
+/** The chapter's number if it exists, else 1. */
+export const chapterNumber = (n: unknown): number => (typeof n === 'number' && CHAPTERS[n] ? n : 1);

@@ -9,6 +9,7 @@ import { UI } from './ui';
 import Terrain from './terrain';
 import TutorialManager from './tutorialManager';
 import { setupTutorialGame } from './tutorial/tutorialSetup';
+import { CHAPTERS, chapterNumber } from './tutorial/chapters';
 import { GOLDYX } from './game/HeroManager';
 import { MapManager } from './mapManager';
 import ParticleSystem from './particles';
@@ -60,6 +61,8 @@ export class MageKnightGame {
     public canvas: HTMLCanvasElement;
     public ctx: CanvasRenderingContext2D | null;
     public hexGrid: HexGrid;
+    /** The tutorial chapter being played (js/tutorial/chapters.ts). */
+    chapter: number = 1;
     public hero: Hero;
     public enemies: Enemy[];
     public manaSource: ManaSource;
@@ -338,10 +341,12 @@ export class MageKnightGame {
     }
 
     /**
-     * Starts (or restarts) the tutorial game: fixed map, Goldyx with the
-     * tutorial hand, one orc, and the guided steps on top.
+     * Starts (or restarts) a tutorial chapter: fixed map, Goldyx with the
+     * chapter's hand, one orc, and the guided steps on top.
      */
-    startNewGame(): void {
+    startNewGame(chapter: number = 1): void {
+        this.chapter = chapterNumber(chapter);
+        const { map, unknown, objectiveKey } = CHAPTERS[this.chapter];
         logger.info('Starting the tutorial game');
         // Reset Game State
         this.turnNumber = 0;
@@ -359,7 +364,7 @@ export class MageKnightGame {
 
         // Create initial game board
         this.mapManager = new MapManager(this);
-        this.mapManager.createStartingMap();
+        this.mapManager.createStartingMap(map, unknown);
         this.fitMap();
 
         this.hero = new Hero(GOLDYX, { q: 0, r: 0 });
@@ -388,15 +393,15 @@ export class MageKnightGame {
         this.setGameTimeout(() => this.tutorial.start(), 600);
 
         this.addLog(t('game.welcome'), 'info');
-        this.addLog(t('tutorial.objective'), 'info');
+        this.addLog(t(objectiveKey), 'info');
         this.updatePhaseIndicator();
     }
 
     /**
-     * T, the help button and "Nochmal spielen": a fresh tutorial game.
+     * T and the help buttons: a fresh tutorial game, chapter 1 unless told.
      */
-    showTutorial(): void {
-        this.startNewGame();
+    showTutorial(chapter: number = 1): void {
+        this.startNewGame(chapter);
     }
 
     /**

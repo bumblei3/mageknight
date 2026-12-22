@@ -138,34 +138,9 @@ describe('TooltipManager - Coverage Boost', () => {
             expect(html).toContain('⛰️');
         });
 
-        it('should create tooltip for mountains terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('mountains', mockGame);
-            expect(html).toContain('🏔️');
-        });
-
-        it('should create tooltip for desert terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('desert', mockGame);
-            expect(html).toContain('🏜️');
-        });
-
-        it('should create tooltip for wasteland terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('wasteland', mockGame);
-            expect(html).toContain('☠️');
-        });
-
-        it('should create tooltip for water terrain', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('water', mockGame);
-            expect(html).toContain('💧');
-        });
-
         it('should show the movement cost from the cost table', () => {
             const html = tooltipManager.createTerrainTooltipHTML('forest', mockGame);
             expect(html).toContain('<span class="value">3</span>');
-        });
-
-        it('should show water as impassable', () => {
-            const html = tooltipManager.createTerrainTooltipHTML('water', mockGame);
-            expect(html).toContain('<span class="value">∞</span>');
         });
 
         it('should fall back to i18n cost when no game context', () => {
@@ -334,14 +309,14 @@ describe('TooltipManager - Coverage Boost', () => {
         });
 
         it('should handle all known terms', () => {
-            const terms = ['Block', 'Wunde', 'Rüstung', 'Fernkampf', 'Belagerung'];
+            const terms = ['Block', 'Wunde', 'Rüstung', 'Fernkampf'];
             
             const text = terms.join(' ');
             const html = tooltipManager.injectKeywords(text);
             
             const map = {
                 'Block': 'block', 'Wunde': 'wound',
-                'Rüstung': 'armor', 'Fernkampf': 'ranged', 'Belagerung': 'siege'
+                'Rüstung': 'armor', 'Fernkampf': 'ranged'
             };
             
             terms.forEach(term => {

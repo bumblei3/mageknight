@@ -19,33 +19,28 @@ export class RangedPhase {
         };
     }
 
-    /** Ranged and siege points together against the enemy's armor. */
-    public executeAttack(enemy: any, rangedValue: number, siegeValue: number): any {
+    /** Ranged points against the enemy's armor. */
+    public executeAttack(enemy: any, rangedValue: number): any {
         if (this.combat.phase !== COMBAT_PHASES.RANGED) {
             return { success: false, error: t('combat.phaseRanged') };
         }
 
-        const combinedAttack = rangedValue + siegeValue;
         const armor = typeof enemy.getCurrentArmor === 'function' ? enemy.getCurrentArmor() : enemy.armor;
-        logger.debug(`Ranged attack: ${combinedAttack} vs armor ${armor}`);
+        logger.debug(`Ranged attack: ${rangedValue} vs armor ${armor}`);
 
-        if (combinedAttack < armor) {
+        if (rangedValue < armor) {
             return {
                 success: false,
-                message: t('combat.rangedWeak', { attack: combinedAttack, armor })
+                message: t('combat.rangedWeak', { attack: rangedValue, armor })
             };
         }
 
         this._handleEnemyDefeated(enemy);
-        // Siege points are used first, then ranged.
-        const consumedSiege = Math.min(siegeValue, armor);
-        const consumedRanged = Math.min(rangedValue, armor - consumedSiege);
         return {
             success: true,
             defeated: [enemy],
             fameGained: enemy.fame,
-            consumedRanged,
-            consumedSiege,
+            consumedRanged: armor,
             message: t('combat.defeatedInCombat', { enemy: enemy.name, type: t('ui.phases.ranged') })
         };
     }

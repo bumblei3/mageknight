@@ -117,7 +117,7 @@ export class HexGridLogic {
         }
 
         // Fallback defaults
-        const costs: Record<string, number> = { plains: 2, forest: 3, hills: 3, mountains: 5, desert: 5, wasteland: 3, water: 999 };
+        const costs: Record<string, number> = { plains: 2, forest: 3, hills: 3 };
         return (hex.terrain && costs[hex.terrain]) ? costs[hex.terrain] : 2;
     }
 

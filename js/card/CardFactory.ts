@@ -15,7 +15,6 @@ export interface CardEffect {
     influence?: number;
     healing?: number;
     ranged?: number;
-    siege?: number;
     /** Mana tokens to gain (Mana Draw). */
     mana?: number;
     /** Mana crystals to gain (Crystallize). */

@@ -73,7 +73,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             endBlockPhase: vi.fn().mockReturnValue({ waitingForAssignment: false, woundsReceived: 1, message: 'Block phase ended', paralyzeTriggered: false }),
             resolveDamagePhase: vi.fn().mockReturnValue({ woundsReceived: 1, message: 'Damage resolved', paralyzeTriggered: false }),
             attackEnemies: vi.fn().mockReturnValue({ success: true, message: 'Enemy defeated!' }),
-            rangedAttackEnemy: vi.fn().mockReturnValue({ success: true, message: 'Ranged attack!', consumedRanged: 3, consumedSiege: 0 }),
+            rangedAttackEnemy: vi.fn().mockReturnValue({ success: true, message: 'Ranged attack!', consumedRanged: 3 }),
             endRangedPhase: vi.fn().mockReturnValue({ phase: COMBAT_PHASES.BLOCK, message: 'Ranged phase ended', victory: false }),
             handleParalyzeEffect: vi.fn().mockReturnValue(0),
             activateUnit: vi.fn().mockReturnValue({ success: true, message: 'Unit activated' }),
@@ -193,7 +193,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(orchestrator.combatBlockTotal).toBe(0);
             expect(orchestrator.activeBlocks).toEqual([]);
             expect(orchestrator.combatRangedTotal).toBe(0);
-            expect(orchestrator.combatSiegeTotal).toBe(0);
         });
     });
 
@@ -233,24 +232,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             
             expect(orchestrator.combatBlockTotal).toBe(4);
             expect(orchestrator.activeBlocks).toContainEqual({ value: 4 });
-        });
-
-        it('handles RANGED phase - siege attack', () => {
-            mockGame.combat = mockCombat;
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            
-            const siegeCard = {
-                ...mockCard,
-                isWound: () => false
-            };
-            mockHero.playCard.mockReturnValueOnce({
-                card: { name: 'Siege Attack', color: 'red' },
-                effect: { attack: 5, siege: true }
-            });
-
-            orchestrator.playCardInCombat(0, siegeCard);
-            
-            expect(orchestrator.combatSiegeTotal).toBe(5);
         });
 
         it('handles RANGED phase - ranged spell/attack', () => {
@@ -747,7 +728,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.combat).toBeNull();
             expect(orchestrator.combatAttackTotal).toBe(0);
             expect(orchestrator.combatRangedTotal).toBe(0);
-            expect(orchestrator.combatSiegeTotal).toBe(0);
             expect(mockGame.entityManager.removeEnemy).toHaveBeenCalledWith(enemy);
             expect(mockHero.gainFame).toHaveBeenCalledWith(5);
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruhm'), 'info');
@@ -788,16 +768,13 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockGame.combat = mockCombat;
             const enemy = createMockEnemy({ position: { q: 1, r: 0 } });
             orchestrator.combatRangedTotal = 4;
-            orchestrator.combatSiegeTotal = 0;
             
             orchestrator.executeRangedAttack(enemy);
             
             expect(mockActionManager.saveCheckpoint).toHaveBeenCalled();
-            // 4th argument: the element of the ranged cards played this fight
             expect(mockCombat.rangedAttackEnemy).toHaveBeenCalledWith(
                 enemy,
-                4,
-                0
+                4
             );
         });
 
@@ -806,8 +783,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             mockCombat.rangedAttackEnemy.mockReturnValueOnce({
                 success: true,
                 message: 'Hit!',
-                consumedRanged: 3,
-                consumedSiege: 0
+                consumedRanged: 3
             });
             const enemy = createMockEnemy({ position: { q: 1, r: 0 } });
             orchestrator.combatRangedTotal = 4;

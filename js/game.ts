@@ -99,10 +99,7 @@ export class MageKnightGame {
      * @param pattern - single duration in ms or array of [vibrate, pause, vibrate, ...]
      */
     public haptics(pattern: number | number[]): void {
-        const nav = navigator as any;
-        if (nav.vibration) {
-            nav.vibration(pattern);
-        }
+        navigator.vibrate?.(pattern);
     }
 
     /**
@@ -256,8 +253,6 @@ export class MageKnightGame {
     set combatBlockTotal(v: number) { if (this.combatOrchestrator) this.combatOrchestrator.combatBlockTotal = v; }
     get combatRangedTotal(): number { return this.combatOrchestrator ? this.combatOrchestrator.combatRangedTotal : 0; }
     set combatRangedTotal(v: number) { if (this.combatOrchestrator) this.combatOrchestrator.combatRangedTotal = v; }
-    get combatSiegeTotal(): number { return this.combatOrchestrator ? this.combatOrchestrator.combatSiegeTotal : 0; }
-    set combatSiegeTotal(v: number) { if (this.combatOrchestrator) this.combatOrchestrator.combatSiegeTotal = v; }
 
     /**
      * Sets up event listeners, managers, and system components.
@@ -582,13 +577,6 @@ export class MageKnightGame {
      * Set up listeners for visual effects (Game Juice)
      */
     private setupVisualEffectsListeners(): void {
-        eventBus.on(GAME_EVENTS.LOG_ADDED, (data: any) => {
-            if (data.type === 'error' && (data.message.includes('Verletzung') || data.message.includes('Damage'))) {
-                this.particleSystem.triggerShake(5, 0.4);
-                this.haptics(50);
-            }
-        });
-
         eventBus.on(GAME_EVENTS.HERO_MOVE_STEP, (data: any) => {
             const pixel = this.hexGrid.axialToPixel(data.from.q, data.from.r);
             this.particleSystem.dustCloudEffect(pixel.x, pixel.y);
@@ -603,24 +591,10 @@ export class MageKnightGame {
         });
 
         eventBus.on(GAME_EVENTS.COMBAT_DAMAGE, (data: any) => {
-            const pixel = this.hexGrid.axialToPixel(data.targetPos.q, data.targetPos.r);
-            this.particleSystem.damageSplatter(pixel.x, pixel.y, data.amount);
-            this.particleSystem.createDamageNumber(pixel.x, pixel.y, data.amount, data.amount >= 5);
-            if (data.amount >= 3) {
-                this.particleSystem.triggerShake(data.amount, 0.3);
-                this.haptics(Math.min(100, data.amount * 20));
-            }
+            // Numbers, splatter and shake come from CombatOrchestrator; here
+            // only the phone buzzes when the hero is hit.
+            if (data.targetType === 'hero' && data.amount > 0) this.haptics(Math.min(100, data.amount * 40));
         });
-    }
-
-    /**
-     * Triggers visual feedback for damage
-     */
-    triggerDamageFeedback(x: number, y: number, amount: number): void {
-        if (this.particleSystem) {
-            this.particleSystem.createDamageNumber(x, y, amount, amount > 3);
-            this.particleSystem.triggerShake(amount * 2, 0.3);
-        }
     }
 
 }

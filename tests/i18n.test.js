@@ -157,7 +157,11 @@ describe('i18n', () => {
             el.setAttribute('data-i18n', 'plain');
             el.setAttribute('title', 'old-title');
             el.setAttribute('data-i18n-title', 'greeting');
-            updateElement(el);
+            document.body.appendChild(el);
+            el.setAttribute('data-i18n-aria', el.getAttribute('data-i18n-title'));
+            translateDocument();
+            expect(el.getAttribute('aria-label')).toBe(el.title);
+            el.remove();
             expect(el.textContent).toBe('Einfach');
             expect(el.getAttribute('title')).toBe('Hallo {name}');
         });

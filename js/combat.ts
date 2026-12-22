@@ -102,8 +102,8 @@ export class Combat {
         return this.rangedPhaseController.update(this.enemies);
     }
 
-    rangedAttackEnemy(enemy: Enemy, rangedValue: number, siegeValue: number): any {
-        return this.rangedPhaseController.executeAttack(enemy, rangedValue, siegeValue);
+    rangedAttackEnemy(enemy: Enemy, rangedValue: number): any {
+        return this.rangedPhaseController.executeAttack(enemy, rangedValue);
     }
 
     endRangedPhase(): PhaseResult {

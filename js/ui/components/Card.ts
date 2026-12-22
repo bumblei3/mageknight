@@ -321,7 +321,6 @@ const EFFECT_WORDS: Array<[string, string]> = [
     ['movement', '👣'],
     ['attack', '⚔️'],
     ['ranged', '🏹'],
-    ['siege', '🏰'],
     ['block', '🛡️'],
     ['influence', '💬'],
     ['healing', '💚']

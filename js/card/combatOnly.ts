@@ -1,10 +1,10 @@
 /**
  * Whether a played effect only makes sense in a fight: it gives attack or
- * block (ranged, siege, elemental variants) and nothing else. In Mage
+ * block (ranged included) and nothing else. In Mage
  * Knight such points are lost outside combat, so the game does not let the
  * player waste the card there (sideways stays possible).
  */
-const COMBAT = /attack|block|ranged|siege/i;
+const COMBAT = /attack|block|ranged/i;
 const META = new Set(['type', 'value', 'type2', 'value2', 'element']);
 
 export function isCombatOnlyEffect(effect: Record<string, unknown> | null | undefined): boolean {

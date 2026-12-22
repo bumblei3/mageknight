@@ -83,12 +83,10 @@ describe('RangedPhase', () => {
             expect(phase.combat.hero.gainFame).not.toHaveBeenCalled();
         });
 
-        it('defeats a fortified enemy using siege', () => {
-            const enemy = makeEnemy({ fortified: true, armor: 4, fame: 3 });
-            phase.combat.unitManager = makeUnitManager({ totalSiegePoints: 5 });
-            const r = phase.executeAttack(enemy, 0, 4);
+        it('uses up only as many points as the armor needs', () => {
+            const r = phase.executeAttack(makeEnemy({ armor: 4 }), 6);
             expect(r.success).toBe(true);
-            expect(r.defeated).toContain(enemy);
+            expect(r.consumedRanged).toBe(4);
         });
 
         it('reports weak attack when combined attack < effective armor', () => {

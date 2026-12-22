@@ -13,26 +13,10 @@ export const MANA_COLORS = {
 
 export type ManaColor = typeof MANA_COLORS[keyof typeof MANA_COLORS];
 
-export const ACTION_TYPES = {
-    MOVEMENT: 'movement',
-    ATTACK: 'attack',
-    BLOCK: 'block',
-    INFLUENCE: 'influence',
-    RANGED: 'ranged',
-    SIEGE: 'siege',
-    HEAL: 'healing'
-} as const;
-
-export type ActionType = typeof ACTION_TYPES[keyof typeof ACTION_TYPES];
-
 export const TERRAIN_TYPES = {
     PLAINS: 'plains',
     FOREST: 'forest',
-    HILLS: 'hills',
-    MOUNTAINS: 'mountains',
-    DESERT: 'desert',
-    WASTELAND: 'wasteland',
-    WATER: 'water'
+    HILLS: 'hills'
 } as const;
 
 export type TerrainType = typeof TERRAIN_TYPES[keyof typeof TERRAIN_TYPES];
@@ -40,11 +24,7 @@ export type TerrainType = typeof TERRAIN_TYPES[keyof typeof TERRAIN_TYPES];
 export const TERRAIN_COSTS: Record<TerrainType, number> = {
     [TERRAIN_TYPES.PLAINS]: 2,
     [TERRAIN_TYPES.FOREST]: 3,
-    [TERRAIN_TYPES.HILLS]: 3,
-    [TERRAIN_TYPES.MOUNTAINS]: 5,
-    [TERRAIN_TYPES.DESERT]: 5,
-    [TERRAIN_TYPES.WASTELAND]: 4,
-    [TERRAIN_TYPES.WATER]: 999
+    [TERRAIN_TYPES.HILLS]: 3
 };
 
 export const COMBAT_PHASES = {
@@ -98,11 +78,7 @@ export interface TerrainVisual {
 export const TERRAIN_VISUALS: Record<TerrainType, TerrainVisual> = {
     [TERRAIN_TYPES.PLAINS]: { name: 'Ebenen', icon: '🌾', color: '#4ade80', description: 'Offenes Grasland' },
     [TERRAIN_TYPES.FOREST]: { name: 'Wald', icon: '🌲', color: '#166534', description: 'Dichter Wald' },
-    [TERRAIN_TYPES.HILLS]: { name: 'Hügel', icon: '⛰️', color: '#b45309', description: 'Hügeliges Gelände' },
-    [TERRAIN_TYPES.MOUNTAINS]: { name: 'Berge', icon: '🏔️', color: '#4b5563', description: 'Hohe Berge' },
-    [TERRAIN_TYPES.DESERT]: { name: 'Wüste', icon: '🏜️', color: '#fbbf24', description: 'Trockene Wüste' },
-    [TERRAIN_TYPES.WASTELAND]: { name: 'Ödland', icon: '☠️', color: '#7c2d12', description: 'Verfluchtes Ödland' },
-    [TERRAIN_TYPES.WATER]: { name: 'Wasser', icon: '💧', color: '#2563eb', description: 'Wasser (unpassierbar)' }
+    [TERRAIN_TYPES.HILLS]: { name: 'Hügel', icon: '⛰️', color: '#b45309', description: 'Hügeliges Gelände' }
 };
 
 export interface EnemyDefinition {

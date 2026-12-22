@@ -216,9 +216,10 @@ export class InteractionController {
             previewEl.style.display = 'flex';
             previewValueEl.style.color =
                 mp < cost ? '#ef4444' : danger ? '#fca5a5' : 'var(--color-accent-secondary, #fbbf24)';
-            previewEl.title = danger
-                ? `Pfad-Kosten ${cost} · Kampf startet hier`
-                : `Pfad-Kosten ${cost}${steps > 1 ? ` · ${steps} Schritte (je angrenzend klicken)` : ''}`;
+            previewEl.title = [
+                t('page.pathCost', { cost }),
+                danger ? t('page.pathFight') : steps > 1 ? t('page.pathSteps', { steps }) : ''
+            ].filter(Boolean).join(' · ');
         }
 
         // Soft re-render so path shows without full game tick

@@ -75,16 +75,6 @@ describe('RangedPhase - Comprehensive Coverage', () => {
             expect(result.error).toBeDefined();
         });
 
-        it('succeeds against fortified enemy with siege', () => {
-            mockCombat.phase = COMBAT_PHASES.RANGED;
-            mockEnemy.fortified = true;
-            mockEnemy.takeDamage = vi.fn(() => ({ defeated: true, healthPercent: 0 }));
-            
-            const result = rangedPhase.executeAttack(mockEnemy, 0, 5);
-            
-            expect(result.success).toBe(true);
-        });
-
         it('applies resistance multiplier to damage', () => {
             mockCombat.phase = COMBAT_PHASES.RANGED;
             mockEnemy.getResistanceMultiplier = vi.fn(() => 0.5);

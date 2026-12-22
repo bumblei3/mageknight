@@ -401,6 +401,10 @@ export class UI {
             }
             this.game.updateStats?.();
             this.game.updatePhaseIndicator?.();
+            if (this.game.combat) {
+                this.game.combatOrchestrator?.updateCombatInfo?.();
+                this.game.combatOrchestrator?.updateCombatTotals?.();
+            }
             this.game.tutorial?.refreshTexts?.();
         }
     }

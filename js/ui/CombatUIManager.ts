@@ -114,15 +114,10 @@ export class CombatUIManager {
         } else if (phase === COMBAT_PHASES.RANGED) {
             const orchestrator = this.ui?.game?.combatOrchestrator;
             const rangedTotal = orchestrator?.combatRangedTotal ?? attackTotal;
-            const siegeTotal = orchestrator?.combatSiegeTotal ?? 0;
             html += `
                 <div class="total-stat ranged-stat">
                     <div class="total-label">${t('combat.ui.ranged') || 'Fernkampf'}</div>
                     <div class="total-value">${rangedTotal}</div>
-                </div>
-                <div class="total-stat siege-stat">
-                    <div class="total-label">${t('combat.ui.siege') || 'Belagerung'}</div>
-                    <div class="total-value">${siegeTotal}</div>
                 </div>
             `;
         }
@@ -240,7 +235,7 @@ export class CombatUIManager {
     public getPhaseHint(phase: string): string {
         const hints: Record<string, string> = {
             [COMBAT_PHASES.RANGED]:
-                'Besiege Feinde mit Fernkampf- oder Belagerungswerten.',
+                'Besiege Feinde mit Fernkampfwerten.',
             [COMBAT_PHASES.BLOCK]: 'Blocke Feind-Angriffe. Ungeblockte Feinde verursachen Schaden.',
             [COMBAT_PHASES.ATTACK]: 'Besiege verbliebene Feinde mit normalen Angriffswerten.'
         };
@@ -268,7 +263,7 @@ export class CombatUIManager {
 
         if ((phase === COMBAT_PHASES.RANGED || phase === COMBAT_PHASES.BLOCK) && onClick && !isBlocked) {
             el.style.cursor = 'crosshair';
-            el.title = phase === COMBAT_PHASES.RANGED ? 'Klicken für Fernkampf-Angriff' : 'Klicken zum Blocken';
+            el.title = phase === COMBAT_PHASES.RANGED ? t('page.clickRanged') : t('page.clickBlock');
             el.addEventListener('click', () => onClick(enemy));
             el.addEventListener(
                 'mouseenter',
@@ -323,7 +318,7 @@ export class CombatUIManager {
             el.setAttribute('tabindex', '0');
             el.setAttribute(
                 'aria-label',
-                `${enemy.name}, Rüstung ${enemy.armor}, Angriff ${attackValue}`
+                t('page.enemyLabel', { name: enemy.name, armor: enemy.armor, attack: attackValue })
             );
 
             const showCard = () => tm.showEnemyTooltip(el, enemy);

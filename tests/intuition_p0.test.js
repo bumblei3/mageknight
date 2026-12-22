@@ -79,12 +79,6 @@ describe('Intuition P0 — auto-skip empty ranged phase', () => {
         expect(orch.shouldAutoSkipRangedPhase()).toBe(false);
     });
 
-    it('shouldAutoSkipRangedPhase is false with siege card', () => {
-        const game = makeGame([{ strong: { siege: 3 } }]);
-        const orch = new CombatOrchestrator(game);
-        expect(orch.shouldAutoSkipRangedPhase()).toBe(false);
-    });
-
     it('initiateCombat skips to BLOCK when no ranged options', () => {
         const game = makeGame([{ basic: { block: 3 } }]);
         const orch = new CombatOrchestrator(game);

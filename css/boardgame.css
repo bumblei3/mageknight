@@ -147,6 +147,65 @@ body::before {
 #action-bar-end-turn * {
     color: #2b1d0e !important;
 }
+/* The ⋯ menu: parchment like the other windows (it was dark on dark) */
+.header-overflow-menu {
+    background: #f3e6c4;
+    border: 2px solid var(--gold-dark);
+}
+.header-overflow-menu .header-menu-item,
+.header-overflow-menu .header-menu-item kbd {
+    color: var(--ink) !important;
+}
+.header-overflow-menu .header-menu-item {
+    background: transparent !important;
+    border-color: transparent !important;
+    text-align: left;
+}
+.header-overflow-menu .header-menu-item:hover,
+.header-overflow-menu .header-menu-item:focus-visible {
+    background: rgba(107, 82, 53, 0.15) !important;
+    border-color: var(--ink-soft) !important;
+}
+.header-overflow-menu .header-menu-item kbd {
+    background: rgba(107, 82, 53, 0.12);
+    border-color: var(--ink-soft);
+}
+
+/* Chapter choice on the tutorial's first step */
+#tutorial-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+#tutorial-chapters button {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink-soft);
+    border-radius: 6px;
+    cursor: pointer;
+}
+#tutorial-chapters button:hover {
+    background: rgba(107, 82, 53, 0.12);
+}
+#tutorial-chapters button[aria-current] {
+    background: rgba(107, 82, 53, 0.2);
+    border-width: 2px;
+    cursor: default;
+}
+/* Finished chapters, wherever a button starts one */
+#tutorial-chapters .is-done::after,
+.header-menu-item.is-done .header-menu-label::after,
+#help-modal .is-done::after {
+    content: ' ✓';
+    font-weight: 700;
+}
+
 #tutorial-next-btn:not(.is-secondary),
 #tutorial-chapter-btn {
     background: var(--gold) !important;

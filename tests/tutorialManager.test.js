@@ -29,6 +29,7 @@ function fakeGame(overrides = {}) {
 
 function clearStorage() {
     localStorage.removeItem('mk_tutorial_completed');
+    localStorage.removeItem('mk_chapters_done');
     localStorage.removeItem('mk_tutorial_hidden');
 }
 

@@ -184,6 +184,8 @@ const de = {
     },
     // Cards
     page: {
+        chapter1: 'Kapitel 1: Grundlagen',
+        chapter2: 'Kapitel 2: Wunden und Heilen',
         played: 'Gespielt',
         saveSettings: 'Speichern & Schließen',
         undo: 'Rückgängig (Strg+Z)',

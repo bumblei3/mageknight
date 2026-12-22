@@ -184,6 +184,8 @@ const en = {
     },
     // Cards
     page: {
+        chapter1: 'Chapter 1: Basics',
+        chapter2: 'Chapter 2: Wounds and Healing',
         played: 'Played',
         saveSettings: 'Save & close',
         undo: 'Undo (Ctrl+Z)',

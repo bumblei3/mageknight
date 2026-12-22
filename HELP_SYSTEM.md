@@ -12,7 +12,7 @@ Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe 
 - **Zeigen statt beschreiben**: `focus(game)` jedes Schritts nennt, was gerade leuchtet: eine Handkarte (über `data-index` in `#hand-cards`), ein Element (z. B. `[data-action-id="combat-block-done"]`) oder Felder über den Tutorial-Kanal des Renderers (`hexGrid.setTutorialHexes`). Es wird bei jeder Prüfung neu bestimmt, im Block-Schritt also erst Determination, dann „Blocken fertig“.
 - **Overlay**: Wird von `createTutorialUI()` dynamisch erzeugt (`#tutorial-overlay` mit `#tutorial-box`, Spotlight, Schritt-Anzeige).
 - **Ende**: „Fertig“ im letzten Schritt setzt `mk_tutorial_completed` (Toast). „Überspringen“/`Esc` schließen nur das Fenster. In beiden Fällen bleibt das Spiel auf der Karte spielbar.
-- **Neu starten**: Taste `T`, ⋯ → „Tutorial neu starten“ (`#new-game-btn`) oder „Tutorial neu starten“ in der Hilfe (`#help-start-tutorial`) rufen `game.showTutorial()` auf, das ein frisches Tutorial-Spiel aufbaut.
+- **Neu starten**: Taste `T`, ⋯ → „Kapitel 1: Grundlagen“ (`#new-game-btn`) oder „Tutorial neu starten“ in der Hilfe (`#help-start-tutorial`) rufen `game.showTutorial()` auf, das ein frisches Tutorial-Spiel aufbaut.
 
 ## Hilfe-Modal
 

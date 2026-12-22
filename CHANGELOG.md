@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-22
+
 ### Added
+- **Kapitelauswahl:** Im ersten Tutorial-Fenster und im ⋯-Menü wählst du das Kapitel. Geschaffte Kapitel bekommen einen Haken.
 - **Deutsche Kartennamen.** Im deutschen Spiel heißen die Karten Marsch, Versprechen, Entschlossenheit, Wut, Ruhe, Ausdauer und Schnelligkeit, auch im Tutorial, im Protokoll und in der Hilfe.
 - **Hilfe überarbeitet und auf Englisch verfügbar.** Knöpfe heißen dort wie im Spiel; dazu Stark spielen, Erkunden und Wunden heilen.
 - **Kapitel 2: Wunden und Heilen.** Ein Orkhäuptling (Angriff 4, Rüstung 4), den du nicht blocken kannst: Du nimmst zwei Wunden, siehst sie als nutzlose Karten in der Hand, besiegst ihn trotzdem und heilst beide mit einer stark gespielten Ruhe. Start über den Knopf am Ende von Kapitel 1 oder in der Hilfe. Der Knopf in der Schadensphase heißt jetzt „Schaden nehmen“.
 
 ### Fixed
+- **Das ⋯-Menü ist wieder lesbar** (dunkle Schrift auf dunklem Grund).
 - **Das Handy vibriert, wenn du Wunden nimmst.** Der Code rief eine Schnittstelle auf, die es nicht gibt. Die Schadenszahl erscheint nur noch einmal statt doppelt.
 - **Einstellungen, Menü, Tastenkürzel und Hinweistexte an Knöpfen gibt es jetzt auch auf Englisch.**
 - **Englisch ist jetzt wirklich Englisch.** Die festen Texte (Kopfleiste, Heldenfenster, Mana-Quelle, Hilfe), Kartenwirkungen und mehrere Meldungen blieben immer deutsch. Der Tutorial-Kasten wechselt beim Umschalten die Sprache sofort mit.

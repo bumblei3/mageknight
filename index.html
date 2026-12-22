@@ -253,9 +253,12 @@
                                     role="menu"
                                     hidden
                                 >
-                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" title="Tutorial neu starten" aria-label="Tutorial neu starten" data-i18n-title="page.restart" data-i18n-aria="page.restart">
-                                        <span class="header-menu-label" data-i18n="page.restart">Tutorial neu starten</span>
+                                    <button class="header-menu-item" id="new-game-btn" role="menuitem" data-chapter="1">
+                                        <span class="header-menu-label" data-i18n="page.chapter1">Kapitel 1: Grundlagen</span>
                                         <kbd>T</kbd>
+                                    </button>
+                                    <button class="header-menu-item" id="menu-chapter2-btn" role="menuitem" data-chapter="2">
+                                        <span class="header-menu-label" data-i18n="page.chapter2">Kapitel 2: Wunden und Heilen</span>
                                     </button>
                                     <div class="header-menu-sep" role="separator"></div>
                                     <button class="header-menu-item" id="language-btn" role="menuitem" title="Sprache wechseln" aria-label="Sprache wechseln" data-i18n-title="page.switchLanguage" data-i18n-aria="page.switchLanguage">
@@ -440,8 +443,8 @@
                     <!-- Basics Tab -->
                     <div class="help-tab-content active" id="help-basics">
                         <div data-help="basics"></div>
-                        <button class="btn btn-primary" id="help-start-tutorial" data-i18n="help.restart" style="margin-top: 1rem;">🎓 Tutorial neu starten</button>
-                        <button class="btn btn-primary" id="help-start-chapter2" data-i18n="help.chapter2" style="margin-top: 1rem;">💔 Kapitel 2: Wunden und Heilen</button>
+                        <button class="btn btn-primary" id="help-start-tutorial" data-chapter="1" data-i18n="help.restart" style="margin-top: 1rem;">🎓 Tutorial neu starten</button>
+                        <button class="btn btn-primary" id="help-start-chapter2" data-chapter="2" data-i18n="help.chapter2" style="margin-top: 1rem;">💔 Kapitel 2: Wunden und Heilen</button>
                     </div>
 
                     <!-- Cards Tab -->

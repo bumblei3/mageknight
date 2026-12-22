@@ -1,3 +1,4 @@
+import { markChaptersDone } from '../tutorial/progress';
 import { t } from '../i18n/index';
 /**
  * Handles user input (keyboard, mouse, UI buttons)
@@ -45,6 +46,8 @@ export class InputController {
         if (this.game.ui.elements.newGameBtn) {
             this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.showTutorial(), { signal });
         }
+        document.getElementById('menu-chapter2-btn')?.addEventListener('click', () => this.game.showTutorial(2), { signal });
+        markChaptersDone();
 
         // Canvas Events
         this.canvas.addEventListener('click', (e) => {

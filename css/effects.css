@@ -42,33 +42,6 @@
         inset 0 0 15px rgba(255, 255, 255, 0.4);
 }
 
-.btn-secondary {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: var(--glass-blur);
-    color: var(--color-text-primary);
-    border: 1px solid var(--color-border-default);
-}
-
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: var(--color-border-hover);
-    transform: translateY(-2px);
-    color: white;
-}
-
-.btn-danger {
-    background: linear-gradient(135deg, var(--color-red-500) 0%, var(--color-red-600) 100%);
-    box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
-    border: 1px solid rgba(239, 68, 68, 0.5);
-    color: white;
-}
-
-.btn-danger:hover {
-    background: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-red-600) 100%);
-    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
-    transform: translateY(-2px);
-}
-
 .btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -78,34 +51,8 @@
 }
 
 /* Magical Glow Animation */
-@keyframes magical-pulse {
-    0% {
-        box-shadow: 0 0 5px rgba(168, 85, 247, 0.4);
-    }
-
-    50% {
-        box-shadow: 0 0 20px rgba(168, 85, 247, 0.7);
-    }
-
-    100% {
-        box-shadow: 0 0 5px rgba(168, 85, 247, 0.4);
-    }
-}
-
-.btn-magical {
-    animation: magical-pulse 3s infinite;
-}
 
 /* Phase & State Highlighting */
-.panel.phase-highlight-movement {
-    border-color: var(--color-mana-green);
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--color-bg-overlay) 100%);
-}
-
-.panel.phase-highlight-combat {
-    border-color: var(--color-mana-red);
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, var(--color-bg-overlay) 100%);
-}
 
 .phase-indicator.active {
     animation: pulse-border 2s infinite;
@@ -126,280 +73,20 @@
 }
 
 /* Victory Overlay */
-.victory-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, transparent 70%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--z-max);
-    animation: victoryFadeIn 0.5s ease-out;
-    pointer-events: none;
-}
-
-@keyframes victoryFadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.victory-content {
-    text-align: center;
-    animation: victoryBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-@keyframes victoryBounce {
-    0% {
-        transform: scale(0) rotate(-180deg);
-    }
-
-    60% {
-        transform: scale(1.2) rotate(10deg);
-    }
-
-    100% {
-        transform: scale(1) rotate(0deg);
-    }
-}
-
-.victory-icon {
-    font-size: 8rem;
-    margin-bottom: 1rem;
-    filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.8));
-    animation: victoryIconSpin 2s linear infinite;
-}
-
-@keyframes victoryIconSpin {
-    from {
-        transform: rotateY(0deg);
-    }
-
-    to {
-        transform: rotateY(360deg);
-    }
-}
-
-.victory-title {
-    font-size: 4rem;
-    font-weight: bold;
-    background: linear-gradient(135deg, var(--color-gold-400), var(--color-gold-500));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
-    margin-bottom: 0.5rem;
-}
-
-.victory-subtitle {
-    font-size: 2rem;
-    color: var(--color-gold-400);
-    text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
-}
 
 /* Defeat Overlay */
-.defeat-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--z-max);
-    animation: defeatFadeIn 0.5s ease-out;
-    pointer-events: none;
-}
-
-@keyframes defeatFadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-.defeat-content {
-    text-align: center;
-    animation: defeatShake 0.5s ease-in-out;
-}
-
-@keyframes defeatShake {
-
-    0%,
-    100% {
-        transform: translateX(0);
-    }
-
-    25% {
-        transform: translateX(-20px);
-    }
-
-    75% {
-        transform: translateX(20px);
-    }
-}
-
-.defeat-icon {
-    font-size: 6rem;
-    margin-bottom: 1rem;
-    filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.8));
-}
-
-.defeat-title {
-    font-size: 3rem;
-    font-weight: bold;
-    color: var(--color-red-500);
-    text-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
-    margin-bottom: 0.5rem;
-}
-
-.defeat-subtitle {
-    font-size: 1.5rem;
-    color: var(--color-red-400);
-}
 
 /* Combat Impact Flash */
-.combat-impact-flash {
-    position: fixed;
-    width: 200px;
-    height: 200px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: calc(var(--z-max) - 1);
-    animation: impactFlash 0.5s ease-out forwards;
-}
-
-@keyframes impactFlash {
-    0% {
-        opacity: 0.8;
-        transform: translate(-50%, -50%) scale(0.5);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2);
-    }
-}
 
 /* Block Effect */
-.combat-block-effect {
-    position: fixed;
-    font-size: 4rem;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: calc(var(--z-max) - 1);
-    animation: blockEffect 0.8s ease-out forwards;
-    filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.8));
-}
-
-@keyframes blockEffect {
-    0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
-    }
-
-    50% {
-        transform: translate(-50%, -50%) scale(1.2) rotate(180deg);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.8) rotate(360deg);
-    }
-}
 
 /* Damage Number */
-.damage-number {
-    position: fixed;
-    font-size: 3rem;
-    font-weight: bold;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: var(--z-max);
-    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
-    animation: damageFloat 1s ease-out forwards;
-}
-
-@keyframes damageFloat {
-    0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.5);
-    }
-
-    50% {
-        transform: translate(-50%, -70%) scale(1.2);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -100%) scale(0.8);
-    }
-}
 
 /* Health Bar Flash */
-@keyframes healthFlash {
-
-    0%,
-    100% {
-        filter: brightness(1);
-    }
-
-    50% {
-        filter: brightness(1.5);
-    }
-}
 
 /* Element Pulse (for combat UI) */
-@keyframes elementPulse {
-
-    0%,
-    100% {
-        box-shadow: 0 0 10px var(--pulse-color, var(--color-purple-400));
-    }
-
-    50% {
-        box-shadow: 0 0 30px var(--pulse-color, var(--color-purple-400));
-    }
-}
 
 /* Screen Shake - Applied to .game-container */
-@keyframes screenShake {
-
-    0%,
-    100% {
-        transform: translate(0, 0) rotate(0deg);
-    }
-
-    10%,
-    30%,
-    50%,
-    70%,
-    90% {
-        transform: translate(-5px, -5px) rotate(-1deg);
-    }
-
-    20%,
-    40%,
-    60%,
-    80% {
-        transform: translate(5px, 5px) rotate(1deg);
-    }
-}
 
 /* Floating Text Effect */
 .floating-text {
@@ -433,37 +120,6 @@
 }
 
 /* Magical Impact Flash */
-.impact-flash {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: 100vw;
-    height: 100vh;
-    transform: translate(-50%, -50%);
-    background: white;
-    opacity: 0;
-    pointer-events: none;
-    z-index: var(--z-max);
-}
-
-.impact-flash.active {
-    animation: screenFlash 0.4s ease-out forwards;
-}
-
-@keyframes screenFlash {
-    0% {
-        opacity: 0.3;
-    }
-
-    100% {
-        opacity: 0;
-    }
-}
-
-/* Screen Shake - Global Utility */
-.shake-screen {
-    animation: screenShake 0.4s cubic-bezier(.36, .07, .19, .97) both;
-}
 
 /* ============================================
    Button Ripple Effect
@@ -545,21 +201,6 @@
 /* ============================================
    Panel Entrance Animations
    ============================================ */
-.panel.animate-in {
-    animation: panelSlideIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-
-@keyframes panelSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(30px) scale(0.95);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
 
 /* Staggered panel animations */
 .hud-left .panel:nth-child(1) {
@@ -597,41 +238,6 @@
 /* ============================================
    Success/Error Feedback Flash
    ============================================ */
-@keyframes successFlash {
-    0% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    }
-
-    50% {
-        box-shadow: 0 0 20px 10px rgba(16, 185, 129, 0.4);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-    }
-}
-
-@keyframes errorFlash {
-    0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-    }
-
-    50% {
-        box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.4);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-    }
-}
-
-.flash-success {
-    animation: successFlash 0.5s ease-out;
-}
-
-.flash-error {
-    animation: errorFlash 0.5s ease-out;
-}
 
 /* ============================================
    Tooltip Entrance Animation

@@ -250,8 +250,3 @@
 .mk-btn-group .mk-btn:not(:last-child) {
     margin-right: -2px;
 }
-
-/* Toast integration */
-.mk-toast .mk-btn {
-    min-width: auto;
-}

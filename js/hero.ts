@@ -7,21 +7,6 @@ import { HeroInventory, Crystals } from './hero/HeroInventory';
 import { CONDITION_REPUTATION_LOSS, REPUTATION_LOSS_PER_PLAY, PRIMARY_EFFECT_ORDER } from './card/effectMeta';
 import { store, ACTIONS } from './store';
 
-// Fame thresholds for levels
-export interface LevelEntry {
-    level: number;
-    fame: number;
-    reward?: string;
-}
-
-export const LEVEL_TABLE: LevelEntry[] = [
-    { level: 1, fame: 0 },
-    { level: 2, fame: 10, reward: 'skill_card' },
-    { level: 3, fame: 30, reward: 'unit_skill' },
-    { level: 4, fame: 60, reward: 'skill_card' },
-    { level: 5, fame: 100, reward: 'unit_skill' }
-];
-
 export interface Position {
     q: number;
     r: number;
@@ -51,12 +36,6 @@ export interface PlayResult {
     card: Card;
     effect: CardEffect;
     usedStrong?: boolean;
-}
-
-export interface LevelUpResult {
-    leveledUp: boolean;
-    newLevel?: number;
-    reward?: string;
 }
 
 export interface HeroStats {
@@ -467,23 +446,8 @@ export class Hero {
         return false;
     }
 
-    gainFame(amount: number): LevelUpResult {
+    gainFame(amount: number): void {
         this.fame += amount;
-        const nextLevel = LEVEL_TABLE.find(l => l.level === this.level + 1);
-        if (nextLevel && this.fame >= nextLevel.fame) {
-            return { leveledUp: true, newLevel: nextLevel.level, reward: nextLevel.reward };
-        }
-        this.syncStore();
-        return { leveledUp: false };
-    }
-
-    levelUp(): void {
-        this.level++;
-        if (this.level % 2 === 1) {
-            this.armor++;
-        } else {
-            this.handLimit++;
-        }
         this.syncStore();
     }
 

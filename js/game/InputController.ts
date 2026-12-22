@@ -171,7 +171,7 @@ export class InputController {
             // Enter confirms the movement sequence (advertised on the
             // action-bar confirm button; previously no handler existed).
             // Never swallow Enter aimed at a button/control - native
-            // activation (e.g. shop buttons in a site modal) must win.
+            // activation (e.g. buttons in a modal) must win.
             const enterTarget = target as HTMLElement;
             const onInteractive =
                 typeof enterTarget.closest === 'function' &&

@@ -28,7 +28,6 @@ export interface GameStateSnapshot {
         | 'endTurn'
         | 'explore'
         | 'combat'
-        | 'site'
         | 'recruit'
         | 'heal'
         | 'other';
@@ -508,7 +507,6 @@ export class UndoManager {
             endTurn: '⏭',
             explore: '🔍',
             combat: '⚔',
-            site: '🏰',
             recruit: '👥',
             heal: '💚',
             rest: '🛏',

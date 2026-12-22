@@ -84,11 +84,6 @@ describe('HexGridLogic', () => {
             expect(h.revealed).toBe(true);
         });
 
-        it('setHex with separate site arg attaches site', () => {
-            grid.setHex(1, 2, { terrain: 'plains' }, { type: 'city' });
-            expect(grid.getHex(1, 2).site.type).toBe('city');
-        });
-
         it('hasHex reflects presence', () => {
             expect(grid.hasHex(5, 5)).toBe(false);
             grid.setHex(5, 5, {});
@@ -106,12 +101,6 @@ describe('HexGridLogic', () => {
             grid.setTerrainSystem({ getMovementCost: (t) => (t === 'forest' ? 42 : 1) });
             grid.setHex(0, 0, { terrain: 'forest' });
             expect(grid.getMovementCost(0, 0)).toBe(42);
-        });
-
-        it('uses city override to cost 2 via terrain system', () => {
-            grid.setTerrainSystem({ getMovementCost: () => 1 });
-            grid.setHex(0, 0, { terrain: 'mountains', site: { type: 'city' } });
-            expect(grid.getMovementCost(0, 0)).toBe(2);
         });
 
         it('falls back to default costs by terrain', () => {

@@ -36,25 +36,6 @@ export class EnvironmentEffects {
         } as any);
     }
 
-    levelUpEffect(x: number, y: number): void {
-        // Multi-stage explosion
-        this.explosion(x, y, '#fbbf24', 50); // Gold center
-        setTimeout(() => this.explosion(x, y, '#ffffff', 30), 100); // White flash
-
-        // Ring
-        for (let i = 0; i < 36; i++) {
-            const angle = (Math.PI * 2 * i) / 36;
-            const speed = 4;
-            this.engine.addParticle(x, y, {
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                color: '#f59e0b',
-                size: 4,
-                decay: 0.015
-            });
-        }
-    }
-
     discoveryEffect(x: number, y: number): void {
         this.engine.burst(x, y, 20, {
             type: 'star',

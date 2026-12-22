@@ -39,7 +39,6 @@ describe('MageKnightGame Coverage Boost v3', () => {
 
         mockUI = createMockUI();
         mockUI.tooltipManager.createEnemyTooltipHTML = createSpy(() => 'Enemy');
-        mockUI.tooltipManager.createSiteTooltipHTML = createSpy(() => 'Site');
         mockUI.tooltipManager.createTerrainTooltipHTML = createSpy(() => 'Terrain');
         mockUI.tooltipManager.showTooltip = createSpy();
 

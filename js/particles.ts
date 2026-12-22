@@ -115,8 +115,6 @@ export class ParticleSystem {
     trailEffect(x: number, y: number, color: string): void { this.envEffects.trailEffect(x, y, color); }
     dustCloudEffect(x: number, y: number): void { this.envEffects.dustCloudEffect(x, y); }
     explosion(x: number, y: number, color: string, count: number): void { this.envEffects.explosion(x, y, color, count); }
-    levelUpEffect(x: number, y: number): void { this.envEffects.levelUpEffect(x, y); }
-    levelUpExplosion(x: number, y: number): void { this.envEffects.levelUpEffect(x, y); } // Alias
     discoveryEffect(x: number, y: number): void { this.envEffects.discoveryEffect(x, y); }
     victoryRainEffect(w: number, h: number): void { this.envEffects.victoryRainEffect(w, h); }
     defeatSmokeEffect(x: number, y: number): void { this.envEffects.defeatSmokeEffect(x, y); }

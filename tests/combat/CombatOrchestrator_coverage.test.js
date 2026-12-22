@@ -24,7 +24,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
     let mockEntityManager;
     let mockSiteManager;
     let mockRewardManager;
-    let mockLevelUpManager;
     let mockScenarioManager;
     let mockStatisticsManager;
     let mockTurnManager;
@@ -56,7 +55,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
         mockHero.units = [];
         mockHero.wounds = [];
         mockHero.position = { q: 0, r: 0 };
-        mockHero.gainFame = vi.fn().mockReturnValue({ leveledUp: false });
+        mockHero.gainFame = vi.fn();
         mockHero.healWound = vi.fn().mockReturnValue(true);
         mockHero.playCard = vi.fn().mockReturnValue({
             card: { name: 'Test Card', color: 'green' },
@@ -84,7 +83,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
 
         mockHexGrid = {
             axialToPixel: vi.fn().mockReturnValue({ x: 400, y: 300 }),
-            getHex: vi.fn().mockReturnValue({ site: { type: 'keep' } }),
+            getHex: vi.fn().mockReturnValue({ terrain: 'plains' }),
             getNeighbors: vi.fn().mockReturnValue([
                 { q: 1, r: 1 }, { q: 2, r: 0 }, { q: 1, r: -1 },
                 { q: 0, r: -1 }, { q: -1, r: 0 }, { q: 0, r: 1 }
@@ -123,9 +122,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             showSpellChoice: vi.fn()
         };
 
-        mockLevelUpManager = {
-            handleLevelUp: vi.fn()
-        };
 
         mockScenarioManager = {
             checkVictory: vi.fn().mockReturnValue(null)
@@ -174,7 +170,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             entityManager: mockEntityManager,
             siteManager: mockSiteManager,
             rewardManager: mockRewardManager,
-            levelUpManager: mockLevelUpManager,
             scenarioManager: mockScenarioManager,
             statisticsManager: mockStatisticsManager,
             turnManager: mockTurnManager,
@@ -589,7 +584,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(eventBus.emit).toHaveBeenCalledWith('combat_started', expect.any(Object));
         });
 
-        it('wraps a plain site enemy so block and damage can use it', () => {
+        it('wraps a plain enemy object so block and damage can use it', () => {
             orchestrator.initiateCombat({
                 name: 'Festungswache',
                 armor: 6,
@@ -750,11 +745,10 @@ describe('CombatOrchestrator - Coverage Boost', () => {
     });
 
     describe('onCombatEnd - victory', () => {
-        it('handles victory - removes enemy, awards fame, handles level up', () => {
+        it('handles victory - removes enemy, awards fame', () => {
             const enemy = createMockEnemy({ fame: 5, name: 'Test Enemy' });
             mockGame.combat = mockCombat;
             mockCombat.enemies = [enemy];
-            mockHero.gainFame.mockReturnValue({ leveledUp: true });
             orchestrator.onCombatEnd({ victory: true, enemy });
             
             expect(mockGame.gameState).toBe('playing');
@@ -765,7 +759,6 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             expect(mockGame.entityManager.removeEnemy).toHaveBeenCalledWith(enemy);
             expect(mockHero.gainFame).toHaveBeenCalledWith(5);
             expect(mockGame.addLog).toHaveBeenCalledWith(expect.stringContaining('Ruhm'), 'info');
-            expect(mockLevelUpManager.handleLevelUp).toHaveBeenCalled();
         });
     });
 

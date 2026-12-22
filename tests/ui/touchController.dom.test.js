@@ -35,7 +35,6 @@ function makeGame() {
         ui: {
             tooltipManager: {
                 showEnemyTooltip: vi.fn(),
-                showSiteTooltip: vi.fn(),
                 showTerrainTooltip: vi.fn(),
                 hideTooltip: vi.fn(),
             },

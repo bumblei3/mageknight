@@ -37,7 +37,6 @@ describe('Movement Preview Logic', () => {
                 tooltipManager: {
                     hideTooltip: vi.fn(),
                     createTerrainTooltipHTML: vi.fn(() => ''),
-                    createSiteTooltipHTML: vi.fn(() => ''),
                     createEnemyTooltipHTML: vi.fn(() => ''),
                     showTooltip: vi.fn()
                 }

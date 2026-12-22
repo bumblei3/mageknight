@@ -96,8 +96,8 @@ export class HexGrid {
     getHexesInRange(q: number, r: number, range: number) { return this.logic.getHexesInRange(q, r, range); }
     getRing(q: number, r: number, radius: number) { return this.logic.getRing(q, r, radius); } // Added method
 
-    setHex(q: number, r: number, data: Partial<HexData>, site?: any) {
-        this.logic.setHex(q, r, data, site);
+    setHex(q: number, r: number, data: Partial<HexData>) {
+        this.logic.setHex(q, r, data);
     }
 
 

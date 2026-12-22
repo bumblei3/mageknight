@@ -22,7 +22,7 @@ function makeCard(overrides = {}) {
 function makeMockGame() {
     const enemies = [];
     const hexGrid = {
-        _hexes: { '1,1': { q: 1, r: 1, revealed: true, terrain: 'plains', site: null }, '2,2': { q: 2, r: 2, revealed: false } },
+        _hexes: { '1,1': { q: 1, r: 1, revealed: true, terrain: 'plains' }, '2,2': { q: 2, r: 2, revealed: false } },
         pixelToAxial: vi.fn(() => ({ q: 1, r: 1 })),
         hasHex: vi.fn((q, r) => !!(hexGrid._hexes[`${q},${r}`])),
         getHex: vi.fn((q, r) => hexGrid._hexes[`${q},${r}`] || null),
@@ -53,7 +53,7 @@ function makeMockGame() {
         takeMana: vi.fn(() => null),
     };
     const ui = {
-        tooltipManager: { showTooltip: vi.fn(), hideTooltip: vi.fn(), createEnemyTooltipHTML: vi.fn(() => '<e>'), createSiteTooltipHTML: vi.fn(() => '<s>'), createTerrainTooltipHTML: vi.fn(() => '<t>') },
+        tooltipManager: { showTooltip: vi.fn(), hideTooltip: vi.fn(), createEnemyTooltipHTML: vi.fn(() => '<e>'), createTerrainTooltipHTML: vi.fn(() => '<t>') },
         formatEffect: vi.fn((e) => e ? 'effect' : ''),
         addPlayedCard: vi.fn(),
         showPlayArea: vi.fn(),

@@ -212,12 +212,6 @@ export class SoundManager {
         });
     }
 
-    /** Level up celebration */
-    levelUp(): void {
-        this.playChord([523, 659, 784], 0.3, 'sine');
-        setTimeout(() => this.playChord([587, 740, 880], 0.4, 'sine'), 200);
-    }
-
     /** Error/invalid action */
     error(): void {
         this.playTone(200, 0.15, 'square');
@@ -241,14 +235,6 @@ export class SoundManager {
         this.playTone(400, 0.1, 'triangle');
         setTimeout(() => this.playTone(500, 0.1, 'triangle'), 60);
         setTimeout(() => this.playTone(600, 0.15, 'triangle'), 120);
-    }
-
-    /** Achievement unlocked */
-    achievement(): void {
-        const notes = [659, 784, 880, 1047, 1175];
-        notes.forEach((freq, i) => {
-            setTimeout(() => this.playTone(freq, 0.2, 'sine'), i * 100);
-        });
     }
 
     /** UI button click */

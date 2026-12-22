@@ -34,7 +34,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
         ui.elements.newLevelDisplay = newLevelDisplay;
 
         ui.tooltipManager = {
-            createSiteTooltipHTML: createSpy(() => 'Site'),
             createTerrainTooltipHTML: createSpy(() => 'Terrain'),
             createEnemyTooltipHTML: createSpy(() => 'Enemy'),
             showTooltip: createSpy(),
@@ -47,13 +46,9 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
     });
 
     describe('MageKnightGame Gaps', () => {
-        it('should show site and terrain tooltips on mouse move', () => {
+        it('should show terrain tooltips on mouse move', () => {
             game.hexGrid.pixelToAxial = () => ({ q: 1, r: 1 });
             game.hexGrid.axialToPixel = () => ({ x: 100, y: 100 });
-            game.hexGrid.getHex = () => ({ revealed: true, site: { name: 'Village' } });
-            game.interactionController.handleCanvasMouseMove({ clientX: 100, clientY: 100 });
-            expect(game.ui.tooltipManager.showTooltip.called).toBe(true);
-
             game.hexGrid.getHex = () => ({ revealed: true, terrain: 'forest' });
             game.ui.tooltipManager.showTooltip.reset();
             game.interactionController.handleCanvasMouseMove({ clientX: 100, clientY: 100 });

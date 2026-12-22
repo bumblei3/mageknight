@@ -4,7 +4,6 @@
 import i18n from '../i18n/index';
 const { t } = i18n as any;
 import { Enemy } from '../enemy';
-import { SITE_INFO } from '../sites';
 import { TERRAIN_COSTS } from '../constants';
 
 /** Glossary entries (i18n glossary.<key>) that get a hover tooltip in the log. */
@@ -136,16 +135,6 @@ export class TooltipManager {
      */
     public showEnemyTooltip(element: HTMLElement, enemy: Enemy): void {
         const content = this.createEnemyTooltipHTML(enemy);
-        this.showTooltip(element, content);
-    }
-
-    /**
-     * Show tooltip for site
-     * @param {HTMLElement} element - Element to attach tooltip to
-     * @param {any} site - Site object
-     */
-    public showSiteTooltip(element: HTMLElement, site: any): void {
-        const content = this.createSiteTooltipHTML(site);
         this.showTooltip(element, content);
     }
 
@@ -540,83 +529,6 @@ export class TooltipManager {
                 ${isHtml ? description : `<div class="tooltip-description">${description}</div>`}
             </div>
         `;
-    }
-
-    /**
-     * Create HTML for site tooltip
-     * @param {any} site - Site object
-     * @returns {string} HTML string
-     */
-    public createSiteTooltipHTML(site: any): string {
-        // Handle both Site class instances and plain objects from saved games
-        const getInfo = typeof site.getInfo === 'function' ? site.getInfo() : this.getPlainObjectInfo(site);
-
-        const localizedName =
-            site.type && t(`sites.${site.type}`) !== `sites.${site.type}` ? t(`sites.${site.type}`) : getInfo.name;
-        const status = site.conquered
-            ? `<span class="status-conquered">👑 ${t('sites.conquered')}</span>`
-            : site.visited
-              ? `<span class="status-visited">✓ ${t('sites.visited')}</span>`
-              : '';
-
-        let actionsHtml = '';
-        if (getInfo.actions) {
-            actionsHtml = '<div class="tooltip-actions">';
-            (getInfo.actions as string[]).forEach((action) => {
-                actionsHtml += `<span class="action-tag">${this.getActionIcon(action)} ${this.getActionName(action)}</span>`;
-            });
-            actionsHtml += '</div>';
-        }
-
-        return `
-            <div class="tooltip-site" style="border-left-color: ${getInfo.color}">
-                <div class="tooltip-header">
-                    <span class="tooltip-icon">${getInfo.icon}</span>
-                    <span class="tooltip-name">${localizedName}</span>
-                </div>
-                ${status ? `<div class="tooltip-status">${status}</div>` : ''}
-                <div class="tooltip-divider"></div>
-                <div class="tooltip-description">${getInfo.description}</div>
-                ${actionsHtml}
-            </div>
-        `;
-    }
-
-    /**
-     * Extract info from plain site object (from loaded save games)
-     */
-    private getPlainObjectInfo(site: any): {
-        name: string;
-        icon: string;
-        color: string;
-        description: string;
-        actions?: string[];
-    } {
-        // Use SITE_INFO for metadata if available
-        const siteInfo = SITE_INFO[site.type] || { name: site.type || 'Unknown', icon: '?', color: '#888' };
-        return {
-            name: site.name || siteInfo.name,
-            icon: site.icon || siteInfo.icon,
-            color: site.color || siteInfo.color,
-            description: site.description || `A ${(site.name || siteInfo.name).toLowerCase()}`,
-            actions: site.actions || []
-        };
-    }
-
-    public getActionIcon(action: string): string {
-        const icons: Record<string, string> = {
-            heal: '❤️',
-            recruit: '👥',
-            attack: '⚔️',
-            train: '📚',
-            learn: '✨',
-            explore: '🔍'
-        };
-        return icons[action] || '•';
-    }
-
-    public getActionName(action: string): string {
-        return t(`sites.actions.${action}`) || action;
     }
 
     /**

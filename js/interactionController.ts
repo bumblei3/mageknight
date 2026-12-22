@@ -119,7 +119,7 @@ export class InteractionController {
         const hex = this.game.hexGrid.getHex(axial.q, axial.r);
 
         if (hex && hex.revealed) {
-            // Priority: Enemy > Site > Terrain
+            // Priority: Enemy > Terrain
             const enemy = this.game.enemies.find(e =>
                 !e.isDefeated() &&
                 e.position &&
@@ -148,9 +148,6 @@ export class InteractionController {
 
             if (enemy) {
                 const content = this.game.ui.tooltipManager.createEnemyTooltipHTML(enemy);
-                this.game.ui.tooltipManager.showTooltip(fakeElement, content);
-            } else if (hex.site) {
-                const content = this.game.ui.tooltipManager.createSiteTooltipHTML(hex.site);
                 this.game.ui.tooltipManager.showTooltip(fakeElement, content);
             } else if (hex.terrain) {
                 const content = this.game.ui.tooltipManager.createTerrainTooltipHTML(hex.terrain, this.game);

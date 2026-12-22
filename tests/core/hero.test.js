@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Hero, LEVEL_TABLE } from '../../js/hero.js';
+import { Hero } from '../../js/hero.js';
 import { assertHeroState, HeroBuilder } from '../test-helpers.js';
 
 describe('Hero', () => {
@@ -135,40 +135,13 @@ describe('Hero', () => {
         });
     });
 
-    it('should gain fame and detect level up', () => {
+    it('should add gained fame', () => {
         const hero = new HeroBuilder()
             .withFame(5)
             .build();
 
-        const result = hero.gainFame(5); // Total 10 -> Level 2
-        expect(result.leveledUp).toBe(true);
-        expect(result.newLevel).toBe(2);
-        expect(hero.fame).toBe(10);
-    });
-
-    it('should not level up if fame below threshold', () => {
-        const hero = new HeroBuilder()
-            .withFame(5)
-            .build();
-
-        const result = hero.gainFame(2); // Total 7
-        expect(result.leveledUp).toBe(false);
+        hero.gainFame(2);
         expect(hero.fame).toBe(7);
-    });
-
-    it('should increase stats on levelUp', () => {
-        const hero = new HeroBuilder().build();
-        const initialArmor = hero.armor;
-        const initialLimit = hero.handLimit;
-
-        hero.level = 1;
-        hero.levelUp(); // Level 2 (even)
-        expect(hero.level).toBe(2);
-        expect(hero.handLimit).toBe(initialLimit + 1);
-
-        hero.levelUp(); // Level 3 (odd)
-        expect(hero.level).toBe(3);
-        expect(hero.armor).toBe(initialArmor + 1);
     });
 
     it('should clamp reputation between -7 and +7', () => {

@@ -561,7 +561,7 @@ export class ActionBarManager {
 
     /**
      * Show soft "end your turn" warnings (leftover movement points, wounds,
-     * site under you, stranded movement cards) under the action bar —
+     * stranded movement cards) under the action bar —
      * the one place the player looks before ending a turn.
      */
     private renderEndTurnHint(): void {

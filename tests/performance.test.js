@@ -60,7 +60,6 @@ describe('Performance Tests', () => {
             game.init();
             game.hero.drawCards();
             game.hero.gainFame(10);
-            game.hero.levelUp();
             game.destroy(); // Fix: Clean up to prevent leaks and stray timers
         }
         const totalTime = performance.now() - start;

@@ -384,7 +384,7 @@ export class CombatOrchestrator {
         }
     }
 
-    initiateCombat(enemyOrEnemies: any, onEndCallback?: () => void): void {
+    initiateCombat(enemyOrEnemies: any): void {
         if (this.game.combat) return;
         if (!enemyOrEnemies) return;
 
@@ -400,7 +400,7 @@ export class CombatOrchestrator {
 
         this.game.addLog(t('combat.fightAgainst', { enemy: names }), 'combat');
 
-        this.game.combat = new Combat(this.game.hero, enemies, (result: any) => this.onCombatEnd(result, onEndCallback));
+        this.game.combat = new Combat(this.game.hero, enemies, (result: any) => this.onCombatEnd(result));
         this.game.combat.start();
         this.game.gameState = 'combat';
 
@@ -491,7 +491,7 @@ export class CombatOrchestrator {
         this.game.ui.updateCombatTotals(this.combatAttackTotal, this.combatBlockTotal, this.game.combat.phase);
     }
 
-    onCombatEnd(result: any, siteCallback?: () => void): void {
+    onCombatEnd(result: any): void {
         this.game.gameState = 'playing';
         const enemy = result.enemy || (this.game.combat ? this.game.combat.enemies[0] : null);
         this.game.combat = null;
@@ -516,10 +516,7 @@ export class CombatOrchestrator {
         const reportedFame = typeof result.fameGained === 'number' ? result.fameGained : null;
         const fameGained = heroDefeated ? 0 :
             pendingFame + (reportedFame ?? (effectiveVictory && pendingFame === 0 ? enemy?.fame || 0 : 0));
-        const levelResult = fameGained > 0 ? this.game.hero.gainFame(fameGained) : null;
-        if (levelResult && levelResult.leveledUp && this.game.levelUpManager) {
-            this.game.levelUpManager.handleLevelUp(levelResult);
-        }
+        if (fameGained > 0) this.game.hero.gainFame(fameGained);
 
         if (effectiveVictory && enemy) {
             this.game.addLog(t('combat.victoryOver', { enemy: enemy.name }), 'success');
@@ -542,11 +539,6 @@ export class CombatOrchestrator {
         this.game.updatePhaseIndicator();
         this.game.render();
         eventBus.emit(GAME_EVENTS.COMBAT_ENDED, { victory: effectiveVictory, enemy: enemy });
-
-        // Call site-specific callback if provided
-        if (siteCallback) {
-            siteCallback();
-        }
     }
 
     executeRangedAttack(enemy: Enemy): void {
@@ -597,7 +589,7 @@ export class CombatOrchestrator {
     }
 
     /**
-     * Site fights pass plain objects. Combat needs getEffectiveAttack and getBlockRequirement.
+     * Callers may pass plain objects; combat needs getEffectiveAttack and getBlockRequirement.
      * An enemy that already has both stays as it is, including test doubles.
      */
     private asCombatEnemy(enemy: any): Enemy {
@@ -611,7 +603,7 @@ export class CombatOrchestrator {
         return new Enemy({
             ...enemy,
             type: enemy?.type || 'custom',
-            id: enemy?.id || `site_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            id: enemy?.id || `enemy_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         });
     }
 

@@ -155,8 +155,8 @@ describe('SoundManager - Coverage Boost', () => {
         const methods = [
             'cardDraw', 'cardPlay', 'cardPlayStrong', 'cardPlaySideways',
             'move', 'attack', 'hit', 'block', 'victory', 'defeat',
-            'levelUp', 'error', 'notification', 'manaUse', 'explore',
-            'achievement', 'click', 'hover', 'combatStart', 'enemyDefeated',
+            'error', 'notification', 'manaUse', 'explore',
+            'click', 'hover', 'combatStart', 'enemyDefeated',
             'heal',
         ];
         for (const m of methods) {

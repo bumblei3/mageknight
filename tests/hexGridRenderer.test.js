@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { HexGridRenderer } from '../js/hexgrid/HexGridRenderer.js';
 import { HexGridLogic } from '../js/hexgrid/HexGridLogic.js';
 import { TERRAIN_TYPES } from '../js/constants.js';
-import { SITE_TYPES } from '../js/sites.js';
 
 function makeCtx() {
     const noop = () => {};
@@ -100,11 +99,11 @@ describe('HexGridRenderer', () => {
         });
 
         it('render strokes a gold glow for tutorial hexes, after every hex', () => {
-            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
+            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, enemy: null });
             const strokes = [];
             renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
 
-            grid.hexes.set(grid.getHexKey(1, 0), { q: 1, r: 0, terrain: 'forest', revealed: true, site: null, enemy: null });
+            grid.hexes.set(grid.getHexKey(1, 0), { q: 1, r: 0, terrain: 'forest', revealed: true, enemy: null });
             renderer.setTutorialHexes([{ q: 0, r: 0 }]);
             renderer.render();
 
@@ -113,7 +112,7 @@ describe('HexGridRenderer', () => {
         });
 
         it('render without tutorial hexes draws no glow', () => {
-            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, site: null, enemy: null });
+            grid.hexes.set(grid.getHexKey(0, 0), { q: 0, r: 0, terrain: 'plains', revealed: true, enemy: null });
             const strokes = [];
             renderer.ctx.stroke = () => strokes.push(renderer.ctx.strokeStyle);
 
@@ -229,17 +228,6 @@ describe('HexGridRenderer', () => {
                 { name: 'floating' }, // no position -> skipped
             ];
             expect(() => renderer.render({ position: { q: 0, r: 0 } }, enemies)).not.toThrow();
-        });
-
-        it('renders revealed hex sites with icon', () => {
-            // Mark a hex revealed with a site
-            const hex = grid.getHex(0, 0);
-            if (hex) {
-                hex.revealed = true;
-                hex.terrain = TERRAIN_TYPES.PLAINS;
-                hex.site = { type: SITE_TYPES.RUINS, getIcon: () => '🏛️', getName: () => 'Ruins' };
-            }
-            expect(() => renderer.render({ position: { q: 0, r: 0 } })).not.toThrow();
         });
 
         it('renders debug coordinates when debugMode on', () => {

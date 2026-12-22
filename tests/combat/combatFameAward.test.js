@@ -29,7 +29,7 @@ function makeAttackCtx(enemies) {
 function makeOrchestratorGame() {
     const hero = {
         position: { q: 0, r: 0 },
-        gainFame: vi.fn().mockReturnValue({ leveledUp: false }),
+        gainFame: vi.fn(),
         healWound: vi.fn()
     };
     const game = {
@@ -42,7 +42,6 @@ function makeOrchestratorGame() {
         siteManager: { currentSite: null },
         scenarioManager: null,
         rewardManager: undefined,
-        levelUpManager: { handleLevelUp: vi.fn() },
         particleSystem: null,
         hexGrid: { getHex: () => null },
         ui: { hideCombatPanel: vi.fn(), showGameOverVictory: vi.fn(), showGameOverDefeat: vi.fn() },

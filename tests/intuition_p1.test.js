@@ -28,14 +28,6 @@ describe('Intuition P1 — Smart End Turn', () => {
         expect(getEndTurnWarnings(game).some((x) => x.id === 'heal')).toBe(true);
     });
 
-    it('warns about site under hero', () => {
-        const game = {
-            hero: { movementPoints: 0, hand: [], wounds: 0, healingPoints: 0, position: { q: 1, r: 1 } },
-            hexGrid: { getHex: () => ({ site: { type: 'village' } }) }
-        };
-        expect(getEndTurnWarnings(game).some((x) => x.id === 'site')).toBe(true);
-    });
-
     it('warns about movement cards when stranded', () => {
         const game = {
             hero: {

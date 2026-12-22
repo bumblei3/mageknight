@@ -43,19 +43,9 @@ describe('Mage Knight Rule Compliance: Movement & Exploration', () => {
         actionManager = new ActionManager(mockGame);
     });
 
-    describe('Rule: City Movement Cost', () => {
-        it('should cost exactly 2 points to enter a City, regardless of terrain', () => {
-            // Setup a hex with high cost terrain (Mountain = 5) BUT with a City
-            hexGridLogic.setHex(1, 0, {
-                terrain: TERRAIN_TYPES.MOUNTAINS,
-                site: { type: 'city' }
-            });
+    describe('Rule: Mountain Movement Cost', () => {
 
-            const cost = hexGridLogic.getMovementCost(1, 0);
-            expect(cost).toBe(2);
-        });
-
-        it('should normally cost 5 to enter Mountains without a City', () => {
+        it('should cost 5 to enter Mountains', () => {
             hexGridLogic.setHex(1, 0, { terrain: TERRAIN_TYPES.MOUNTAINS });
             const cost = hexGridLogic.getMovementCost(1, 0);
             expect(cost).toBe(5);

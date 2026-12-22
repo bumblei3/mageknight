@@ -13,8 +13,6 @@ export class NotificationManager {
         warning: '⚠️',
         combat: '⚔️',
         discovery: '🗺️',
-        achievement: '🏆',
-        levelup: '⬆️'
     };
 
     private elements: UIElements;
@@ -248,8 +246,6 @@ export class NotificationManager {
             warning: '⚠️',
             combat: '⚔️',
             info: 'ℹ️',
-            achievement: '🏆',
-            levelup: '⬆️'
         };
 
         const icon = icons[type] || icons.info;

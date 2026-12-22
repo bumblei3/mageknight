@@ -35,7 +35,7 @@ describe('Intuition P3 — End Turn hint', () => {
                 position: { q: 0, r: 0 },
             },
             hexGrid: {
-                getHex: () => ({ site: { type: 'village' } }),
+                getHex: () => ({ terrain: 'plains' }),
             },
             combat: null,
             gameState: 'playing',
@@ -49,7 +49,6 @@ describe('Intuition P3 — End Turn hint', () => {
         const hint = hintContainer.innerHTML;
         expect(hint).toContain('Bewegungspunkte');
         expect(hint).toContain('Heilung verfügbar');
-        expect(hint).toContain('noch besuchen');
     });
 
     it('hides the hint when there are no warnings', () => {

@@ -349,7 +349,13 @@ export default class TutorialManager {
             nextBtn.textContent = this.currentStep >= this.steps.length - 1 ? t('tutorial.btn.start') : t('tutorial.btn.next');
         }
         const chapterBtn = document.getElementById('tutorial-chapter-btn');
-        if (chapterBtn) chapterBtn.style.display = step.nextChapter ? 'inline-block' : 'none';
+        if (chapterBtn) {
+            chapterBtn.style.display = step.nextChapter ? 'inline-block' : 'none';
+            if (step.nextChapter) {
+                chapterBtn.dataset.i18n = `tutorial.btn.chapter${step.nextChapter}`;
+                chapterBtn.textContent = t(chapterBtn.dataset.i18n);
+            }
+        }
         // The next chapter is the way on; "Fertig" steps back beside it.
         nextBtn?.classList.toggle('is-secondary', !!step.nextChapter);
         // Nothing left to skip on the last step.

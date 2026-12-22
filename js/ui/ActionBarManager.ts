@@ -146,8 +146,7 @@ export class ActionBarManager {
             icon: '🏹',
             shortcut: 'Space',
             onClick: () =>
-                this.game.combatOrchestrator?.endRangedPhase?.() ||
-                this.game.combat?.endRangedPhase?.(),
+                this.game.combatOrchestrator?.executeAttackAction?.(),
             showCondition: () => this.isCombatPhase(COMBAT_PHASES.RANGED, 'ranged', 'RANGED'),
             order: 10
         });

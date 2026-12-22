@@ -2,8 +2,9 @@
  * The tutorial's chapters: what is on the map, what the hero holds, which
  * dice the source shows, and the guided steps. Each starts a fresh game.
  */
-import { MapHex, TUTORIAL_MAP, TUTORIAL_ORC, TUTORIAL_UNKNOWN, WOUNDS_MAP, WOUNDS_ORC } from '../scenarios/Tutorial';
+import { MapHex, RANGED_MAP, RANGED_ORC, TUTORIAL_MAP, TUTORIAL_ORC, TUTORIAL_UNKNOWN, WOUNDS_MAP, WOUNDS_ORC } from '../scenarios/Tutorial';
 import { buildGuidedSteps, GuidedStep } from './tutorialSteps';
+import { buildRangedSteps } from './rangedSteps';
 import { buildWoundSteps } from './woundSteps';
 
 // Turn 1 hand: March (+2 move) and Promise to play sideways (+1) reach the
@@ -51,6 +52,18 @@ export const CHAPTERS: Record<number, Chapter> = {
         dice: ['green', 'green', 'green'],
         steps: buildWoundSteps,
         objectiveKey: 'tutorial.wounds.objective',
+    },
+    3: {
+        map: RANGED_MAP,
+        unknown: [],
+        // Attack 6 against the hero's armor 2: three wounds if it strikes.
+        orc: { ...RANGED_ORC, nameKey: 'enemies.orcBerserker', attack: 6, armor: 6, fame: 5 },
+        // One Bowshot strong (4) and one basic (2) beat armor 6 exactly.
+        hand: ['swiftness', 'bowshot', 'bowshot', 'rage', 'determination'],
+        draws: [],
+        dice: ['blue', 'blue', 'blue'],
+        steps: buildRangedSteps,
+        objectiveKey: 'tutorial.ranged.objective',
     },
 };
 

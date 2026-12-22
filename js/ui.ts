@@ -607,10 +607,12 @@ export class UI {
                 if (this.game) this.game.showTutorial();
             }, { signal });
         }
-        document.getElementById('help-start-chapter2')?.addEventListener('click', () => {
-            helpModal.classList.remove('active');
-            this.game?.showTutorial?.(2);
-        }, { signal });
+        for (const n of [2, 3]) {
+            document.getElementById(`help-start-chapter${n}`)?.addEventListener('click', () => {
+                helpModal.classList.remove('active');
+                this.game?.showTutorial?.(n);
+            }, { signal });
+        }
 
         helpTabs.forEach(tab => {
             tab.addEventListener('click', () => {

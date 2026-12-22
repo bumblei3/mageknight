@@ -244,7 +244,7 @@ describe('CombatOrchestrator - Coverage Boost', () => {
             };
             mockHero.playCard.mockReturnValueOnce({
                 card: { name: 'Fireball', color: 'red', type: 'spell' },
-                effect: { attack: 4, ranged: true }
+                effect: { ranged: 4 }
             });
 
             orchestrator.playCardInCombat(0, rangedCard);

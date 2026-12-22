@@ -256,6 +256,7 @@ export class Hero {
 
         if (effect.movement) this.movementPoints += effect.movement;
         if (effect.attack) this.attackPoints += effect.attack;
+        if (effect.ranged) this.attackPoints += effect.ranged;
         if (effect.block) this.blockPoints += effect.block;
         if (effect.influence) this.influencePoints += effect.influence;
         if (effect.healing) this.healingPoints += effect.healing;

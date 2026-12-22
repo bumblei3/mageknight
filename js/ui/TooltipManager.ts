@@ -370,6 +370,8 @@ export class TooltipManager {
             html += `<div>🌿 ${t('cards.actions.movement')}: <span class="value">+${effects.movement}</span></div>`;
         if (effects.attack)
             html += `<div>⚔️ ${t('cards.actions.attack')}: <span class="value">+${effects.attack}</span></div>`;
+        if (effects.ranged)
+            html += `<div>🏹 ${t('cards.actions.ranged')}: <span class="value">+${effects.ranged}</span></div>`;
         if (effects.block)
             html += `<div>🛡️ ${t('cards.actions.block')}: <span class="value">+${effects.block}</span></div>`;
         if (effects.influence)

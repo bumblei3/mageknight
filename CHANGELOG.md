@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Kapitel 3: Fernkampf.** Ein Ork-Berserker (Angriff 6, Rüstung 6) würde dir drei Wunden schlagen. Mit der neuen Karte Bogenschuss besiegst du ihn in der Fernkampfphase, bevor er zuschlägt. Start am Ende von Kapitel 2, im ersten Tutorial-Fenster, im ⋯-Menü oder in der Hilfe.
+
+### Fixed
+- **Genug Fernkampf geht nicht mehr verloren.** Der große Knopf beendete die Phase, auch wenn die Punkte schon reichten. Jetzt heißt er dann „Schießen“ und besiegt den Gegner; die Anzeige nennt auch, wie viel nötig ist.
+
 ## [2.2.0] - 2026-12-22
 
 ### Added

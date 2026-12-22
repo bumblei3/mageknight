@@ -106,6 +106,7 @@ export function buildWoundSteps(): GuidedStep[] {
             id: 'w_complete',
             titleKey: 'tutorial.wounds.complete.title',
             textKey: 'tutorial.wounds.complete.text',
+            nextChapter: 3,
             tutorialBoxPosition: 'center',
         },
     ];

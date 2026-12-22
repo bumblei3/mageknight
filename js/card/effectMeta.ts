@@ -5,7 +5,7 @@
  * `{ type: 'move', value: 2 }` (plus `condition: 'reputation_loss'` on
  * Threaten). Everything that *consumes* an effect (Hero.playCard, card
  * tooltips, the hand log, the play preview) works on direct properties:
- * `movement`, `attack`, `block`, `influence`, `healing`, `mana`, `crystal`,
+ * `movement`, `attack`, `ranged`, `block`, `influence`, `healing`, `mana`, `crystal`,
  * `enhanceNext`.
  *
  * `Card.normalizeEffect()` lifts the declared type onto those properties
@@ -23,6 +23,7 @@ export const EFFECT_TYPE_TO_KEY: Record<string, string> = {
     move: 'movement',
     movement: 'movement',
     attack: 'attack',
+    ranged: 'ranged',
     block: 'block',
     influence: 'influence',
     heal: 'healing',
@@ -36,6 +37,7 @@ export const EFFECT_TYPE_TO_KEY: Record<string, string> = {
 export const EFFECT_FIELDS: EffectField[] = [
     { key: 'movement', icon: '👣' },
     { key: 'attack', icon: '⚔️' },
+    { key: 'ranged', icon: '🏹' },
     { key: 'block', icon: '🛡️' },
     { key: 'influence', icon: '💬' },
     { key: 'healing', icon: '💚' },

@@ -99,10 +99,11 @@ export class CombatOrchestrator {
             this.activeBlocks.push({ value: result.effect.block });
         } else if (phase === COMBAT_PHASES.RANGED) {
             if (result.effect.ranged) {
-                this.combatRangedTotal += (result.effect.attack || 0);
+                this.combatRangedTotal += result.effect.ranged;
             }
-        } else if ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && result.effect.attack) {
-            this.combatAttackTotal += result.effect.attack;
+        } else if (phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) {
+            // Ranged attack also counts in the normal attack phase.
+            this.combatAttackTotal += (result.effect.attack || 0) + (result.effect.ranged || 0);
         }
 
         this.game.addLog(t('combat.cardPlayed', { card: cardName(result.card) }), 'combat');
@@ -155,7 +156,7 @@ export class CombatOrchestrator {
         const applies =
             (phase === COMBAT_PHASES.BLOCK && !!effect.block) ||
             (phase === COMBAT_PHASES.RANGED && !!effect.ranged) ||
-            ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && !!effect.attack);
+            ((phase === COMBAT_PHASES.ATTACK || phase === COMBAT_PHASES.DAMAGE) && !!(effect.attack || effect.ranged));
         if (applies) return false;
 
         const POOL_KEYS = ['attack', 'block', 'ranged', 'movement', 'move', 'influence'];
@@ -293,6 +294,21 @@ export class CombatOrchestrator {
         if (!this.game.combat) return;
 
         if (this.game.combat.phase === COMBAT_PHASES.RANGED) {
+            // Enough for an enemy's armor: shoot. Ending the phase here would
+            // throw the played cards away.
+            const target = this.rangedTarget();
+            if (target) {
+                this.executeRangedAttack(target);
+                return;
+            }
+            // Tutorial: say what is missing while a ranged card is left.
+            if (this.rangedWaits()) {
+                this.game.sound?.error?.();
+                this.game.showToast?.(t('tutorial.ranged.notEnough', {
+                    have: this.combatRangedTotal, need: this.game.combat.enemy?.armor ?? 0
+                }), 'warning');
+                return;
+            }
             // Save checkpoint before ending ranged phase
             if (this.game.actionManager) this.game.actionManager.saveCheckpoint();
             this.endRangedPhase();
@@ -363,6 +379,18 @@ export class CombatOrchestrator {
         this.game.addLog(attackResult.message, attackResult.success ? 'success' : 'warning');
 
         this.onCombatEnd({ victory: attackResult.success, enemy: this.game.combat.enemy, fameGained: fameGainedTotal });
+    }
+
+    /** An enemy the ranged points played so far would defeat. */
+    rangedTarget(): any | null {
+        const points = this.combatRangedTotal || 0;
+        if (points <= 0) return null;
+        return (this.game.combat?.enemies || []).find((e: any) => points >= (e.getCurrentArmor?.() ?? e.armor)) || null;
+    }
+
+    /** Guided tutorial: too few ranged points, but the hand can still add some. */
+    rangedWaits(): boolean {
+        return !!this.game.tutorial?.isRunning?.() && !this.rangedTarget() && !this.shouldAutoSkipRangedPhase();
     }
 
     endRangedPhase(): void {

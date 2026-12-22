@@ -46,7 +46,9 @@ export class InputController {
         if (this.game.ui.elements.newGameBtn) {
             this.game.ui.elements.newGameBtn.addEventListener('click', () => this.game.showTutorial(), { signal });
         }
-        document.getElementById('menu-chapter2-btn')?.addEventListener('click', () => this.game.showTutorial(2), { signal });
+        for (const n of [2, 3]) {
+            document.getElementById(`menu-chapter${n}-btn`)?.addEventListener('click', () => this.game.showTutorial(n), { signal });
+        }
         markChaptersDone();
 
         // Canvas Events
@@ -207,7 +209,7 @@ export class InputController {
                 const phase = String(this.game.combat.phase || '').toLowerCase();
                 const orch = this.game.combatOrchestrator;
                 if (phase === 'ranged') {
-                    orch?.endRangedPhase?.() || this.game.combat?.endRangedPhase?.();
+                    orch?.executeAttackAction?.();
                 } else if (phase === 'block') {
                     orch?.endBlockPhase?.() || this.game.combat?.endBlockPhase?.();
                 } else if (phase === 'attack') {

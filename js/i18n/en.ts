@@ -156,7 +156,7 @@ const en = {
         uiActions: {
             endRanged: 'End Ranged',
             endBlock: 'End Block',
-            acceptDamage: 'Accept Damage (Rest on Hero)',
+            acceptDamage: 'Take damage',
             executeAttack: 'Attack',
             endCombat: 'End Combat'
         },
@@ -290,6 +290,7 @@ const en = {
     // Enemies
     enemies: {
         orc: 'Orc',
+        orcChief: 'Orc Chief',
         abilities: {
             descriptions: {
                 physical: 'Physical Attack: A standard attack with no special elemental properties.',
@@ -403,15 +404,56 @@ const en = {
         },
         complete: {
             title: 'Done!',
-            text: 'You know the basics. Keep playing or press T to start over.'
+            text: 'You know the basics. Go on with chapter 2, or keep playing freely here.'
+        },
+        wounds: {
+            welcome: {
+                title: 'Chapter 2: Wounds and Healing',
+                text: 'An orc chief stands next to you: attack 4, armor 4. This time you get hurt, win anyway and heal afterwards.'
+            },
+            move: {
+                title: 'Into the fight',
+                text: 'Click Swiftness (+2 movement), then the chief\'s hex.'
+            },
+            noBlock: {
+                title: 'Too strong to block',
+                text: 'He attacks with 4, Determination gives only 2 block. Too little block does nothing: it is all or nothing. Click "End Block".'
+            },
+            damage: {
+                title: 'Take the damage',
+                text: 'Damage divided by your armor gives the wounds: 4 ÷ 2 = 2. Click "Take damage".'
+            },
+            hand: {
+                title: 'Wounds in your hand',
+                text: 'Each wound is a card that does nothing and takes up a place in your hand. With wounds you draw fewer good cards.'
+            },
+            attack: {
+                title: 'Attack anyway',
+                text: 'Armor 4: play both Rage cards (+2 attack each), then click "Attack".'
+            },
+            tranquility: {
+                title: 'Get healing',
+                text: 'Tranquility heals 1 wound, 2 when played strong. Click a green die in the mana source, then Tranquility and "Strong".'
+            },
+            heal: {
+                title: 'Heal the wounds',
+                text: 'Click "Heal" twice. Each point of healing removes one wound.'
+            },
+            complete: {
+                title: 'Chapter 2 done!',
+                text: 'Your hand is free again. Blocking saves you wounds, but sometimes it pays to take the damage and heal later.'
+            },
+            objective: 'Goal: defeat the orc chief and heal your wounds.'
         },
         btn: {
+            chapter2: 'Next: Wounds and Healing',
             next: 'Next',
             prev: 'Back',
             skip: 'Skip',
             start: 'Done'
         },
         progress: {
+            heal: 'Healed: {have} of {need}',
             block: 'Block: {have} of {need}',
             attack: 'Attack: {have} of {need}'
         },

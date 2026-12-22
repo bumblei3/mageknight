@@ -147,11 +147,13 @@ body::before {
 #action-bar-end-turn * {
     color: #2b1d0e !important;
 }
-#tutorial-next-btn {
+#tutorial-next-btn:not(.is-secondary),
+#tutorial-chapter-btn {
     background: var(--gold) !important;
     color: #2b1d0e !important;
     border: 1px solid var(--gold-dark) !important;
 }
+#tutorial-next-btn.is-secondary,
 #tutorial-prev-btn {
     background: transparent !important;
     color: var(--ink) !important;

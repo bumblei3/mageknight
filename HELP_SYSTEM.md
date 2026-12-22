@@ -7,7 +7,8 @@ Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe 
 ## Tutorial
 
 - **Spiel** (`MageKnightGame.startNewGame()` in `js/game.ts`): feste Karte aus `js/scenarios/Tutorial.ts` (8 Felder, alle sichtbar, Hügel auf (1,−1), Ork-Feld (2,−2)), Held Goldyx (`js/game/HeroManager.ts`), dann `setupTutorialGame` (`js/tutorial/tutorialSetup.ts`): ein Ork (Angriff 2, Rüstung 3), feste Hand (March, Promise, Determination, Rage, Tranquility) und die nächsten zwei Ziehungen (Stamina, Swiftness). Der Stapel bleibt der normale Goldyx-Stapel (15 Karten).
-- **13 Schritte** (`js/tutorial/tutorialSteps.ts`): Willkommen, Karten, March spielen, Promise seitlich (+1 Bewegung), auf den Hügel, Zug beenden, Stamina, zum Ork, blocken, angreifen (Rage + eine Karte seitlich), Sieg, Ausblick „stark spielen“, Abschluss. **Info-Schritte** gehen mit „Weiter“/`Enter`/Pfeiltasten. **Aktions-Schritte** haben ein `doneWhen(game)`: Der Manager prüft es alle 300 ms und geht von selbst weiter, sobald der Spieler es getan hat; „Weiter“ ist dort ausgeblendet und `Enter` bleibt beim Spiel (Bewegung bestätigen). Schon erledigte Schritte werden übersprungen.
+- **Kapitel** (`js/tutorial/chapters.ts`): `startNewGame(kapitel)` nimmt Karte, Ork, Hand, Ziehungen, Würfel und Schritte aus `CHAPTERS`. Kapitel 2 „Wunden und Heilen“ (9 Schritte, `js/tutorial/woundSteps.ts`): Ork mit Angriff 4 und Rüstung 4, zwei Wunden nehmen, mit zweimal Rage siegen, Tranquility stark spielen, zweimal heilen. Es startet über `#tutorial-chapter-btn` am Ende von Kapitel 1 oder `#help-start-chapter2`. `T` beginnt immer bei Kapitel 1.
+- **14 Schritte in Kapitel 1** (`js/tutorial/tutorialSteps.ts`): Willkommen, Karten, March spielen, Promise seitlich (+1 Bewegung), auf den Hügel, Zug beenden, Stamina, zum Ork, blocken, angreifen (Rage + eine Karte seitlich), Sieg, Ausblick „stark spielen“, Abschluss. **Info-Schritte** gehen mit „Weiter“/`Enter`/Pfeiltasten. **Aktions-Schritte** haben ein `doneWhen(game)`: Der Manager prüft es alle 300 ms und geht von selbst weiter, sobald der Spieler es getan hat; „Weiter“ ist dort ausgeblendet und `Enter` bleibt beim Spiel (Bewegung bestätigen). Schon erledigte Schritte werden übersprungen.
 - **Zeigen statt beschreiben**: `focus(game)` jedes Schritts nennt, was gerade leuchtet: eine Handkarte (über `data-index` in `#hand-cards`), ein Element (z. B. `[data-action-id="combat-block-done"]`) oder Felder über den Tutorial-Kanal des Renderers (`hexGrid.setTutorialHexes`). Es wird bei jeder Prüfung neu bestimmt, im Block-Schritt also erst Determination, dann „Blocken fertig“.
 - **Overlay**: Wird von `createTutorialUI()` dynamisch erzeugt (`#tutorial-overlay` mit `#tutorial-box`, Spotlight, Schritt-Anzeige).
 - **Ende**: „Fertig“ im letzten Schritt setzt `mk_tutorial_completed` (Toast). „Überspringen“/`Esc` schließen nur das Fenster. In beiden Fällen bleibt das Spiel auf der Karte spielbar.
@@ -32,9 +33,11 @@ Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe 
 | `js/ui.ts` | `setupHelpSystem()` (Öffnen/Schließen/Tabs/Tutorial-Neustart) |
 | `js/game.ts` | `startNewGame()` (Tutorial-Spiel aufbauen, Schritte starten), `showTutorial()` |
 | `js/tutorialManager.ts` | Ablauf (Prüfen alle 300 ms, Fokus), Overlay-Erzeugung, Navigation |
-| `js/tutorial/tutorialSteps.ts` | Die 13 Schritte mit `doneWhen` und `focus` |
-| `js/tutorial/tutorialSetup.ts` | Hand, Ziehreihenfolge und Ork |
-| `js/scenarios/Tutorial.ts` | Die feste Karte |
+| `js/tutorial/tutorialSteps.ts` | Die 14 Schritte von Kapitel 1 mit `doneWhen` und `focus` |
+| `js/tutorial/woundSteps.ts` | Die 9 Schritte von Kapitel 2 |
+| `js/tutorial/chapters.ts` | Je Kapitel Karte, Ork, Hand, Ziehungen, Würfel, Schritte |
+| `js/tutorial/tutorialSetup.ts` | Baut das Spiel des Kapitels auf |
+| `js/scenarios/Tutorial.ts` | Die festen Karten |
 | `js/game/InputController.ts` | Tasten `H` (Hilfe) und `T` (Tutorial neu starten) |
 | `css/tutorial.css` | Tutorial-Overlay/Box |
 
@@ -42,5 +45,6 @@ Das Spiel ist das Tutorial: Jeder Seitenaufruf und jeder Neustart baut dasselbe 
 
 - `tests/e2e/tutorial_playthrough.spec.js` — das ganze Tutorial mit echten Eingaben (Kartenklicks, Rechtsklick seitlich, Feldklicks, Kampfknöpfe) bis zum Ende, danach `T` für den Neustart.
 - `tests/e2e/tutorial_hex_highlight.spec.js` — im Laufschritt leuchtet nur der Hügel im Tutorial-Kanal, danach ist der Kanal leer.
+- `tests/e2e/chapter_wounds.spec.js` — Kapitel 2 mit echten Klicks, Desktop und Handy; `tests/chapterWounds.test.js` prüft die Zahlen gegen die Spielregeln.
 - `tests/tutorialManager.test.js` — Ablauf, Fokus, Überspringen/Abschluss und der Aufbau des Tutorial-Spiels.
 - `tests/e2e/shortcut_sweep.spec.js` — echte Tasten `H` und `T`.

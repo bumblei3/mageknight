@@ -96,7 +96,7 @@ test.describe('Advanced Combat Mechanics', () => {
             // Handle damage phase if it appears
             if (await actionBtn.isVisible({ timeout: 3000 })) {
                 const text = await actionBtn.textContent();
-                if (text.includes('Schaden') || text.includes('Damage') || text.includes('akzeptieren') || text.includes('Accept')) {
+                if (/schaden|damage/i.test(text)) {
                     await actionBtn.click();
                     await page.waitForTimeout(500);
                 }

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import TutorialManager from '../js/tutorialManager.js';
 import { buildGuidedSteps } from '../js/tutorial/tutorialSteps.js';
-import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, TUTORIAL_DICE, setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
+import { setupTutorialGame } from '../js/tutorial/tutorialSetup.js';
+import { TUTORIAL_HAND, TUTORIAL_NEXT_DRAWS, TUTORIAL_DICE } from '../js/tutorial/chapters.js';
 import { TUTORIAL_HILLS, TUTORIAL_ORC, TUTORIAL_UNKNOWN } from '../js/scenarios/Tutorial.js';
 import { MageKnightGame } from '../js/game.js';
 import { eventBus } from '../js/eventBus.js';

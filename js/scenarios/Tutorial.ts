@@ -36,3 +36,19 @@ export const TUTORIAL_UNKNOWN: MapHex[] = [
 ];
 
 export const EXPLORE_COST = 2;
+
+/**
+ * Chapter 2 (wounds and healing): the stronger orc stands right beside the
+ * hero, so the one turn is about the fight and what comes after it.
+ */
+export const WOUNDS_ORC = { q: 1, r: -1 };
+
+export const WOUNDS_MAP: MapHex[] = [
+    { q: 0, r: 0, terrain: TERRAIN_TYPES.PLAINS },
+    { q: WOUNDS_ORC.q, r: WOUNDS_ORC.r, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 1, r: 0, terrain: TERRAIN_TYPES.HILLS },
+    { q: 0, r: 1, terrain: TERRAIN_TYPES.PLAINS },
+    { q: -1, r: 1, terrain: TERRAIN_TYPES.FOREST },
+    { q: -1, r: 0, terrain: TERRAIN_TYPES.PLAINS },
+    { q: 0, r: -1, terrain: TERRAIN_TYPES.FOREST }
+];

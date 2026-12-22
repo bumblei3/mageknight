@@ -9,7 +9,7 @@ Ein kleines, geführtes Tutorial für die Grundregeln des Brettspiels Mage Knigh
 
 ## 🎮 Was du lernst
 
-Das Spiel ist ein einziges festes Szenario: eine kleine Karte mit acht Feldern, dein Held Goldyx und ein Ork. Das Tutorial zeigt bei jedem Schritt, was zu klicken ist, und geht von selbst weiter, sobald du es getan hast.
+Das Spiel besteht aus zwei kurzen Kapiteln mit fester Karte, deinem Helden Goldyx und je einem Ork. Kapitel 1 zeigt die Grundregeln, Kapitel 2 („Wunden und Heilen“) einen Kampf, in dem du Schaden nimmst und dich danach heilst. Es startet am Ende von Kapitel 1 oder über die Hilfe. Das Tutorial zeigt bei jedem Schritt, was zu klicken ist, und geht von selbst weiter, sobald du es getan hast.
 
 1. **Karten spielen**: March gibt 2 Bewegungspunkte.
 2. **Seitlich spielen**: Jede Karte gibt seitlich gespielt +1 (Rechtsklick), hier +1 Bewegung für den Hügel (kostet 3).
@@ -29,9 +29,10 @@ Danach kannst du auf der Karte frei weiterspielen. Mit Taste `T` oder ⋯ → �
 ## 🛠️ Technik
 
 - `js/game.ts`: Spielablauf; `startNewGame()` baut das Tutorial-Spiel auf
-- `js/scenarios/Tutorial.ts`: die feste Karte (Hügel, Ork-Feld)
-- `js/tutorial/tutorialSetup.ts`: Hand, Ziehreihenfolge und Ork
-- `js/tutorial/tutorialSteps.ts`: die Schritte mit `doneWhen` (wann es weitergeht) und `focus` (was leuchtet)
+- `js/scenarios/Tutorial.ts`: die festen Karten der Kapitel
+- `js/tutorial/chapters.ts`: je Kapitel Karte, Ork, Hand, Ziehreihenfolge, Würfel und Schritte
+- `js/tutorial/tutorialSetup.ts`: baut das Spiel des Kapitels auf
+- `js/tutorial/tutorialSteps.ts` (Kapitel 1), `js/tutorial/woundSteps.ts` (Kapitel 2): die Schritte mit `doneWhen` (wann es weitergeht) und `focus` (was leuchtet)
 - `js/tutorialManager.ts`: Tutorial-Fenster, Prüfung alle 300 ms, Hervorhebung
 - `js/hero.ts`, `js/card/`, `js/mana.ts`, `js/combat.ts`, `js/combat/`, `js/game/`: Spielregeln (Karten, Mana, Bewegung, Kampf, Rückgängig)
 - `js/hexgrid.ts`, `js/hexgrid/`: Hex-Feld mit axialen Koordinaten, Canvas-Rendering
@@ -41,7 +42,7 @@ Stack: TypeScript, Canvas, Vite, Vitest, Playwright.
 
 ## 🧪 Testing
 
-Unit- und Integrationstests mit Vitest (jsdom, V8-Coverage mit 80-%-Grenze) und Playwright-E2E-Specs mit echten Klicks gegen das laufende Spiel; `tests/e2e/tutorial_playthrough.spec.js` spielt das ganze Tutorial durch.
+Unit- und Integrationstests mit Vitest (jsdom, V8-Coverage mit 80-%-Grenze) und Playwright-E2E-Specs mit echten Klicks gegen das laufende Spiel; `tests/e2e/tutorial_playthrough.spec.js` spielt Kapitel 1 durch, `tests/e2e/chapter_wounds.spec.js` Kapitel 2 (Desktop und Handy).
 
 ```bash
 npm run dev            # Dev-Server (Vite)

@@ -42,6 +42,9 @@ export class HeroController {
             if (this.game.sound) this.game.sound.heal();
             this.game.updateStats();
             this.game.renderHand();
+            // The "Heal" button goes with the last wound, and its tooltip with it.
+            this.game.actionBarManager?.render?.();
+            this.game.ui?.tooltipManager?.hideTooltip?.();
             return true;
         }
         return false;

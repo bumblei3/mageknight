@@ -377,8 +377,10 @@ export class MageKnightGame {
         this.enemies = [];
         setupTutorialGame(this);
 
-        // Initial render
+        // Initial render (render() leaves the dice alone: a restart would
+        // keep showing the last game's).
         this.render();
+        this.renderMana();
         logger.debug('Initial game state rendered.');
 
         // The guided steps on top.

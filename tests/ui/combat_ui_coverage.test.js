@@ -113,8 +113,11 @@ describe('CombatUIManager - Coverage Boost', () => {
             };
             setupPredictionMock(prediction);
 
+            // After the orc has struck the line would only confuse.
             combatUIManager.updateCombatTotals(5, 5, COMBAT_PHASES.ATTACK);
+            expect(totalsDiv.innerHTML).not.toContain('prediction-safe');
 
+            combatUIManager.updateCombatTotals(5, 5, COMBAT_PHASES.BLOCK);
             expect(totalsDiv.innerHTML).toContain('prediction-safe');
             // DE / EN
             expect(totalsDiv.innerHTML).toMatch(/Kein Schaden erwartet|No damage expected/i);

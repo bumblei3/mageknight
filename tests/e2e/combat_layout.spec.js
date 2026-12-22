@@ -40,9 +40,11 @@ test.describe('Combat layout at 1280x720', () => {
         await expect.poll(async () => page.evaluate(() => !!window.game.combat), { timeout: 10000 }).toBe(true);
         await page.waitForTimeout(800);
 
-        // On a low screen the fight owns the right column: the mana panel
-        // gives way (css/tutorial.css) and the combat info is not clipped.
-        await expect(page.locator('.mana-panel')).toBeHidden();
+        // The mana source stays in a fight, also on a low screen: Rage is
+        // played strong with the red die. The combat info is not clipped.
+        await expect(page.locator('#mana-source .mana-die').first()).toBeVisible();
+        const die = await page.locator('#mana-source .mana-die').first().boundingBox();
+        expect(die.height).toBeGreaterThan(30);
         const info = await page.evaluate(() => {
             const el = document.getElementById('combat-info');
             return { sh: el.scrollHeight, ch: el.clientHeight };

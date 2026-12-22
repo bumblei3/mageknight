@@ -15,7 +15,9 @@ export default defineConfig({
     // it. Keep it at 2 so the shared Vite dev server and the runner CPU stay
     // comfortable (flaky timing assertions are worse than a slow job).
     workers: process.env.CI ? 2 : 1,
-    reporter: 'html',
+    reporter: process.env.CI
+        ? [['line'], ['html', { open: 'never' }], ['json', { outputFile: 'playwright-report.json' }]]
+        : 'html',
     use: {
         actionTimeout: 30000,
         baseURL: 'http://localhost:8081/mageknight/',

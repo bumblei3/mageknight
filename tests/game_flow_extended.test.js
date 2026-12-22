@@ -15,11 +15,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
 
         const hand = document.createElement('div'); hand.id = 'hand-cards'; document.body.appendChild(hand);
         const combatUnits = document.createElement('div'); combatUnits.id = 'combat-units'; document.body.appendChild(combatUnits);
-        const levelUpModal = document.createElement('div'); levelUpModal.id = 'level-up-modal'; document.body.appendChild(levelUpModal);
-        const skillChoices = document.createElement('div'); skillChoices.id = 'skill-choices'; levelUpModal.appendChild(skillChoices);
-        const cardChoices = document.createElement('div'); cardChoices.id = 'card-choices'; levelUpModal.appendChild(cardChoices);
-        const confirmBtn = document.createElement('button'); confirmBtn.id = 'confirm-level-up'; levelUpModal.appendChild(confirmBtn);
-        const newLevelDisplay = document.createElement('span'); newLevelDisplay.id = 'new-level-display'; levelUpModal.appendChild(newLevelDisplay);
 
         game = new MageKnightGame();
         ui = new UI();
@@ -27,11 +22,6 @@ describe('Coverage Boost v4 - Game & UI & Touch', () => {
 
         ui.elements.handCards = hand;
         ui.elements.combatUnits = combatUnits;
-        ui.elements.levelUpModal = levelUpModal;
-        ui.elements.skillChoices = skillChoices;
-        ui.elements.cardChoices = cardChoices;
-        ui.elements.confirmLevelUpBtn = confirmBtn;
-        ui.elements.newLevelDisplay = newLevelDisplay;
 
         ui.tooltipManager = {
             createTerrainTooltipHTML: createSpy(() => 'Terrain'),

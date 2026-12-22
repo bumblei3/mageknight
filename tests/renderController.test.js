@@ -29,20 +29,6 @@ function makeGame(overrides = {}) {
             handleCardClick: vi.fn(),
             handleManaClick: vi.fn(),
         },
-        achievementManager: {
-            getProgress: () => ({ unlocked: 2, total: 16, percentage: 12 }),
-            achievements: {
-                FIRST_BLOOD: { id: 'first_blood', name: 'Erster Sieg', description: 'x', category: 'combat', icon: '⚔️' },
-                EXPLORER: { id: 'explorer', name: 'Forscher', description: 'y', category: 'exploration', icon: '🗺️' },
-            },
-            isUnlocked: (id) => id === 'first_blood',
-        },
-        statisticsManager: {
-            getAll: () => ({
-                gamesPlayed: 3, gamesWon: 1, gamesLost: 2, enemiesDefeated: 5,
-                highestLevel: 4, perfectCombats: 2,
-            }),
-        },
         turnNumber: 7,
         combat: null,
         movementMode: false,

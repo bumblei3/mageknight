@@ -45,7 +45,7 @@ export function createSpy(implementationOrName) {
  * @param {number} seed - Initial seed
  * @returns {Function} Function that returns 0..1
  */
-export function createPRNG(seed = 12345) {
+function createPRNG(seed = 12345) {
     let s = seed;
     return function () {
         let t = s += 0x6D2B79F5;
@@ -62,7 +62,7 @@ let currentPRNG = null;
  * Sets a seed for Math.random() override
  * @param {number} seed - Seed value
  */
-export function setRandomSeed(seed) {
+function setRandomSeed(seed) {
     currentPRNG = createPRNG(seed);
     Math.random = currentPRNG;
 }
@@ -703,7 +703,7 @@ export function createMockDocument() {
 /**
  * Creates a mock localStorage implementation
  */
-export function createMockLocalStorage() {
+function createMockLocalStorage() {
     const store = {};
 
     return {
@@ -813,7 +813,7 @@ class MockAudioContext {
 /**
  * Mock CustomEvent class
  */
-export class MockCustomEvent {
+class MockCustomEvent {
     constructor(type, options = {}) {
         this.type = type;
         Object.assign(this, options);
@@ -836,7 +836,7 @@ export class MockMouseEvent extends MockCustomEvent {
 /**
  * Mock KeyboardEvent class
  */
-export class MockKeyboardEvent extends MockCustomEvent {
+class MockKeyboardEvent extends MockCustomEvent {
     constructor(type, options = {}) {
         super(type, options);
         this.key = options.key || '';
@@ -1021,30 +1021,4 @@ export function resetMocks() {
     if (global.window && global.window._clearListeners) {
         global.window._clearListeners();
     }
-}
-
-/**
- * Creates a mock HexGrid
- */
-export function createMockHexGrid() {
-    return {
-        getHex: createSpy(() => ({ q: 0, r: 0, terrain: 'plains', revealed: false })),
-        hasHex: createSpy(() => true),
-        setHex: createSpy(),
-        getNeighbors: createSpy(() => []),
-        getHexesInRange: createSpy(() => []),
-        getRing: createSpy(() => []),
-        axialToPixel: createSpy(() => ({ x: 0, y: 0 })),
-        pixelToAxial: createSpy(() => ({ q: 0, r: 0 })),
-        getAllHexes: createSpy(() => []),
-        logic: {
-            hexes: new Map(),
-            getHex: createSpy(),
-            hasHex: createSpy(),
-            setHex: createSpy(),
-        },
-        renderer: {
-            render: createSpy(),
-        }
-    };
 }

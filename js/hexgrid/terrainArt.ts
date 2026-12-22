@@ -58,7 +58,7 @@ function scatter(rand: () => number, count: number, size: number, minGap: number
     return pts.sort((a, b) => a.y - b.y);
 }
 
-export function drawPlainsArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
+function drawPlainsArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
     const s = TERRAIN_ART.plains;
     // Soft lighter patches of meadow.
     for (let i = 0; i < 3; i++) {
@@ -122,13 +122,13 @@ function drawPine(ctx: Ctx, x: number, y: number, h: number): void {
     }
 }
 
-export function drawForestArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
+function drawForestArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
     for (const p of scatter(rand, 6, size, size * 0.3)) {
         drawPine(ctx, x + p.x, y + p.y + size * 0.15, size * (0.42 + rand() * 0.14));
     }
 }
 
-export function drawHillsArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
+function drawHillsArt(ctx: Ctx, x: number, y: number, size: number, rand: () => number): void {
     const s = TERRAIN_ART.hills;
     const bumps = [
         { dx: -0.28, dy: 0.12, w: 0.42, h: 0.34 },

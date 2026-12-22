@@ -40,7 +40,6 @@ function makeGame() {
             clearSelection: vi.fn()
         },
         animator: null,
-        statisticsManager: null,
         particleSystem: null,
         addLog: vi.fn(),
         showToast: vi.fn(),
@@ -49,7 +48,6 @@ function makeGame() {
         render: vi.fn(),
         renderHand: vi.fn(),
         renderMana: vi.fn(),
-        checkAndShowAchievements: vi.fn()
     };
 }
 

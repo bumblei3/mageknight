@@ -35,25 +35,11 @@ describe('UI', () => {
             <div id="hero-units"></div>
             <div id="play-area" style="display: none"></div>
             <div id="played-cards"></div>
-            <div id="site-modal">
-                <div id="site-modal-icon"></div>
-                <div id="site-modal-title"></div>
-                <div id="site-modal-description"></div>
-                <div id="site-options"></div>
-                <button id="site-close-btn"></button>
-                <button id="site-close"></button>
-            </div>
             <div id="event-modal">
                 <div id="event-title"></div>
                 <div id="event-description"></div>
                 <div id="event-options"></div>
                 <button id="event-close"></button>
-            </div>
-            <div id="level-up-modal">
-                <div id="new-level-display"></div>
-                <div id="skill-choices"></div>
-                <div id="card-choices"></div>
-                <button id="confirm-level-up"></button>
             </div>
             <div id="toast-container"></div>
             <button id="heal-btn" style="display: none"></button>
@@ -77,7 +63,6 @@ describe('UI', () => {
                 click: vi.fn(),
                 cardPlay: vi.fn(),
                 hover: vi.fn(),
-                levelUp: vi.fn(),
                 cardPlaySideways: vi.fn(),
                 setVolume: vi.fn()
             },

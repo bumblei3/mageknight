@@ -263,5 +263,3 @@ export class CrystalStorage {
         return { ...this.crystals };
     }
 }
-
-export default ManaSource;

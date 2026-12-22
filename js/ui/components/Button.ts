@@ -36,7 +36,7 @@ export interface ButtonProps {
 }
 
 /** Creates a button element with unified styling and accessibility */
-export function createButton(props: ButtonProps): HTMLButtonElement {
+function createButton(props: ButtonProps): HTMLButtonElement {
     const {
         text = '',
         html,
@@ -103,43 +103,6 @@ export function createButton(props: ButtonProps): HTMLButtonElement {
     btn.innerHTML = content;
 
     return btn;
-}
-
-/** Updates button state dynamically */
-export function setButtonState(btn: HTMLButtonElement, state: Partial<{
-    disabled: boolean;
-    loading: boolean;
-    text: string;
-    variant: ButtonProps['variant'];
-}>): void {
-    if (state.disabled !== undefined) {
-        btn.disabled = state.disabled;
-        btn.classList.toggle('mk-btn--disabled', state.disabled);
-    }
-    if (state.loading !== undefined) {
-        btn.disabled = state.loading || btn.disabled;
-        btn.classList.toggle('mk-btn--loading', state.loading);
-        // Refresh content to show/hide spinner
-        if (state.loading) {
-            btn.dataset.originalContent = btn.innerHTML;
-            btn.innerHTML = `
-                <span class="mk-btn__spinner" aria-hidden="true"></span>
-                <span class="mk-btn__text">${btn.dataset.loadingText || 'Loading...'}</span>
-            `;
-        } else if (btn.dataset.originalContent) {
-            btn.innerHTML = btn.dataset.originalContent;
-            delete btn.dataset.originalContent;
-        }
-    }
-    if (state.text !== undefined) {
-        const textEl = btn.querySelector('.mk-btn__text');
-        if (textEl) textEl.textContent = state.text;
-    }
-    if (state.variant !== undefined) {
-        // Remove old variant classes
-        btn.classList.remove('mk-btn--primary', 'mk-btn--secondary', 'mk-btn--danger', 'mk-btn--ghost', 'mk-btn--success');
-        btn.classList.add(`mk-btn--${state.variant}`);
-    }
 }
 
 function escapeHtml(text: string): string {

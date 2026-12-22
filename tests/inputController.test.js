@@ -45,8 +45,6 @@ describe('UI Healing & Input Blocking', () => {
         // document.getElementById should return these
         global.document.getElementById = (id) => {
             if (id === 'sound-toggle-btn') return mockElements.soundToggleBtn;
-            if (id === 'achievements-btn') return createMockElement();
-            if (id === 'statistics-btn') return createMockElement();
             const camelId = id.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
             return mockElements[id] || mockElements[camelId] || null;
         };
@@ -64,7 +62,6 @@ describe('UI Healing & Input Blocking', () => {
             explore: createSpy(), // Legacy check
             actionManager: {
                 explore: createSpy(),
-                visitSite: createSpy(),
                 undoLastAction: createSpy()
             },
             combatOrchestrator: {
@@ -90,8 +87,7 @@ describe('UI Healing & Input Blocking', () => {
             setupUIListeners: createSpy(),
             isUIBlocked: () => false,
             sound: { enabled: true, toggle: createSpy() },
-            addLog: createSpy(),
-            renderController: { renderAchievements: createSpy(), renderStatistics: createSpy() }
+            addLog: createSpy()
         };
     });
 

@@ -50,7 +50,6 @@ function makeMockGame(overrides = {}) {
         siteManager: { visitSite: () => ({}) },
         entityManager: { createEnemies: () => { } },
         animator: null,
-        statisticsManager: { increment: () => { } },
         ui: null,
         particleSystem: null,
         haptics: null,
@@ -61,7 +60,6 @@ function makeMockGame(overrides = {}) {
         renderHand: () => { },
         renderMana: () => { },
         updatePhaseIndicator: () => { },
-        checkAndShowAchievements: null,
         // allow arbitrary extra wiring
         ...overrides
     };

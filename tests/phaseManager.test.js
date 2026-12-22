@@ -6,8 +6,6 @@ function makeGame(overrides = {}) {
         gameState: 'playing',
         turnNumber: 1,
         turnManager: { endTurn: vi.fn(), turnNumber: 0 },
-        statisticsManager: { increment: vi.fn() },
-        checkAndShowAchievements: vi.fn(),
         addLog: vi.fn(),
         saveGame: vi.fn(),
         combat: null,

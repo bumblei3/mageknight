@@ -15,8 +15,6 @@ describe('RenderController', () => {
             </div>
             <button id="explore-btn"></button>
             <button id="visit-btn" style="display: none;"></button>
-            <div id="achievements-list"></div>
-            <div id="statistics-grid"></div>
         `;
 
         mockUI = {
@@ -43,7 +41,7 @@ describe('RenderController', () => {
                 canExplore: vi.fn().mockReturnValue(true)
             },
             hexGrid: {
-                getHex: vi.fn().mockReturnValue({ site: null })
+                getHex: vi.fn().mockReturnValue({ terrain: 'plains' })
             },
             interactionController: {
                 handleCardClick: vi.fn()

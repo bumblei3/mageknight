@@ -1,10 +1,9 @@
 // Enemy system for Mage Knight
 
-import { ENEMY_TYPES, ENEMY_DEFINITIONS } from './constants';
+import { ENEMY_DEFINITIONS } from './constants';
 import { type EnemyType } from './constants';
 import { t } from './i18n/index';
 
-export { ENEMY_TYPES, ENEMY_DEFINITIONS };
 export type { EnemyType };
 
 export interface Position {

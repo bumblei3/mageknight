@@ -83,16 +83,15 @@ describe('sideways play in combat', () => {
         expect(hero.hand.length).toBe(0);
     });
 
-    it('RANGED phase: sideways attack counts as +1 ranged', () => {
-        const { orchestrator } = makeFight({
+    it('RANGED phase: nothing counts sideways, the card stays in hand', () => {
+        const { hero, orchestrator } = makeFight({
             hand: [makeCard({ type: 'block', value: 2 }, { name: 'Shieldwall' })],
             phase: COMBAT_PHASES.RANGED
         });
 
-        const result = orchestrator.playCardSidewaysInCombat(0, 'attack');
-
-        expect(result).toBeTruthy();
-        expect(orchestrator.combatRangedTotal).toBe(1);
+        expect(orchestrator.playCardSidewaysInCombat(0, 'attack')).toBeNull();
+        expect(orchestrator.combatRangedTotal).toBe(0);
+        expect(hero.hand.length).toBe(1);
     });
 
     it('rejects sideways types that do not apply to the phase, without consuming', () => {

@@ -623,12 +623,11 @@
 /* Removed redundant redundant .hud-sidebar definition */
 
 .toast {
-    background: var(--color-bg-overlay);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--color-border-default);
-    padding: 1rem 1.5rem;
+    background: linear-gradient(180deg, var(--parch-1), var(--parch-2));
+    border: 2px solid var(--gold-dark);
+    padding: 0.75rem 1.25rem;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--ink);
     box-shadow: var(--shadow-lg);
     display: flex;
     align-items: center;
@@ -657,19 +656,19 @@
 }
 
 .toast.success {
-    border-left: var(--space-1) solid var(--color-mana-green);
+    border-left: 6px solid #2f7d3a;
 }
 
 .toast.error {
-    border-left: var(--space-1) solid var(--color-mana-red);
+    border-left: 6px solid #a32626;
 }
 
 .toast.warning {
-    border-left: var(--space-1) solid var(--color-mana-gold);
+    border-left: 6px solid #c9a227;
 }
 
 .toast.info {
-    border-left: var(--space-1) solid var(--color-accent-primary);
+    border-left: 6px solid #2f5f9e;
 }
 
 .stat-pill {
@@ -1124,90 +1123,9 @@
     font-weight: bold;
 }
 
-/* Game Tooltip - Premium Fantasy Mesh */
-.game-tooltip {
-    position: fixed;
-    z-index: 10000;
-    pointer-events: none;
-    max-width: 320px;
-    background: var(--color-bg-overlay);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    box-shadow: var(--shadow-lg);
-    color: var(--color-text-primary);
-    font-size: 0.9rem;
-    line-height: 1.5;
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
-    transform-origin: bottom center;
-}
-
-.game-tooltip.below {
-    transform-origin: top center;
-}
-
-.tooltip-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-2);
-}
-
-.tooltip-name {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-gold-400);
-    letter-spacing: 0.05em;
-}
-
-.tooltip-divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-border-hover), transparent);
-    margin: var(--space-2) 0;
-}
-
-.tooltip-description {
-    color: var(--color-text-secondary);
-    font-size: 0.85rem;
-    font-style: italic;
-}
-
-.tooltip-ability-desc {
-    display: flex;
-    flex-direction: column;
-}
-
-/* Tooltip Stat Rows */
-.tooltip-stat-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: var(--space-1);
-    font-size: 0.85rem;
-}
-
-.tooltip-stat-row .value {
-    font-weight: 700;
-    color: var(--color-gold-400);
-}
-
 /* Tooltip Mana & Colors */
 .mana-icon {
     display: inline-block;
     margin: 0 2px;
     filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
-}
-
-.tooltip-card-color {
-    font-size: 1.2rem;
-}
-
-/* Elemental Tooltip Styling */
-.tooltip-header .tooltip-icon {
-    font-size: 1.5rem;
-    margin-right: var(--space-2);
 }

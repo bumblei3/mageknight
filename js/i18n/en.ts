@@ -154,6 +154,7 @@ const en = {
         cardPlayed: 'Card played: {card}',
         wrongPhaseCard: '{card} has no effect in this combat phase — the card stays in hand. Right-click to play it sideways.',
         sidewaysWrongPhase: 'Sideways in this phase can only be {expected} — the card stays in hand.',
+        sidewaysNotNow: 'Sideways does not work in the ranged phase — the card stays in hand.',
         sidewaysPlayed: '{card} played sideways: +1 {effect}',
         message: 'Combat against {count} enemies!',
         combatEnded: 'Combat ended',
@@ -252,14 +253,6 @@ const en = {
         close: 'Esc or a click outside closes the help.'
     },
     cards: {
-        tooltip: {
-            details: 'Card details',
-            actions: 'Actions',
-            click: 'Click',
-            shiftClick: 'Shift+click',
-            rightClick: 'Right-click',
-            sideways: 'Sideways (+1)'
-        },
         names: {
             rage: 'Rage',
             determination: 'Determination',

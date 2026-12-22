@@ -27,10 +27,16 @@ for (const [width, height] of [[1366, 768], [390, 844], [360, 640]]) {
         await expect(page.locator('#new-game-btn')).not.toHaveClass(/is-done/);
         if (process.env.SHOTS) await page.waitForTimeout(1500);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${width}.png` });
+        await page.locator('#menu-chapter2-btn').click();
+        await expect.poll(() => page.evaluate(() => window.game.tutorial.isRunning())).toBe(true);
+        await page.evaluate(() => window.game.tutorial.skip());
+        await page.locator('#header-more-btn').click();
         await page.locator('#new-game-btn').click();
         await expect.poll(chapter).toBe(1);
-        await page.locator('#header-more-btn').click();
-        await page.locator('#menu-chapter2-btn').click();
+        // The new game's tutorial box opens after a moment; on small screens
+        // it lies over the header, so go on from there.
+        await expect(row).toBeVisible();
+        await row.locator('[data-chapter="2"]').click();
         await expect.poll(chapter).toBe(2);
         await expect(row.locator('[data-chapter="2"]')).toHaveClass(/is-done/);
     });

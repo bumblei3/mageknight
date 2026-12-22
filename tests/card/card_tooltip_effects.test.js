@@ -7,7 +7,7 @@
  * keys plus a nonsensical "(+influence)" delta.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createCard } from '../../js/ui/components/Card';
+import { TooltipManager } from '../../js/ui/TooltipManager';
 import { Card as CardClass } from '../../js/card';
 import { CARD_DEFINITIONS } from '../../js/card/CardDefinitions';
 import { setLanguage } from '../../js/i18n/index';
@@ -19,7 +19,8 @@ function cardFor(id) {
 }
 
 function tooltipTextOf(id) {
-    const el = createCard({ card: cardFor(id) });
+    const el = document.createElement('div');
+    el.innerHTML = new TooltipManager().createCardTooltipHTML(cardFor(id));
     return el.textContent || '';
 }
 
@@ -59,10 +60,11 @@ describe('card tooltip — effect rows', () => {
         expect(text).not.toContain('noch nicht implementiert');
     });
 
-    it('renders the strong value next to the basic value', () => {
+    it('names the basic and the strong value', () => {
         const text = tooltipTextOf('swiftness');
 
         expect(text).toContain('Bewegung');
-        expect(text).toContain('(+4)');
+        expect(text).toContain('+2');
+        expect(text).toMatch(/Stark \(1 Mana Wei(ß|ss)\).*\+4/s);
     });
 });

@@ -159,7 +159,7 @@ export class HandRenderer {
         if (combat) {
             const phase = String(combat.phase || '').toLowerCase();
             sideways = phase === COMBAT_PHASES.BLOCK ? ['block']
-                : [COMBAT_PHASES.RANGED, COMBAT_PHASES.ATTACK, COMBAT_PHASES.DAMAGE].includes(phase as any) ? ['attack'] : [];
+                : [COMBAT_PHASES.ATTACK, COMBAT_PHASES.DAMAGE].includes(phase as any) ? ['attack'] : [];
         }
 
         let canPlay = tutorialAllows(game, card, 'play');

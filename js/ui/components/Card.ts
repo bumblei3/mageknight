@@ -12,11 +12,7 @@ import './Card.css';
 import { Card as CardClass } from '../../card';
 import { t } from '../../i18n/index';
 import { cardIconFor, CARD_ICONS } from './cardArt';
-import {
-    EFFECT_FIELDS,
-    CONDITION_REPUTATION_LOSS,
-    REPUTATION_LOSS_PER_PLAY
-} from '../../card/effectMeta';
+import { EFFECT_FIELDS } from '../../card/effectMeta';
 
 export interface CardData {
     id: string;
@@ -236,7 +232,6 @@ function buildCardHTML(params: {
         color,
         type,
         basicEffect,
-        strongEffect,
         wound,
         canPlaySideways,
         showSideways,
@@ -250,7 +245,7 @@ function buildCardHTML(params: {
         return `
             <div class="mk-card__art mk-card__art--wound" aria-hidden="true">🩸</div>
             <div class="mk-card__name">${escapeHtml(t('cards.names.wound'))}</div>
-            ${played ? '<div class="mk-card__played-badge">Gesetzt</div>' : ''}
+            ${played ? `<div class="mk-card__played-badge">${escapeHtml(t('page.played'))}</div>` : ''}
         `;
     }
 
@@ -305,12 +300,7 @@ function buildCardHTML(params: {
 
     // Played badge
     if (played) {
-        html += `<div class="mk-card__played-badge">Gesetzt</div>`;
-    }
-
-    // Hover Tooltip (desktop only) - shows effects + shortcuts on card hover
-    if (!wound && !played) {
-        html += buildCardTooltip({ basicEffect, strongEffect, color });
+        html += `<div class="mk-card__played-badge">${escapeHtml(t('page.played'))}</div>`;
     }
 
     return html;
@@ -335,87 +325,6 @@ function basicEffectLines(basic: any): string[] {
 
 function mainEffectIcon(basic: any): string {
     return EFFECT_WORDS.find(([key]) => basic?.[key])?.[1] || '';
-}
-
-const _manaCostColors: Record<string, string> = {
-    red: 'var(--color-mana-red)',
-    blue: 'var(--color-mana-blue)',
-    green: 'var(--color-mana-green)',
-    white: 'var(--color-mana-white)',
-    gold: 'var(--color-mana-gold)',
-    black: 'var(--color-mana-black)'
-};
-
-/**
- * Rows for the effects the engine really applies. Iterating EFFECT_FIELDS
- * instead of the raw effect object is deliberate: the raw object also carries
- * bookkeeping keys (`type`, `value`, `type2`, …) that must never reach the UI.
- */
-function effectRowsHTML(effect: any, strongEffect?: any, showStrongDelta = false): string {
-    if (!effect) return '';
-
-    let html = '';
-    for (const field of EFFECT_FIELDS) {
-        const value = effect[field.key];
-        if (typeof value !== 'number' || value === 0) continue;
-
-        const strongValue = strongEffect?.[field.key];
-        const delta =
-            showStrongDelta && typeof strongValue === 'number' && strongValue !== value
-                ? ` <span style="color:#3b82f6">(+${strongValue})</span>`
-                : '';
-
-        html += `<div class="effect-row">
-                    <span class="effect-label">${field.icon} ${effectLabel(field.key)}</span>
-                    <span class="effect-value">${value}${delta}</span>
-                </div>`;
-    }
-
-    if (effect.condition === CONDITION_REPUTATION_LOSS) {
-        html += `<div class="effect-row">
-                    <span class="effect-label">⚖️ ${t('ui.labels.reputation')}</span>
-                    <span class="effect-value">${REPUTATION_LOSS_PER_PLAY}</span>
-                </div>`;
-    }
-
-    return html;
-}
-
-function buildCardTooltip(params: { basicEffect: any; strongEffect?: any; color: string | null }): string {
-    const { basicEffect, strongEffect, color } = params;
-    if (!basicEffect || Object.keys(basicEffect).length === 0) return '';
-
-    let tooltip = '<div class="card-tooltip"><div class="card-tooltip-content">';
-    tooltip += `<div class="tooltip-title">${t('cards.tooltip.details')}</div>`;
-
-    const basicRows = effectRowsHTML(basicEffect, strongEffect, true);
-    if (basicRows) {
-        tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.basic')}</div>`;
-        tooltip += basicRows;
-        tooltip += '</div>';
-    }
-
-    const strongRows = effectRowsHTML(strongEffect);
-    if (strongRows) {
-        tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.strong')} (Mana)</div>`;
-        tooltip += strongRows;
-        if (color) {
-            tooltip += `<div class="effect-row">
-                <span class="effect-label">${t('cards.manaCost')}</span>
-                <span class="effect-value mana-cost" style="color: ${_manaCostColors[color] || 'var(--color-text-primary)'};">1 ${t(`cards.colors.${color}`)}</span>
-            </div>`;
-        }
-        tooltip += '</div>';
-    }
-
-    tooltip += `<div class="tooltip-section"><div class="tooltip-section-title">${t('cards.tooltip.actions')}</div>`;
-    tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.click')}</span><span class="effect-value">${t('cards.basic')}</span></div>`;
-    if (strongEffect && Object.keys(strongEffect).length > 0) {
-        tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.shiftClick')}</span><span class="effect-value">${t('cards.strong')}</span></div>`;
-    }
-    tooltip += `<div class="effect-row"><span class="effect-label">${t('cards.tooltip.rightClick')}</span><span class="effect-value">${t('cards.tooltip.sideways')}</span></div>`;
-    tooltip += '</div></div></div>';
-    return tooltip;
 }
 
 function getManaSymbol(color: string): string {
